@@ -1461,7 +1461,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.5.1")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.5.2")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -1982,6 +1982,22 @@ class TestLiveServerIntegration(unittest.TestCase):
                     parsed = yaml.safe_load(text)
                     self.assertIsInstance(parsed, dict)
                     self.assertIn("configuration", parsed)
+
+        # 6. v1.5.2 brand PNG assets and relative icon references
+        expected_assets = {
+            BAROS_ROOT / "icon.png": (256, 256),
+            BAROS_ROOT / "logo.png": (500, 200),
+            STATIC_DIR / "icon.png": (192, 192),
+            BAROS_ROOT.parent / "docs" / "banner.png": (1280, 640),
+        }
+        for asset_path, expected_size in expected_assets.items():
+            self.assertTrue(asset_path.is_file(), f"Missing brand asset: {asset_path}")
+            with Image.open(asset_path) as im:
+                self.assertEqual(im.size, expected_size, f"Unexpected size for {asset_path}: {im.size}")
+
+        for html_name in ("index.html", "menu.html"):
+            html_text = (STATIC_DIR / html_name).read_text(encoding="utf-8")
+            self.assertIn("./static/icon.png", html_text, f"{html_name} missing ./static/icon.png")
 
 
 if __name__ == "__main__":

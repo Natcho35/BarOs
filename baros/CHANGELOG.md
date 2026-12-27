@@ -2,6 +2,13 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.5.2] - 2026-12-27
+
+### Eklenenler
+- **BarOS marka görselleri:** Home Assistant eklenti mağazası için şeffaf köşeli `baros/icon.png` (`256×256`) ve `baros/logo.png` (`500×200`) eklendi.
+- **Uygulama içi marka simgesi & favicon:** `index.html` ve `menu.html` üst bar simgeleri, tarayıcı `favicon` ve `apple-touch-icon` bağlantıları `./static/icon.png` (`192×192`) olarak güncellendi.
+- **GitHub kapak görseli:** Türkçe alt başlıklı `docs/banner.png` (`1280×640`) README üst kapağına eklendi.
+
 ## [1.5.1] - 2026-12-27
 
 ### Düzeltmeler

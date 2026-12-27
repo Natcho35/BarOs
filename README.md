@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="./docs/banner.png" alt="BarOS — Home Assistant Ev Barı, Tat Radarı, AI Barmen ve Misafir Menüsü" width="100%" />
+
 # BarOS
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.5.1-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.5.2-D99B26?style=for-the-badge)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
