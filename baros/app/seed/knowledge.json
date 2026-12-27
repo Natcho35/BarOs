@@ -2549,6 +2549,208 @@
           "Meyvemsilik": 3
         },
         "serve_tip": "6–8 °C · Özel kutlamalar, istiridye, kızartılmış mezeler ve French 75."
+      },
+      "grand marnier": {
+        "taste_desc": "Konyak bazlı, zengin ve sıcak acı portakal kabuğu likörü. Cointreau'ya göre daha dolgun, vanilyamsı ve hafif meşe karakterindedir.",
+        "aroma_notes": [
+          "Acı Portakal",
+          "Konyak",
+          "Vanilya",
+          "Karamelize Kabuk"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Cadillac Margarita, Sidecar veya buzlu yemek sonrası (digestif) servis."
+      },
+      "bols blue curaçao": {
+        "taste_desc": "Canlı mavi renkli, tatlı ve parlak turunç kabuğu likörü. Hafif narenciye acılığıyla tropikal ve görsel kokteyllere imza katar.",
+        "aroma_notes": [
+          "Turunç Kabuğu",
+          "Şekerli Portakal",
+          "Hafif Çiçeksi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 4,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Blue Lagoon ve tropikal uzun içeceklerde limon suyuyla dengelenir."
+      },
+      "jägermeister": {
+        "taste_desc": "56 farklı ot, kök, baharat ve narenciye kabuğuyla olgunlaştırılmış Alman bitkisel likörü. Meyan kökü, yıldız anason ve zencefil sıcaklığı öne çıkar.",
+        "aroma_notes": [
+          "Meyan Kökü",
+          "Yıldız Anason",
+          "Karanfil",
+          "Bitkisel Acılık"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "Buzlu (-18 °C) shot, zencefilli gazoz (Ginger Ale) veya ekşi-narenciye kokteylleri."
+      },
+      "frangelico": {
+        "taste_desc": "Kavrulmuş Piedmont fındığı, kakao ve hafif vanilya notalı kadifemsi İtalyan likörü. Tatlı ama dengeli, fındık kreması çağrışımlı bir bitişi vardır.",
+        "aroma_notes": [
+          "Kavrulmuş Fındık",
+          "Vanilya",
+          "Kakao",
+          "Hafif Kahve"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 4,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Espresso Martini, tatlı kokteyller veya buz ve limon sıkmasıyla sade."
+      },
+      "chambord": {
+        "taste_desc": "Siyah ahududu, böğürtlen, konyak ve vanilyayla yapılan yoğun ve kadifemsi Fransız likörü. Şurupsu meyve derinliği verir.",
+        "aroma_notes": [
+          "Siyah Ahududu",
+          "Böğürtlen",
+          "Bal",
+          "Vanilya"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 5,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "French Martini veya Prosecco içine 10–15 ml (Kir Royale tarzı) ekleyin."
+      },
+      "midori": {
+        "taste_desc": "Parlak zümrüt yeşili, sulu Japon bal kavunu (Yubari) aromalı tatlı likör. Ferah, meyvemsi ve kolay içimli karakter taşır.",
+        "aroma_notes": [
+          "Olgun Kavun",
+          "Tropikal Meyve",
+          "Tatlı & Ferah"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 5,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Midori Sour'da bol taze limon suyu ve ananasla dengeleyin."
+      },
+      "luxardo maraschino": {
+        "taste_desc": "Maraska vişnesi çekirdeği ve meyvesiyle damıtılmış kuru, bademimsi ve çiçeksi klasik likör. Şurupsu değil zarif ve keskindir.",
+        "aroma_notes": [
+          "Vişne Çekirdeği",
+          "Acı Badem",
+          "Çiçeksi",
+          "Kuru Kiraz"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "Last Word, Aviation ve Hemingway Daiquiri'de 10–15 ml kullanın."
+      },
+      "amaro nonino": {
+        "taste_desc": "Üzüm distilatı (grappa) bazlı, hafif, parlak ve dengeli İtalyan bitkisel likörü. Portakal kabuğu, safran ve hafif acılık taşır.",
+        "aroma_notes": [
+          "Portakal Kabuğu",
+          "Safran",
+          "Hafif Bitkisel",
+          "Kuru Meyve"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Paper Plane kokteylinin vazgeçilmez parçası; tek buzla yemek sonrası içilir."
+      },
+      "fernet-branca": {
+        "taste_desc": "Yoğun acı, mentollü ve güçlü baharatlı Milano digestif'i. Safran, mür, papatya ve belirgin nane/okaliptüs ferahlığıyla unutulmazdır.",
+        "aroma_notes": [
+          "Yoğun Mentol",
+          "Acı Kökler",
+          "Safran",
+          "Baharatlı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 5,
+          "Tatlılık": 1,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 2
+        },
+        "serve_tip": "Toronto ve Hanky Panky'de küçük ölçü, ya da Arjantin usulü kolalı uzun bardak."
+      },
+      "green chartreuse": {
+        "taste_desc": "130 bitkiyle üretilen yüksek alkollü (%55), kompleks Fransız manastır likörü. Çam, nane, anason, bal ve biberimsi sıcaklığı birleştirir.",
+        "aroma_notes": [
+          "Çam & Kekik",
+          "Nane",
+          "Anason",
+          "Baharatlı Bal"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 5,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "Last Word veya Bijou'da 15–22 ml gibi dengeli ölçülerle harikalar yaratır."
+      },
+      "licor 43": {
+        "taste_desc": "43 Akdeniz bitkisi, vanilya ve narenciye notaları içeren altın renkli İspanyol likörü. Sıcak, kremsi-vanilyalı ve yumuşak tatlıdır.",
+        "aroma_notes": [
+          "Vanilya",
+          "Narenciye",
+          "Karamel",
+          "Tatlı Baharat"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 5,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Carajillo (buzlu espresso + Licor 43) olarak 1:1 oranında mükemmel."
+      },
+      "roots mastic": {
+        "taste_desc": "Sakız Adası (Chios) doğal damla sakızı reçinesinden yapılan berrak ve aromatik likör. Skinos'a göre biraz daha kuru, reçineli ve ferah karakterdedir.",
+        "aroma_notes": [
+          "Damla Sakızı",
+          "Çam Reçinesi",
+          "Nane Ferahlığı",
+          "Kuru Bitiş"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Ege/Akdeniz cin kokteyllerinde, tonikle veya limonla buz üzerinde servis edin."
       }
     },
     "by_key": {
@@ -3296,6 +3498,1080 @@
           "Aromatiklik": 3
         },
         "serve_tip": "Tariflerde önerilen ölçüyü kendi damak tadınıza göre 5 ml adımlarla ayarlayabilirsiniz."
+      },
+      "blue_curacao": {
+        "taste_desc": "Parlak mavi renkli, tatlı turunç/portakal kabuğu likörü. Kokteyllere canlı renk ve narenciye tatlılığı verir.",
+        "aroma_notes": [
+          "Turunç Kabuğu",
+          "Portakal",
+          "Tatlı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 4,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Limon suyu ve sade/limonlu gazozla ferah uzun bardak içecekleri için."
+      },
+      "jagermeister": {
+        "taste_desc": "Bitkisel, baharatlı ve meyan kökü notalı Alman likörü. Hafif tatlılık güçlü otsu acılıkla dengelenir.",
+        "aroma_notes": [
+          "Meyan Kökü",
+          "Anason",
+          "Baharat",
+          "Bitkisel"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "Soğuk servis veya narenciye/zencefil bazlı kokteyller."
+      },
+      "nane_likoru": {
+        "taste_desc": "Serinletici mentol ve tatlı şekerli nane profili (Crème de Menthe). Çikolata ve krema bazlı kokteyllere tazelik katar.",
+        "aroma_notes": [
+          "Taze Nane",
+          "Mentol",
+          "Tatlı Şurup"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 5,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Grasshopper ve Stinger klasiklerinde ölçülü (15–20 ml) kullanın."
+      },
+      "orange_bitters": {
+        "taste_desc": "Kurutulmuş acı portakal kabuğu, kakule ve baharat özütü. İçeceğe şeker eklemeden derin narenciye parlaklığı verir.",
+        "aroma_notes": [
+          "Acı Portakal",
+          "Kakule",
+          "Kuru Baharat"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 1,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 2
+        },
+        "serve_tip": "Martini, Negroni ve Old Fashioned'a 1–2 damla (dash) ekleyin."
+      },
+      "peychauds_bitters": {
+        "taste_desc": "New Orleans kökenli kırmızı bitkisel bitter. Angostura'ya göre daha hafif, çiçeksi, kiraz-anason tonlarındadır.",
+        "aroma_notes": [
+          "Anason",
+          "Kırmızı Kiraz",
+          "Çiçeksi",
+          "Hafif Acı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 1,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "Sazerac ve Vieux Carré için olmazsa olmaz 2–3 dash aromatik dokunuş."
+      },
+      "damla_sakizi_likoru": {
+        "taste_desc": "Ege'nin doğal damla sakızı reçinesinden gelen çamsı, serin ve hafif tatlı aroma profili.",
+        "aroma_notes": [
+          "Damla Sakızı",
+          "Çam Reçinesi",
+          "Ferah"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Limon, fesleğen, cin veya soğuk maden suyuyla Akdeniz tarzı kokteyller."
+      },
+      "visne_suyu": {
+        "taste_desc": "Kırmızı meyve yoğunluğu ve keskin ekşi-tatlı denge sunar. Kızılcık (cranberry) suyunun BarOS'taki en güçlü yerel ikamesidir.",
+        "aroma_notes": [
+          "Vişne",
+          "Ekşi-Tatlı",
+          "Kırmızı Meyve"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Ekşilik": 4,
+          "Ferahlık": 4,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Cranberry yerine kullanırken tatlılık artarsa +5 ml limon suyu ekleyin."
+      },
+      "ananas_suyu": {
+        "taste_desc": "Tropikal, sulu ve köpürme eğilimli meyve suyu. Çalkalandığında ipeksi köpük oluşturarak kokteyle gövde katar.",
+        "aroma_notes": [
+          "Olgun Ananas",
+          "Tropikal",
+          "Doğal Köpük"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 3,
+          "Ferahlık": 4,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Sertçe çalkalanan tropikal ve rom/votka tariflerinde limonla dengeleyin."
+      },
+      "portakal_suyu": {
+        "taste_desc": "Yuvarlak, tatlı ve yumuşak asitli klasik narenciye tabanı. Tekila, votka ve köpüklü içkilerle kolay uyum sağlar.",
+        "aroma_notes": [
+          "Tatlı Portakal",
+          "Narenciye",
+          "Yumuşak Gövde"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Mimosa ve Tequila Sunrise için mümkünse taze sıkılmış ve süzülmüş kullanın."
+      },
+      "greyfurt_suyu": {
+        "taste_desc": "Taze narenciye ekşiliğiyle zarif kabuk acılığını birleştirir. Tatlı likör ve aperatifleri hızla canlandırır.",
+        "aroma_notes": [
+          "Pembe Greyfurt",
+          "Hafif Acı",
+          "Canlı Asit"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 4,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Paloma, Sea Breeze ve Aperol/cin kokteyllerinde bir çimdik tuzla parlar."
+      },
+      "elma_suyu": {
+        "taste_desc": "Temiz, tatlı-ferah ve tarçın/zencefil gibi sıcak baharatlara mükemmel eşlik eden meyve suyu.",
+        "aroma_notes": [
+          "Yeşil/Kırmızı Elma",
+          "Tatlı",
+          "Ferah"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Viski, cin ve sonbahar/kış baharatlı mocktaillerde limonla dengeleyin."
+      },
+      "kizilcik_suyu": {
+        "taste_desc": "Kuru, burkucu ve belirgin ekşi kırmızı meyve karakteri. Votka ve narenciyeli klasiklerin (Cosmopolitan) özgün bileşenidir.",
+        "aroma_notes": [
+          "Kızılcık",
+          "Ekşi & Kuru",
+          "Buruk"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 4,
+          "Ferahlık": 4,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Bulamazsanız vişne suyu + birkaç damla ekstra limon suyu ile ikame edin."
+      },
+      "nar_suyu": {
+        "taste_desc": "Yoğun yakut renkli, buruk-ekşi ve derin Anadolu meyve profili. Şeker şurubuna göre çok daha kompleks bir yapı sunar.",
+        "aroma_notes": [
+          "Nar",
+          "Buruk-Ekşi",
+          "Tanenli Meyve"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Ekşilik": 4,
+          "Ferahlık": 4,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Cin, rakı ve soda bazlı Anadolu spritz tariflerinde düşük şekerli doğal denge sağlar."
+      },
+      "domates_suyu": {
+        "taste_desc": "Umami, tuzlu-topraksı ve yoğun kıvamlı tuzlu kokteyl tabanı. Acı sos ve baharatlarla katmanlı bir derinlik kazanır.",
+        "aroma_notes": [
+          "Olgun Domates",
+          "Umami",
+          "Tuzlu & Dolgun"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 2,
+          "Ferahlık": 3,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Bloody Mary ve Adana Mary'de çalkalamayın; buzla rolling (aktarma) yapın."
+      },
+      "gazoz": {
+        "taste_desc": "Hafif tatlı, parlak limonlu ve canlı gazlı klasik mikser. Uzun bardakları ferahlatıp alkol sertliğini yumuşatır.",
+        "aroma_notes": [
+          "Limon Kabuğu",
+          "Canlı Gaz",
+          "Tatlı"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 5,
+          "Aromatiklik": 2
+        },
+        "serve_tip": "Buzlu bardağa en son dökün ve gazını kaçırmamak için tek tur karıştırın."
+      },
+      "sade_gazoz": {
+        "taste_desc": "Türk kültürünün klasik vanilyamsı/hafif narenciyeli berrak gazozu. Limonlu gazoza göre biraz daha yumuşak tatlıdır.",
+        "aroma_notes": [
+          "Berrak Tatlı",
+          "Hafif Narenciye",
+          "Yüksek Gaz"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 2
+        },
+        "serve_tip": "Cin, votka veya Blue Curaçao uzun içeceklerinde soğuk tamamlayıcı olarak."
+      },
+      "frambuazli_gazoz": {
+        "taste_desc": "Kırmızı meyve/frambuaz esanslı, canlı gazlı ve nostaljik Türk gazozu. Tatlı-meyvemsi kokteyllere ve mocktaillere renk katar.",
+        "aroma_notes": [
+          "Frambuaz",
+          "Kırmızı Meyve",
+          "Canlı Gaz"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Bol buz ve taze limon/nane ile şeker dengesini ferahlatın."
+      },
+      "portakalli_gazoz": {
+        "taste_desc": "Gazlı ve canlı tatlı portakal aroması. Hafif acı aperatif ve spritz benzeri kokteylleri yumuşatmak için pratiktir.",
+        "aroma_notes": [
+          "Portakal",
+          "Tatlı",
+          "Gazlı"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Bitter/Aperol veya beyaz şarap bazlı yaz spritz'lerinde soğuk ekleyin."
+      },
+      "mandalinali_gazoz": {
+        "taste_desc": "Bodrum mandalinasını çağrıştıran aromatik, parlak kabuk notalı ve ferahlatıcı gazoz.",
+        "aroma_notes": [
+          "Mandalina Kabuğu",
+          "Ege Narenciyesi",
+          "Ferah Gaz"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Cin, tekila veya alkolsüz fesleğenli yaz içeceklerinde mükemmel tamamlayıcı."
+      },
+      "ginger_ale": {
+        "taste_desc": "Zencefil aromalı ama yumuşak, kehribar renkli gazlı içecek. Ginger Beer'e göre çok daha hafif baharatlı ve tatlıdır.",
+        "aroma_notes": [
+          "Yumuşak Zencefil",
+          "Hafif Karamel",
+          "Gazlı"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Whiskey Ginger ve Horse's Neck için 1 dilim limon eşliğinde buzlu servis."
+      },
+      "greyfurt_sodasi": {
+        "taste_desc": "Kuru, keskin gazlı ve ferahlatıcı pembe greyfurt sodası. Şekerli meyve sularından daha hafif bir bitiş bırakır.",
+        "aroma_notes": [
+          "Pembe Greyfurt",
+          "Kuru & Acımsı",
+          "Canlı Gaz"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 3,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Tekila Paloma ve cin/votka yüksek bardaklarının vazgeçilmezi."
+      },
+      "maden_suyu": {
+        "taste_desc": "Doğal mineralli, tuzlu-taze dokulu kabarcıklı su. Sodaya göre damakta daha yuvarlak ve mineral bir iz bırakır.",
+        "aroma_notes": [
+          "Doğal Mineral",
+          "Canlı Kabarcık",
+          "Şekersiz"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "Düşük şekerli spritz, Skinny Bitch ve rakı/meyve suyu açıcılarında harikadır."
+      },
+      "soda": {
+        "taste_desc": "Nötr, temiz ve yüksek karbonatlı su. Tat profilini değiştirmeden kokteyli uzatır, hafifletir ve aromaları açar.",
+        "aroma_notes": [
+          "Nötr",
+          "Yüksek Gaz",
+          "Sıfır Şeker"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "Spritz, Gin Fizz, Mojito ve Highball tariflerinde her zaman soğuk ekleyin."
+      },
+      "kola": {
+        "taste_desc": "Karamel, tarçın, narenciye ve hafif acımsı kola cevizi dengesi. Koyu rom ve viski notalarıyla güçlü bağ kurar.",
+        "aroma_notes": [
+          "Karamel",
+          "Tatlı Baharat",
+          "Narenciye & Gaz"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Cuba Libre ve Long Island Iced Tea'de taze limon/lime suyu ile dengeleyin."
+      },
+      "enerji_icecegi": {
+        "taste_desc": "Tatlı-ekşi, yoğun meyvemsi ve yüksek gazlı fonksiyonel içecek. Acı bitkisel likörlerin sertliğini hızla maskeler.",
+        "aroma_notes": [
+          "Tatlı Tropikal",
+          "Canlı Gaz",
+          "Ekşi Bitiş"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 5,
+          "Ekşilik": 3,
+          "Ferahlık": 3,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Jäger Bomb ve Viski Enerji'de soğuk kullanın; düşük şekerli/şekersiz seçenek dengelidir."
+      },
+      "agave_surubu": {
+        "taste_desc": "Nötr şeker şurubundan daha yoğun, hafif karamelli ve bitkisel tatlılık verir. Özellikle tekila/mezcal notalarını parlatır.",
+        "aroma_notes": [
+          "Agave Bitkisi",
+          "Hafif Karamel",
+          "Temiz Tatlılık"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 5,
+          "Ekşilik": 1,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Tommy's Margarita'da şeker şurubu yerine 1:1 yerine hafif daha az (10–15 ml) kullanın."
+      },
+      "carkifelek_surubu": {
+        "taste_desc": "Alkolsüz, parlak sarı-turuncu ve yoğun ekşi-tropikal çarkıfelek (passion fruit) aromalı tatlandırıcı.",
+        "aroma_notes": [
+          "Çarkıfelek",
+          "Tropikal",
+          "Tatlı-Ekşi"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 3,
+          "Ferahlık": 4,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Pornstar tarzı kokteyller ve alkolsüz tropikal mocktaillerde 15 ml yeterlidir."
+      },
+      "nar_surubu": {
+        "taste_desc": "Koyu kırmızı, tatlı ve yoğun grenadine profili. Kokteyllerde hem tatlılık hem de katmanlı gün doğumu rengi sağlar.",
+        "aroma_notes": [
+          "Tatlı Nar",
+          "Kırmızı Meyve",
+          "Yoğun Kıvam"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 5,
+          "Ekşilik": 2,
+          "Ferahlık": 2,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Tequila Sunrise'da buzlu bardağın kenarından yavaşça süzerek katman yaratın."
+      },
+      "visne_surubu": {
+        "taste_desc": "Vişne suyuna göre çok daha yoğun, şurupsu ve tatlı-ekşi kırmızı meyve konsantresi.",
+        "aroma_notes": [
+          "Yoğun Vişne",
+          "Şurupsu",
+          "Tatlı-Ekşi"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 5,
+          "Ekşilik": 3,
+          "Ferahlık": 3,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Soda ve limon suyuyla anında ferah bir mocktail veya kokteyl katmanı oluşturur."
+      },
+      "vanilya_surubu": {
+        "taste_desc": "Sıcak, yumuşak ve kremsi vanilya tatlılığı. Baharatlı, kahveli ve tropikal kokteyllere pürüzsüz yuvarlaklık verir.",
+        "aroma_notes": [
+          "Vanilya Çubuğu",
+          "Kremsi Tatlı",
+          "Sıcak"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 5,
+          "Ekşilik": 1,
+          "Ferahlık": 1,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Espresso Martini, Pornstar veya acı biberli kokteyllerde 10 ml kullanın."
+      },
+      "espresso": {
+        "taste_desc": "Yoğun kavrulmuş, acı-tatlı ve krema üreten kahve tabanı. Çalkalandığında kokteylde kalıcı kadifemsi köpük bırakır.",
+        "aroma_notes": [
+          "Kavrulmuş Kahve",
+          "Bitter Kakao",
+          "Yoğun Gövde"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 2,
+          "Ferahlık": 2,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Buzları eritmemek için önceden soğutulmuş espressoyu buzla sertçe çalkalayın."
+      },
+      "turk_kahvesi": {
+        "taste_desc": "İnce çekilmiş, dolgun gövdeli, hafif kakule/çikolata çağrışımlı geleneksel Anadolu kahve tadı.",
+        "aroma_notes": [
+          "Yoğun Kahve",
+          "Bitter",
+          "Topraksı Aroma"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 2,
+          "Ferahlık": 1,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Telvesiz soğutulmuş demleme olarak espresso yerine Anadolu tarzı Martini'lerde."
+      },
+      "bergamot_cayi": {
+        "taste_desc": "Siyah çayın buruk taneniyle bergamot narenciye yağının zarif ve çiçeksi birleşimi (Earl Grey profili).",
+        "aroma_notes": [
+          "Bergamot Kabuğu",
+          "Siyah Çay",
+          "Çiçeksi Tanen"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Soğutulmuş demlenmiş çay olarak cin veya alkolsüz limon/bal karışımlarında harikadır."
+      },
+      "hibiskus": {
+        "taste_desc": "Yakut kırmızısı, nar/kızılcık benzeri ekşi ve çiçeksi doğal infüzyon. Şekersizken bile canlı ve gösterişlidir.",
+        "aroma_notes": [
+          "Nar Çiçeği",
+          "Parlak Ekşi",
+          "Çiçeksi"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 4,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Soğuk çay, cin sour veya alkolsüz spritz tariflerinde renk ve asit kaynağı."
+      },
+      "soguk_yesil_cay": {
+        "taste_desc": "Hafif otsu, temiz ve çok az burukluğu olan ferah çay tabanı. Meyve sularının şekerini yumuşakça dengeler.",
+        "aroma_notes": [
+          "Yeşil Çay",
+          "Otsu",
+          "Temiz Bitiş"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Palazzo Jungle ve hafif alkollü yaz çaylarında soğutulmuş kullanın."
+      },
+      "buz": {
+        "taste_desc": "Kokteylin en önemli 'görünmez' malzemesi: yalnızca soğutmaz, kontrollü erimeyle alkolü açar ve dengeyi kurar.",
+        "aroma_notes": [
+          "Soğukluk",
+          "Seyreltme",
+          "Doku"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "Bardak ne kadar dolu buzla doldurulursa içecek o kadar yavaş sulanır ve soğuk kalır."
+      },
+      "su": {
+        "taste_desc": "Rakı, viski ve yüksek alkollü içkilerde uçucu aromaları serbest bırakan, sertliği yumuşatan saf dengeleyici.",
+        "aroma_notes": [
+          "Temiz",
+          "Aroma Açıcı",
+          "Soğuk"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "Rakıda suyu buzdan önce soğuk ekleyerek anason kristalleşmesini homojen tutun."
+      },
+      "portakal": {
+        "taste_desc": "Meyvesi tatlı, kabuğu ise yoğun aromatik uçucu yağlar içerir. Kabuk sıkma (twist) içeceğin ilk kokusunu belirler.",
+        "aroma_notes": [
+          "Portakal Yağı",
+          "Tatlı Narenciye",
+          "Sıcak Aroma"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Negroni, Old Fashioned ve Spritz'lerde kabuğu bardak üstünde sıkıp bırakın."
+      },
+      "mandalina": {
+        "taste_desc": "Portakala göre daha tatlı, yumuşak ve çiçeksi Ege narenciyesi. Özellikle kış ve sonbahar kokteyllerine sıcaklık verir.",
+        "aroma_notes": [
+          "Tatlı Mandalina",
+          "Çiçeksi Kabuk",
+          "Yumuşak Asit"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Ezilmiş dilim (muddle) veya püre hâlinde cin, votka ve viski sour'larda."
+      },
+      "ananas": {
+        "taste_desc": "Taze meyve dilimi veya püresi, kutu suyuna göre çok daha canlı asidite, tropikal koku ve hoş ekşilik sunar.",
+        "aroma_notes": [
+          "Taze Ananas",
+          "Tropikal",
+          "Tatlı-Ekşi"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 3,
+          "Ferahlık": 4,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Muddle edilerek veya garnitür olarak tiki ve yaz kokteyllerinde kullanın."
+      },
+      "greyfurt": {
+        "taste_desc": "Meyve eti ferah ekşi, kabuk yağı ise sofistike ve acımsı-parfümsü bir aroma katar.",
+        "aroma_notes": [
+          "Greyfurt Kabuğu",
+          "Canlı Acılık",
+          "Ferah"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 4,
+          "Ferahlık": 5,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Gin & Tonic veya Paloma'da taze kabuk dilimi (zest) aromayı belirginleştirir."
+      },
+      "lime_suyu": {
+        "taste_desc": "Limona göre daha keskin, otsu ve hafif çiçeksi narenciye asiditesi. Margarita ve Daiquiri'nin klasik ekşisidir.",
+        "aroma_notes": [
+          "Misket Limonu",
+          "Keskin Ekşi",
+          "Otsu Aroma"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 5,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "BarOS'ta taze limon suyu aktif ikame kuralıyla lime yerine kullanılabilir."
+      },
+      "yesil_erik": {
+        "taste_desc": "Kıtır, sulu ve yüksek doğal malik asitli Anadolu yaz meyvesi. Kokteyllere tuzla birleşen benzersiz bir ekşilik verir.",
+        "aroma_notes": [
+          "Yeşil Erik",
+          "Gevrek Ekşi",
+          "Bahar Tazeliği"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 5,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Shaker'da hafifçe ezip cin/tekila sour'lara veya bir çimdik tuzla rakı kokteyllerine."
+      },
+      "kavun": {
+        "taste_desc": "Sulu, balımsı ve yaz kokulu Ege meyvesi. Rakı, cin ve beyaz şarapla klasik ama rafine bir uyum yakalar.",
+        "aroma_notes": [
+          "Olgun Kavun",
+          "Balımsı Tatlı",
+          "Serinletici"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Küçük küpleri hafifçe ezerek çift süzgeçten geçirin veya dondurulmuş küp olarak ekleyin."
+      },
+      "kereviz_sapi": {
+        "taste_desc": "Yeşil, hafif tuzlu-otsu ve çıtır karakterli tuzlu kokteyl garnitürü. Bloody Mary'ye karakteristik tazelik katar.",
+        "aroma_notes": [
+          "Yeşil Ot",
+          "Tuzlu Ferahlık",
+          "Çıtır Doku"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 4,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Domatesli/tuzlu kokteyllerde karıştırıcı ve aroma kaynağı olarak servis edin."
+      },
+      "salatalik": {
+        "taste_desc": "Su oranı yüksek, serinletici ve ince kavunsu/yeşil tazelik notaları verir. Özellikle botanik cinleri açar.",
+        "aroma_notes": [
+          "Taze Salatalık",
+          "Su Bazlı Ferahlık",
+          "Yeşil Aroma"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Ezerek (muddle) Collins yapın ya da şerit keserek Gin & Tonic kadehine sarın."
+      },
+      "jalapeno": {
+        "taste_desc": "Yeşil biber tazeliğiyle birleşen canlı ve kontrol edilebilir acılık. Narenciye ve meyveli içecekleri ısıtır.",
+        "aroma_notes": [
+          "Yeşil Biber",
+          "Canlı Acı",
+          "Otsu"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 3,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Çekirdeklerini çıkararak 2 dilim kullanın; içecekte fazla bekletmeden çift süzgeçle süzün."
+      },
+      "taze_zencefil": {
+        "taste_desc": "Parlak, limonumsu ve dilde karıncalandırıcı doğal baharat acılığı. Şurupsuz güçlü sıcaklık kazandırır.",
+        "aroma_notes": [
+          "Keskin Zencefil",
+          "Narenciye",
+          "Baharatlı Isı"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 2,
+          "Ferahlık": 4,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "2 ince dilimi hafifçe ezerek Mule, Penicillin veya limonlu mocktaillerde kullanın."
+      },
+      "taze_nane": {
+        "taste_desc": "Serinletici mentol ve yeşil bahçe ferahlığı verir. Ezmeden hafifçe avuçta tokatlamak acılaşmadan kokusunu açar.",
+        "aroma_notes": [
+          "Taze Nane",
+          "Mentol",
+          "Bahçe Ferahlığı"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Mojito'da nazikçe bastırın; yaprakları parçalamayın ki acı klorofil çıkmasın."
+      },
+      "taze_feslegen": {
+        "taste_desc": "Hafif anasonlu, tatlı biberimsi ve Akdeniz güneşini hatırlatan aromatik yeşil ot.",
+        "aroma_notes": [
+          "Fesleğen",
+          "Hafif Anason",
+          "Yeşil Akdeniz"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Gin Basil Smash ve Limoncello kokteyllerinde 5–6 yaprakla çift süzün."
+      },
+      "taze_reyhan": {
+        "taste_desc": "Mor renkli, fesleğene göre daha karanfilimsi, tatlı-baharatlı ve renk veren Anadolu aromatik otu.",
+        "aroma_notes": [
+          "Mor Reyhan",
+          "Hafif Karanfil",
+          "Çiçeksi Renk"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Limon ve şurup asidiyle buluştuğunda büyüleyici pembe-mor renk bırakır."
+      },
+      "taze_adacayi": {
+        "taste_desc": "Topraksı, kafurlu ve hafif çam/nane çağrışımlı güçlü Akdeniz otu. Narenciye ve greyfurtla sofistikeleşir.",
+        "aroma_notes": [
+          "Adaçayı",
+          "Topraksı Ot",
+          "Hafif Çam"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 4,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "1–2 yaprak kullanmak yeterlidir; fazlası diğer aromaları bastırabilir."
+      },
+      "dereotu": {
+        "taste_desc": "Hafif anasonlu, taze ve serin yeşil profil. Salatalık, yeşil elma ve cin/votka bazlı içeceklerde şaşırtıcı derecede uyumludur.",
+        "aroma_notes": [
+          "Dereotu",
+          "Hafif Anason",
+          "Taze Yeşil"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Ege/İskandinav tarzı salatalıklı cin veya rakı kokteyllerinde ince dal olarak."
+      },
+      "roka": {
+        "taste_desc": "Hafif biberimsi, fındıksı ve canlı yeşil yeşillik notası. Tuzlu ve ekşi narenciyeli tariflere şef dokunuşu ekler.",
+        "aroma_notes": [
+          "Biberimsi Yeşil",
+          "Hafif Hardal",
+          "Taze"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 4,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Çok az miktarı hafifçe ezerek cin/votka sour veya tuzlu spritz'lerde çift süzün."
+      },
+      "tuz": {
+        "taste_desc": "Sadece tuzlu tat vermez; acılığı törpüler, narenciye parlaklığını artırır ve tatlılığı dengeler.",
+        "aroma_notes": [
+          "Aroma Güçlendirici",
+          "Acılık Kesici",
+          "Mineral"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 2,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "Greyfurtlu/ekşi kokteyllerde yarım çimdik tuz eklemek tadı anında yuvarlar."
+      },
+      "karabiber": {
+        "taste_desc": "Taze çekildiğinde odunsu, keskin ve aromatik bir sıcaklık verir. Domates suyu, çilek ve cinle çarpıcı uyum yakalar.",
+        "aroma_notes": [
+          "Taze Karabiber",
+          "Odunsu Isı",
+          "Keskin Aroma"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 2,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Bloody Mary, Adana Mary veya çilekli/reyhanlı cin kokteyllerine bir tutam taze çekim."
+      },
+      "cubuk_tarcin": {
+        "taste_desc": "Tatlı, odunsu ve sıcak kış baharatı. Elma, viski, koyu rom ve hibiskusla harika derinlik kurar.",
+        "aroma_notes": [
+          "Tarçın",
+          "Sıcak Baharat",
+          "Tatlı Odun"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 1,
+          "Ferahlık": 1,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Şurup infüzyonlarında kullanın veya sıcak/kış kokteyllerinde garnitür olarak."
+      },
+      "sumak": {
+        "taste_desc": "Limonsu, meyvemsi ve kuru-ekşi geleneksel Anadolu baharatı. Kadeh kenarına (rim) tuzla karıştırıldığında ikonik olur.",
+        "aroma_notes": [
+          "Ekşi Meyvemsi",
+          "Limonumsu",
+          "Anadolu Baharatı"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 4,
+          "Ferahlık": 4,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Margarita veya Adana Mary kadeh kenarında deniz tuzuyla 1:1 karıştırarak kullanın."
+      },
+      "pul_biber": {
+        "taste_desc": "İsot/pul biber isli-meyvemsi ve sıcak biber aroması taşır. Tatlı tropikal meyve veya domatesle kontrast kurar.",
+        "aroma_notes": [
+          "İsli Biber",
+          "Meyvemsi Acı",
+          "Sıcaklık"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 1,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Kadeh kenarında tuzla karıştırıp Spicy Margarita veya Adana Mary'de deneyin."
+      },
+      "kakule_karanfil": {
+        "taste_desc": "Narenciye-mentol arası zarif kakule ile keskin sıcak karanfilin aromatik karışımı.",
+        "aroma_notes": [
+          "Kakule",
+          "Karanfil",
+          "Oryantal Baharat"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 2,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Kış şuruplarında, demlenmiş çaylarda veya viski/rom infüzyonlarında ölçülü kullanın."
+      },
+      "worcestershire_sos": {
+        "taste_desc": "Tuzlu, hafif ekşi ve derin umami notaları (demirhindi, ançuez/baharat esintisi). Tuzlu kokteyllere gövde verir.",
+        "aroma_notes": [
+          "Umami",
+          "Baharatlı Ekşi",
+          "Derinlik"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 3,
+          "Ferahlık": 1,
+          "Aromatiklik": 5
+        },
+        "serve_tip": "Bloody Mary ve Adana Mary'de 3–4 damla (dash) ekleyin."
+      },
+      "tabasco": {
+        "taste_desc": "Sirkeli, keskin ve temiz kırmızı biber acılığı. İçecekte belirgin uyarıcı bir sıcaklık ve canlılık bırakır.",
+        "aroma_notes": [
+          "Keskin Acı",
+          "Sirke Ekşisi",
+          "Biber"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 3,
+          "Ferahlık": 1,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Damla damla ekleyip tadın; acı eşiği kişiden kişiye hızla değişir."
+      },
+      "vegan_kopuk": {
+        "taste_desc": "Tamamen tatsız ve kokusuz bitkisel köpük oluşturucu (foamer). Yumurta akı kokusu olmadan kadifemsi taç üretir.",
+        "aroma_notes": [
+          "Kokusuz",
+          "İpeksi Köpük",
+          "Vegan"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 2,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "Sour tariflerinde 2–4 damla ekleyip buzsuz (dry shake) 10 sn çalkalayın."
+      },
+      "aquafaba": {
+        "taste_desc": "Haşlanmış nohut suyu; yumurta akına çok benzer yoğun ve kalıcı köpük oluşturur. Doğru ölçüde tadı hissedilmez.",
+        "aroma_notes": [
+          "Kalıcı Köpük",
+          "Yumuşak Doku",
+          "Bitkisel"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 2,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "1 yumurta akı yerine 20–30 ml soğuk aquafaba ile önce buzsuz sonra buzlu çalkalayın."
+      },
+      "yumurta_aki": {
+        "taste_desc": "Tadı neredeyse nötr olup içeceğe kremsi, dolgun ve parlak beyaz köpük dokusu kazandıran klasik Sour malzemesi.",
+        "aroma_notes": [
+          "Kadifemsi Köpük",
+          "Dolgun Doku",
+          "Klasik Sour"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 2,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "Taze pastörize yumurta akıyla dry shake yapın; istemezseniz vegan köpükle değiştirin."
+      },
+      "sut": {
+        "taste_desc": "Tatlımsı, yumuşak ve alkol sertliğini yatıştıran süt bazlı dengeleyici. Kahve ve baharat likörleriyle uyumludur.",
+        "aroma_notes": [
+          "Yumuşak & Kremsi",
+          "Hafif Tatlı",
+          "Süt"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Ekşilik": 1,
+          "Ferahlık": 1,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "White Russian ve sütlü kahve kokteyllerinde soğuk kullanın; asitli meyvelerle karıştırmayın."
+      },
+      "krema": {
+        "taste_desc": "Yoğun, kadifemsi ve zengin doku. Kahve, çikolata, fındık ve tatlı likör kokteyllerini tatlıya dönüştürür.",
+        "aroma_notes": [
+          "Zengin Krema",
+          "Kadifemsi",
+          "Yumuşak"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Ekşilik": 1,
+          "Ferahlık": 1,
+          "Aromatiklik": 2
+        },
+        "serve_tip": "White Russian'da buzların üzerine kaşık sırtından dökerek katman oluşturabilirsiniz."
       }
     }
   }

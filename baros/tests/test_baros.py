@@ -1461,7 +1461,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.5.0")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.5.1")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -1833,6 +1833,155 @@ class TestLiveServerIntegration(unittest.TestCase):
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)
+
+    def test_v151_audit_fixes_and_store_files(self) -> None:
+        import gzip
+        from collections import deque
+        from app.security import SlidingWindowRateLimiter
+
+        # 1. All 233 seed inventory items resolve to a specific tasting profile (no _default fallback)
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            inventory = store.get_inventory()
+            k = store.get_knowledge()
+            tp = k.get("tasting_profiles", {})
+            by_brand = tp.get("by_brand", {})
+            by_key = tp.get("by_key", {})
+            brand_keys_sorted = sorted(by_brand.keys(), key=len, reverse=True)
+            fallback_items: list[str] = []
+            for item in inventory:
+                title = (
+                    f"{item.brand} {item.name}".strip()
+                    if item.brand and item.name and item.brand.lower() != item.name.lower()
+                    else (item.brand or item.name)
+                )
+                candidates = [
+                    c.strip().lower() for c in (item.brand, title, item.name) if c and c.strip()
+                ]
+                matched = any(c in by_brand for c in candidates)
+                if not matched:
+                    matched = any(
+                        len(bk) >= 3 and any(bk in c for c in candidates)
+                        for bk in brand_keys_sorted
+                    )
+                if not matched:
+                    matched = item.ingredient_key.strip().lower() in by_key
+                if not matched:
+                    fallback_items.append(f"{item.id}:{item.ingredient_key}:{item.brand or item.name}")
+            self.assertEqual(fallback_items, [], f"Items falling back to _default: {fallback_items}")
+
+            # 2. build_system_prompt includes all 12 glass identifiers and ml guidance
+            prompt = build_system_prompt(
+                inventory,
+                store.get_recipes(),
+                store.get_profile(),
+                k,
+            )
+            for glass in ("coupe", "highball", "rocks", "margarita", "flute", "wine", "hurricane", "raki", "beer", "mug", "shot", "tiki"):
+                self.assertIn(glass, prompt)
+            self.assertIn("ml", prompt.lower())
+
+        # 3. SlidingWindowRateLimiter prunes stale IP buckets when > 256 keys
+        limiter = SlidingWindowRateLimiter(max_requests=5, window_seconds=60)
+        old_ts = time.monotonic() - 120.0
+        for i in range(260):
+            limiter._hits[f"10.0.0.{i}"] = deque([old_ts])
+        self.assertTrue(limiter.allow("192.168.1.99"))
+        self.assertEqual(len(limiter._hits), 1)
+        self.assertIn("192.168.1.99", limiter._hits)
+
+        # 4. HTTP checks: include_knowledge=0, GZip compression, brand-aware restock, image_url sanitization
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                gz_code, gz_headers, gz_raw = _http_req(
+                    f"{base}/api/bootstrap",
+                    headers={"Accept-Encoding": "gzip"},
+                )
+                self.assertEqual(gz_code, 200)
+                self.assertEqual(gz_headers.get("content-encoding"), "gzip")
+                full_boot = json.loads(gzip.decompress(gz_raw).decode("utf-8"))
+                self.assertIn("knowledge", full_boot)
+
+                ik_code, _, ik_raw = _http_req(f"{base}/api/bootstrap?include_knowledge=0")
+                self.assertEqual(ik_code, 200)
+                lite_boot = json.loads(ik_raw.decode("utf-8"))
+                self.assertNotIn("knowledge", lite_boot)
+
+                # Brand-aware restock: Absolut Elyx updates Absolut Elyx, not plain Absolut
+                sc, _, sraw = _http_req(
+                    f"{base}/api/shopping",
+                    method="POST",
+                    data=json.dumps({"ingredient_key": "votka", "name": "Absolut Elyx"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(sc, 201)
+                sid = json.loads(sraw.decode("utf-8"))["id"]
+                rc, _, rraw = _http_req(f"{base}/api/shopping/{sid}/restock", method="POST")
+                self.assertEqual(rc, 200)
+                restocked = json.loads(rraw.decode("utf-8"))["inventory_item"]
+                self.assertEqual(restocked["brand"], "Absolut Elyx")
+                inv_now = DataStore(Path(tmp), SEED_DIR).get_inventory()
+                plain_absolut = next(i for i in inv_now if i.ingredient_key == "votka" and i.brand == "Absolut")
+                self.assertEqual(plain_absolut.status, "Bitti")
+
+                # Profile import strips unsafe custom.image_url
+                imp_payload = {
+                    "profile": {"owner_name": "Test Bar"},
+                    "inventory": [],
+                    "custom_recipes": [
+                        {
+                            "id": "unsafe-img-test",
+                            "name": "Safe URL Test",
+                            "category": "Cin",
+                            "method": "Shake",
+                            "glass": "Coupe",
+                            "description": "Test",
+                            "instructions": "Test",
+                            "image_url": "javascript:alert(1)",
+                            "ingredients": [
+                                {"ingredient_key": "cin", "name": "Cin", "amount_cl": 5.0, "default_abv": 40.0}
+                            ],
+                        }
+                    ],
+                }
+                ic, _, _ = _http_req(
+                    f"{base}/api/profile/import",
+                    method="POST",
+                    data=json.dumps(imp_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(ic, 200)
+                imported_rec = next(
+                    r for r in DataStore(Path(tmp), SEED_DIR).get_recipes() if r.id == "unsafe-img-test"
+                )
+                self.assertIsNone(imported_rec.image_url)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+        # 5. HA Add-on Store presentation files exist and are valid UTF-8 (and valid YAML when PyYAML available)
+        for rel in ("README.md", "CHANGELOG.md", "DOCS.md", "translations/tr.yaml", "translations/en.yaml"):
+            p = BAROS_ROOT / rel
+            self.assertTrue(p.is_file(), f"Missing HA store file: {p}")
+            text = p.read_text(encoding="utf-8")
+            self.assertTrue(text.strip(), f"Empty HA store file: {p}")
+            if p.suffix == ".yaml":
+                try:
+                    import yaml
+                except ImportError:
+                    pass
+                else:
+                    parsed = yaml.safe_load(text)
+                    self.assertIsInstance(parsed, dict)
+                    self.assertIn("configuration", parsed)
 
 
 if __name__ == "__main__":

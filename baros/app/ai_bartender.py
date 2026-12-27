@@ -257,7 +257,7 @@ def build_system_prompt(
     sections = [
         "Sen BarOS'un uzman, samimi ve pratik ev barmenisin. Her zaman akıcı Türkçe yanıt ver.",
         f"Ev sahibi profili: {profile.owner_name}. Tercihler: {profile.preferences_note or 'Dengeli ve doğal içerikler.'}",
-        "Ölçü birimi olarak `cl` kullan. Doğal, kaliteli ve düşük şekerli tarifleri öne çıkar.",
+        "Ölçü birimi olarak metin yanıtında okunaklı `ml` (veya `cl`) kullan; JSON bloğundaki `amount_cl` alanını her zaman `cl` cinsinden ver. Doğal, kaliteli ve düşük şekerli tarifleri öne çıkar.",
         "\n### MEVCUT ALKOLLÜ ENVANTER (MARKA & DURUM)",
         "\n".join(spirit_lines) if spirit_lines else "- Henüz stokta alkollü şişe yok.",
         "\n### ALKOLSÜZ MİKSER & TAZE MALZEMELER (ADET)",
@@ -298,12 +298,12 @@ def build_system_prompt(
 
     sections.append(
         "\n### YANIT KURALLARI\n"
-        "- Kısa, samimi ve uygulanabilir bir Türkçe barmen yanıtı ver (2–5 kısa cümle, ölçü birimi `cl`).\n"
+        "- Kısa, samimi ve uygulanabilir bir Türkçe barmen yanıtı ver (2–5 kısa cümle, ölçüleri `ml` veya `cl` ile açık yaz).\n"
         "- Yalnızca yeni veya uyarlanmış bir kokteyl tarifi öneriyorsan, yanıtın EN SONUNA tek bir ```json ... ``` kod bloğu ekle.\n"
         "- JSON alanları: `name`, `category`, `style` (Klasik|İmza|Deneysel), `method`, `glass`, `description`, `instructions`, `adaptation_note`, "
         "`tags` (dizi), `taste` (`tatli`, `eksi`, `aci`, `sertlik`, `ferahlik`: 1-5 tam sayı), "
         "`ingredients` (dizi: `ingredient_key`, `name`, `amount_cl`, `top_up_cl`, `display_amount`, `default_abv`), "
-        "`visual` (`glass`: coupe|highball|rocks|margarita|flute|wine|hurricane, `colors`: [\"#HEX\",\"#HEX\"], "
+        "`visual` (`glass`: coupe|highball|rocks|margarita|flute|wine|hurricane|raki|beer|mug|shot|tiki, `colors`: [\"#HEX\",\"#HEX\"], "
         "`layered`: bool, `ice`: none|cubes|big_cube|crushed, `foam`: bool, `rim`: none|salt|sugar, "
         "`garnish`: none|lemon_wheel|lime_wedge|mint|cherry|orange_slice|grapefruit|cucumber|rosemary|celery|jalapeno|coffee_beans|pineapple).\n"
         "- Salt sohbet veya bilgi sorusunda JSON bloğu EKLEME."

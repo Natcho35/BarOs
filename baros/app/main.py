@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
@@ -43,6 +44,17 @@ from .storage import KEY_TO_CATEGORY, DataStore
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_DIM = 960
 ACTIVE_ORDER_STATUSES = ("pending", "preparing")
+_SAFE_IMAGE_URL_RE = re.compile(r"^\./api/uploads/[a-zA-Z0-9_-]+\.webp$")
+
+
+def _encode_image_to_webp(data: bytes) -> bytes:
+    with Image.open(io.BytesIO(data)) as img:
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+        img.thumbnail((MAX_IMAGE_DIM, MAX_IMAGE_DIM), Image.Resampling.LANCZOS)
+        out_buf = io.BytesIO()
+        img.save(out_buf, format="WEBP", quality=82, method=4)
+        return out_buf.getvalue()
 
 
 def _slugify(text: str) -> str:
@@ -104,16 +116,23 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.5.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.5.1", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     @app.middleware("http")
     async def security_headers_middleware(request: Request, call_next):
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        if response.status_code == 200 and "cache-control" not in response.headers:
+            path = request.url.path
+            if "/api/uploads/" in path:
+                response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            elif "/static/" in path:
+                response.headers["Cache-Control"] = "public, max-age=86400"
         # Intentionally omit X-Frame-Options so Home Assistant Ingress iframe works.
         return response
 
@@ -128,7 +147,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.5.0",
+            "version": "1.5.1",
         }
 
     @app.get("/")
@@ -176,7 +195,9 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         profile = store.get_profile()
         recipes = store.get_recipes()
         orders = store.get_orders()
-        evaluated = evaluate_all_recipes(recipes, inventory, profile)
+        menu_id_set = set(menu.recipe_ids)
+        menu_recipes = [r for r in recipes if r.id in menu_id_set]
+        evaluated = evaluate_all_recipes(menu_recipes, inventory, profile)
         by_id = {r["id"]: r for r in evaluated}
 
         curated_items: list[dict[str, Any]] = []
@@ -314,7 +335,10 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     # Admin-only Endpoints (Ingress-protected in HA mode)
     # ------------------------------------------------------------------
     @app.get("/api/bootstrap", dependencies=[Depends(require_admin)])
-    async def bootstrap(request: Request) -> dict[str, Any]:
+    async def bootstrap(
+        request: Request,
+        include_knowledge: bool = Query(default=True),
+    ) -> dict[str, Any]:
         inventory = store.get_inventory()
         recipes = store.get_recipes()
         profile = store.get_profile()
@@ -326,7 +350,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         one_missing = analyze_one_missing(evaluated)
         guest_url = _resolve_guest_url(request, settings, menu)
 
-        return {
+        resp: dict[str, Any] = {
             "is_ha_mode": settings.is_ha_mode,
             "has_api_key": bool(settings.gemini_api_key),
             "default_model": settings.gemini_model,
@@ -341,8 +365,10 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             "menu": menu.model_dump(),
             "guest_menu_url": guest_url,
             "qr_svg": _safe_qr_svg(guest_url),
-            "knowledge": store.get_knowledge(),
         }
+        if include_knowledge:
+            resp["knowledge"] = store.get_knowledge()
+        return resp
 
     # --- Inventory CRUD ---
     @app.get("/api/inventory", dependencies=[Depends(require_admin)])
@@ -576,13 +602,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         if len(data) > MAX_IMAGE_BYTES:
             raise HTTPException(status_code=413, detail="Görsel en fazla 8 MB olabilir.")
         try:
-            with Image.open(io.BytesIO(data)) as img:
-                if img.mode not in ("RGB", "RGBA"):
-                    img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
-                img.thumbnail((MAX_IMAGE_DIM, MAX_IMAGE_DIM), Image.Resampling.LANCZOS)
-                out_buf = io.BytesIO()
-                img.save(out_buf, format="WEBP", quality=82, method=4)
-                webp_bytes = out_buf.getvalue()
+            webp_bytes = await asyncio.to_thread(_encode_image_to_webp, data)
         except (UnidentifiedImageError, OSError):
             raise HTTPException(status_code=400, detail="Geçersiz görsel dosyası.")
 
@@ -678,6 +698,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             recipes = store.get_recipes()
             by_id = {r.id: r for r in recipes}
             for custom in payload.custom_recipes:
+                if custom.image_url and not _SAFE_IMAGE_URL_RE.match(custom.image_url):
+                    custom = custom.model_copy(update={"image_url": None})
                 by_id[custom.id] = custom
             for rid, note_obj in payload.recipe_notes.items():
                 if rid in by_id:
@@ -814,13 +836,31 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             inv = store.get_inventory()
             target_inv = None
             key = shop_item.ingredient_key.strip().lower()
-            if key:
-                target_inv = next((i for i in inv if i.ingredient_key.lower() == key), None)
-            if target_inv is None:
+            shop_name_l = shop_item.name.strip().lower()
+            if key and shop_name_l:
                 target_inv = next(
-                    (i for i in inv if i.name.lower() == shop_item.name.lower()),
+                    (
+                        i for i in inv
+                        if i.ingredient_key.lower() == key
+                        and (i.brand.strip().lower() == shop_name_l or i.name.strip().lower() == shop_name_l)
+                    ),
                     None,
                 )
+            if target_inv is None and shop_name_l:
+                target_inv = next(
+                    (
+                        i for i in inv
+                        if i.brand.strip().lower() == shop_name_l or i.name.strip().lower() == shop_name_l
+                    ),
+                    None,
+                )
+            if target_inv is None and key:
+                target_inv = next(
+                    (i for i in inv if i.ingredient_key.lower() == key and not is_item_available(i)),
+                    None,
+                )
+            if target_inv is None and key:
+                target_inv = next((i for i in inv if i.ingredient_key.lower() == key), None)
 
             if target_inv is not None:
                 if target_inv.track_mode == "count":

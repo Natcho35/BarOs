@@ -1,0 +1,75 @@
+# Changelog
+
+Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
+
+## [1.5.1] - 2026-12-27
+
+### Düzeltmeler
+- **Marka bazlı alışveriş stoğa ekleme:** `POST /api/shopping/{id}/restock` artık aynı türdeki ilk şişe yerine önce doğrudan eşleşen markayı (`Absolut Elyx` vb.) güncelliyor; yoksa tükenmiş ilk ürünü seçiyor.
+- **Arama kutusu odak/klavye kaybı:** `Barım` (`#barSearchInput`) ve `Rehber → Cin & Tonik` (`#guideGtSearch`) aramalarında yalnızca sonuç listesi yenileniyor; mobilde klavye kapanmıyor ve imleç korunuyor.
+- **AI Barmen prompt uyumu:** `visual.glass` yönergesine eksik 5 bardak tipi (`raki`, `beer`, `mug`, `shot`, `tiki`) eklendi; metin yanıtlarında varsayılan `ml` (veya `cl`) ölçüsüyle uyum sağlandı.
+- **Profil içe aktarma güvenliği:** `POST /api/profile/import` içinde özel tarif `image_url` alanları yalnızca güvenli `./api/uploads/*.webp` biçiminde kabul ediliyor.
+- **Eksik tadım kartları tamamlandı:** `knowledge.json` içindeki `tasting_profiles` 233/233 envanter öğesini kapsayacak şekilde genişletildi (`_default` geri düşüşü sıfırlandı).
+
+### Performans & İyileştirmeler
+- `evaluate_all_recipes()` içinde envanter/ikame/kaçınma indeksleri tarif başına değil istek başına tek kez kuruluyor.
+- `GET /api/menu` yalnızca menüdeki tarifleri değerlendiriyor.
+- `DataStore.get_knowledge()` `st_mtime_ns` anahtarlı bellek içi önbellek kullanıyor.
+- `GET /api/bootstrap?include_knowledge=false` desteği ve frontend `knowledgeCache` ile yenilemelerde 128 KB statik veri tekrar indirilmiyor.
+- `GZipMiddleware` (1 KB+) ve `/static/` (1 gün) + `/api/uploads/` (1 yıl immutable) `Cache-Control` başlıkları eklendi.
+- Görsel WebP dönüştürme işlemi `asyncio.to_thread` ile iş parçacığına taşındı.
+- `SlidingWindowRateLimiter` 256+ IP kaydında süresi dolmuş kovaları temizliyor.
+- Frontend'de `dirty` bayraklı tembel görünüm çizimi, `#searchInput` için 120 ms debounce, çift render temizliği ve uyarlanabilir sipariş sorgulama eklendi.
+- Home Assistant mağazası için `baros/README.md`, `baros/CHANGELOG.md`, güncellenmiş `DOCS.md` ve `translations/tr.yaml` + `translations/en.yaml` eklendi.
+
+## [1.5.0] - 2026-12-27
+
+### Eklenenler
+- **5 tam sayfa görünüm:** *Kokteyller · Barım · Rehber · Alışveriş · Siparişler* masaüstü `#primaryNav` ve mobil alt gezinme ile tam sayfa açılıyor (`AI Barmen` sağ çekmece olarak kaldı).
+- **233 ürünlük katalog:** Şaraplar `Şarap (Kırmızı)`, `Şarap (Beyaz)`, `Şarap (Pembe / Roze)` ve `Köpüklü & Vermut` olarak ayrıldı; `Votka` (24), `Cin` (23), `Rakı` (24) genişletildi.
+- **Tıklanabilir içki tadım kartları (`#drinkDetailOverlay`):** *"Tadı Neye Benzer?"*, aroma etiketleri, 4 eksenli karakter çubukları, servis ipucu ve ilişkili kokteyller.
+- **8 sekmeli Rehber — yeni `Şaraplar` sekmesi:** *1. Kırmızı → 2. Beyaz → 3. Pembe → 4. Köpüklü* sırası, önce **Türkiye** bölgeleri & üzümleri, ardından dünya bölgeleri, Türk mutfağı eşleşmeleri ve şarap sözlüğü.
+- **6 misafir menüsü teması:** `Speakeasy`, dokulu `Kağıt / Vintage`, `Ege / Deniz`, `Yaz / Narenciye`, `Kış / Şömine`, `Minimal` (eski `mediterranean` değeri `coastal` ile uyumlu).
+- Tüm listelerde varsayılan Türkçe alfabetik (`A → Z`) sıralama ve `Barım`'da **`Stoktakiler Üstte`** filtresi.
+- `Siparişler` sayfasında **`Hazırlanıyor`** durum butonu.
+
+### Düzeltmeler
+- `Alışveriş → BarOS Önerileri` akordeonunda kaydırma kesilmesi giderildi.
+- `Parti Hesaplayıcı` içinde **`Menüdeki Tarifleri Yükle`** ve **`Seçilenleri Misafir Menüsü Yap →`** butonları ayrıldı ve arama kutusu eklendi.
+- `/menu` üzerindeki gereksiz salt-okunur uyarı yazısı kaldırıldı.
+
+## [1.4.0] - 2026-12-27
+
+### Eklenenler
+- Mobil alt gezinme çubuğu (`#mobileBottomNav`) ve mobil kart görünümlü Rehber tabloları.
+- 5 yeni inline SVG bardak illüstrasyonu (`raki`, `beer`, `mug`, `shot`, `tiki`).
+- İlk açılışta **Barını 1 Dakikada Kur** hızlı stok seçicisi (`POST ./api/inventory/quick-stock`) ve `Profil` içinde Ev Barı Özeti KPI'ları.
+- Büyük puntolu **Barmen Modu**, ekranı açık tutma (`Wake Lock`) ve **`Hazırladım (+1)`** sayacı (`POST ./api/recipes/{id}/made`).
+- **Parti Hesaplayıcı** (misafir sayısı ve süreye göre şişe/limon/buz hesabı).
+- Restoran tarzı bölümlü `/menu`, hızlı filtreler, `Yazdır / PDF` çıktısı, menü temaları ve canlı `Siparişlerim` takibi (`GET ./api/orders/status`).
+
+## [1.3.0] - 2026-12-27
+
+### Eklenenler
+- 102 kokteyl ve mocktail tarifi (14 Türk & Anadolu imza + 12 alkolsüz mocktail + 8 bira & dünya klasiği).
+- Tariflerde `ice_note`, `garnish`, `story`, `pairing` alanları.
+- Canlı ABV önizlemeli **`+ Yeni Tarif` / `Düzenle`** manuel tarif editörü.
+- Boş (`0` / `Bitti`) başlayan public başlangıç kataloğu ve `Anadolu & Türk` Rehber sekmesi.
+
+## [1.2.0] - 2026-12-27
+
+### Eklenenler
+- `Rakı`, `Bira`, `Diğer` içki kategorileri ve genişletilmiş marka kataloğu.
+- 5 sekmeli İçki Kütüphanesi & Rehber (*Cin & Tonik*, *İçki Kütüphanesi*, *Tat & Oranlar*, *Ev Yapımı DIY*, *Alışveriş Önerileri*).
+
+## [1.1.0] - 2026-12-27
+
+### Eklenenler
+- Tek **`Filtreler`** penceresinde çoklu Tat (`Tropikal` dâhil), Alkol Düzeyi, Tür (`Klasik / İmza / Deneysel`) ve Baz Alkol seçimi.
+- Varsayılan `ml` ölçü birimi, kategorize `Barım` akordeonları ve tam donanımlı Alışveriş Listesi (*Alındı → Barıma Ekle*).
+- `Otomatik`, `Koyu` ve `Açık` tema desteği.
+
+## [1.0.0] - 2026-12-27
+
+### Eklenenler
+- İlk Home Assistant Local Add-on sürümü: çift modlu çalışma (`HA /data` ve lokal `./data`), tam Ingress göreli yol uyumu, 3 aşamalı stok + ikame/kaçınma kuralları, 5 eksenli SVG tat radarı, dinamik Gemini AI Barmen ve QR kodlu `/menu`.

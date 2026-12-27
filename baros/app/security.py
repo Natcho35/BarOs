@@ -45,6 +45,13 @@ class SlidingWindowRateLimiter:
     def allow(self, key: str) -> bool:
         now = time.monotonic()
         cutoff = now - self.window_seconds
+        if len(self._hits) > 256:
+            stale_keys = [
+                k for k, q in self._hits.items()
+                if not q or q[-1] <= cutoff
+            ]
+            for stale_key in stale_keys:
+                del self._hits[stale_key]
         bucket = self._hits[key]
         while bucket and bucket[0] <= cutoff:
             bucket.popleft()

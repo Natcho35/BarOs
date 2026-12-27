@@ -1,23 +1,41 @@
-# BarOS — Home Assistant Add-on Kullanım Kılavuzu
+# BarOS — Home Assistant Eklenti Dokümantasyonu
 
-## Home Assistant Ayarları
+## Kurulum ve İlk Açılış
+
+1. Eklentiyi **Ayarlar → Uygulamalar (Eklentiler)** altından kurup başlatın.
+2. **Yan menüde göster** anahtarını açarak BarOS yönetim arayüzüne Home Assistant **Ingress** üzerinden güvenli biçimde erişin.
+3. İlk açılışta katalog genel olarak **boş (`0` / `Bitti`)** gelir. **1 Dakikada Bar Kur** sihirbazından elinizdeki temel şişe/mikserleri seçebilir ya da üst bardaki **Profil → Veri Aktarımı** bölümünden kendi JSON yedeğinizi içe aktarabilirsiniz.
+
+## Home Assistant Ayarları (`Yapılandırma` Sekmesi)
 
 | Ayar | Varsayılan | Açıklama |
 | :--- | :--- | :--- |
-| `gemini_api_key` | *(boş)* | Google AI Studio'dan alınan Gemini API anahtarı. Boş bırakılırsa AI Barmen güvenli modda kurulum bilgisi gösterir. |
-| `gemini_model` | `gemini-3.5-flash-lite` | Varsayılan Gemini modeli. Paneldeki model seçici ile çalışma zamanında değiştirilebilir. |
-| `guest_menu_base_url` | *(boş)* | QR kod için yerel ağ veya dış erişim adresi (ör. `http://192.168.1.50:8080/menu`). Boş bırakılırsa `http://homeassistant.local:8080/menu` kullanılır. |
+| `gemini_api_key` | *(boş)* | Google AI Studio'dan alınan Gemini API anahtarı. Boş bırakılırsa AI Barmen güvenli modda kurulum bilgisi gösterir; uygulama çökmez. |
+| `gemini_model` | `gemini-3.5-flash-lite` | Varsayılan Gemini modeli. AI Barmen çekmecesindeki model seçici ile yeniden derleme gerekmeden anlık değiştirilebilir. |
+| `guest_menu_base_url` | *(boş)* | QR kodda kullanılacak yerel ağ veya dış erişim adresi (ör. `http://192.168.1.50:8080/menu`). Boş bırakılırsa `http://homeassistant.local:8080/menu` kullanılır. |
 
-## Güvenlik ve Misafir Menüsü (8080 Portu)
+> **Ağ Portu:** `8080/tcp` portu isteğe bağlıdır. Ev Wi-Fi'sine bağlı misafirlerin HA girişi olmadan `http://<HA_IP>:8080/menu` adresinden akşam menüsüne ulaşması için kullanılır.
 
-- Ana yönetim arayüzü Home Assistant **Ingress** üzerinden açılır ve HA kimlik doğrulamasıyla korunur.
-- `8080/tcp` portu yalnızca misafirlerin yerel ağda `http://<HA_IP>:8080/menu` adresinden akşam menüsüne bakıp sipariş verebilmesi içindir.
-- Home Assistant modunda envanter düzenleme, tarif ekleme/silme, profil aktarımı ve Gemini AI uçlarına yalnızca güvenilir HA Ingress proxy'sinden gelen istekler erişebilir. Doğrudan `8080` portundan yapılan yönetim istekleri `403` ile reddedilir.
-- Aktif misafir siparişi sayısı **20** ile sınırlıdır ve `POST /api/orders` IP başına dakikalık hız sınırına tabidir.
+## Güvenlik ve Erişim İzolasyonu
+
+- Ana yönetim arayüzü (`/`), envanter/tarif düzenleme, profil aktarımı ve Gemini AI uçları Home Assistant modunda **yalnızca güvenilir Ingress proxy'sinden gelen `X-Ingress-Path` isteklerine** açıktır.
+- Doğrudan `8080` portundan yapılan yönetim istekleri `403 Forbidden` ile reddedilir; yalnızca `/menu`, `/static/*`, `/api/menu`, `POST /api/orders` ve gizlilik dostu `GET /api/orders/status` erişilebilir.
+- Aktif misafir siparişi kuyruğu **20** siparişle sınırlıdır ve `POST /api/orders` IP başına dakikalık hız sınırına tabidir.
 
 ## Kişisel Bar Profili İçe / Dışa Aktarma
 
-BarOS genel bir başlangıç envanteriyle gelir. **Barım & İkameler** sekmesindeki **Profil & Veri Aktarımı** bölümünden:
+Üst bardaki **Profil** penceresi altındaki **Veri Aktarımı** bölümünden:
 
-- Mevcut barınızı, markalarınızı, ikame/kaçınma kurallarınızı, özel tariflerinizi ve tadım notlarınızı JSON olarak dışa aktarabilirsiniz.
-- Kendi kişisel BarOS JSON dosyanızı tek tıkla içe aktararak tüm şişelerinizi ve tercihlerinizi geri yükleyebilirsiniz.
+- Tüm envanter durumlarınızı, markalarınızı, ikame/kaçınma kurallarınızı, özel veya düzenlenmiş tariflerinizi, puanlarınızı, tadım notlarınızı, hazırlama sayaçlarınızı, alışveriş listenizi ve misafir menü ayarlarınızı tek bir JSON dosyası olarak dışa aktarabilirsiniz.
+- Kişisel JSON dosyanızı tek tıkla içe aktararak yeni bir Home Assistant kurulumuna saniyeler içinde taşıyabilirsiniz.
+
+## Sorun Giderme
+
+- **AI Barmen yanıt vermiyor veya yavaş:** Çekmecenin üst kısmından `Gemini 3.5 Flash-Lite` modelini seçin ve API anahtarınızın geçerli olduğundan emin olun.
+- **Misafirler QR kodu açamıyor:** Telefonun aynı yerel ağda (Wi-Fi) olduğunu ve `guest_menu_base_url` alanında `http://<HA_IP>:8080/menu` yazdığını doğrulayın.
+- **Yönetim paneli `403` veriyor:** Eklentiyi doğrudan `:8080` portundan değil, Home Assistant yan menüsündeki **BarOS** (Ingress) bağlantısından açın.
+
+## Destek ve Hata Bildirimi
+
+Hata bildirimi ve özellik önerileri için GitHub Issues sayfasını kullanabilirsiniz:  
+https://github.com/Natcho35/BarOs/issues

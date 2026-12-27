@@ -1,0 +1,12 @@
+configuration:
+  gemini_api_key:
+    name: "Gemini API Anahtarı"
+    description: "Google AI Studio üzerinden alınan API anahtarı. Boş bırakılırsa AI Barmen güvenli modda çalışır."
+  gemini_model:
+    name: "Varsayılan Gemini Modeli"
+    description: "AI Barmen ilk açıldığında seçilecek model (ör. gemini-3.5-flash-lite). Çekmeceden anlık değiştirilebilir."
+  guest_menu_base_url:
+    name: "Misafir Menüsü Adresi (QR)"
+    description: "QR kodun yönleneceği yerel ağ URL'si (ör. http://192.168.1.50:8080/menu). Boşsa http://homeassistant.local:8080/menu kullanılır."
+network:
+  8080/tcp: "Misafir Menüsü yerel ağ portu (opsiyonel, yalnızca /menu ve sipariş uçları)"

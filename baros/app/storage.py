@@ -369,6 +369,7 @@ class DataStore:
         self.seed_dir = seed_dir
         self.uploads_dir = data_dir / "uploads"
         self._lock = asyncio.Lock()
+        self._knowledge_cache: tuple[int, dict[str, Any]] | None = None
 
     def _meta_path(self) -> Path:
         return self.data_dir / ".baros_meta.json"
@@ -589,4 +590,15 @@ class DataStore:
         )
 
     def get_knowledge(self) -> dict[str, Any]:
-        return self._read_json(self.seed_dir / "knowledge.json", {})
+        path = self.seed_dir / "knowledge.json"
+        try:
+            mtime_ns = path.stat().st_mtime_ns
+        except OSError:
+            return {}
+        if self._knowledge_cache is not None and self._knowledge_cache[0] == mtime_ns:
+            return self._knowledge_cache[1]
+        data = self._read_json(path, {})
+        if isinstance(data, dict):
+            self._knowledge_cache = (mtime_ns, data)
+            return data
+        return {}

@@ -167,22 +167,28 @@ def _serialize_brand_chip(
     }
 
 
-def evaluate_recipe(
-    recipe: Recipe,
+def _build_eval_context(
     inventory: list[InventoryItem],
     profile: ProfileSettings,
-) -> dict[str, Any]:
+) -> tuple[dict[str, list[InventoryItem]], dict[str, Any], dict[str, Any]]:
     by_key: dict[str, list[InventoryItem]] = defaultdict(list)
     for item in inventory:
         by_key[item.ingredient_key.lower()].append(item)
-
     sub_by_from = {
         rule.from_key.lower(): rule
         for rule in profile.substitutions
         if rule.enabled
     }
     avoid_by_key = {rule.ingredient_key.lower(): rule for rule in profile.avoid_rules}
+    return by_key, sub_by_from, avoid_by_key
 
+
+def _evaluate_recipe_ctx(
+    recipe: Recipe,
+    by_key: dict[str, list[InventoryItem]],
+    sub_by_from: dict[str, Any],
+    avoid_by_key: dict[str, Any],
+) -> dict[str, Any]:
     enriched_ingredients: list[dict[str, Any]] = []
     missing_ingredients: list[dict[str, str]] = []
     substitutions_used: list[dict[str, str]] = []
@@ -300,12 +306,22 @@ def evaluate_recipe(
     }
 
 
+def evaluate_recipe(
+    recipe: Recipe,
+    inventory: list[InventoryItem],
+    profile: ProfileSettings,
+) -> dict[str, Any]:
+    by_key, sub_by_from, avoid_by_key = _build_eval_context(inventory, profile)
+    return _evaluate_recipe_ctx(recipe, by_key, sub_by_from, avoid_by_key)
+
+
 def evaluate_all_recipes(
     recipes: list[Recipe],
     inventory: list[InventoryItem],
     profile: ProfileSettings,
 ) -> list[dict[str, Any]]:
-    return [evaluate_recipe(r, inventory, profile) for r in recipes]
+    by_key, sub_by_from, avoid_by_key = _build_eval_context(inventory, profile)
+    return [_evaluate_recipe_ctx(r, by_key, sub_by_from, avoid_by_key) for r in recipes]
 
 
 def analyze_one_missing(evaluated_recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
