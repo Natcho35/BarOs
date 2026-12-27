@@ -385,6 +385,40 @@ a {
   color: #fff;
 }
 
+.style-filter-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border-strong);
+}
+
+.chip.style-chip[data-style-filter="Klasik"].active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.chip.style-chip[data-style-filter="İmza"].active {
+  background: #0E7C7B;
+  border-color: #0E7C7B;
+  color: #fff;
+}
+
+.chip.style-chip[data-style-filter="Deneysel"].active {
+  background: #6D4AFF;
+  border-color: #6D4AFF;
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .style-filter-group {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
 .unit-switch {
   margin-left: auto;
   display: inline-flex;
@@ -642,6 +676,49 @@ a {
   background: var(--ok-soft);
   border-color: var(--ok);
   color: var(--ok);
+}
+
+.pill-style-klasik {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pill-style-imza {
+  background: rgba(14, 124, 123, 0.14);
+  border-color: #0E7C7B;
+  color: #0B6463;
+}
+
+.pill-style-deneysel {
+  background: rgba(109, 74, 255, 0.14);
+  border-color: #6D4AFF;
+  color: #5132D6;
+}
+
+html[data-theme="dark"] .pill-style-imza {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: #2DD4BF;
+  color: #5EEAD4;
+}
+
+html[data-theme="dark"] .pill-style-deneysel {
+  background: rgba(167, 139, 250, 0.16);
+  border-color: #A78BFA;
+  color: #C4B5FD;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] .pill-style-imza {
+    background: rgba(45, 212, 191, 0.14);
+    border-color: #2DD4BF;
+    color: #5EEAD4;
+  }
+  html[data-theme="auto"] .pill-style-deneysel {
+    background: rgba(167, 139, 250, 0.16);
+    border-color: #A78BFA;
+    color: #C4B5FD;
+  }
 }
 
 /* 1 Bottle Missing Groups */

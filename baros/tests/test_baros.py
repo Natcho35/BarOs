@@ -111,16 +111,27 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             recipes = store.get_recipes()
             profile = store.get_profile()
 
-            self.assertGreaterEqual(len(recipes), 40)
+            self.assertEqual(len(recipes), 68)
+            styles_present = {r.style for r in recipes}
+            self.assertEqual(styles_present, {"Klasik", "İmza", "Deneysel"})
+            all_tags = {t for r in recipes for t in r.tags}
+            self.assertIn("Tropikal", all_tags)
+            self.assertIn("Baharatlı", all_tags)
+
             evaluated = evaluate_all_recipes(recipes, inventory, profile)
             by_id = {r["id"]: r for r in evaluated}
 
             makeable = [r for r in evaluated if r["can_make"]]
-            self.assertGreaterEqual(len(makeable), 20)
+            self.assertGreaterEqual(len(makeable), 25)
+
+            # Drop-Shot ABV calculation checks (dilution factor 1.00)
+            self.assertAlmostEqual(by_id["jager-bomb"]["estimated_abv"], 8.5, delta=0.5)
+            self.assertAlmostEqual(by_id["irish-car-bomb"]["estimated_abv"], 8.1, delta=0.5)
 
             # Cosmopolitan should use both substitutions and show Vodka brands
             cosmo = by_id["cosmopolitan"]
             self.assertTrue(cosmo["can_make"])
+            self.assertEqual(cosmo["style"], "Klasik")
             sub_labels = {s["badge_label"] for s in cosmo["substitutions_used"]}
             self.assertIn("İkame: Limon", sub_labels)
             self.assertIn("İkame: Vişne Suyu", sub_labels)
@@ -142,6 +153,75 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertGreaterEqual(len(groups), 3)
             counts = [g["unlock_count"] for g in groups]
             self.assertEqual(counts, sorted(counts, reverse=True))
+
+    def test_seed_recipe_migration_preserves_notes_and_adds_new_and_styles(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            seed_all = json.loads((SEED_DIR / "recipes.json").read_text(encoding="utf-8"))
+            # Simulate an older HA /data/recipes.json missing "style" and missing the new recipes
+            legacy = []
+            for r in seed_all[:5]:
+                copy_r = dict(r)
+                copy_r.pop("style", None)
+                if copy_r["id"] == "cosmopolitan":
+                    copy_r["rating"] = 5
+                    copy_r["tasting_note"] = "Kişisel not korunmalı"
+                legacy.append(copy_r)
+            legacy.append(
+                {
+                    "id": "my-ai-drink",
+                    "name": "AI Özel İçki",
+                    "category": "Cin",
+                    "method": "Shake",
+                    "glass": "Coupe",
+                    "description": "Özel tarif",
+                    "instructions": "Çalkala",
+                    "adaptation_note": "",
+                    "tags": ["Tropikal"],
+                    "taste": {"tatli": 3, "eksi": 3, "aci": 2, "sertlik": 3, "ferahlik": 4},
+                    "ingredients": [
+                        {
+                            "ingredient_key": "cin",
+                            "name": "Cin",
+                            "amount_cl": 5.0,
+                            "top_up_cl": 0.0,
+                            "display_amount": "5 cl",
+                            "recommended_brands": [],
+                            "default_abv": 40.0,
+                            "optional": False,
+                        }
+                    ],
+                    "visual": {
+                        "glass": "coupe",
+                        "colors": ["#D99B26"],
+                        "layered": False,
+                        "ice": "none",
+                        "foam": False,
+                        "rim": "none",
+                        "garnish": "none",
+                    },
+                    "rating": 4,
+                    "tasting_note": "Harika",
+                    "image_url": "./api/uploads/custom.webp",
+                    "source": "ai",
+                }
+            )
+            (tmp_path / "recipes.json").write_text(json.dumps(legacy), encoding="utf-8")
+
+            store = DataStore(tmp_path, SEED_DIR)
+            store.ensure_initialized()
+            migrated = store.get_recipes()
+            by_id = {r.id: r for r in migrated}
+
+            self.assertEqual(len(migrated), 69)  # 68 seed + 1 custom AI recipe
+            self.assertEqual(by_id["cosmopolitan"].style, "Klasik")
+            self.assertEqual(by_id["cosmopolitan"].rating, 5)
+            self.assertEqual(by_id["cosmopolitan"].tasting_note, "Kişisel not korunmalı")
+            self.assertEqual(by_id["east-8-hold-up"].style, "İmza")
+            self.assertEqual(by_id["my-ai-drink"].style, "Deneysel")
+            self.assertEqual(by_id["my-ai-drink"].image_url, "./api/uploads/custom.webp")
+            self.assertIn("paper-plane", by_id)
+            self.assertEqual(by_id["irish-car-bomb"].style, "Deneysel")
 
     def test_low_stock_and_avoid_warning_without_hiding(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -487,8 +567,20 @@ class TestRelativePathsAndSeed(unittest.TestCase):
         self.assertEqual(rec2["ingredients"][0]["amount_cl"], 2.5)
         self.assertEqual(rec2["taste"]["tatli"], 5)
         self.assertEqual(rec2["taste"]["eksi"], 1)
+        self.assertEqual(rec2["style"], "Deneysel")
         self.assertEqual(rec2["visual"]["glass"], "rocks")
         self.assertEqual(rec2["visual"]["garnish"], "none")
+
+        sample_style = (
+            "Klasik uyarlama:\n```json\n"
+            '{"name":"Klasik Deneme","category":"Cin","style":"imza","method":"Stir","glass":"Coupe",'
+            '"description":"Dengeli","taste":{"tatli":2,"eksi":2,"aci":3,"sertlik":4,"ferahlik":3},'
+            '"ingredients":[{"name":"Cin","amount_cl":5,"default_abv":40}]}\n```'
+        )
+        _, rec_style = _extract_reply_and_recipe(sample_style)
+        self.assertIsNotNone(rec_style)
+        assert rec_style is not None
+        self.assertEqual(rec_style["style"], "İmza")
 
         # Malformed JSON degrades gracefully without raising
         reply3, rec3 = _extract_reply_and_recipe("İşte öneri:\n```json\n{bozuk json\n```")
@@ -580,6 +672,8 @@ class TestLiveServerIntegration(unittest.TestCase):
                 self.assertNotIn("inventory", menu_json)
                 if menu_json["items"]:
                     first = menu_json["items"][0]
+                    self.assertIn("style", first)
+                    self.assertIn(first["style"], ("Klasik", "İmza", "Deneysel"))
                     self.assertNotIn("tasting_note", first)
                     self.assertNotIn("has_low_stock", first)
 
@@ -880,7 +974,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.0.4")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.0.5")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:

@@ -8,7 +8,7 @@ Home Assistant için **ev barı envanteri, marka bazlı eşleştirme, 5 eksenli 
 - **Tam Ingress Uyumu:** Tüm asset ve API istekleri göreli (`./static/...`, `./api/...`, `./menu`); `390px` mobil HA Companion App uyumlu.
 - **Marka Bazlı Stok Takibi:** Alkollü şişelerde 4 durum (`Dolu`, `Yarım`, `Dipte`, `Bitti`), alkolsüz mikser ve taze malzemelerde adet sayacı (`-` / `+`). Tariflerde stoktaki tüm markalar önerilenler `★` ile listelenir.
 - **İkame & Kaçınma Kuralları:** `Lime → Limon`, `Cranberry / Nar → Vişne Suyu` gibi düzenlenebilir ikameler ve tarifleri gizlemeden uyaran kaçınma rozetleri.
-- **40 Kokteyl Tarifi:** Seyreltme duyarlı otomatik ABV hesabı, 5 eksenli inline SVG tat radarı, `1x–6x` porsiyon çarpanı, `cl / ml` geçişi, 1–5 yıldız ve kalıcı tadım notları.
+- **68 Kokteyl Tarifi:** **Klasik / İmza / Deneysel** ayrımı, çoklu tat/tür filtreleme (`Tropikal`, `Baharatlı`, `Ferah` vb.), seyreltme duyarlı otomatik ABV hesabı, 5 eksenli inline SVG tat radarı, `1x–6x` porsiyon çarpanı, `cl / ml` geçişi, 1–5 yıldız ve kalıcı tadım notları.
 - **Görseller:** Her tarif için bardak, renk katmanı, buz ve garnitür bazlı özel inline SVG illüstrasyon + isteğe bağlı gerçek fotoğraf yükleme (WebP).
 - **3 Modlu Tema:** `Otomatik` (varsayılan), `Koyu` (speakeasy) ve `Açık` (butik kokteyl bar menüsü kâğıdı).
 - **Butik Misafir Menüsü & Sipariş Kuyruğu (`/menu`):** Harici API gerektirmeyen inline SVG QR kod, salt-okunur akşam menüsü, zarif marka özeti ve en fazla **20** aktif siparişlik hafif sipariş listesi.

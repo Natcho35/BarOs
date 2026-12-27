@@ -6,7 +6,8 @@
     tab: "makeable",
     unit: "cl",
     search: "",
-    tasteFilter: null,
+    tasteFilters: [],
+    styleFilters: [],
     spiritFilter: "",
     sortBy: "default",
     lightAbvOnly: false,
@@ -167,7 +168,8 @@
 
   var LIQUEUR_KEYS = [
     "aperol", "campari", "becherovka", "limoncello",
-    "cointreau", "jager_cold_brew", "carkifelek_likoru", "blue_curacao"
+    "cointreau", "jager_cold_brew", "carkifelek_likoru", "blue_curacao",
+    "kahlua", "amaro_nonino", "baileys", "seftali_likoru", "nane_likoru"
   ];
 
   var SORT_LABELS = {
@@ -192,10 +194,10 @@
     if (sf === "votka") return cat === "Votka" || hasIngredientKey(recipe, ["votka"]);
     if (sf === "cin") return cat === "Cin" || hasIngredientKey(recipe, ["cin"]);
     if (sf === "tekila") return cat === "Tekila" || hasIngredientKey(recipe, ["tekila"]);
-    if (sf === "viski") return cat === "Viski" || hasIngredientKey(recipe, ["viski"]);
+    if (sf === "viski") return cat === "Viski" || hasIngredientKey(recipe, ["viski", "bourbon"]);
     if (sf === "rom") return cat === "Rom" || hasIngredientKey(recipe, ["koyu_rom", "beyaz_rom", "malibu"]);
     if (sf === "kopuklu") return cat === "Köpüklü" || hasIngredientKey(recipe, ["prosecco"]);
-    if (sf === "likor") return hasIngredientKey(recipe, LIQUEUR_KEYS);
+    if (sf === "likor") return cat === "Likör & Aperatif" || hasIngredientKey(recipe, LIQUEUR_KEYS);
     if (sf === "yuksek") return cat === "Yüksek Alkollü";
     return true;
   }
@@ -242,14 +244,23 @@
     if (!matchesSpiritFilter(recipe)) {
       return false;
     }
-    if (state.tasteFilter && (!recipe.tags || recipe.tags.indexOf(state.tasteFilter) === -1)) {
-      return false;
+    if (state.styleFilters.length > 0) {
+      var rStyle = recipe.style || "Klasik";
+      if (state.styleFilters.indexOf(rStyle) === -1) return false;
+    }
+    if (state.tasteFilters.length > 0) {
+      var rTags = recipe.tags || [];
+      var hasAll = state.tasteFilters.every(function (tf) {
+        return rTags.indexOf(tf) !== -1;
+      });
+      if (!hasAll) return false;
     }
     if (state.search) {
       var q = state.search.toLowerCase();
       var hay = [
         recipe.name,
         recipe.category,
+        recipe.style || "",
         recipe.description,
         (recipe.tags || []).join(" "),
         (recipe.brand_summary || []).join(" ")
@@ -264,6 +275,42 @@
       if (hay.join(" ").toLowerCase().indexOf(q) === -1) return false;
     }
     return true;
+  }
+
+  function stylePillHtml(style) {
+    var s = style || "Klasik";
+    var cls = "pill-style-klasik";
+    if (s === "İmza") cls = "pill-style-imza";
+    else if (s === "Deneysel") cls = "pill-style-deneysel";
+    return '<span class="pill ' + cls + '">' + esc(s) + "</span>";
+  }
+
+  function updateFilterControlsUi() {
+    document.querySelectorAll("[data-taste-filter]").forEach(function (b) {
+      var active = state.tasteFilters.indexOf(b.getAttribute("data-taste-filter")) !== -1;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-style-filter]").forEach(function (b) {
+      var active = state.styleFilters.indexOf(b.getAttribute("data-style-filter")) !== -1;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    var lightBtn = document.getElementById("btnLightAbv");
+    if (lightBtn) {
+      lightBtn.classList.toggle("active", state.lightAbvOnly);
+      lightBtn.setAttribute("aria-pressed", state.lightAbvOnly ? "true" : "false");
+    }
+    var count = state.tasteFilters.length
+      + state.styleFilters.length
+      + (state.lightAbvOnly ? 1 : 0)
+      + (state.spiritFilter ? 1 : 0)
+      + (state.search ? 1 : 0);
+    var clearBtn = document.getElementById("btnClearFilters");
+    if (clearBtn) {
+      clearBtn.hidden = count === 0;
+      clearBtn.textContent = count > 0 ? ("Temizle (" + count + ")") : "Temizle";
+    }
   }
 
   /* Theme */
@@ -286,7 +333,7 @@
     var brandsLine = (r.brand_summary && r.brand_summary.length)
       ? '<div class="card-brands"><strong>Stokta:</strong> ' + r.brand_summary.map(esc).join(" · ") + "</div>"
       : "";
-    var badges = [];
+    var badges = [stylePillHtml(r.style)];
     if (r.has_low_stock) {
       badges.push('<span class="pill pill-warn">Stok Dipte: ' + esc((r.low_stock_items || []).slice(0, 2).join(", ")) + "</span>");
     }
@@ -332,9 +379,14 @@
     }
 
     var sortLabel = SORT_LABELS[state.sortBy] || "Varsayılan";
+    var activeParts = [];
+    if (state.tasteFilters.length) activeParts.push(state.tasteFilters.join(" + "));
+    if (state.styleFilters.length) activeParts.push(state.styleFilters.join(" / "));
+    if (state.lightAbvOnly) activeParts.push("Hafif");
+    var filterSummary = activeParts.length ? (" · Filtre: " + activeParts.join(" · ")) : "";
     container.innerHTML =
       '<div class="section-meta">' +
-        "<span>" + filtered.length + " kokteyl hazır (mevcut stok + aktif ikamelerle)</span>" +
+        "<span>" + filtered.length + " kokteyl hazır (mevcut stok + aktif ikamelerle)" + esc(filterSummary) + "</span>" +
         "<span>Sıralama: " + esc(sortLabel) + "</span>" +
       "</div>" +
       '<div class="recipe-grid">' + filtered.map(renderRecipeCardHtml).join("") + "</div>";
@@ -361,7 +413,9 @@
       return;
     }
 
-    var hasActiveFilter = Boolean(state.search || state.tasteFilter || state.lightAbvOnly || state.spiritFilter);
+    var hasActiveFilter = Boolean(
+      state.search || state.tasteFilters.length > 0 || state.styleFilters.length > 0 || state.lightAbvOnly || state.spiritFilter
+    );
     var html = groups.map(function (g) {
       var visible = (g.recipes || []).filter(matchesFilters);
       if (!visible.length && hasActiveFilter) return "";
@@ -379,7 +433,7 @@
                   '<div class="mini-card-art">' + window.BarOSVisuals.renderCocktailVisual(r) + "</div>" +
                   '<div style="min-width:0;">' +
                     '<div style="font-weight:700;font-size:0.9rem;">' + esc(r.name) + "</div>" +
-                    '<div class="inv-meta">' + esc(r.category) + " · " + esc(formatAbv(r.estimated_abv)) + "</div>" +
+                    '<div class="inv-meta">' + esc(r.category) + " · " + esc(r.style || "Klasik") + " · " + esc(formatAbv(r.estimated_abv)) + "</div>" +
                   "</div>" +
                 "</div>"
               );
@@ -798,12 +852,12 @@
   function renderRecipeModal(r) {
     document.getElementById("recipeModalTitle").textContent = r.name;
     document.getElementById("recipeModalSubtitle").textContent =
-      r.category + " · " + r.method + " · " + r.glass + " · " + formatAbv(r.estimated_abv);
+      r.category + " · " + (r.style || "Klasik") + " · " + r.method + " · " + r.glass + " · " + formatAbv(r.estimated_abv);
 
     var menuIds = (state.bootstrap.menu && state.bootstrap.menu.recipe_ids) || [];
     var inMenu = menuIds.indexOf(r.id) !== -1;
 
-    var badges = [];
+    var badges = [stylePillHtml(r.style)];
     if (r.has_low_stock) badges.push('<span class="pill pill-warn">Stok Dipte: ' + esc(r.low_stock_items.join(", ")) + "</span>");
     (r.substitutions_used || []).forEach(function (s) {
       badges.push('<span class="pill pill-sub">' + esc(s.badge_label) + "</span>");
@@ -1373,6 +1427,7 @@
     document.getElementById("ownerBadge").textContent =
       (state.bootstrap.profile && state.bootstrap.profile.owner_name) || "Ev Barım";
     updateOrdersBadge(state.bootstrap.active_order_count || 0);
+    updateFilterControlsUi();
     renderMakeableTab();
     renderMissingTab();
     renderBarTab();
@@ -1402,6 +1457,7 @@
   function bindGlobalEvents() {
     document.getElementById("searchInput").addEventListener("input", function (ev) {
       state.search = ev.target.value.trim();
+      updateFilterControlsUi();
       renderMakeableTab();
       renderMissingTab();
     });
@@ -1409,10 +1465,22 @@
     document.querySelectorAll("[data-taste-filter]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var val = btn.getAttribute("data-taste-filter");
-        state.tasteFilter = state.tasteFilter === val ? null : val;
-        document.querySelectorAll("[data-taste-filter]").forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-taste-filter") === state.tasteFilter);
-        });
+        var idx = state.tasteFilters.indexOf(val);
+        if (idx === -1) state.tasteFilters.push(val);
+        else state.tasteFilters.splice(idx, 1);
+        updateFilterControlsUi();
+        renderMakeableTab();
+        renderMissingTab();
+      });
+    });
+
+    document.querySelectorAll("[data-style-filter]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var val = btn.getAttribute("data-style-filter");
+        var idx = state.styleFilters.indexOf(val);
+        if (idx === -1) state.styleFilters.push(val);
+        else state.styleFilters.splice(idx, 1);
+        updateFilterControlsUi();
         renderMakeableTab();
         renderMissingTab();
       });
@@ -1420,13 +1488,27 @@
 
     document.getElementById("btnLightAbv").addEventListener("click", function () {
       state.lightAbvOnly = !state.lightAbvOnly;
-      this.classList.toggle("active", state.lightAbvOnly);
+      updateFilterControlsUi();
       renderMakeableTab();
       renderMissingTab();
     });
 
     document.getElementById("spiritFilter").addEventListener("change", function (ev) {
       state.spiritFilter = ev.target.value;
+      updateFilterControlsUi();
+      renderMakeableTab();
+      renderMissingTab();
+    });
+
+    document.getElementById("btnClearFilters").addEventListener("click", function () {
+      state.tasteFilters = [];
+      state.styleFilters = [];
+      state.lightAbvOnly = false;
+      state.spiritFilter = "";
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("spiritFilter").value = "";
+      updateFilterControlsUi();
       renderMakeableTab();
       renderMissingTab();
     });

@@ -15,7 +15,7 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F1115'/%3E%3Cpath d='M7 6h10l-5 6v6M9 18h6' stroke='%23D99B26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./static/style.css?v=1.0.5">
+  <link rel="stylesheet" href="./static/style.css?v=1.0.6">
 </head>
 <body>
   <header class="topbar">
@@ -57,13 +57,21 @@
   </header>
 
   <main class="container">
-    <section class="filter-bar" aria-label="Tat ve alkol filtreleri">
-      <button class="chip" type="button" data-taste-filter="Ferah">Ferah</button>
-      <button class="chip" type="button" data-taste-filter="Ekşi">Ekşi</button>
-      <button class="chip" type="button" data-taste-filter="Tatlı">Tatlı</button>
-      <button class="chip" type="button" data-taste-filter="Acı/Bitter">Acı/Bitter</button>
-      <button class="chip" type="button" data-taste-filter="Sert">Sert</button>
-      <button id="btnLightAbv" class="chip light-abv" type="button">Hafif (%12 ABV altı)</button>
+    <section class="filter-bar" aria-label="Tat, tür ve alkol filtreleri">
+      <button class="chip" type="button" data-taste-filter="Ferah" aria-pressed="false">Ferah</button>
+      <button class="chip" type="button" data-taste-filter="Ekşi" aria-pressed="false">Ekşi</button>
+      <button class="chip" type="button" data-taste-filter="Tatlı" aria-pressed="false">Tatlı</button>
+      <button class="chip" type="button" data-taste-filter="Tropikal" aria-pressed="false">Tropikal</button>
+      <button class="chip" type="button" data-taste-filter="Baharatlı" aria-pressed="false">Baharatlı</button>
+      <button class="chip" type="button" data-taste-filter="Acı/Bitter" aria-pressed="false">Acı/Bitter</button>
+      <button class="chip" type="button" data-taste-filter="Sert" aria-pressed="false">Sert</button>
+      <button id="btnLightAbv" class="chip light-abv" type="button" aria-pressed="false">Hafif (%12 ABV altı)</button>
+
+      <div class="style-filter-group" role="group" aria-label="Tarif türü filtresi">
+        <button class="chip style-chip" type="button" data-style-filter="Klasik" aria-pressed="false">Klasik</button>
+        <button class="chip style-chip" type="button" data-style-filter="İmza" aria-pressed="false">İmza</button>
+        <button class="chip style-chip" type="button" data-style-filter="Deneysel" aria-pressed="false">Deneysel</button>
+      </div>
 
       <div class="filter-selects">
         <select id="spiritFilter" class="theme-select" aria-label="Alkol türü filtresi">
@@ -85,6 +93,7 @@
           <option value="alpha_asc">Alfabetik (A → Z)</option>
           <option value="alpha_desc">Alfabetik (Z → A)</option>
         </select>
+        <button id="btnClearFilters" class="btn btn-sm" type="button" hidden>Temizle</button>
       </div>
 
       <div class="unit-switch" role="group" aria-label="Ölçü birimi">
@@ -201,8 +210,8 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./static/illustrations.js?v=1.0.5"></script>
-  <script src="./static/radar.js?v=1.0.5"></script>
-  <script src="./static/app.js?v=1.0.5"></script>
+  <script src="./static/illustrations.js?v=1.0.6"></script>
+  <script src="./static/radar.js?v=1.0.6"></script>
+  <script src="./static/app.js?v=1.0.6"></script>
 </body>
 </html>

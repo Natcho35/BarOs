@@ -29,6 +29,7 @@ _VALID_GARNISHES = frozenset({
 })
 _FENCED_JSON_RE = re.compile(r"```(?:json)?\s*(\{.*?)\s*```", re.DOTALL | re.IGNORECASE)
 _TR_TRANS = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+_VALID_STYLES = {"klasik": "Klasik", "imza": "İmza", "deneysel": "Deneysel"}
 
 CURATED_MODELS: list[dict[str, str]] = [
     {"id": "gemini-3.5-flash-lite", "label": "Gemini 3.5 Flash-Lite (Varsayılan · Ultra Hızlı)"},
@@ -296,7 +297,7 @@ def build_system_prompt(
         "\n### YANIT KURALLARI\n"
         "- Kısa, samimi ve uygulanabilir bir Türkçe barmen yanıtı ver (2–5 kısa cümle, ölçü birimi `cl`).\n"
         "- Yalnızca yeni veya uyarlanmış bir kokteyl tarifi öneriyorsan, yanıtın EN SONUNA tek bir ```json ... ``` kod bloğu ekle.\n"
-        "- JSON alanları: `name`, `category`, `method`, `glass`, `description`, `instructions`, `adaptation_note`, "
+        "- JSON alanları: `name`, `category`, `style` (Klasik|İmza|Deneysel), `method`, `glass`, `description`, `instructions`, `adaptation_note`, "
         "`tags` (dizi), `taste` (`tatli`, `eksi`, `aci`, `sertlik`, `ferahlik`: 1-5 tam sayı), "
         "`ingredients` (dizi: `ingredient_key`, `name`, `amount_cl`, `top_up_cl`, `display_amount`, `default_abv`), "
         "`visual` (`glass`: coupe|highball|rocks|margarita|flute|wine|hurricane, `colors`: [\"#HEX\",\"#HEX\"], "
@@ -389,10 +390,13 @@ def _normalize_recipe_dict(raw: dict[str, Any]) -> dict[str, Any] | None:
         if isinstance(raw.get("tags"), list)
         else []
     )
+    raw_style = str(raw.get("style") or "").strip().translate(_TR_TRANS).lower()
+    norm_style = _VALID_STYLES.get(raw_style, "Deneysel")
 
     candidate = {
         "name": name[:120],
         "category": str(raw.get("category") or "Özel").strip()[:50] or "Özel",
+        "style": norm_style,
         "method": str(raw.get("method") or "Shake").strip()[:40] or "Shake",
         "glass": str(raw.get("glass") or "Rocks").strip()[:40] or "Rocks",
         "description": str(raw.get("description") or "").strip()[:400],

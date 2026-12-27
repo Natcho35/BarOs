@@ -99,7 +99,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.0.4", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.0.5", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -123,7 +123,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.0.4",
+            "version": "1.0.5",
         }
 
     @app.get("/")
@@ -184,6 +184,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                     "id": rec["id"],
                     "name": rec["name"],
                     "category": rec["category"],
+                    "style": rec["style"],
                     "method": rec["method"],
                     "glass": rec["glass"],
                     "description": rec["description"],
@@ -387,6 +388,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 id=new_id,
                 name=payload.name.strip(),
                 category=payload.category.strip() or "Özel",
+                style=payload.style,
                 method=payload.method.strip() or "Shake",
                 glass=payload.glass.strip() or "Rocks",
                 description=payload.description.strip(),

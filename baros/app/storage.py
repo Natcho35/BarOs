@@ -28,9 +28,57 @@ class DataStore:
             seed = self.seed_dir / filename
             if not target.exists() and seed.is_file():
                 shutil.copy2(seed, target)
+        self._sync_seed_recipes()
         orders_file = self.data_dir / "orders.json"
         if not orders_file.exists():
             self._write_json_atomic(orders_file, [])
+
+    def _sync_seed_recipes(self) -> None:
+        target = self.data_dir / "recipes.json"
+        seed = self.seed_dir / "recipes.json"
+        if not target.is_file() or not seed.is_file():
+            return
+        existing_raw = self._read_json(target, None)
+        seed_raw = self._read_json(seed, None)
+        if not isinstance(existing_raw, list) or not isinstance(seed_raw, list):
+            return
+
+        valid_styles = {"Klasik", "İmza", "Deneysel"}
+        seed_by_id = {
+            r["id"]: r
+            for r in seed_raw
+            if isinstance(r, dict) and isinstance(r.get("id"), str)
+        }
+        existing_ids: set[str] = set()
+        changed = False
+
+        for rec in existing_raw:
+            if not isinstance(rec, dict):
+                continue
+            rid = rec.get("id")
+            if isinstance(rid, str):
+                existing_ids.add(rid)
+            if rec.get("style") not in valid_styles:
+                seed_match = seed_by_id.get(rid) if isinstance(rid, str) else None
+                if seed_match and seed_match.get("style") in valid_styles:
+                    rec["style"] = seed_match["style"]
+                elif rec.get("source") == "ai":
+                    rec["style"] = "Deneysel"
+                else:
+                    rec["style"] = "İmza"
+                changed = True
+
+        for seed_rec in seed_raw:
+            if not isinstance(seed_rec, dict):
+                continue
+            rid = seed_rec.get("id")
+            if isinstance(rid, str) and rid not in existing_ids:
+                existing_raw.append(dict(seed_rec))
+                existing_ids.add(rid)
+                changed = True
+
+        if changed:
+            self._write_json_atomic(target, existing_raw)
 
     @staticmethod
     def _read_json(path: Path, default: Any) -> Any:

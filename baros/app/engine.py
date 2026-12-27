@@ -8,13 +8,16 @@ from .models import InventoryItem, ProfileSettings, Recipe, RecipeIngredient
 METHOD_DILUTION = {
     "shake": 1.25,
     "dry shake": 1.25,
+    "dry shake & shake": 1.25,
     "muddle & shake": 1.25,
     "stir": 1.20,
     "roll": 1.15,
     "shake & build": 1.15,
     "shake & layer": 1.15,
     "muddle & build": 1.15,
+    "build / stir": 1.15,
     "build": 1.10,
+    "drop-shot": 1.00,
 }
 
 

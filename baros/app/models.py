@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, field_validator
 StockStatus = Literal["Dolu", "Yarım", "Dipte", "Bitti"]
 TrackMode = Literal["level", "count"]
 OrderStatus = Literal["pending", "preparing", "done", "cancelled"]
+RecipeStyle = Literal["Klasik", "İmza", "Deneysel"]
 GlassType = Literal["coupe", "highball", "rocks", "margarita", "flute", "wine", "hurricane"]
 IceType = Literal["none", "cubes", "big_cube", "crushed"]
 RimType = Literal["none", "salt", "sugar"]
@@ -118,6 +119,7 @@ class Recipe(BaseModel):
     id: str = Field(min_length=1, max_length=80)
     name: str = Field(min_length=1, max_length=120)
     category: str = Field(default="Özel", max_length=50)
+    style: RecipeStyle = "Klasik"
     method: str = Field(default="Shake", max_length=40)
     glass: str = Field(default="Rocks", max_length=40)
     description: str = Field(default="", max_length=400)
@@ -136,6 +138,7 @@ class Recipe(BaseModel):
 class RecipeCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     category: str = Field(default="Özel", max_length=50)
+    style: RecipeStyle = "Deneysel"
     method: str = Field(default="Shake", max_length=40)
     glass: str = Field(default="Rocks", max_length=40)
     description: str = Field(default="", max_length=400)
@@ -231,6 +234,7 @@ class BartenderChatRequest(BaseModel):
 class BartenderStructuredRecipe(BaseModel):
     name: str
     category: str = "Özel"
+    style: RecipeStyle = "Deneysel"
     method: str = "Shake"
     glass: str = "Rocks"
     description: str = ""

@@ -85,7 +85,7 @@
         '<article class="menu-entry">' +
           '<div class="menu-entry-art">' + window.BarOSVisuals.renderCocktailVisual(item) + "</div>" +
           '<div style="min-width:0;">' +
-            '<div class="menu-entry-num">NO. ' + num + " · " + esc(item.category) + "</div>" +
+            '<div class="menu-entry-num">NO. ' + num + " · " + esc(item.category) + (item.style ? " · " + esc(item.style) : "") + "</div>" +
             '<h2 class="menu-entry-title">' + esc(item.name) + "</h2>" +
             (brands ? '<div class="menu-entry-brands">' + brands + "</div>" : "") +
             '<p class="menu-entry-desc">' + esc(item.description) + "</p>" +
