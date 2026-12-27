@@ -2,7 +2,7 @@
 <html lang="tr" data-theme="auto">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BarOS — Ev Barı &amp; AI Barmen</title>
   <script>
     (function () {
@@ -15,7 +15,7 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F1115'/%3E%3Cpath d='M7 6h10l-5 6v6M9 18h6' stroke='%23D99B26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./static/style.css?v=1.0.3">
+  <link rel="stylesheet" href="./static/style.css?v=1.0.4">
 </head>
 <body>
   <header class="topbar">
@@ -179,12 +179,12 @@
         </div>
         <button id="btnCloseAiDrawer" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
       </div>
-      <div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;background:var(--surface-2);">
+      <div class="drawer-controls">
         <label class="field" style="gap:3px;">
           <span>Gemini Modeli</span>
           <select id="aiModelSelect" aria-label="Gemini Modeli"></select>
         </label>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        <div class="ai-chips-row">
           <button class="chip btn-sm" type="button" data-ai-chip="Izgara / ağır yemek yanına gidecek dengeli ve ferah bir kokteyl öner.">Izgara / ağır yemek yanına</button>
           <button class="chip btn-sm" type="button" data-ai-chip="Yemek sonrası (digestif) için elimdeki şişelerden bir öneri ver.">Yemek sonrası (digestif)</button>
           <button class="chip btn-sm" type="button" data-ai-chip="Hafif, düşük alkollü ve ferah bir başlangıç kokteyli öner.">Hafif ve ferah başlangıç</button>
@@ -192,7 +192,7 @@
         </div>
       </div>
       <div id="aiChatBody" class="drawer-body"></div>
-      <form id="aiChatForm" class="drawer-foot" style="display:flex;gap:8px;">
+      <form id="aiChatForm" class="drawer-foot">
         <input id="aiChatInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Şekersiz, ekşi bir cin kokteyli öner..." maxlength="1000" required>
         <button id="btnAiSend" class="btn btn-primary" type="submit">Gönder</button>
       </form>
@@ -201,8 +201,8 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./static/illustrations.js?v=1.0.3"></script>
-  <script src="./static/radar.js?v=1.0.3"></script>
-  <script src="./static/app.js?v=1.0.3"></script>
+  <script src="./static/illustrations.js?v=1.0.4"></script>
+  <script src="./static/radar.js?v=1.0.4"></script>
+  <script src="./static/app.js?v=1.0.4"></script>
 </body>
 </html>

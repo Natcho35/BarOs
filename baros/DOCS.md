@@ -5,7 +5,7 @@
 | Ayar | Varsayılan | Açıklama |
 | :--- | :--- | :--- |
 | `gemini_api_key` | *(boş)* | Google AI Studio'dan alınan Gemini API anahtarı. Boş bırakılırsa AI Barmen güvenli modda kurulum bilgisi gösterir. |
-| `gemini_model` | `gemini-helium` | Varsayılan Gemini modeli. Paneldeki model seçici ile çalışma zamanında değiştirilebilir. |
+| `gemini_model` | `gemini-3.5-flash-lite` | Varsayılan Gemini modeli. Paneldeki model seçici ile çalışma zamanında değiştirilebilir. |
 | `guest_menu_base_url` | *(boş)* | QR kod için yerel ağ veya dış erişim adresi (ör. `http://192.168.1.50:8080/menu`). Boş bırakılırsa `http://homeassistant.local:8080/menu` kullanılır. |
 
 ## Güvenlik ve Misafir Menüsü (8080 Portu)

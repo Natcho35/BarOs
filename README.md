@@ -26,7 +26,7 @@ Home Assistant için **ev barı envanteri, marka bazlı eşleştirme, 5 eksenli 
    https://github.com/Natcho35/BarOs
    ```
 3. **BarOS** eklentisini bulup **Kur**'a tıklayın.
-4. **Yapılandırma** sekmesinden isteğe bağlı olarak `gemini_api_key`, `gemini_model` (`gemini-helium`) ve `guest_menu_base_url` (ör. `http://192.168.1.50:8080/menu`) değerlerini girin.
+4. **Yapılandırma** sekmesinden isteğe bağlı olarak `gemini_api_key`, `gemini_model` (`gemini-3.5-flash-lite`) ve `guest_menu_base_url` (ör. `http://192.168.1.50:8080/menu`) değerlerini girin.
 5. Eklentiyi başlatın ve **Yan menüde göster** seçeneğini açın.
 
 ### Yöntem 2: Local Add-on (`/addons/baros`)

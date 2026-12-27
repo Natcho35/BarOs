@@ -32,6 +32,89 @@
       .replace(/'/g, "&#39;");
   }
 
+  var OVERLAY_IDS = [
+    "recipeModalOverlay",
+    "menuModalOverlay",
+    "guideModalOverlay",
+    "ordersDrawerOverlay",
+    "aiDrawerOverlay"
+  ];
+
+  function formatAiText(str) {
+    var safe = esc(str);
+    safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    return safe;
+  }
+
+  function syncViewportVars() {
+    var root = document.documentElement;
+    var vv = window.visualViewport;
+    var vpTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    var vpHeight = vv ? Math.round(vv.height) : (window.innerHeight || 0);
+    var bottomPad = 0;
+
+    try {
+      if (window !== window.parent && window.frameElement && window.parent) {
+        var rect = window.frameElement.getBoundingClientRect();
+        var pvv = window.parent.visualViewport;
+        var parentTop = pvv ? pvv.offsetTop : 0;
+        var parentBottom = pvv ? (pvv.offsetTop + pvv.height) : window.parent.innerHeight;
+        var visTopInParent = Math.max(rect.top, parentTop);
+        var visBottomInParent = Math.min(rect.bottom, parentBottom);
+        var visH = visBottomInParent - visTopInParent;
+        var docH = window.innerHeight || root.clientHeight || visH;
+        if (visH >= 200) {
+          vpTop = Math.max(0, Math.round(visTopInParent - rect.top));
+          vpHeight = Math.max(200, Math.round(Math.min(docH, visH)));
+          if (vpTop + vpHeight > docH && docH >= 200) {
+            vpHeight = Math.max(200, Math.round(docH - vpTop));
+          }
+        }
+        bottomPad = Math.max(0, Math.min(260, Math.round(rect.bottom - parentBottom)));
+      }
+    } catch (e) {}
+
+    if (vpHeight >= 200) {
+      root.style.setProperty("--baros-vp-top", vpTop + "px");
+      root.style.setProperty("--baros-vp-height", vpHeight + "px");
+    }
+    root.style.setProperty("--baros-bottom-pad", bottomPad + "px");
+  }
+
+  function initViewportSync() {
+    syncViewportVars();
+    window.addEventListener("resize", syncViewportVars, { passive: true });
+    window.addEventListener("orientationchange", syncViewportVars, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportVars, { passive: true });
+      window.visualViewport.addEventListener("scroll", syncViewportVars, { passive: true });
+    }
+    document.addEventListener("focusin", function () {
+      syncViewportVars();
+      setTimeout(syncViewportVars, 200);
+    });
+    try {
+      if (window !== window.parent && window.parent) {
+        window.parent.addEventListener("resize", syncViewportVars, { passive: true });
+        window.parent.addEventListener("scroll", syncViewportVars, { passive: true, capture: true });
+        if (window.parent.visualViewport) {
+          window.parent.visualViewport.addEventListener("resize", syncViewportVars, { passive: true });
+          window.parent.visualViewport.addEventListener("scroll", syncViewportVars, { passive: true });
+        }
+      }
+    } catch (e) {}
+  }
+
+  function updateOverlayScrollLock() {
+    var anyOpen = OVERLAY_IDS.some(function (id) {
+      var el = document.getElementById(id);
+      return el && !el.classList.contains("hidden");
+    });
+    document.body.classList.toggle("overlay-open", anyOpen);
+    syncViewportVars();
+  }
+
   function showToast(msg) {
     var el = document.getElementById("toast");
     el.textContent = msg;
@@ -709,6 +792,7 @@
     state.multiplier = 1;
     renderRecipeModal(r);
     document.getElementById("recipeModalOverlay").classList.remove("hidden");
+    updateOverlayScrollLock();
   }
 
   function renderRecipeModal(r) {
@@ -910,6 +994,7 @@
           .then(function () {
             document.getElementById("recipeModalOverlay").classList.add("hidden");
             state.activeRecipeId = null;
+            updateOverlayScrollLock();
             showToast("Tarif silindi");
             return loadBootstrap();
           }).catch(function (e) { showToast(e.message); });
@@ -996,6 +1081,7 @@
     });
 
     document.getElementById("menuModalOverlay").classList.remove("hidden");
+    updateOverlayScrollLock();
   }
 
   /* Spirits Guide Modal */
@@ -1021,6 +1107,7 @@
       listBlock("Ev Yapımı İnfüzyon", k.diy_infusions) +
       listBlock("Alışveriş Önerileri", k.shopping_suggestions);
     document.getElementById("guideModalOverlay").classList.remove("hidden");
+    updateOverlayScrollLock();
   }
 
   /* Orders Polling & Drawer */
@@ -1072,6 +1159,7 @@
     body.querySelectorAll("[data-open-order-recipe]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.getElementById("ordersDrawerOverlay").classList.add("hidden");
+        updateOverlayScrollLock();
         openRecipeModal(btn.getAttribute("data-open-order-recipe"));
       });
     });
@@ -1097,8 +1185,14 @@
     apiFetch("./api/models").then(function (data) {
       state.modelsLoaded = true;
       var sel = document.getElementById("aiModelSelect");
-      sel.innerHTML = (data.models || []).map(function (m) {
-        return '<option value="' + esc(m.id) + '"' + (m.id === data.default_model ? " selected" : "") + ">" + esc(m.label || m.id) + "</option>";
+      var models = data.models || [];
+      var savedModel = "";
+      try { savedModel = localStorage.getItem("baros_ai_model") || ""; } catch (e) {}
+      var selectedId = models.some(function (m) { return m.id === savedModel; })
+        ? savedModel
+        : data.default_model;
+      sel.innerHTML = models.map(function (m) {
+        return '<option value="' + esc(m.id) + '"' + (m.id === selectedId ? " selected" : "") + ">" + esc(m.label || m.id) + "</option>";
       }).join("");
       var sub = document.getElementById("aiStatusSub");
       if (!data.configured) {
@@ -1162,7 +1256,7 @@
         ? '<div class="inv-meta" style="margin-top:6px;">' + esc(msg.meta) + "</div>"
         : "";
       var cls = "chat-msg " + esc(msg.role) + (msg.isError ? " error" : "");
-      return '<div class="' + cls + '">' + esc(msg.text) + recHtml + retryHtml + metaHtml + "</div>";
+      return '<div class="' + cls + '">' + formatAiText(msg.text) + recHtml + retryHtml + metaHtml + "</div>";
     }).join("");
 
     if (state.aiBusy) {
@@ -1201,6 +1295,11 @@
     });
 
     body.scrollTop = body.scrollHeight;
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(function () {
+        body.scrollTop = body.scrollHeight;
+      });
+    }
   }
 
   function sendAiMessage(text) {
@@ -1219,7 +1318,7 @@
     renderAiMessages();
 
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 75000) : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 55000) : null;
 
     var fetchOpts = {
       method: "POST",
@@ -1236,9 +1335,14 @@
     apiFetch("./api/ai/chat", fetchOpts).then(function (res) {
       if (timer) clearTimeout(timer);
       setAiBusy(false);
-      var metaStr = res.latency_ms != null
-        ? (res.model || "") + " · " + (res.latency_ms / 1000).toFixed(1) + " sn"
-        : "";
+      var metaStr = "";
+      if (res.latency_ms != null) {
+        var modelLabel = res.model || "";
+        if (res.fallback_from) {
+          modelLabel += " (" + res.fallback_from + " yerine otomatik geçiş)";
+        }
+        metaStr = modelLabel + " · " + (res.latency_ms / 1000).toFixed(1) + " sn";
+      }
       state.aiHistory.push({
         role: "model",
         text: res.reply || "",
@@ -1369,6 +1473,7 @@
 
     document.getElementById("btnOrders").addEventListener("click", function () {
       document.getElementById("ordersDrawerOverlay").classList.remove("hidden");
+      updateOverlayScrollLock();
       fetchOrders(true);
     });
     document.getElementById("btnClearCompletedOrders").addEventListener("click", function () {
@@ -1380,8 +1485,15 @@
 
     document.getElementById("btnAiDrawer").addEventListener("click", function () {
       document.getElementById("aiDrawerOverlay").classList.remove("hidden");
+      updateOverlayScrollLock();
       loadAiModels();
       renderAiMessages();
+    });
+
+    document.getElementById("aiModelSelect").addEventListener("change", function (ev) {
+      try {
+        localStorage.setItem("baros_ai_model", ev.target.value);
+      } catch (e) {}
     });
 
     document.querySelectorAll("[data-ai-chip]").forEach(function (btn) {
@@ -1405,11 +1517,13 @@
       document.getElementById(btnId).addEventListener("click", function () {
         document.getElementById(overlayId).classList.add("hidden");
         if (overlayId === "recipeModalOverlay") state.activeRecipeId = null;
+        updateOverlayScrollLock();
       });
       document.getElementById(overlayId).addEventListener("click", function (ev) {
         if (ev.target === this) {
           this.classList.add("hidden");
           if (overlayId === "recipeModalOverlay") state.activeRecipeId = null;
+          updateOverlayScrollLock();
         }
       });
     }
@@ -1421,10 +1535,11 @@
 
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") {
-        ["recipeModalOverlay", "menuModalOverlay", "guideModalOverlay", "ordersDrawerOverlay", "aiDrawerOverlay"].forEach(function (id) {
+        OVERLAY_IDS.forEach(function (id) {
           document.getElementById(id).classList.add("hidden");
         });
         state.activeRecipeId = null;
+        updateOverlayScrollLock();
       }
     });
   }
@@ -1437,6 +1552,7 @@
   }, 5000);
 
   initTheme();
+  initViewportSync();
   bindGlobalEvents();
   loadBootstrap();
 })();

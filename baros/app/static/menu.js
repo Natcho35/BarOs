@@ -111,6 +111,71 @@
     });
   }
 
+  function syncViewportVars() {
+    var root = document.documentElement;
+    var vv = window.visualViewport;
+    var vpTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    var vpHeight = vv ? Math.round(vv.height) : (window.innerHeight || 0);
+    var bottomPad = 0;
+
+    try {
+      if (window !== window.parent && window.frameElement && window.parent) {
+        var rect = window.frameElement.getBoundingClientRect();
+        var pvv = window.parent.visualViewport;
+        var parentTop = pvv ? pvv.offsetTop : 0;
+        var parentBottom = pvv ? (pvv.offsetTop + pvv.height) : window.parent.innerHeight;
+        var visTopInParent = Math.max(rect.top, parentTop);
+        var visBottomInParent = Math.min(rect.bottom, parentBottom);
+        var visH = visBottomInParent - visTopInParent;
+        var docH = window.innerHeight || root.clientHeight || visH;
+        if (visH >= 200) {
+          vpTop = Math.max(0, Math.round(visTopInParent - rect.top));
+          vpHeight = Math.max(200, Math.round(Math.min(docH, visH)));
+          if (vpTop + vpHeight > docH && docH >= 200) {
+            vpHeight = Math.max(200, Math.round(docH - vpTop));
+          }
+        }
+        bottomPad = Math.max(0, Math.min(260, Math.round(rect.bottom - parentBottom)));
+      }
+    } catch (e) {}
+
+    if (vpHeight >= 200) {
+      root.style.setProperty("--baros-vp-top", vpTop + "px");
+      root.style.setProperty("--baros-vp-height", vpHeight + "px");
+    }
+    root.style.setProperty("--baros-bottom-pad", bottomPad + "px");
+  }
+
+  function initViewportSync() {
+    syncViewportVars();
+    window.addEventListener("resize", syncViewportVars, { passive: true });
+    window.addEventListener("orientationchange", syncViewportVars, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportVars, { passive: true });
+      window.visualViewport.addEventListener("scroll", syncViewportVars, { passive: true });
+    }
+    document.addEventListener("focusin", function () {
+      syncViewportVars();
+      setTimeout(syncViewportVars, 200);
+    });
+    try {
+      if (window !== window.parent && window.parent) {
+        window.parent.addEventListener("resize", syncViewportVars, { passive: true });
+        window.parent.addEventListener("scroll", syncViewportVars, { passive: true, capture: true });
+        if (window.parent.visualViewport) {
+          window.parent.visualViewport.addEventListener("resize", syncViewportVars, { passive: true });
+          window.parent.visualViewport.addEventListener("scroll", syncViewportVars, { passive: true });
+        }
+      }
+    } catch (e) {}
+  }
+
+  function updateOverlayScrollLock() {
+    var el = document.getElementById("orderModalOverlay");
+    document.body.classList.toggle("overlay-open", Boolean(el && !el.classList.contains("hidden")));
+    syncViewportVars();
+  }
+
   function openOrderModal(recipeId) {
     if (!state.menu) return;
     var item = state.menu.items.find(function (x) { return x.id === recipeId; });
@@ -123,10 +188,12 @@
     } catch (e) {}
     document.getElementById("orderNote").value = "";
     document.getElementById("orderModalOverlay").classList.remove("hidden");
+    updateOverlayScrollLock();
   }
 
   function closeOrderModal() {
     document.getElementById("orderModalOverlay").classList.add("hidden");
+    updateOverlayScrollLock();
   }
 
   function loadMenu() {
@@ -195,6 +262,7 @@
   }
 
   initTheme();
+  initViewportSync();
   bindEvents();
   loadMenu();
 })();

@@ -209,9 +209,14 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             recs[0].tasting_note = "Şurubu 0.5 cl azalt"
             store.save_recipes(recs)
 
-            models_res = list_models("", "gemini-helium")
+            from app.config import DEFAULT_GEMINI_MODEL
+
+            self.assertEqual(DEFAULT_GEMINI_MODEL, "gemini-3.5-flash-lite")
+
+            models_res = list_models("", "gemini-3.5-flash-lite")
             self.assertFalse(models_res["configured"])
-            self.assertEqual(models_res["default_model"], "gemini-helium")
+            self.assertEqual(models_res["default_model"], "gemini-3.5-flash-lite")
+            self.assertEqual(models_res["models"][0]["id"], "gemini-3.5-flash-lite")
             self.assertGreaterEqual(len(models_res["models"]), 3)
 
             settings = Settings(
@@ -222,7 +227,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 uploads_dir=Path(tmp) / "uploads",
                 options_path=Path(tmp) / "nonexistent.json",
                 gemini_api_key="",
-                gemini_model="gemini-helium",
+                gemini_model="gemini-3.5-flash-lite",
                 guest_menu_base_url="",
                 allow_direct_admin=True,
                 trusted_ingress_ips=frozenset({"127.0.0.1"}),
@@ -301,18 +306,160 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 )
 
             self.assertTrue(res["configured"])
+            self.assertEqual(res["model"], "gemini-helium")
+            self.assertIsNone(res["fallback_from"])
             self.assertEqual(res["reply"], "Hafif ve ferah bir Aperol Spritz harika gider.")
             self.assertIsNone(res["suggested_recipe"])
             self.assertIsInstance(res["latency_ms"], int)
-            self.assertEqual(client_opts[0]["http_options"], {"timeout": 30_000})
+            self.assertEqual(
+                client_opts[0]["http_options"],
+                {"timeout": 20_000, "retry_options": {"attempts": 1}},
+            )
             self.assertEqual(len(calls), 2)
             self.assertNotIn("response_format", calls[0])
-            self.assertEqual(calls[0]["timeout"], 30.0)
+            self.assertEqual(calls[0]["timeout"], 20.0)
             self.assertFalse(calls[0]["automatic_continuation"])
             self.assertFalse(calls[0]["store"])
             self.assertEqual(calls[0]["generation_config"], {"thinking_level": "low"})
             self.assertNotIn("generation_config", calls[1])
             self.assertNotIn("response_format", calls[1])
+
+    def test_ai_timeout_fallback_minimal_thinking_and_auth_short_circuit(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        # 1) gemini-helium timeout -> auto-fallback to gemini-3.5-flash-lite with thinking_level="minimal"
+        fallback_calls: list[dict] = []
+
+        class _TimeoutThenOkClient:
+            def __init__(self, api_key: str, http_options: dict | None = None):
+                self.interactions = self
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def create(self, **kwargs):
+                fallback_calls.append(kwargs)
+                if kwargs["model"] == "gemini-helium":
+                    raise TimeoutError("read timed out")
+                return SimpleNamespace(output_text="Hızlı yanıt hazır.")
+
+        # 2) 401 auth error -> stops immediately without trying fallback models
+        auth_calls: list[dict] = []
+
+        class _AuthFailClient:
+            def __init__(self, api_key: str, http_options: dict | None = None):
+                self.interactions = self
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def create(self, **kwargs):
+                auth_calls.append(kwargs)
+                raise RuntimeError("401 Unauthorized: invalid api key")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            settings = Settings(
+                is_ha_mode=False,
+                data_dir=Path(tmp),
+                seed_dir=SEED_DIR,
+                static_dir=STATIC_DIR,
+                uploads_dir=Path(tmp) / "uploads",
+                options_path=Path(tmp) / "nonexistent.json",
+                gemini_api_key="test-key",
+                gemini_model="gemini-helium",
+                guest_menu_base_url="",
+                allow_direct_admin=True,
+                trusted_ingress_ips=frozenset({"127.0.0.1"}),
+            )
+            with patch(
+                "app.ai_bartender._try_import_genai",
+                return_value=SimpleNamespace(Client=_TimeoutThenOkClient),
+            ):
+                res = chat_with_bartender(
+                    BartenderChatRequest(message="Hafif bir öneri ver"),
+                    settings,
+                    store,
+                )
+
+            self.assertEqual(res["model"], "gemini-3.5-flash-lite")
+            self.assertEqual(res["fallback_from"], "gemini-helium")
+            self.assertEqual(res["reply"], "Hızlı yanıt hazır.")
+            self.assertEqual(len(fallback_calls), 2)
+            self.assertEqual(fallback_calls[0]["generation_config"], {"thinking_level": "low"})
+            self.assertEqual(fallback_calls[1]["generation_config"], {"thinking_level": "minimal"})
+
+            with patch(
+                "app.ai_bartender._try_import_genai",
+                return_value=SimpleNamespace(Client=_AuthFailClient),
+            ):
+                res_auth = chat_with_bartender(
+                    BartenderChatRequest(message="Hafif bir öneri ver"),
+                    settings,
+                    store,
+                )
+
+            self.assertEqual(len(auth_calls), 1)
+            self.assertIsNone(res_auth["fallback_from"])
+            self.assertIn("API anahtarı", res_auth["reply"])
+
+    def test_list_models_live_omits_unavailable_configured_default(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from app.ai_bartender import _MODELS_CACHE
+
+        _MODELS_CACHE.clear()
+        list_opts: list[dict] = []
+
+        class _FakeModelsClient:
+            def __init__(self, api_key: str, http_options: dict | None = None):
+                list_opts.append({"api_key": api_key, "http_options": http_options})
+                self.models = self
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def list(self):
+                return [
+                    SimpleNamespace(
+                        name="models/gemini-3.6-flash",
+                        display_name="Gemini 3.6 Flash",
+                        supported_actions=["generateContent"],
+                    ),
+                    SimpleNamespace(
+                        name="models/gemini-3.5-flash-lite",
+                        display_name="Gemini 3.5 Flash-Lite",
+                        supported_actions=["generateContent"],
+                    ),
+                ]
+
+        with patch(
+            "app.ai_bartender._try_import_genai",
+            return_value=SimpleNamespace(Client=_FakeModelsClient),
+        ):
+            res = list_models("unique-test-key-v103", "gemini-helium")
+
+        self.assertEqual(
+            list_opts[0]["http_options"],
+            {"timeout": 12_000, "retry_options": {"attempts": 1}},
+        )
+        self.assertEqual(res["default_model"], "gemini-3.5-flash-lite")
+        ids = [m["id"] for m in res["models"]]
+        self.assertEqual(ids, ["gemini-3.5-flash-lite", "gemini-3.6-flash"])
+        self.assertNotIn("gemini-helium", ids)
+        _MODELS_CACHE.clear()
 
     def test_extract_reply_and_recipe_parser(self) -> None:
         from app.ai_bartender import _extract_reply_and_recipe
@@ -733,7 +880,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.0.2")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.0.3")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:

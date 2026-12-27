@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_GEMINI_MODEL = "gemini-helium"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 MAX_ACTIVE_ORDERS = 20
 DEFAULT_TRUSTED_INGRESS_IPS = ("172.30.32.2", "127.0.0.1", "::1")
 

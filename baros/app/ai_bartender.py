@@ -31,12 +31,27 @@ _FENCED_JSON_RE = re.compile(r"```(?:json)?\s*(\{.*?)\s*```", re.DOTALL | re.IGN
 _TR_TRANS = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
 
 CURATED_MODELS: list[dict[str, str]] = [
-    {"id": "gemini-helium", "label": "Gemini Helium (Varsayılan · Hızlı)"},
+    {"id": "gemini-3.5-flash-lite", "label": "Gemini 3.5 Flash-Lite (Varsayılan · Ultra Hızlı)"},
+    {"id": "gemini-3.6-flash", "label": "Gemini 3.6 Flash (Dengeli · Hızlı)"},
+    {"id": "gemini-3.8-flash", "label": "Gemini 3.8 Flash (Gelişmiş)"},
+    {"id": "gemini-flash-latest", "label": "Gemini Flash (Otomatik Güncel Takma Ad)"},
+    {"id": "gemini-4-hydrogen", "label": "Gemini 4 Hydrogen (Hızlı Genel)"},
     {"id": "gemini-4-neon", "label": "Gemini 4 Neon (Dengeli · Gelişmiş)"},
     {"id": "gemini-4-carbon", "label": "Gemini 4 Carbon (Derin Muhakeme)"},
-    {"id": "gemini-3.5-flash-lite", "label": "Gemini 3.5 Flash-Lite (Ultra Hızlı)"},
-    {"id": "gemini-flash-latest", "label": "Gemini Flash (Otomatik Güncel Takma Ad)"},
+    {"id": "gemini-helium", "label": "Gemini Helium"},
 ]
+
+_MODEL_PRIORITY: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
+    "gemini-4-carbon",
+    "gemini-helium",
+)
 
 _EXCLUDED_SUBSTRINGS = (
     "embedding",
@@ -59,6 +74,22 @@ _EXCLUDED_SUBSTRINGS = (
 
 _MODELS_CACHE: dict[str, tuple[float, list[dict[str, str]]]] = {}
 _CACHE_TTL_SECONDS = 600.0
+
+
+def _model_sort_key(model_id: str) -> tuple[int, str]:
+    low = model_id.lower()
+    if low in _MODEL_PRIORITY:
+        return (_MODEL_PRIORITY.index(low), low)
+    return (len(_MODEL_PRIORITY), low)
+
+
+def _preferred_thinking_level(model_name: str) -> str | None:
+    low = model_name.lower()
+    if "flash-lite" in low or low.startswith(("gemini-3.6-flash", "gemini-3-flash")):
+        return "minimal"
+    if low.startswith("gemini-"):
+        return "low"
+    return None
 
 
 def _cache_key(api_key: str, default_model: str) -> str:
@@ -99,18 +130,27 @@ def list_models(api_key: str, configured_model: str) -> dict[str, Any]:
     now = time.monotonic()
     cached = _MODELS_CACHE.get(ck)
     if cached and (now - cached[0]) < _CACHE_TTL_SECONDS:
+        cached_models = cached[1]
+        resolved_default = (
+            effective_default
+            if any(m["id"] == effective_default for m in cached_models)
+            else cached_models[0]["id"]
+        )
         return {
             "configured": True,
             "sdk_available": _try_import_genai() is not None,
-            "default_model": effective_default,
-            "models": cached[1],
+            "default_model": resolved_default,
+            "models": cached_models,
         }
 
     genai = _try_import_genai()
     fetched: list[dict[str, str]] = []
     if genai is not None:
         try:
-            with genai.Client(api_key=api_key, http_options={"timeout": 15_000}) as client:
+            with genai.Client(
+                api_key=api_key,
+                http_options={"timeout": 12_000, "retry_options": {"attempts": 1}},
+            ) as client:
                 for m in client.models.list():
                     raw_name = getattr(m, "name", "") or ""
                     model_id = raw_name.replace("models/", "").strip()
@@ -128,33 +168,33 @@ def list_models(api_key: str, configured_model: str) -> dict[str, Any]:
             fetched = []
 
     if fetched:
-        # Deduplicate and put configured model first
+        # Deduplicate and rank fast, reliable models first
         seen: set[str] = set()
-        ordered: list[dict[str, str]] = []
-        if not any(m["id"] == effective_default for m in fetched):
-            ordered.append({"id": effective_default, "label": effective_default})
-            seen.add(effective_default)
-        else:
-            for m in fetched:
-                if m["id"] == effective_default:
-                    ordered.append(m)
-                    seen.add(m["id"])
-                    break
-        for m in sorted(fetched, key=lambda x: x["id"], reverse=True):
+        deduped: list[dict[str, str]] = []
+        for m in sorted(fetched, key=lambda x: _model_sort_key(x["id"])):
             if m["id"] not in seen:
                 seen.add(m["id"])
-                ordered.append(m)
+                deduped.append(m)
+
+        if any(m["id"] == effective_default for m in deduped):
+            chosen = next(m for m in deduped if m["id"] == effective_default)
+            ordered = [chosen] + [m for m in deduped if m["id"] != effective_default]
+            resolved_default = effective_default
+        else:
+            ordered = deduped
+            resolved_default = ordered[0]["id"]
         final_models = ordered[:25]
     else:
         final_models = list(CURATED_MODELS)
         if not any(m["id"] == effective_default for m in final_models):
             final_models.insert(0, {"id": effective_default, "label": effective_default})
+        resolved_default = effective_default
 
     _MODELS_CACHE[ck] = (now, final_models)
     return {
         "configured": True,
         "sdk_available": genai is not None,
-        "default_model": effective_default,
+        "default_model": resolved_default,
         "models": final_models,
     }
 
@@ -436,7 +476,7 @@ def _format_ai_error(exc: Exception | None, model_name: str) -> str:
         )
     if "timeout" in msg_low or "timed out" in msg_low or "deadline" in msg_low:
         return (
-            f"Gemini ({model_name}) 30 saniye içinde yanıt vermedi. "
+            f"Gemini ({model_name}) 20 saniye içinde yanıt vermedi. "
             "Tekrar deneyin veya daha hızlı olan `Gemini 3.5 Flash-Lite` modelini seçin."
         )
     return (
@@ -506,22 +546,31 @@ def chat_with_bartender(
     candidates = [selected_model]
     if selected_model != DEFAULT_GEMINI_MODEL:
         candidates.append(DEFAULT_GEMINI_MODEL)
+    if len(candidates) == 1:
+        candidates.append("gemini-flash-latest")
 
     started = time.monotonic()
     last_err: Exception | None = None
-    with genai.Client(api_key=settings.gemini_api_key, http_options={"timeout": 30_000}) as client:
+    auth_failed = False
+    with genai.Client(
+        api_key=settings.gemini_api_key,
+        http_options={"timeout": 20_000, "retry_options": {"attempts": 1}},
+    ) as client:
         for model_name in candidates:
+            if auth_failed:
+                break
             base_kwargs: dict[str, Any] = {
                 "model": model_name,
                 "system_instruction": system_prompt,
                 "input": user_input,
                 "store": False,
                 "automatic_continuation": False,
-                "timeout": 30.0,
+                "timeout": 20.0,
             }
+            level = _preferred_thinking_level(model_name)
             attempt_configs: list[dict[str, Any] | None] = (
-                [{"thinking_level": "low"}, None]
-                if model_name.lower().startswith("gemini-")
+                [{"thinking_level": level}, None]
+                if level is not None
                 else [None]
             )
             for gen_cfg in attempt_configs:
@@ -533,15 +582,26 @@ def chat_with_bartender(
                     raw_text = interaction.output_text or ""
                     reply_text, suggested_recipe = _extract_reply_and_recipe(raw_text)
                     latency_ms = int((time.monotonic() - started) * 1000)
-                    logger.info(
-                        "AI reply ok model=%s latency_ms=%d has_recipe=%s",
-                        model_name,
-                        latency_ms,
-                        suggested_recipe is not None,
-                    )
+                    fallback_from = selected_model if model_name != selected_model else None
+                    if fallback_from:
+                        logger.info(
+                            "AI reply ok via fallback=%s (from=%s) latency_ms=%d has_recipe=%s",
+                            model_name,
+                            fallback_from,
+                            latency_ms,
+                            suggested_recipe is not None,
+                        )
+                    else:
+                        logger.info(
+                            "AI reply ok model=%s latency_ms=%d has_recipe=%s",
+                            model_name,
+                            latency_ms,
+                            suggested_recipe is not None,
+                        )
                     return {
                         "configured": True,
                         "model": model_name,
+                        "fallback_from": fallback_from,
                         "reply": reply_text,
                         "suggested_recipe": suggested_recipe,
                         "latency_ms": latency_ms,
@@ -560,12 +620,18 @@ def chat_with_bartender(
                     ):
                         # Retry same model once without generation_config
                         continue
+                    if any(
+                        tok in msg_low
+                        for tok in ("401", "403", "api key", "unauthenticated")
+                    ):
+                        auth_failed = True
                     break
 
     latency_ms = int((time.monotonic() - started) * 1000)
     return {
         "configured": True,
         "model": selected_model,
+        "fallback_from": None,
         "reply": _format_ai_error(last_err, selected_model),
         "suggested_recipe": None,
         "latency_ms": latency_ms,
