@@ -6,11 +6,12 @@ Home Assistant için **ev barı envanteri, marka bazlı eşleştirme, 5 eksenli 
 
 - **Çift Modlu Çalışma:** Home Assistant Add-on (`/data/options.json` ve `/data/`) ile lokal geliştirme (`./data/` ve `.env`) arasında otomatik geçiş.
 - **Tam Ingress Uyumu:** Tüm asset ve API istekleri göreli (`./static/...`, `./api/...`, `./menu`); `390px` mobil HA Companion App uyumlu.
-- **Marka Bazlı Stok Takibi:** Alkollü şişelerde 4 durum (`Dolu`, `Yarım`, `Dipte`, `Bitti`), alkolsüz mikser ve taze malzemelerde adet sayacı (`-` / `+`). Tariflerde stoktaki tüm markalar önerilenler `★` ile listelenir.
-- **İkame & Kaçınma Kuralları:** `Lime → Limon`, `Cranberry / Nar → Vişne Suyu` gibi düzenlenebilir ikameler ve tarifleri gizlemeden uyaran kaçınma rozetleri.
-- **68 Kokteyl Tarifi:** **Klasik / İmza / Deneysel** ayrımı, çoklu tat/tür filtreleme (`Tropikal`, `Baharatlı`, `Ferah` vb.), seyreltme duyarlı otomatik ABV hesabı, 5 eksenli inline SVG tat radarı, `1x–6x` porsiyon çarpanı, `cl / ml` geçişi, 1–5 yıldız ve kalıcı tadım notları.
+- **Kategorize Ev Barı & Marka Takibi:** **İçkiler / İçecekler / Diğer Malzemeler** altında açılır-kapanır kategoriler, 82 başlangıç kataloğu öğesi (`0` / `Bitti` başlangıç, dilediğini ekle), alkollü şişelerde 4 durum (`Dolu`, `Yarım`, `Dipte`, `Bitti`), alkolsüzlerde adet sayacı (`-` / `+`) ve akıllı eşleştirme (`Limon`, `Maden Suyu / Soda`, `Şeker Şurubu 1:1 / 1:2`, `Vegan Köpük / Yumurta Akı` vb.).
+- **Alışveriş Listesi:** Eksik malzemelerden tek tıkla listeye ekleme, işaretleme ve **"Alındı → Barıma Ekle"** ile anında stoğa aktarma.
+- **İkame & Kaçınma Kuralları:** `Lime → Limon`, `Cranberry / Nar → Vişne Suyu` gibi düzenlenebilir ikameler ve tarifleri gizlemeden uyaran kaçınma rozetleri (`Profil` penceresinde).
+- **68 Kokteyl Tarifi:** **Tümü / Yapılabilecekler / Eksik Malzemeli / Barım** sekmeleri, tek **`Filtreler`** penceresinde çoklu **Tat**, **Alkol Düzeyi**, **Klasik / İmza / Deneysel** ve **Baz Alkol** seçimi, varsayılan **`ml`** (isteğe bağlı `cl`), seyreltme duyarlı ABV, 5 eksenli inline SVG tat radarı, `1x–6x` porsiyon çarpanı, puan ve tadım notları.
 - **Görseller:** Her tarif için bardak, renk katmanı, buz ve garnitür bazlı özel inline SVG illüstrasyon + isteğe bağlı gerçek fotoğraf yükleme (WebP).
-- **3 Modlu Tema:** `Otomatik` (varsayılan), `Koyu` (speakeasy) ve `Açık` (butik kokteyl bar menüsü kâğıdı).
+- **3 Modlu Tema:** `Otomatik` (varsayılan), `Koyu` (speakeasy) ve `Açık` (butik kokteyl bar menüsü kâğıdı) — `Profil` penceresinden seçilir.
 - **Butik Misafir Menüsü & Sipariş Kuyruğu (`/menu`):** Harici API gerektirmeyen inline SVG QR kod, salt-okunur akşam menüsü, zarif marka özeti ve en fazla **20** aktif siparişlik hafif sipariş listesi.
 - **Dinamik Gemini AI Barmen:** `google-genai` SDK, canlı model seçici (`./api/models`), envanter/`Dipte`/tadım notu/rehber bağlamı, hızlı barmen çipleri ve tek tıkla **"Tariflerime Ekle"**.
 
@@ -58,7 +59,7 @@ python3 -m unittest discover -s baros/tests -v
 
 ## Kişisel Profil Aktarımı (JSON)
 
-Public depo genel bir başlangıç envanteriyle gelir; kişisel şişe listeleri, markalar veya tercih kuralları repoda tutulmaz. **Barım & İkameler → Profil & Veri Aktarımı** üzerinden kendi JSON dosyanızı dışa/içe aktararak ev barınızı saniyeler içinde taşıyabilirsiniz.
+Public depo genel ve boş (`0` / `Bitti`) bir başlangıç kataloğuyla gelir; kişisel şişe listeleri, markalar veya tercih kuralları repoda tutulmaz. Üst bardaki **Profil → Veri Aktarımı** üzerinden kendi JSON dosyanızı dışa/içe aktararak ev barınızı saniyeler içinde taşıyabilirsiniz.
 
 ## Lisans / Güvenlik Notu
 

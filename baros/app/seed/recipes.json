@@ -390,7 +390,7 @@
       },
       {
         "ingredient_key": "gazoz",
-        "name": "Limonlu Gazoz / Sprite",
+        "name": "Limonlu Gazoz",
         "amount_cl": 0,
         "top_up_cl": 10.0,
         "display_amount": "10 cl (top up)",
@@ -484,6 +484,56 @@
         "recommended_brands": [],
         "default_abv": 0.0,
         "optional": false
+      },
+      {
+        "ingredient_key": "worcestershire_sos",
+        "name": "Worcestershire Sos",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3-4 damla",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "tabasco",
+        "name": "Tabasco (Acı Sos)",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3-4 damla",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "kereviz_sapi",
+        "name": "Kereviz Sapı",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 sap",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "tuz",
+        "name": "Tuz",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 çimdik",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "karabiber",
+        "name": "Karabiber",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 çimdik",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
       }
     ],
     "visual": {
@@ -3342,7 +3392,7 @@
       },
       {
         "ingredient_key": "gazoz",
-        "name": "Limonlu Gazoz / Sprite",
+        "name": "Limonlu Gazoz",
         "amount_cl": 0,
         "top_up_cl": 6.0,
         "display_amount": "6 cl (top up)",

@@ -21,6 +21,25 @@ METHOD_DILUTION = {
 }
 
 
+BUILT_IN_EQUIVALENTS: dict[str, tuple[str, ...]] = {
+    "limon_suyu": ("limon",),
+    "limon": ("limon_suyu",),
+    "portakal_suyu": ("portakal",),
+    "ananas_suyu": ("ananas",),
+    "greyfurt_suyu": ("greyfurt",),
+    "mandalina": ("mandalina_suyu",),
+    "soda": ("maden_suyu",),
+    "maden_suyu": ("soda",),
+    "gazoz": ("sade_gazoz",),
+    "seker_surubu": ("agave_surubu",),
+    "agave_surubu": ("seker_surubu",),
+    "nar_suyu": ("nar_surubu",),
+    "yumurta_aki": ("vegan_kopuk", "aquafaba"),
+    "deniz_tuzu": ("tuz",),
+    "tuz": ("deniz_tuzu",),
+}
+
+
 def is_item_available(item: InventoryItem) -> bool:
     if item.track_mode == "count":
         return (item.quantity or 0) > 0
@@ -35,10 +54,28 @@ def is_item_low(item: InventoryItem) -> bool:
     return item.status == "Dipte"
 
 
+def _find_available_for_key(
+    by_key: dict[str, list[InventoryItem]],
+    key: str,
+) -> list[InventoryItem]:
+    low_key = key.lower()
+    seen_ids: set[str] = set()
+    found: list[InventoryItem] = []
+    for candidate_key in (low_key, *BUILT_IN_EQUIVALENTS.get(low_key, ())):
+        for item in by_key.get(candidate_key, []):
+            if item.id in seen_ids or not is_item_available(item):
+                continue
+            seen_ids.add(item.id)
+            found.append(item)
+    return found
+
+
 def item_display_label(item: InventoryItem) -> str:
-    if item.brand and item.brand.lower() not in item.name.lower():
-        return f"{item.brand} ({item.name})" if item.track_mode == "level" else item.brand
-    return item.name
+    brand = item.brand.strip()
+    name = item.name.strip()
+    if brand and brand.lower() != name.lower() and brand.lower() not in name.lower():
+        return f"{brand} ({name})" if item.track_mode == "level" else brand
+    return name
 
 
 def item_short_brand(item: InventoryItem) -> str:
@@ -144,18 +181,14 @@ def evaluate_recipe(
 
     for idx, ing in enumerate(recipe.ingredients):
         key = ing.ingredient_key.lower()
-        direct_avail = [i for i in by_key.get(key, []) if is_item_available(i)]
+        direct_avail = _find_available_for_key(by_key, key)
         sub_rule = None
         matched_items = direct_avail
         used_sub = False
 
         if not direct_avail and key in sub_by_from:
             candidate_rule = sub_by_from[key]
-            sub_avail = [
-                i
-                for i in by_key.get(candidate_rule.to_key.lower(), [])
-                if is_item_available(i)
-            ]
+            sub_avail = _find_available_for_key(by_key, candidate_rule.to_key.lower())
             if sub_avail:
                 sub_rule = candidate_rule
                 matched_items = sub_avail

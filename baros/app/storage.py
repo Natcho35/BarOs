@@ -3,12 +3,298 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
 from typing import Any
 
-from .models import GuestOrder, InventoryItem, MenuConfig, ProfileSettings, Recipe
+from .models import GuestOrder, InventoryItem, MenuConfig, ProfileSettings, Recipe, ShoppingItem
+
+INVENTORY_MIGRATION_VERSION = "1.1.0"
+
+KEY_TO_CATEGORY: dict[str, str] = {
+    "votka": "Votka",
+    "cin": "Cin",
+    "tekila": "Tekila",
+    "koyu_rom": "Rom",
+    "beyaz_rom": "Rom",
+    "malibu": "Rom",
+    "viski": "Viski",
+    "bourbon": "Viski",
+    "cointreau": "Likör & Aperatif",
+    "blue_curacao": "Likör & Aperatif",
+    "aperol": "Likör & Aperatif",
+    "campari": "Likör & Aperatif",
+    "becherovka": "Likör & Aperatif",
+    "jager_cold_brew": "Likör & Aperatif",
+    "carkifelek_likoru": "Likör & Aperatif",
+    "limoncello": "Likör & Aperatif",
+    "seftali_likoru": "Likör & Aperatif",
+    "kahlua": "Likör & Aperatif",
+    "baileys": "Likör & Aperatif",
+    "amaro_nonino": "Likör & Aperatif",
+    "nane_likoru": "Likör & Aperatif",
+    "prosecco": "Köpüklü & Şarap",
+    "vermut": "Köpüklü & Şarap",
+    "sarap": "Köpüklü & Şarap",
+    "angostura_bitters": "Bitterler",
+    "orange_bitters": "Bitterler",
+    "guinness": "Bira & Diğer",
+    "raki": "Bira & Diğer",
+    "visne_suyu": "Meyve Suyu",
+    "ananas_suyu": "Meyve Suyu",
+    "portakal_suyu": "Meyve Suyu",
+    "greyfurt_suyu": "Meyve Suyu",
+    "elma_suyu": "Meyve Suyu",
+    "kizilcik_suyu": "Meyve Suyu",
+    "nar_suyu": "Meyve Suyu",
+    "domates_suyu": "Meyve Suyu",
+    "mandalina_suyu": "Meyve Suyu",
+    "gazoz": "Gazoz",
+    "sade_gazoz": "Gazoz",
+    "frambuazli_gazoz": "Gazoz",
+    "portakalli_gazoz": "Gazoz",
+    "mandalinali_gazoz": "Gazoz",
+    "ginger_ale": "Gazoz",
+    "greyfurt_sodasi": "Gazoz",
+    "tonik": "Tonik",
+    "maden_suyu": "Maden Suyu",
+    "soda": "Soda",
+    "kola": "Kola & Enerji",
+    "enerji_icecegi": "Kola & Enerji",
+    "seker_surubu": "Şurup",
+    "bal_surubu": "Şurup",
+    "agave_surubu": "Şurup",
+    "carkifelek_surubu": "Şurup",
+    "nar_surubu": "Şurup",
+    "visne_surubu": "Şurup",
+    "vanilya_surubu": "Şurup",
+    "espresso": "Kahve & Çay",
+    "soguk_yesil_cay": "Kahve & Çay",
+    "buz": "Su / Buz",
+    "su": "Su / Buz",
+    "limon_suyu": "Meyve",
+    "limon": "Meyve",
+    "portakal": "Meyve",
+    "mandalina": "Meyve",
+    "ananas": "Meyve",
+    "greyfurt": "Meyve",
+    "lime_suyu": "Meyve",
+    "kereviz_sapi": "Sebze",
+    "salatalik": "Sebze",
+    "jalapeno": "Sebze",
+    "taze_nane": "Ot",
+    "taze_feslegen": "Ot",
+    "tuz": "Baharat",
+    "deniz_tuzu": "Baharat",
+    "karabiber": "Baharat",
+    "cubuk_tarcin": "Baharat",
+    "worcestershire_sos": "Sos & Süt Ürünleri",
+    "tabasco": "Sos & Süt Ürünleri",
+    "vegan_kopuk": "Sos & Süt Ürünleri",
+    "aquafaba": "Sos & Süt Ürünleri",
+    "yumurta_aki": "Sos & Süt Ürünleri",
+    "sut": "Sos & Süt Ürünleri",
+    "krema": "Sos & Süt Ürünleri",
+}
+
+_LEGACY_CATEGORIES = {"Taze & Mikser", "Tekila & Rom", "Diğer"}
+_GENERIC_BRAND_EXACT = {
+    "sprite / 7up",
+    "7up / sprite",
+    "7/up - sprite",
+    "klasik kola",
+    "taze demet",
+    "taze sıkım",
+    "taze sıkım portakal",
+    "taze sıkım greyfurt",
+    "doğal maden suyu",
+    "küp buz",
+    "generic craft vodka",
+    "classic grain vodka",
+    "london dry gin",
+    "botanical gin",
+    "highlands blanco",
+    "amber dark rum",
+    "coconut rum liqueur",
+    "triple distilled irish",
+    "passion fruit liqueur",
+    "amalfi limoncello",
+    "extra dry prosecco",
+    "agave şurubu",
+    "ev yapımı bal şurubu (1:1)",
+}
+_PCT100_RE = re.compile(r"^%100\s+", re.IGNORECASE)
+_FRESH_PREFIX_RE = re.compile(r"^taze\s+sıkım\s+", re.IGNORECASE)
+
+
+def _clean_inventory_item_dict(raw_item: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    item = dict(raw_item)
+    changed = False
+    key = str(item.get("ingredient_key") or "").strip().lower()
+    if item.get("ingredient_key") != key:
+        item["ingredient_key"] = key
+        changed = True
+
+    item_id = str(item.get("id") or "")
+    name = str(item.get("name") or "").strip()
+    brand = str(item.get("brand") or "").strip()
+    cat = str(item.get("category") or "Diğer").strip()
+    track_mode = str(item.get("track_mode") or "level")
+    abv = float(item.get("abv") or 0.0)
+    is_non_alc = track_mode == "count" or abv == 0.0
+
+    orig_name, orig_brand, orig_cat = name, brand, cat
+
+    # Specific requested renames
+    if key == "gazoz" and (
+        "sprite" in brand.lower()
+        or "7up" in brand.lower()
+        or "sprite" in name.lower()
+        or "7up" in name.lower()
+    ):
+        name = "Limonlu Gazoz"
+        if brand.lower() in _GENERIC_BRAND_EXACT or "sprite" in brand.lower() or "7up" in brand.lower():
+            brand = ""
+    elif key == "kola":
+        if name.lower() == "klasik kola":
+            name = "Kola"
+        if brand.lower() == "klasik kola":
+            brand = ""
+    elif key == "taze_nane":
+        if name.lower() == "taze demet":
+            name = "Taze Nane"
+        if brand.lower() == "taze demet":
+            brand = ""
+    elif key == "limon_suyu":
+        if name.lower() in ("taze limon", "taze sıkım limon"):
+            name = "Limon"
+        if brand.lower() in ("taze sıkım", "taze limon"):
+            brand = ""
+    elif key == "portakal_suyu" and brand.lower() in ("taze sıkım", "taze sıkım portakal"):
+        brand = ""
+    elif key == "greyfurt_suyu" and brand.lower() in ("taze sıkım", "taze sıkım greyfurt"):
+        brand = ""
+    elif key == "soda" and item_id == "mix-soda" and brand.lower() == "doğal maden suyu":
+        brand = ""
+    elif key == "buz" and brand.lower() == "küp buz":
+        brand = ""
+    elif key == "seker_surubu" and name.lower() == "şeker / agave şurubu":
+        name = "Şeker Şurubu (1:1)"
+        if brand.lower() == "agave şurubu":
+            brand = ""
+            notes = str(item.get("notes") or "")
+            if "agave" not in notes.lower():
+                item["notes"] = "Eşit oranda şeker ve su (klasik)"
+                changed = True
+    elif key == "bal_surubu" and name.lower() == "doğal bal şurubu":
+        name = "Bal Şurubu (1:1)"
+        if brand.lower() == "ev yapımı bal şurubu (1:1)":
+            brand = ""
+
+    # Strip %100 and "Taze Sıkım" ONLY on non-alcoholic/count items (preserve %100 Agave tequila)
+    if is_non_alc:
+        name = _PCT100_RE.sub("", name).strip()
+        brand = _PCT100_RE.sub("", brand).strip()
+        name = _FRESH_PREFIX_RE.sub("", name).strip()
+        brand = _FRESH_PREFIX_RE.sub("", brand).strip()
+        if brand.lower() == "taze sıkım":
+            brand = ""
+
+    # Clear generic placeholder brands from old seed data
+    if brand.lower() in _GENERIC_BRAND_EXACT:
+        brand = ""
+
+    # Clear redundant brand when it equals name
+    if brand and brand.lower() == name.lower():
+        brand = ""
+
+    # Map legacy category names to new taxonomy
+    mapped_cat = KEY_TO_CATEGORY.get(key)
+    if mapped_cat and (cat in _LEGACY_CATEGORIES or not cat):
+        cat = mapped_cat
+    elif key == "limon_suyu" and cat in ("Taze & Mikser", "Meyve Suyu"):
+        cat = "Meyve"
+
+    if name != orig_name:
+        item["name"] = name
+        changed = True
+    if brand != orig_brand:
+        item["brand"] = brand
+        changed = True
+    if cat != orig_cat:
+        item["category"] = cat
+        changed = True
+
+    return item, changed
+
+
+def migrate_inventory_list(
+    existing_raw: list[dict[str, Any]],
+    seed_raw: list[dict[str, Any]],
+    append_missing: bool = True,
+) -> tuple[list[dict[str, Any]], bool]:
+    changed = False
+    migrated: list[dict[str, Any]] = []
+    existing_ids: set[str] = set()
+    existing_keys: set[str] = set()
+    has_rich_sugar = False
+
+    for raw in existing_raw:
+        if not isinstance(raw, dict):
+            continue
+        cleaned, item_changed = _clean_inventory_item_dict(raw)
+        if item_changed:
+            changed = True
+        migrated.append(cleaned)
+        iid = str(cleaned.get("id") or "")
+        ikey = str(cleaned.get("ingredient_key") or "").lower()
+        if iid:
+            existing_ids.add(iid)
+        if ikey:
+            existing_keys.add(ikey)
+        if ikey == "seker_surubu" and "1:2" in f"{cleaned.get('name', '')} {cleaned.get('brand', '')}":
+            has_rich_sugar = True
+
+    if append_missing:
+        for seed_item in seed_raw:
+            if not isinstance(seed_item, dict):
+                continue
+            sid = str(seed_item.get("id") or "")
+            skey = str(seed_item.get("ingredient_key") or "").lower()
+            if sid and sid in existing_ids:
+                continue
+            # Special case: allow adding 1:2 rich sugar syrup even when 1:1 already exists
+            if sid == "mix-sugar-syrup-rich":
+                if has_rich_sugar:
+                    continue
+                new_item = dict(seed_item)
+                new_item["status"] = "Bitti"
+                new_item["quantity"] = 0
+                migrated.append(new_item)
+                existing_ids.add(sid)
+                has_rich_sugar = True
+                changed = True
+                continue
+            # Skip duplicate generic seed entries when the user already has that ingredient_key
+            if skey and skey in existing_keys:
+                continue
+            new_item = dict(seed_item)
+            if new_item.get("track_mode") == "count":
+                new_item["status"] = "Bitti"
+                new_item["quantity"] = 0
+            else:
+                new_item["status"] = "Bitti"
+                new_item["quantity"] = None
+            migrated.append(new_item)
+            if sid:
+                existing_ids.add(sid)
+            if skey:
+                existing_keys.add(skey)
+            changed = True
+
+    return migrated, changed
 
 
 class DataStore:
@@ -20,18 +306,71 @@ class DataStore:
         self.uploads_dir = data_dir / "uploads"
         self._lock = asyncio.Lock()
 
+    def _meta_path(self) -> Path:
+        return self.data_dir / ".baros_meta.json"
+
+    def _read_meta(self) -> dict[str, Any]:
+        raw = self._read_json(self._meta_path(), {})
+        return raw if isinstance(raw, dict) else {}
+
+    def _save_meta(self, meta: dict[str, Any]) -> None:
+        self._write_json_atomic(self._meta_path(), meta)
+
     def ensure_initialized(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.uploads_dir.mkdir(parents=True, exist_ok=True)
+
+        inv_target = self.data_dir / "inventory.json"
+        inv_is_fresh = not inv_target.exists()
+
         for filename in ("inventory.json", "recipes.json", "profile.json", "menu.json"):
             target = self.data_dir / filename
             seed = self.seed_dir / filename
             if not target.exists() and seed.is_file():
                 shutil.copy2(seed, target)
+
         self._sync_seed_recipes()
+        self._ensure_inventory_migration(inv_is_fresh)
+
         orders_file = self.data_dir / "orders.json"
         if not orders_file.exists():
             self._write_json_atomic(orders_file, [])
+
+        shopping_file = self.data_dir / "shopping.json"
+        if not shopping_file.exists():
+            self._write_json_atomic(shopping_file, [])
+
+    def _ensure_inventory_migration(self, is_fresh: bool) -> None:
+        meta = self._read_meta()
+        if meta.get("inventory_migration") == INVENTORY_MIGRATION_VERSION:
+            return
+        if is_fresh:
+            meta["inventory_migration"] = INVENTORY_MIGRATION_VERSION
+            self._save_meta(meta)
+            return
+
+        target = self.data_dir / "inventory.json"
+        seed = self.seed_dir / "inventory.json"
+        existing_raw = self._read_json(target, None)
+        seed_raw = self._read_json(seed, None)
+        if isinstance(existing_raw, list) and isinstance(seed_raw, list):
+            migrated, changed = migrate_inventory_list(
+                existing_raw, seed_raw, append_missing=True
+            )
+            if changed:
+                self._write_json_atomic(target, migrated)
+        meta["inventory_migration"] = INVENTORY_MIGRATION_VERSION
+        self._save_meta(meta)
+
+    def migrate_inventory_items(self, items: list[InventoryItem]) -> list[InventoryItem]:
+        seed_raw = self._read_json(self.seed_dir / "inventory.json", [])
+        raw_list = [i.model_dump() for i in items]
+        migrated, _ = migrate_inventory_list(
+            raw_list,
+            seed_raw if isinstance(seed_raw, list) else [],
+            append_missing=False,
+        )
+        return [InventoryItem.model_validate(x) for x in migrated]
 
     def _sync_seed_recipes(self) -> None:
         target = self.data_dir / "recipes.json"
@@ -156,6 +495,16 @@ class DataStore:
         self._write_json_atomic(
             self.data_dir / "orders.json",
             [order.model_dump() for order in orders],
+        )
+
+    def get_shopping(self) -> list[ShoppingItem]:
+        raw = self._read_json(self.data_dir / "shopping.json", [])
+        return [ShoppingItem.model_validate(item) for item in raw]
+
+    def save_shopping(self, items: list[ShoppingItem]) -> None:
+        self._write_json_atomic(
+            self.data_dir / "shopping.json",
+            [item.model_dump() for item in items],
         )
 
     def get_knowledge(self) -> dict[str, Any]:

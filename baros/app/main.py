@@ -30,10 +30,13 @@ from .models import (
     Recipe,
     RecipeCreate,
     RecipeNoteUpdate,
+    ShoppingCreate,
+    ShoppingItem,
+    ShoppingUpdate,
 )
 from .qr_svg import generate_qr_svg
 from .security import SlidingWindowRateLimiter, is_admin_allowed, is_safe_upload_filename, require_admin
-from .storage import DataStore
+from .storage import KEY_TO_CATEGORY, DataStore
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_DIM = 960
@@ -99,7 +102,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.0.5", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.1.0", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -123,7 +126,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.0.5",
+            "version": "1.1.0",
         }
 
     @app.get("/")
@@ -278,6 +281,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         profile = store.get_profile()
         menu = store.get_menu()
         orders = store.get_orders()
+        shopping = store.get_shopping()
         evaluated = evaluate_all_recipes(recipes, inventory, profile)
         _attach_order_counts(evaluated, orders)
         one_missing = analyze_one_missing(evaluated)
@@ -289,6 +293,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             "default_model": settings.gemini_model,
             "max_active_orders": settings.max_active_orders,
             "active_order_count": _active_order_count(orders),
+            "shopping": [s.model_dump() for s in shopping],
+            "shopping_pending_count": sum(1 for s in shopping if not s.checked),
             "inventory": [i.model_dump() for i in inventory],
             "recipes": evaluated,
             "one_missing": one_missing,
@@ -513,6 +519,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         profile = store.get_profile()
         recipes = store.get_recipes()
         menu = store.get_menu()
+        shopping = store.get_shopping()
         custom_recipes = [r for r in recipes if r.source != "seed"]
         notes = {
             r.id: RecipeNoteUpdate(rating=r.rating, tasting_note=r.tasting_note)
@@ -526,6 +533,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             custom_recipes=custom_recipes,
             recipe_notes=notes,
             menu=menu,
+            shopping=shopping,
         )
         return JSONResponse(
             content=bundle.model_dump(),
@@ -538,7 +546,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     async def import_profile(payload: ProfileExportBundle) -> dict[str, Any]:
         async with store.lock:
             store.save_profile(payload.profile)
-            store.save_inventory(payload.inventory)
+            migrated_inv = store.migrate_inventory_items(payload.inventory)
+            store.save_inventory(migrated_inv)
 
             recipes = store.get_recipes()
             by_id = {r.id: r for r in recipes}
@@ -555,11 +564,170 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 menu = payload.menu.model_copy(update={"recipe_ids": valid_ids})
                 store.save_menu(menu)
 
+            if payload.shopping:
+                store.save_shopping(payload.shopping)
+
         return {
             "imported": True,
-            "inventory_count": len(payload.inventory),
+            "inventory_count": len(migrated_inv),
             "custom_recipes_count": len(payload.custom_recipes),
             "avoid_rules_count": len(payload.profile.avoid_rules),
+        }
+
+    # --- Shopping List Admin ---
+    _SPIRIT_CATS = {
+        "Votka",
+        "Cin",
+        "Tekila",
+        "Rom",
+        "Viski",
+        "Likör & Aperatif",
+        "Köpüklü & Şarap",
+        "Bitterler",
+        "Bira & Diğer",
+    }
+
+    @app.get("/api/shopping", dependencies=[Depends(require_admin)])
+    async def list_shopping() -> dict[str, Any]:
+        items = store.get_shopping()
+        return {
+            "pending_count": sum(1 for i in items if not i.checked),
+            "items": [i.model_dump() for i in items],
+        }
+
+    @app.post("/api/shopping", status_code=201, dependencies=[Depends(require_admin)])
+    async def create_shopping_item(payload: ShoppingCreate) -> dict[str, Any]:
+        clean_name = _clean_text(payload.name, 120)
+        if not clean_name:
+            raise HTTPException(status_code=400, detail="Lütfen malzeme adı girin.")
+        clean_key = payload.ingredient_key.strip().lower()
+        clean_cat = _clean_text(payload.category, 50)
+        clean_note = _clean_text(payload.note, 200)
+
+        async with store.lock:
+            items = store.get_shopping()
+            existing = None
+            for it in items:
+                if clean_key and it.ingredient_key and it.ingredient_key.lower() == clean_key:
+                    existing = it
+                    break
+                if not clean_key and not it.ingredient_key and it.name.lower() == clean_name.lower():
+                    existing = it
+                    break
+            if existing is not None:
+                if existing.checked:
+                    existing.checked = False
+                if clean_note and not existing.note:
+                    existing.note = clean_note
+                store.save_shopping(items)
+                return existing.model_dump()
+
+            new_item = ShoppingItem(
+                id=f"shop-{uuid.uuid4().hex[:8]}",
+                ingredient_key=clean_key,
+                name=clean_name,
+                category=clean_cat or KEY_TO_CATEGORY.get(clean_key, ""),
+                note=clean_note,
+                checked=False,
+                created_at=_utc_now_iso(),
+            )
+            items.insert(0, new_item)
+            store.save_shopping(items)
+        return new_item.model_dump()
+
+    @app.patch("/api/shopping/{item_id}", dependencies=[Depends(require_admin)])
+    async def update_shopping_item(item_id: str, payload: ShoppingUpdate) -> dict[str, Any]:
+        async with store.lock:
+            items = store.get_shopping()
+            idx = next((i for i, it in enumerate(items) if it.id == item_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Alışveriş öğesi bulunamadı.")
+            if payload.checked is not None:
+                items[idx].checked = payload.checked
+            if payload.note is not None:
+                items[idx].note = _clean_text(payload.note, 200)
+            store.save_shopping(items)
+            updated = items[idx]
+        return updated.model_dump()
+
+    @app.delete("/api/shopping/{item_id}", dependencies=[Depends(require_admin)])
+    async def delete_shopping_item(item_id: str) -> dict[str, bool]:
+        async with store.lock:
+            items = store.get_shopping()
+            new_items = [i for i in items if i.id != item_id]
+            if len(new_items) == len(items):
+                raise HTTPException(status_code=404, detail="Alışveriş öğesi bulunamadı.")
+            store.save_shopping(new_items)
+        return {"deleted": True}
+
+    @app.post("/api/shopping/clear-checked", dependencies=[Depends(require_admin)])
+    async def clear_checked_shopping() -> dict[str, int]:
+        async with store.lock:
+            items = store.get_shopping()
+            remaining = [i for i in items if not i.checked]
+            removed = len(items) - len(remaining)
+            store.save_shopping(remaining)
+        return {"removed": removed}
+
+    @app.post("/api/shopping/{item_id}/restock", dependencies=[Depends(require_admin)])
+    async def restock_shopping_item(item_id: str) -> dict[str, Any]:
+        async with store.lock:
+            items = store.get_shopping()
+            idx = next((i for i, it in enumerate(items) if it.id == item_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Alışveriş öğesi bulunamadı.")
+            shop_item = items[idx]
+            inv = store.get_inventory()
+            target_inv = None
+            key = shop_item.ingredient_key.strip().lower()
+            if key:
+                target_inv = next((i for i in inv if i.ingredient_key.lower() == key), None)
+            if target_inv is None:
+                target_inv = next(
+                    (i for i in inv if i.name.lower() == shop_item.name.lower()),
+                    None,
+                )
+
+            if target_inv is not None:
+                if target_inv.track_mode == "count":
+                    target_inv.quantity = max(1, (target_inv.quantity or 0) + 1)
+                    target_inv.status = (
+                        "Dipte"
+                        if target_inv.quantity <= target_inv.low_threshold
+                        else "Dolu"
+                    )
+                else:
+                    target_inv.status = "Dolu"
+                store.save_inventory(inv)
+                inv_result = target_inv.model_dump()
+            else:
+                inferred_key = key or _slugify(shop_item.name).replace("-", "_")
+                inferred_cat = shop_item.category or KEY_TO_CATEGORY.get(inferred_key, "Sos & Süt Ürünleri")
+                is_spirit = inferred_cat in _SPIRIT_CATS
+                new_inv = InventoryItem(
+                    id=f"inv-{_slugify(inferred_key)}-{uuid.uuid4().hex[:5]}",
+                    ingredient_key=inferred_key,
+                    name=shop_item.name,
+                    brand="",
+                    category=inferred_cat,
+                    track_mode="level" if is_spirit else "count",
+                    status="Dolu",
+                    quantity=None if is_spirit else 1,
+                    unit="şişe" if is_spirit else "adet",
+                    low_threshold=1,
+                    abv=40.0 if is_spirit else 0.0,
+                    notes=shop_item.note,
+                )
+                inv.append(new_inv)
+                store.save_inventory(inv)
+                inv_result = new_inv.model_dump()
+
+            shop_item.checked = True
+            store.save_shopping(items)
+
+        return {
+            "shopping_item": shop_item.model_dump(),
+            "inventory_item": inv_result,
         }
 
     # --- Guest Menu Admin & QR ---

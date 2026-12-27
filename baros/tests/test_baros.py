@@ -118,6 +118,57 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertIn("Tropikal", all_tags)
             self.assertIn("Baharatlı", all_tags)
 
+            # v1.1.0: fresh seed catalog starts ALL items out of stock (0 / Bitti)
+            self.assertEqual(len(inventory), 82)
+            for item in inventory:
+                self.assertEqual(item.status, "Bitti")
+                if item.track_mode == "count":
+                    self.assertEqual(item.quantity, 0)
+                else:
+                    self.assertIsNone(item.quantity)
+
+            empty_eval = evaluate_all_recipes(recipes, inventory, profile)
+            self.assertEqual([r for r in empty_eval if r["can_make"]], [])
+
+            # Check requested catalog additions and label cleanups
+            inv_keys = {i.ingredient_key for i in inventory}
+            for req_key in (
+                "elma_suyu", "kizilcik_suyu", "nar_suyu", "domates_suyu",
+                "worcestershire_sos", "kereviz_sapi", "karabiber", "tuz",
+                "cubuk_tarcin", "carkifelek_surubu", "nar_surubu", "visne_surubu",
+                "vegan_kopuk", "aquafaba", "sade_gazoz", "frambuazli_gazoz",
+            ):
+                self.assertIn(req_key, inv_keys)
+            sugar_names = [i.name for i in inventory if i.ingredient_key == "seker_surubu"]
+            self.assertIn("Şeker Şurubu (1:1)", sugar_names)
+            self.assertIn("Şeker Şurubu (1:2)", sugar_names)
+            gazoz = next(i for i in inventory if i.id == "mix-lemon-soda")
+            self.assertEqual(gazoz.name, "Limonlu Gazoz")
+            self.assertNotIn("sprite", gazoz.name.lower())
+            self.assertNotIn("7up", gazoz.name.lower())
+            for item in inventory:
+                if item.track_mode == "count":
+                    self.assertFalse(item.name.startswith("%100"))
+                    self.assertNotIn("taze sıkım", item.name.lower())
+                    self.assertNotIn("taze sıkım", item.brand.lower())
+
+            # Stock the core home bar to test makeability, ABV, substitutions, and missing analysis
+            core_keys = {
+                "votka", "cin", "tekila", "koyu_rom", "malibu", "viski",
+                "cointreau", "blue_curacao", "aperol", "campari", "becherovka",
+                "jager_cold_brew", "carkifelek_likoru", "limoncello", "prosecco",
+                "limon_suyu", "visne_suyu", "tonik", "soda", "seker_surubu",
+                "bal_surubu", "portakal_suyu", "ananas_suyu", "greyfurt_suyu",
+                "gazoz", "kola", "taze_nane", "buz",
+            }
+            for item in inventory:
+                if item.ingredient_key in core_keys:
+                    if item.track_mode == "count":
+                        item.quantity = 4
+                        item.status = "Dolu"
+                    else:
+                        item.status = "Dolu"
+
             evaluated = evaluate_all_recipes(recipes, inventory, profile)
             by_id = {r["id"]: r for r in evaluated}
 
@@ -153,6 +204,192 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertGreaterEqual(len(groups), 3)
             counts = [g["unlock_count"] for g in groups]
             self.assertEqual(counts, sorted(counts, reverse=True))
+
+            # Smart built-in equivalents: maden_suyu->soda, vegan_kopuk->yumurta_aki,
+            # agave_surubu->seker_surubu, sade_gazoz->gazoz, portakal->portakal_suyu
+            equiv_inv = store.get_inventory()
+            for item in equiv_inv:
+                if item.ingredient_key in ("cin", "seftali_likoru", "greyfurt_suyu", "limon_suyu", "vegan_kopuk"):
+                    item.status = "Dolu"
+                    if item.track_mode == "count":
+                        item.quantity = 2
+                if item.ingredient_key in ("tekila", "maden_suyu", "agave_surubu", "sade_gazoz", "portakal", "nar_surubu"):
+                    item.status = "Dolu"
+                    if item.track_mode == "count":
+                        item.quantity = 2
+            eq_eval = {r["id"]: r for r in evaluate_all_recipes(recipes, equiv_inv, profile)}
+            self.assertTrue(eq_eval["kiss"]["can_make"])
+            self.assertTrue(eq_eval["paloma"]["can_make"])
+            self.assertTrue(eq_eval["tommys-margarita"]["can_make"])
+            self.assertTrue(eq_eval["tequila-sunrise"]["can_make"])
+            # Ensure sade_gazoz matches gazoz (blue-lagoon)
+            for item in equiv_inv:
+                if item.ingredient_key in ("votka", "blue_curacao"):
+                    item.status = "Dolu"
+            eq_eval2 = {r["id"]: r for r in evaluate_all_recipes(recipes, equiv_inv, profile)}
+            self.assertTrue(eq_eval2["blue-lagoon"]["can_make"])
+
+    def test_inventory_migration_v110_cleans_labels_preserves_stock_and_is_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            legacy_inv = [
+                {
+                    "id": "inv-vodka-craft",
+                    "ingredient_key": "votka",
+                    "name": "Nötr Buğday Votkası",
+                    "brand": "Absolut",
+                    "category": "Votka",
+                    "track_mode": "level",
+                    "status": "Yarım",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 40.0,
+                    "notes": "Özel not",
+                },
+                {
+                    "id": "inv-tequila-blanco",
+                    "ingredient_key": "tekila",
+                    "name": "Blanco %100 Agave Tekila",
+                    "brand": "Highlands Blanco",
+                    "category": "Tekila & Rom",
+                    "track_mode": "level",
+                    "status": "Dolu",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 38.0,
+                    "notes": "",
+                },
+                {
+                    "id": "mix-lemon-soda",
+                    "ingredient_key": "gazoz",
+                    "name": "Limonlu Gazoz",
+                    "brand": "Sprite / 7up",
+                    "category": "Taze & Mikser",
+                    "track_mode": "count",
+                    "status": "Dolu",
+                    "quantity": 5,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "",
+                },
+                {
+                    "id": "mix-cola",
+                    "ingredient_key": "kola",
+                    "name": "Kola",
+                    "brand": "Klasik Kola",
+                    "category": "Taze & Mikser",
+                    "track_mode": "count",
+                    "status": "Dolu",
+                    "quantity": 3,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "",
+                },
+                {
+                    "id": "mix-mint",
+                    "ingredient_key": "taze_nane",
+                    "name": "Taze Nane",
+                    "brand": "Taze Demet",
+                    "category": "Taze & Mikser",
+                    "track_mode": "count",
+                    "status": "Dolu",
+                    "quantity": 2,
+                    "unit": "demet",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "",
+                },
+                {
+                    "id": "mix-sour-cherry",
+                    "ingredient_key": "visne_suyu",
+                    "name": "Vişne Suyu",
+                    "brand": "%100 Vişne Suyu",
+                    "category": "Taze & Mikser",
+                    "track_mode": "count",
+                    "status": "Dolu",
+                    "quantity": 2,
+                    "unit": "kutu",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "",
+                },
+                {
+                    "id": "mix-lemon",
+                    "ingredient_key": "limon_suyu",
+                    "name": "Taze Limon",
+                    "brand": "Taze Sıkım",
+                    "category": "Taze & Mikser",
+                    "track_mode": "count",
+                    "status": "Dolu",
+                    "quantity": 6,
+                    "unit": "adet",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "",
+                },
+                {
+                    "id": "mix-sugar-syrup",
+                    "ingredient_key": "seker_surubu",
+                    "name": "Şeker / Agave Şurubu",
+                    "brand": "Agave Şurubu",
+                    "category": "Taze & Mikser",
+                    "track_mode": "count",
+                    "status": "Dolu",
+                    "quantity": 2,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "",
+                },
+            ]
+            (tmp_path / "inventory.json").write_text(json.dumps(legacy_inv), encoding="utf-8")
+
+            store = DataStore(tmp_path, SEED_DIR)
+            store.ensure_initialized()
+            migrated = store.get_inventory()
+            by_id = {i.id: i for i in migrated}
+
+            # Custom brand & status preserved
+            self.assertEqual(by_id["inv-vodka-craft"].brand, "Absolut")
+            self.assertEqual(by_id["inv-vodka-craft"].status, "Yarım")
+            self.assertEqual(by_id["inv-vodka-craft"].notes, "Özel not")
+            # %100 Agave tequila preserved, category updated
+            self.assertEqual(by_id["inv-tequila-blanco"].name, "Blanco %100 Agave Tekila")
+            self.assertEqual(by_id["inv-tequila-blanco"].category, "Tekila")
+            # Requested label cleanups & preserved quantities
+            self.assertEqual(by_id["mix-lemon-soda"].name, "Limonlu Gazoz")
+            self.assertEqual(by_id["mix-lemon-soda"].brand, "")
+            self.assertEqual(by_id["mix-lemon-soda"].category, "Gazoz")
+            self.assertEqual(by_id["mix-lemon-soda"].quantity, 5)
+            self.assertEqual(by_id["mix-cola"].brand, "")
+            self.assertEqual(by_id["mix-cola"].category, "Kola & Enerji")
+            self.assertEqual(by_id["mix-cola"].quantity, 3)
+            self.assertEqual(by_id["mix-mint"].brand, "")
+            self.assertEqual(by_id["mix-mint"].category, "Ot")
+            self.assertEqual(by_id["mix-sour-cherry"].brand, "")
+            self.assertEqual(by_id["mix-sour-cherry"].category, "Meyve Suyu")
+            self.assertEqual(by_id["mix-lemon"].name, "Limon")
+            self.assertEqual(by_id["mix-lemon"].brand, "")
+            self.assertEqual(by_id["mix-lemon"].category, "Meyve")
+            self.assertEqual(by_id["mix-sugar-syrup"].name, "Şeker Şurubu (1:1)")
+            self.assertEqual(by_id["mix-sugar-syrup"].category, "Şurup")
+            # Missing catalog items appended at 0 / Bitti (including 1:2 sugar syrup & vegan foamer)
+            self.assertIn("mix-sugar-syrup-rich", by_id)
+            self.assertEqual(by_id["mix-sugar-syrup-rich"].quantity, 0)
+            self.assertIn("mix-vegan-foamer", by_id)
+            self.assertEqual(by_id["mix-vegan-foamer"].quantity, 0)
+
+            # Deleting an item and re-running ensure_initialized must NOT resurrect it
+            remaining = [i for i in migrated if i.id != "mix-vegan-foamer"]
+            store.save_inventory(remaining)
+            store2 = DataStore(tmp_path, SEED_DIR)
+            store2.ensure_initialized()
+            ids_after = {i.id for i in store2.get_inventory()}
+            self.assertNotIn("mix-vegan-foamer", ids_after)
 
     def test_seed_recipe_migration_preserves_notes_and_adds_new_and_styles(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -228,15 +465,20 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             store = DataStore(Path(tmp), SEED_DIR)
             store.ensure_initialized()
             inventory = store.get_inventory()
-            recipes = store.get_recipes()
             profile = store.get_profile()
 
-            # Set Campari to Dipte and add avoid rule
+            # Stock prosecco, soda, limon and set Campari to Dipte with avoid rule
             for item in inventory:
                 if item.ingredient_key == "campari":
                     item.status = "Dipte"
+                if item.ingredient_key == "prosecco":
+                    item.status = "Dolu"
+                if item.ingredient_key == "soda":
+                    item.quantity = 3
+                    item.status = "Dolu"
                 if item.ingredient_key == "limon_suyu":
                     item.quantity = 1
+                    item.status = "Dipte"
             store.save_inventory(inventory)
 
             from app.models import AvoidRule
@@ -332,7 +574,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             )
             self.assertIn("DİPTE", prompt)
             self.assertIn("Şurubu 0.5 cl azalt", prompt)
-            self.assertIn("Generic Craft Vodka", prompt)
+            self.assertIn("Nötr Buğday Votkası", prompt)
             self.assertIn("Fever-Tree", prompt)
 
     def test_ai_thinking_level_low_and_fallback(self) -> None:
@@ -643,6 +885,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                 # Direct without X-Ingress-Path -> blocked
                 self.assertEqual(_http_req(f"{base}/")[0], 403)
                 self.assertEqual(_http_req(f"{base}/api/bootstrap")[0], 403)
+                self.assertEqual(_http_req(f"{base}/api/shopping")[0], 403)
                 self.assertEqual(
                     _http_req(
                         f"{base}/api/ai/chat",
@@ -974,12 +1217,86 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.0.5")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.1.0")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
                 server.should_exit = True
                 srv_thread.join(timeout=5)
+
+    def test_shopping_list_crud_dedup_and_restock(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                # Create shopping item for existing catalog spirit (cin -> Bitti)
+                code1, _, raw1 = _http_req(
+                    f"{base}/api/shopping",
+                    method="POST",
+                    data=json.dumps({"ingredient_key": "cin", "name": "Cin"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code1, 201)
+                item1 = json.loads(raw1.decode("utf-8"))
+
+                # Duplicate ingredient_key deduplicates cleanly
+                code_dup, _, raw_dup = _http_req(
+                    f"{base}/api/shopping",
+                    method="POST",
+                    data=json.dumps({"ingredient_key": "cin", "name": "London Dry Cin"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code_dup, 201)
+                self.assertEqual(json.loads(raw_dup.decode("utf-8"))["id"], item1["id"])
+
+                # Add count-tracked mixer (limon_suyu -> quantity 0)
+                code2, _, raw2 = _http_req(
+                    f"{base}/api/shopping",
+                    method="POST",
+                    data=json.dumps({"ingredient_key": "limon_suyu", "name": "Limon"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code2, 201)
+                item2 = json.loads(raw2.decode("utf-8"))
+
+                # Restock spirit -> status becomes Dolu and shopping item checked
+                r_code, _, r_raw = _http_req(
+                    f"{base}/api/shopping/{item1['id']}/restock",
+                    method="POST",
+                )
+                self.assertEqual(r_code, 200)
+                r_data = json.loads(r_raw.decode("utf-8"))
+                self.assertTrue(r_data["shopping_item"]["checked"])
+                self.assertEqual(r_data["inventory_item"]["status"], "Dolu")
+
+                # Restock count mixer -> quantity becomes >= 1 and shopping item checked
+                r2_code, _, r2_raw = _http_req(
+                    f"{base}/api/shopping/{item2['id']}/restock",
+                    method="POST",
+                )
+                self.assertEqual(r2_code, 200)
+                r2_data = json.loads(r2_raw.decode("utf-8"))
+                self.assertTrue(r2_data["shopping_item"]["checked"])
+                self.assertGreaterEqual(r2_data["inventory_item"]["quantity"], 1)
+
+                # Clear checked removes both items
+                c_code, _, c_raw = _http_req(
+                    f"{base}/api/shopping/clear-checked",
+                    method="POST",
+                )
+                self.assertEqual(c_code, 200)
+                self.assertEqual(json.loads(c_raw.decode("utf-8"))["removed"], 2)
+
+                _, _, list_raw = _http_req(f"{base}/api/shopping")
+                self.assertEqual(json.loads(list_raw.decode("utf-8"))["items"], [])
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
 
 
 if __name__ == "__main__":

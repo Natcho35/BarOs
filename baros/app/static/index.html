@@ -15,7 +15,7 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F1115'/%3E%3Cpath d='M7 6h10l-5 6v6M9 18h6' stroke='%23D99B26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./static/style.css?v=1.0.6">
+  <link rel="stylesheet" href="./static/style.css?v=1.1.0">
 </head>
 <body>
   <header class="topbar">
@@ -40,84 +40,180 @@
       </div>
 
       <div class="topbar-actions">
-        <select id="themeSelect" class="theme-select" aria-label="Tema seçimi">
-          <option value="auto">Otomatik</option>
-          <option value="dark">Koyu</option>
-          <option value="light">Açık</option>
-        </select>
-        <button id="btnRandom" class="btn" type="button" title="Rastgele kokteyl öner">Bana Seç</button>
-        <button id="btnGuide" class="btn" type="button" title="Cin-Tonik ve İçki Rehberi">Rehber</button>
+        <button id="btnShopping" class="btn" type="button" title="Alışveriş listesi">
+          Alışveriş <span id="shoppingBadge" class="badge-count zero">0</span>
+        </button>
         <button id="btnMenuModal" class="btn" type="button">Misafir Menüsü</button>
         <button id="btnOrders" class="btn" type="button">
           Siparişler <span id="ordersBadge" class="badge-count zero">0</span>
         </button>
+        <button id="btnGuide" class="btn" type="button" title="Cin-Tonik ve İçki Rehberi">Rehber</button>
+        <button id="btnRandom" class="btn" type="button" title="Rastgele kokteyl öner">Bana Seç</button>
+        <button id="btnProfile" class="btn" type="button" title="Profil, tema, veri aktarımı ve kurallar">Profil</button>
         <button id="btnAiDrawer" class="btn btn-primary" type="button">AI Barmen</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="filter-bar" aria-label="Tat, tür ve alkol filtreleri">
-      <button class="chip" type="button" data-taste-filter="Ferah" aria-pressed="false">Ferah</button>
-      <button class="chip" type="button" data-taste-filter="Ekşi" aria-pressed="false">Ekşi</button>
-      <button class="chip" type="button" data-taste-filter="Tatlı" aria-pressed="false">Tatlı</button>
-      <button class="chip" type="button" data-taste-filter="Tropikal" aria-pressed="false">Tropikal</button>
-      <button class="chip" type="button" data-taste-filter="Baharatlı" aria-pressed="false">Baharatlı</button>
-      <button class="chip" type="button" data-taste-filter="Acı/Bitter" aria-pressed="false">Acı/Bitter</button>
-      <button class="chip" type="button" data-taste-filter="Sert" aria-pressed="false">Sert</button>
-      <button id="btnLightAbv" class="chip light-abv" type="button" aria-pressed="false">Hafif (%12 ABV altı)</button>
+    <section class="filter-bar" aria-label="Filtre ve sıralama araçları">
+      <button id="btnOpenFilters" class="btn" type="button" aria-haspopup="dialog" aria-controls="filterModalOverlay">
+        Filtreler <span id="filterCountBadge" class="badge-count zero">0</span>
+      </button>
 
-      <div class="style-filter-group" role="group" aria-label="Tarif türü filtresi">
-        <button class="chip style-chip" type="button" data-style-filter="Klasik" aria-pressed="false">Klasik</button>
-        <button class="chip style-chip" type="button" data-style-filter="İmza" aria-pressed="false">İmza</button>
-        <button class="chip style-chip" type="button" data-style-filter="Deneysel" aria-pressed="false">Deneysel</button>
-      </div>
+      <select id="sortSelect" class="theme-select" aria-label="Sıralama">
+        <option value="default">Sırala: Varsayılan</option>
+        <option value="popular">Çok Tercih Edilen</option>
+        <option value="abv_asc">Alkol Oranı (Düşük → Yüksek)</option>
+        <option value="abv_desc">Alkol Oranı (Yüksek → Düşük)</option>
+        <option value="alpha_asc">Alfabetik (A → Z)</option>
+        <option value="alpha_desc">Alfabetik (Z → A)</option>
+      </select>
 
-      <div class="filter-selects">
-        <select id="spiritFilter" class="theme-select" aria-label="Alkol türü filtresi">
-          <option value="">Alkol: Tümü</option>
-          <option value="votka">Votka</option>
-          <option value="cin">Cin</option>
-          <option value="tekila">Tekila</option>
-          <option value="viski">Viski</option>
-          <option value="rom">Rom</option>
-          <option value="kopuklu">Köpüklü / Prosecco</option>
-          <option value="likor">Likör &amp; Aperatif</option>
-          <option value="yuksek">Yüksek Alkollü</option>
-        </select>
-        <select id="sortSelect" class="theme-select" aria-label="Sıralama">
-          <option value="default">Sırala: Varsayılan</option>
-          <option value="popular">Çok Tercih Edilen</option>
-          <option value="abv_asc">Alkol Oranı (Düşük → Yüksek)</option>
-          <option value="abv_desc">Alkol Oranı (Yüksek → Düşük)</option>
-          <option value="alpha_asc">Alfabetik (A → Z)</option>
-          <option value="alpha_desc">Alfabetik (Z → A)</option>
-        </select>
-        <button id="btnClearFilters" class="btn btn-sm" type="button" hidden>Temizle</button>
-      </div>
+      <button id="btnClearFilters" class="btn btn-sm" type="button" hidden>Temizle</button>
 
       <div class="unit-switch" role="group" aria-label="Ölçü birimi">
-        <button type="button" data-unit="cl" class="active">cl</button>
-        <button type="button" data-unit="ml">ml</button>
+        <button type="button" data-unit="ml" class="active">ml</button>
+        <button type="button" data-unit="cl">cl</button>
       </div>
     </section>
 
+    <div id="activeFilterPills" class="active-filter-pills" hidden aria-label="Aktif filtreler"></div>
+
     <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
+      <button class="tab-btn" type="button" role="tab" data-tab="all" aria-selected="false">
+        Tümü <span id="countAll" class="tab-pill">0</span>
+      </button>
       <button class="tab-btn active" type="button" role="tab" data-tab="makeable" aria-selected="true">
-        Şimdi Yapabileceklerim <span id="countMakeable" class="tab-pill">0</span>
+        Yapılabilecekler <span id="countMakeable" class="tab-pill">0</span>
       </button>
       <button class="tab-btn" type="button" role="tab" data-tab="missing" aria-selected="false">
-        1 Şişe Eksik <span id="countMissing" class="tab-pill">0</span>
+        Eksik Malzemeli <span id="countMissing" class="tab-pill">0</span>
       </button>
       <button class="tab-btn" type="button" role="tab" data-tab="bar" aria-selected="false">
-        Barım &amp; İkameler <span id="countInventory" class="tab-pill">0</span>
+        Barım <span id="countInventory" class="tab-pill">0</span>
       </button>
     </nav>
 
+    <section id="tabAll" role="tabpanel" hidden></section>
     <section id="tabMakeable" role="tabpanel"></section>
     <section id="tabMissing" role="tabpanel" hidden></section>
     <section id="tabBar" role="tabpanel" hidden></section>
   </main>
+
+  <!-- Unified Multi-Select Filters Modal -->
+  <div id="filterModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="filterModalTitle">
+    <div class="modal modal-narrow">
+      <div class="modal-head">
+        <div>
+          <h2 id="filterModalTitle">Filtreler</h2>
+          <div class="panel-sub">Her bölümde birden fazla seçim yapabilirsiniz.</div>
+        </div>
+        <button id="btnCloseFilterModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body filter-modal-body">
+        <div class="filter-section">
+          <div class="filter-section-title">Tat Profili <span class="inv-meta">(hepsi birden)</span></div>
+          <div class="filter-chip-grid">
+            <button class="chip" type="button" data-taste-filter="Ferah" aria-pressed="false">Ferah</button>
+            <button class="chip" type="button" data-taste-filter="Ekşi" aria-pressed="false">Ekşi</button>
+            <button class="chip" type="button" data-taste-filter="Tatlı" aria-pressed="false">Tatlı</button>
+            <button class="chip" type="button" data-taste-filter="Tropikal" aria-pressed="false">Tropikal</button>
+            <button class="chip" type="button" data-taste-filter="Baharatlı" aria-pressed="false">Baharatlı</button>
+            <button class="chip" type="button" data-taste-filter="Acı/Bitter" aria-pressed="false">Acı/Bitter</button>
+            <button class="chip" type="button" data-taste-filter="Sert" aria-pressed="false">Sert</button>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-section-title">Alkol Düzeyi <span class="inv-meta">(herhangi biri)</span></div>
+          <div class="filter-chip-grid">
+            <button class="chip abv-chip" type="button" data-abv-filter="none" aria-pressed="false">Alkolsüz (%0)</button>
+            <button class="chip abv-chip" type="button" data-abv-filter="light" aria-pressed="false">Hafif (&lt;%12)</button>
+            <button class="chip abv-chip" type="button" data-abv-filter="medium" aria-pressed="false">Orta (%12–20)</button>
+            <button class="chip abv-chip" type="button" data-abv-filter="strong" aria-pressed="false">Sert (&gt;%20)</button>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-section-title">Tarif Türü <span class="inv-meta">(herhangi biri)</span></div>
+          <div class="filter-chip-grid">
+            <button class="chip style-chip" type="button" data-style-filter="Klasik" aria-pressed="false">Klasik</button>
+            <button class="chip style-chip" type="button" data-style-filter="İmza" aria-pressed="false">İmza</button>
+            <button class="chip style-chip" type="button" data-style-filter="Deneysel" aria-pressed="false">Deneysel</button>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <div class="filter-section-title">Baz Alkol <span class="inv-meta">(herhangi biri)</span></div>
+          <div class="filter-chip-grid">
+            <button class="chip spirit-chip" type="button" data-spirit-filter="votka" aria-pressed="false">Votka</button>
+            <button class="chip spirit-chip" type="button" data-spirit-filter="cin" aria-pressed="false">Cin</button>
+            <button class="chip spirit-chip" type="button" data-spirit-filter="tekila" aria-pressed="false">Tekila</button>
+            <button class="chip spirit-chip" type="button" data-spirit-filter="viski" aria-pressed="false">Viski</button>
+            <button class="chip spirit-chip" type="button" data-spirit-filter="rom" aria-pressed="false">Rom</button>
+            <button class="chip spirit-chip" type="button" data-spirit-filter="kopuklu" aria-pressed="false">Köpüklü / Prosecco</button>
+            <button class="chip spirit-chip" type="button" data-spirit-filter="likor" aria-pressed="false">Likör &amp; Aperatif</button>
+            <button class="chip spirit-chip" type="button" data-spirit-filter="yuksek" aria-pressed="false">Yüksek Alkollü</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnResetFiltersInModal" class="btn" type="button">Tümünü Temizle</button>
+        <button id="btnApplyFilters" class="btn btn-primary" type="button">Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile, Theme, Data Transfer & Rules Modal -->
+  <div id="profileModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="profileModalTitle">Profil &amp; Ayarlar</h2>
+          <div class="panel-sub">Profil bilgileri, tema, JSON veri aktarımı, ikame ve kaçınma kuralları</div>
+        </div>
+        <button id="btnCloseProfileModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div id="profileModalBody" class="modal-body">
+        <div class="panel" style="margin-bottom:14px;">
+          <div class="panel-head" style="margin-bottom:8px;">
+            <div>
+              <h3 class="panel-title">Görünüm / Tema</h3>
+              <p class="panel-sub">Otomatik mod cihazınızın açık/koyu tercihini izler.</p>
+            </div>
+            <select id="themeSelect" class="theme-select" aria-label="Tema seçimi">
+              <option value="auto">Otomatik</option>
+              <option value="dark">Koyu</option>
+              <option value="light">Açık</option>
+            </select>
+          </div>
+        </div>
+        <div id="profileDynamicContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopping List Side Drawer -->
+  <div id="shoppingDrawerOverlay" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shoppingDrawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 id="shoppingDrawerTitle">Alışveriş Listesi</h2>
+          <div id="shoppingDrawerMeta" class="panel-sub">0 alınacak</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="btnClearCheckedShopping" class="btn btn-sm" type="button">Alınanları Sil</button>
+          <button id="btnCloseShoppingDrawer" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+      <form id="shoppingAddForm" class="drawer-controls" style="flex-direction:row;align-items:center;gap:6px;">
+        <input id="shoppingAddInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Kızılcık suyu, Ginger Ale..." maxlength="120" required>
+        <button class="btn btn-primary btn-sm" type="submit">+ Ekle</button>
+      </form>
+      <div id="shoppingDrawerBody" class="drawer-body"></div>
+    </div>
+  </div>
 
   <!-- Recipe Detail Modal -->
   <div id="recipeModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
@@ -210,8 +306,8 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./static/illustrations.js?v=1.0.6"></script>
-  <script src="./static/radar.js?v=1.0.6"></script>
-  <script src="./static/app.js?v=1.0.6"></script>
+  <script src="./static/illustrations.js?v=1.1.0"></script>
+  <script src="./static/radar.js?v=1.1.0"></script>
+  <script src="./static/app.js?v=1.1.0"></script>
 </body>
 </html>

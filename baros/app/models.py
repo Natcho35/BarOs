@@ -251,6 +251,38 @@ class BartenderStructuredReply(BaseModel):
     suggested_recipe: Optional[BartenderStructuredRecipe] = None
 
 
+class ShoppingItem(BaseModel):
+    id: str = Field(min_length=1, max_length=80)
+    ingredient_key: str = Field(default="", max_length=60)
+    name: str = Field(min_length=1, max_length=120)
+    category: str = Field(default="", max_length=50)
+    note: str = Field(default="", max_length=200)
+    checked: bool = False
+    created_at: str = Field(default="", max_length=60)
+
+    @field_validator("ingredient_key")
+    @classmethod
+    def normalize_key(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+class ShoppingCreate(BaseModel):
+    ingredient_key: str = Field(default="", max_length=60)
+    name: str = Field(min_length=1, max_length=120)
+    category: str = Field(default="", max_length=50)
+    note: str = Field(default="", max_length=200)
+
+    @field_validator("ingredient_key")
+    @classmethod
+    def normalize_key(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+class ShoppingUpdate(BaseModel):
+    checked: Optional[bool] = None
+    note: Optional[str] = Field(default=None, max_length=200)
+
+
 class ProfileExportBundle(BaseModel):
     format: str = "baros-profile-v1"
     exported_at: str = ""
@@ -259,3 +291,4 @@ class ProfileExportBundle(BaseModel):
     custom_recipes: list[Recipe] = Field(default_factory=list)
     recipe_notes: dict[str, RecipeNoteUpdate] = Field(default_factory=dict)
     menu: Optional[MenuConfig] = None
+    shopping: list[ShoppingItem] = Field(default_factory=list)
