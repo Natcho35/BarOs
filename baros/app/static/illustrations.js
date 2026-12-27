@@ -128,6 +128,98 @@
           gx: 86,
           gy: 56
         };
+      case "raki":
+        return {
+          clip: "M41,23 L79,23 C79,52 76,68 76,94 L76,125 C76,129 73,131 69,131 L51,131 C47,131 44,129 44,125 L44,94 C44,68 41,52 41,23 Z",
+          outline: "M40,22 C40,52 43,68 43,94 L43,134 C43,138 46,141 51,141 L69,141 C74,141 77,138 77,134 L77,94 C77,68 80,52 80,22",
+          stem: '<path d="M44,124 L76,124 L76,134 C76,137 73,139 69,139 L51,139 C47,139 44,137 44,134 Z" fill="var(--glass-shine)" opacity="0.34"/>' +
+                '<line x1="45" y1="125" x2="75" y2="125" stroke="var(--glass-shine)" stroke-width="1.4" opacity="0.6"/>',
+          liqY: 36,
+          liqH: 90,
+          rimY: 22,
+          rimL: 40,
+          rimR: 80,
+          foamY: 36,
+          foamX: 42,
+          foamW: 36,
+          shine: "M47,33 C47,56 49,74 49,116",
+          gx: 78,
+          gy: 24
+        };
+      case "beer":
+        return {
+          clip: "M37,23 L83,23 C87,38 89,52 87,66 C84,84 78,108 77,129 C77,132 74,134 70,134 L50,134 C46,134 43,132 43,129 C42,108 36,84 33,66 C31,52 33,38 37,23 Z",
+          outline: "M36,22 C32,38 30,52 32,66 C35,84 41,108 42,133 C42,137 45,140 50,140 L70,140 C75,140 78,137 78,133 C79,108 85,84 88,66 C90,52 88,38 84,22",
+          stem: '<path d="M43,130 L77,130 L77,134 C77,137 74,139 70,139 L50,139 C46,139 43,137 43,134 Z" fill="var(--glass-shine)" opacity="0.3"/>',
+          liqY: 36,
+          liqH: 96,
+          rimY: 22,
+          rimL: 36,
+          rimR: 84,
+          foamY: 36,
+          foamX: 34,
+          foamW: 52,
+          shine: "M41,34 C38,54 41,72 47,118",
+          gx: 82,
+          gy: 24
+        };
+      case "mug":
+        return {
+          clip: "M31,47 L83,47 L80,131 C80,135 76,137 71,137 L43,137 C38,137 34,135 34,131 Z",
+          outline: "M30,46 L33,131 C33,136 37,139 43,139 L71,139 C77,139 81,136 81,131 L84,46",
+          stem: '<path d="M84,60 C104,60 104,112 81,112" fill="none" stroke="#C87544" stroke-width="5.5" stroke-linecap="round"/>' +
+                '<path d="M85,62 C100,62 100,110 82,110" fill="none" stroke="#E8A276" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>' +
+                '<line x1="29" y1="46" x2="85" y2="46" stroke="#C87544" stroke-width="3.6" stroke-linecap="round"/>' +
+                '<path d="M34,131 L80,131 L80,135 C79,137 75,139 71,139 L43,139 C39,139 35,137 34,135 Z" fill="#C87544" opacity="0.42"/>',
+          liqY: 56,
+          liqH: 76,
+          rimY: 46,
+          rimL: 29,
+          rimR: 85,
+          foamY: 56,
+          foamX: 32,
+          foamW: 50,
+          shine: "M39,58 L41,123",
+          gx: 80,
+          gy: 47
+        };
+      case "shot":
+        return {
+          clip: "M39,67 L81,67 L77,121 C76,123 74,124 71,124 L49,124 C46,124 44,123 43,121 Z",
+          outline: "M38,66 L43,133 C43,137 46,139 50,139 L70,139 C74,139 77,137 77,133 L82,66",
+          stem: '<path d="M43,118 L77,118 L76,133 C76,136 73,138 70,138 L50,138 C47,138 44,136 44,133 Z" fill="var(--glass-shine)" opacity="0.38"/>' +
+                '<line x1="44" y1="119" x2="76" y2="119" stroke="var(--glass-shine)" stroke-width="1.5" opacity="0.65"/>',
+          liqY: 76,
+          liqH: 46,
+          rimY: 66,
+          rimL: 38,
+          rimR: 82,
+          foamY: 76,
+          foamX: 40,
+          foamW: 40,
+          shine: "M45,74 L48,113",
+          gx: 80,
+          gy: 67
+        };
+      case "tiki":
+        return {
+          clip: "M37,31 L83,31 L84,54 L79,66 L83,82 L79,131 C79,135 75,137 70,137 L50,137 C45,137 41,135 41,131 L37,82 L41,66 L36,54 Z",
+          outline: "M36,30 L35,54 L40,66 L36,82 L40,131 C40,136 45,139 50,139 L70,139 C75,139 80,136 80,131 L84,82 L80,66 L85,54 L84,30",
+          stem: '<path d="M41,72 L50,82 L60,72 L70,82 L79,72" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" stroke-linejoin="round"/>' +
+                '<path d="M44,98 L52,107 L60,98 L68,107 L76,98" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8" stroke-linejoin="round"/>' +
+                '<path d="M44,129 L76,129 L76,134 C76,136 73,138 70,138 L50,138 C47,138 44,136 44,134 Z" fill="var(--glass-shine)" opacity="0.24"/>',
+          liqY: 42,
+          liqH: 90,
+          rimY: 30,
+          rimL: 36,
+          rimR: 84,
+          foamY: 42,
+          foamX: 38,
+          foamW: 44,
+          shine: "M43,40 L44,124",
+          gx: 82,
+          gy: 31
+        };
       case "highball":
       default:
         return {

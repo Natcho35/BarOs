@@ -27,6 +27,14 @@
     openAccordions: {},
     multiplier: 1,
     activeRecipeId: null,
+    lastCocktailTab: "makeable",
+    quickSetupSelected: [],
+    prepMode: false,
+    prepChecked: {},
+    wakeLock: null,
+    partyGuests: 8,
+    partyHours: 3,
+    partyRecipeIds: null,
     bootstrap: null,
     modelsLoaded: false,
     aiHistory: [],
@@ -35,6 +43,44 @@
     orders: [],
     shopping: []
   };
+
+  var QUICK_SETUP_GROUPS = [
+    {
+      title: "Popüler Alkollü Şişeler",
+      items: [
+        { key: "votka", label: "Votka" },
+        { key: "cin", label: "Cin" },
+        { key: "tekila", label: "Tekila" },
+        { key: "beyaz_rom", label: "Beyaz Rom" },
+        { key: "koyu_rom", label: "Koyu Rom" },
+        { key: "viski", label: "Viski" },
+        { key: "raki", label: "Rakı" },
+        { key: "aperol", label: "Aperol" },
+        { key: "cointreau", label: "Cointreau" },
+        { key: "limoncello", label: "Limoncello" },
+        { key: "prosecco", label: "Prosecco" },
+        { key: "bira", label: "Bira" }
+      ]
+    },
+    {
+      title: "Temel Mikser & Taze Malzemeler",
+      items: [
+        { key: "limon_suyu", label: "Limon" },
+        { key: "tonik", label: "Tonik" },
+        { key: "soda", label: "Soda" },
+        { key: "seker_surubu", label: "Şeker Şurubu" },
+        { key: "bal_surubu", label: "Bal Şurubu" },
+        { key: "visne_suyu", label: "Vişne Suyu" },
+        { key: "portakal_suyu", label: "Portakal Suyu" },
+        { key: "ananas_suyu", label: "Ananas Suyu" },
+        { key: "greyfurt_suyu", label: "Greyfurt Suyu" },
+        { key: "kola", label: "Kola" },
+        { key: "gazoz", label: "Limonlu Gazoz" },
+        { key: "taze_nane", label: "Taze Nane" },
+        { key: "buz", label: "Buz" }
+      ]
+    }
+  ];
 
   var BAR_SECTIONS = {
     spirits: {
@@ -306,11 +352,13 @@
 
   function updateShoppingBadge() {
     var pending = (state.shopping || []).filter(function (s) { return !s.checked; }).length;
-    var el = document.getElementById("shoppingBadge");
-    if (el) {
-      el.textContent = String(pending);
-      el.classList.toggle("zero", pending === 0);
-    }
+    ["shoppingBadge", "mobShoppingBadge"].forEach(function (bid) {
+      var el = document.getElementById(bid);
+      if (el) {
+        el.textContent = String(pending);
+        el.classList.toggle("zero", pending === 0);
+      }
+    });
     var meta = document.getElementById("shoppingDrawerMeta");
     if (meta) {
       meta.textContent = pending + " alınacak · " + (state.shopping || []).length + " toplam";
@@ -401,9 +449,10 @@
     var menuIds = (state.bootstrap && state.bootstrap.menu && state.bootstrap.menu.recipe_ids) || [];
     function popScore(r) {
       var orders = Number(r.order_count || 0);
+      var made = Number(r.made_count || 0);
       var rating = Number(r.rating || 0);
       var inMenu = menuIds.indexOf(r.id) !== -1 ? 1 : 0;
-      return orders * 3 + rating * 2 + inMenu;
+      return orders * 3 + made * 2 + rating * 2 + inMenu;
     }
     out.sort(function (a, b) {
       if (sortBy === "popular") {
@@ -653,6 +702,7 @@
   function renderAllTab() {
     var container = document.getElementById("tabAll");
     var allRecipes = state.bootstrap.recipes || [];
+    var stockedTotal = (state.bootstrap.inventory || []).filter(isItemStocked).length;
     document.getElementById("countAll").textContent = String(allRecipes.length);
     var filtered = sortRecipes(allRecipes.filter(matchesFilters));
 
@@ -661,8 +711,21 @@
       return;
     }
 
+    var bannerHtml = "";
+    if (stockedTotal === 0 && !hasAnyFilterActive()) {
+      bannerHtml =
+        '<div class="welcome-banner">' +
+          '<div class="welcome-banner-text"><strong>Barın henüz boş görünüyor.</strong> Elindeki şişeleri ve mikserleri seçerek anında yapabileceğin kokteylleri gör.</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button class="btn btn-primary btn-sm" type="button" id="btnBannerQuickSetup">1 Dakikada Bar Kur</button>' +
+            '<button class="btn btn-sm" type="button" id="btnBannerImportProfile">Profil İçe Aktar</button>' +
+          "</div>" +
+        "</div>";
+    }
+
     var sortLabel = SORT_LABELS[state.sortBy] || "Varsayılan";
     container.innerHTML =
+      bannerHtml +
       '<div class="section-meta">' +
         "<span>" + filtered.length + " / " + allRecipes.length + " kokteyl listeleniyor</span>" +
         "<span>Sıralama: " + esc(sortLabel) + "</span>" +
@@ -670,28 +733,127 @@
       '<div class="recipe-grid">' + filtered.map(function (r) {
         return renderRecipeCardHtml(r, { showAvailability: true });
       }).join("") + "</div>";
+
+    var bqs = document.getElementById("btnBannerQuickSetup");
+    if (bqs) bqs.addEventListener("click", function () { switchTab("makeable"); });
+    var bip = document.getElementById("btnBannerImportProfile");
+    if (bip) bip.addEventListener("click", openProfileModal);
     bindRecipeCardClicks(container);
   }
 
   function renderMakeableTab() {
     var container = document.getElementById("tabMakeable");
     var allMakeable = (state.bootstrap.recipes || []).filter(function (r) { return r.can_make; });
+    var stockedTotal = (state.bootstrap.inventory || []).filter(isItemStocked).length;
     document.getElementById("countMakeable").textContent = String(allMakeable.length);
 
     if (!allMakeable.length) {
+      if (stockedTotal === 0) {
+        var selCount = state.quickSetupSelected.length;
+        var groupsHtml = QUICK_SETUP_GROUPS.map(function (grp, gIdx) {
+          var helperBtn = gIdx === 1
+            ? '<button id="btnQuickSelectMixers" class="btn btn-sm" type="button">Temel Mikserleri Seç</button>'
+            : "";
+          var chipsHtml = grp.items.map(function (it) {
+            var active = state.quickSetupSelected.indexOf(it.key) !== -1;
+            return (
+              '<button type="button" class="quick-chip ' + (active ? "active" : "") + '" data-quick-key="' + esc(it.key) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+                (active ? "✓ " : "") + esc(it.label) +
+              "</button>"
+            );
+          }).join("");
+          return (
+            '<div class="quick-setup-group">' +
+              '<div class="quick-setup-group-head">' +
+                '<span class="quick-setup-group-title">' + esc(grp.title) + "</span>" +
+                helperBtn +
+              "</div>" +
+              '<div class="quick-setup-chips">' + chipsHtml + "</div>" +
+            "</div>"
+          );
+        }).join("");
+
+        container.innerHTML =
+          '<div class="quick-setup-card">' +
+            '<div class="quick-setup-head">' +
+              '<h2 class="quick-setup-title">Barını 1 Dakikada Kur</h2>' +
+              '<p class="quick-setup-sub">Elindeki temel şişeleri ve mikserleri işaretle; BarOS senin için hemen yapılabilir kokteylleri ve ikameleri açsın.</p>' +
+            "</div>" +
+            groupsHtml +
+            '<div class="quick-setup-actions">' +
+              '<button class="btn btn-primary" type="button" id="btnQuickStockApply"' + (selCount === 0 ? " disabled" : "") + ">Seçilenleri Barıma Ekle (" + selCount + ")</button>" +
+              '<button class="btn" type="button" id="btnEmptyGoBar">Barım\'dan Detaylı Seç</button>' +
+              '<button class="btn" type="button" id="btnEmptyImportProfile">Profil JSON İçe Aktar</button>' +
+              '<button class="btn" type="button" id="btnEmptyGoAll">Tüm Tariflere Bak</button>' +
+            "</div>" +
+          "</div>";
+
+        container.querySelectorAll("[data-quick-key]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-quick-key");
+            var idx = state.quickSetupSelected.indexOf(key);
+            if (idx === -1) state.quickSetupSelected.push(key);
+            else state.quickSetupSelected.splice(idx, 1);
+            renderMakeableTab();
+          });
+        });
+
+        var mixBtn = document.getElementById("btnQuickSelectMixers");
+        if (mixBtn) {
+          mixBtn.addEventListener("click", function () {
+            ["limon_suyu", "buz", "soda", "tonik", "seker_surubu"].forEach(function (k) {
+              if (state.quickSetupSelected.indexOf(k) === -1) state.quickSetupSelected.push(k);
+            });
+            renderMakeableTab();
+          });
+        }
+
+        var applyBtn = document.getElementById("btnQuickStockApply");
+        if (applyBtn) {
+          applyBtn.addEventListener("click", function () {
+            if (!state.quickSetupSelected.length) return;
+            applyBtn.disabled = true;
+            var keys = state.quickSetupSelected.slice();
+            apiFetch("./api/inventory/quick-stock", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ingredient_keys: keys })
+            }).then(function (res) {
+              state.quickSetupSelected = [];
+              showToast((res.updated_count || 0) + " malzeme barınıza eklendi!");
+              return loadBootstrap();
+            }).then(function () {
+              var unlocked = (state.bootstrap.recipes || []).some(function (r) { return r.can_make; });
+              if (unlocked) switchTab("makeable");
+            }).catch(function (e) {
+              applyBtn.disabled = false;
+              showToast(e.message);
+            });
+          });
+        }
+
+        var impBtn = document.getElementById("btnEmptyImportProfile");
+        if (impBtn) impBtn.addEventListener("click", openProfileModal);
+        var goBar = document.getElementById("btnEmptyGoBar");
+        if (goBar) goBar.addEventListener("click", function () { switchTab("bar"); });
+        var goAll = document.getElementById("btnEmptyGoAll");
+        if (goAll) goAll.addEventListener("click", function () { switchTab("all"); });
+        return;
+      }
+
       container.innerHTML =
         '<div class="empty-state">' +
-          '<div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:6px;">Henüz yapılabilen kokteyl yok</div>' +
-          '<p style="margin:0 0 14px;font-size:0.86rem;">Başlangıçta tüm malzemeler 0 olarak gelir. Barım sekmesinden elinizdeki içki ve malzemeleri ekledikçe hazır tarifler burada görünecek.</p>' +
+          '<div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:6px;">Mevcut stokla tam eşleşen tarif henüz yok</div>' +
+          '<p style="margin:0 0 14px;font-size:0.86rem;">Eksik Malzemeli sekmesinden 1 eksikle açılan tariflere bakabilir veya Barım sekmesinden malzeme ekleyebilirsiniz.</p>' +
           '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">' +
-            '<button class="btn btn-primary" type="button" id="btnEmptyGoBar">Barım\'a Git</button>' +
-            '<button class="btn" type="button" id="btnEmptyGoAll">Tüm Tariflere Bak</button>' +
+            '<button class="btn btn-primary" type="button" id="btnEmptyGoMissing">Eksik Malzemeliye Bak</button>' +
+            '<button class="btn" type="button" id="btnEmptyGoBar">Barım\'a Git</button>' +
           "</div>" +
         "</div>";
-      var goBar = document.getElementById("btnEmptyGoBar");
-      if (goBar) goBar.addEventListener("click", function () { switchTab("bar"); });
-      var goAll = document.getElementById("btnEmptyGoAll");
-      if (goAll) goAll.addEventListener("click", function () { switchTab("all"); });
+      var goMiss = document.getElementById("btnEmptyGoMissing");
+      if (goMiss) goMiss.addEventListener("click", function () { switchTab("missing"); });
+      var goBar2 = document.getElementById("btnEmptyGoBar");
+      if (goBar2) goBar2.addEventListener("click", function () { switchTab("bar"); });
       return;
     }
 
@@ -1233,8 +1395,41 @@
         }).join("")
       : '<div class="inv-meta">Henüz kaçınılan malzeme uyarısı yok. (Örn. <code>campari</code> → <em>"Ev sahibi sevmiyor"</em>)</div>';
 
+    var invAll = state.bootstrap.inventory || [];
+    var recsAll = state.bootstrap.recipes || [];
+    var stockedSpirits = invAll.filter(function (it) { return getItemSection(it) === "spirits" && isItemStocked(it); }).length;
+    var lowSpirits = invAll.filter(function (it) { return getItemSection(it) === "spirits" && it.status === "Dipte"; }).length;
+    var stockedNonSpirits = invAll.filter(function (it) { return getItemSection(it) !== "spirits" && isItemStocked(it); }).length;
+    var makeableCount = recsAll.filter(function (r) { return r.can_make; }).length;
+    var totalMade = recsAll.reduce(function (sum, r) { return sum + Number(r.made_count || 0); }, 0);
+    var topMade = recsAll.slice().filter(function (r) { return Number(r.made_count || 0) > 0; })
+      .sort(function (a, b) { return Number(b.made_count || 0) - Number(a.made_count || 0); })[0] || null;
+    var topRated = recsAll.slice().filter(function (r) { return Number(r.rating || 0) > 0; })
+      .sort(function (a, b) { return Number(b.rating || 0) - Number(a.rating || 0); })[0] || null;
+    var topOrdered = recsAll.slice().filter(function (r) { return Number(r.order_count || 0) > 0; })
+      .sort(function (a, b) { return Number(b.order_count || 0) - Number(a.order_count || 0); })[0] || null;
+
+    var highlights = [];
+    if (topMade) highlights.push('<span class="pill pill-sub">En Çok Hazırlanan: ' + esc(topMade.name) + " (" + topMade.made_count + "×)</span>");
+    if (topRated) highlights.push('<span class="pill pill-ok">En Yüksek Puan: ' + esc(topRated.name) + " (" + topRated.rating + "★)</span>");
+    if (topOrdered) highlights.push('<span class="pill">En Çok Sipariş: ' + esc(topOrdered.name) + " (" + topOrdered.order_count + "×)</span>");
+    if (lowSpirits > 0) highlights.push('<span class="pill pill-warn">Dipte Şişe: ' + lowSpirits + "</span>");
+
+    var statsHtml =
+      '<div class="panel" style="margin-bottom:14px;">' +
+        '<div class="panel-head" style="margin-bottom:10px;"><div><h3 class="panel-title">Ev Barı Özeti</h3><p class="panel-sub">Stok, hazırlama ve favori istatistiklerin</p></div></div>' +
+        '<div class="bar-stats-grid">' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + stockedSpirits + '</span><span class="bar-stat-label">Alkollü Şişe</span></div>' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + stockedNonSpirits + '</span><span class="bar-stat-label">Mikser &amp; Malzeme</span></div>' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + makeableCount + "/" + recsAll.length + '</span><span class="bar-stat-label">Hazır Tarif</span></div>' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + totalMade + '</span><span class="bar-stat-label">Toplam Hazırlama</span></div>' +
+        "</div>" +
+        (highlights.length ? '<div class="bar-stats-highlights">' + highlights.join("") + "</div>" : "") +
+      "</div>";
+
     var box = document.getElementById("profileDynamicContent");
     box.innerHTML =
+      statsHtml +
       '<div class="panel" style="margin-bottom:14px;">' +
         '<div class="panel-head">' +
           '<div>' +
@@ -1528,12 +1723,69 @@
     });
   }
 
-  /* Recipe Detail Modal */
+  /* Recipe Detail Modal + Barmen Modu + Wake Lock */
+  function releaseWakeLock() {
+    if (state.wakeLock) {
+      try { state.wakeLock.release(); } catch (e) {}
+      state.wakeLock = null;
+    }
+  }
+
+  function toggleWakeLock(btnEl) {
+    if (state.wakeLock) {
+      releaseWakeLock();
+      if (btnEl) {
+        btnEl.textContent = "Ekranı Açık Tut";
+        btnEl.classList.remove("btn-wake-active");
+      }
+      showToast("Ekran açık tutma kapatıldı");
+      return;
+    }
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") {
+      showToast("Bu tarayıcı ekran açık tutmayı desteklemiyor.");
+      return;
+    }
+    navigator.wakeLock.request("screen").then(function (sentinel) {
+      state.wakeLock = sentinel;
+      sentinel.addEventListener("release", function () {
+        state.wakeLock = null;
+        var b = document.getElementById("btnWakeLock");
+        if (b) {
+          b.textContent = "Ekranı Açık Tut";
+          b.classList.remove("btn-wake-active");
+        }
+      });
+      if (btnEl) {
+        btnEl.textContent = "Ekran Açık ✓";
+        btnEl.classList.add("btn-wake-active");
+      }
+      showToast("Ekran açık tutuluyor");
+    }).catch(function () {
+      showToast("Ekran açık tutulamadı.");
+    });
+  }
+
+  function markRecipeMade(recipeId) {
+    apiFetch("./api/recipes/" + encodeURIComponent(recipeId) + "/made", {
+      method: "POST"
+    }).then(function (res) {
+      showToast("Afiyet olsun! Hazırlama sayacı: " + (res.made_count || 1));
+      return loadBootstrap();
+    }).then(function () {
+      var updated = (state.bootstrap.recipes || []).find(function (x) { return x.id === recipeId; });
+      if (updated && !document.getElementById("recipeModalOverlay").classList.contains("hidden")) {
+        renderRecipeModal(updated);
+      }
+    }).catch(function (e) { showToast(e.message); });
+  }
+
   function openRecipeModal(recipeId) {
     var r = (state.bootstrap.recipes || []).find(function (x) { return x.id === recipeId; });
     if (!r) return;
     state.activeRecipeId = recipeId;
     state.multiplier = 1;
+    state.prepMode = false;
+    state.prepChecked = {};
     renderRecipeModal(r);
     document.getElementById("recipeModalOverlay").classList.remove("hidden");
     updateOverlayScrollLock();
@@ -1544,10 +1796,93 @@
     document.getElementById("recipeModalSubtitle").textContent =
       r.category + " · " + (r.style || "Klasik") + " · " + r.method + " · " + r.glass + " · " + formatAbv(r.estimated_abv);
 
+    var multBtns = [1, 2, 4, 6].map(function (m) {
+      return '<button type="button" class="btn btn-sm ' + (state.multiplier === m ? "btn-primary" : "") + '" data-mult="' + m + '">' + m + "x</button>";
+    }).join("");
+    var madeCount = Number(r.made_count || 0);
+    var madeLabel = madeCount > 0 ? ("Hazırladım (" + madeCount + ")") : "Hazırladım ✓";
+
+    var body = document.getElementById("recipeModalBody");
+
+    if (state.prepMode) {
+      var prepRows = (r.ingredients || []).map(function (ing, idx) {
+        var checked = Boolean(state.prepChecked[idx]);
+        var topBrand = (ing.available_brands && ing.available_brands.length)
+          ? (ing.available_brands[0].brand || "")
+          : "";
+        var noteBits = [];
+        if (topBrand) noteBits.push(esc(topBrand));
+        if (ing.used_substitution && ing.substitution_label) noteBits.push(esc(ing.substitution_label));
+        if (!ing.in_stock && !ing.optional) noteBits.push('<span style="color:var(--danger);">Stokta yok</span>');
+        return (
+          '<label class="prep-ing-item ' + (checked ? "checked" : "") + '" data-prep-idx="' + idx + '">' +
+            '<input type="checkbox" ' + (checked ? "checked" : "") + ">" +
+            '<div class="prep-ing-main">' +
+              '<div class="prep-ing-name">' + esc(ing.name) + "</div>" +
+              (noteBits.length ? '<div class="inv-meta">' + noteBits.join(" · ") + "</div>" : "") +
+            "</div>" +
+            '<span class="prep-ing-amt">' + esc(formatIngredientAmount(ing, state.multiplier, state.unit)) + "</span>" +
+          "</label>"
+        );
+      }).join("");
+
+      var metaBits = ['<span class="pill">Kadeh: ' + esc(r.glass || "-") + "</span>"];
+      if (r.ice_note) metaBits.push('<span class="pill">Buz: ' + esc(r.ice_note) + "</span>");
+      if (r.garnish) metaBits.push('<span class="pill">Garnitür: ' + esc(r.garnish) + "</span>");
+      var wakeActive = Boolean(state.wakeLock);
+
+      body.innerHTML =
+        '<div class="prep-mode-wrap">' +
+          '<div class="prep-mode-toolbar">' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' + multBtns + "</div>" +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+              '<button id="btnWakeLock" class="btn btn-sm ' + (wakeActive ? "btn-wake-active" : "") + '" type="button">' + (wakeActive ? "Ekran Açık ✓" : "Ekranı Açık Tut") + "</button>" +
+              '<button id="btnMarkMade" class="btn btn-primary btn-sm" type="button">' + esc(madeCount > 0 ? ("Hazırladım +1 (" + madeCount + ")") : "Hazırladım (+1)") + "</button>" +
+              '<button id="btnTogglePrepMode" class="btn btn-sm" type="button">← Detay</button>' +
+            "</div>" +
+          "</div>" +
+          '<div class="prep-meta-strip">' + metaBits.join("") + "</div>" +
+          '<div class="prep-ing-list">' + prepRows + "</div>" +
+          '<div class="prep-steps-box">' +
+            '<div class="recipe-meta-label" style="margin-bottom:6px;">Hazırlanış (' + esc(r.method || "Shake") + ")</div>" +
+            esc(r.instructions || "") +
+            (r.adaptation_note ? '<div class="inv-meta" style="margin-top:8px;"><strong>Not:</strong> ' + esc(r.adaptation_note) + "</div>" : "") +
+          "</div>" +
+        "</div>";
+
+      body.querySelectorAll("[data-mult]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.multiplier = Number(btn.getAttribute("data-mult"));
+          renderRecipeModal(r);
+        });
+      });
+      body.querySelectorAll("[data-prep-idx]").forEach(function (lbl) {
+        var idx = Number(lbl.getAttribute("data-prep-idx"));
+        var cb = lbl.querySelector('input[type="checkbox"]');
+        cb.addEventListener("change", function () {
+          state.prepChecked[idx] = cb.checked;
+          lbl.classList.toggle("checked", cb.checked);
+        });
+      });
+      document.getElementById("btnWakeLock").addEventListener("click", function () {
+        toggleWakeLock(this);
+      });
+      document.getElementById("btnMarkMade").addEventListener("click", function () {
+        markRecipeMade(r.id);
+      });
+      document.getElementById("btnTogglePrepMode").addEventListener("click", function () {
+        state.prepMode = false;
+        releaseWakeLock();
+        renderRecipeModal(r);
+      });
+      return;
+    }
+
     var menuIds = (state.bootstrap.menu && state.bootstrap.menu.recipe_ids) || [];
     var inMenu = menuIds.indexOf(r.id) !== -1;
 
     var badges = [stylePillHtml(r.style)];
+    if (madeCount > 0) badges.push('<span class="pill pill-ok">' + madeCount + "× hazırlandı</span>");
     if (r.has_low_stock) badges.push('<span class="pill pill-warn">Stok Dipte: ' + esc(r.low_stock_items.join(", ")) + "</span>");
     (r.substitutions_used || []).forEach(function (s) {
       badges.push('<span class="pill pill-sub">' + esc(s.badge_label) + "</span>");
@@ -1599,16 +1934,11 @@
       return '<button type="button" class="star-btn ' + (n <= currentRating ? "lit" : "") + '" data-star="' + n + '" aria-label="' + n + ' yıldız">★</button>';
     }).join("");
 
-    var multBtns = [1, 2, 4, 6].map(function (m) {
-      return '<button type="button" class="btn btn-sm ' + (state.multiplier === m ? "btn-primary" : "") + '" data-mult="' + m + '">' + m + "x</button>";
-    }).join("");
-
     var metaItems = [];
     if (r.ice_note) metaItems.push('<div class="recipe-meta-item"><span class="recipe-meta-label">Buz / Servis</span><span class="recipe-meta-val">' + esc(r.ice_note) + "</span></div>");
     if (r.garnish) metaItems.push('<div class="recipe-meta-item"><span class="recipe-meta-label">Garnitür</span><span class="recipe-meta-val">' + esc(r.garnish) + "</span></div>");
     if (r.pairing) metaItems.push('<div class="recipe-meta-item"><span class="recipe-meta-label">Eşleştirme</span><span class="recipe-meta-val">' + esc(r.pairing) + "</span></div>");
 
-    var body = document.getElementById("recipeModalBody");
     body.innerHTML =
       '<div class="detail-hero">' +
         '<div class="detail-art-box">' +
@@ -1625,6 +1955,8 @@
           (metaItems.length ? '<div class="recipe-meta-grid">' + metaItems.join("") + "</div>" : "") +
           '<div class="multiplier-bar">' +
             '<span class="inv-meta" style="margin-right:4px;">Porsiyon:</span>' + multBtns +
+            '<button id="btnTogglePrepMode" class="btn btn-primary btn-sm" type="button">Barmen Modu</button>' +
+            '<button id="btnMarkMade" class="btn btn-sm" type="button">' + esc(madeLabel) + "</button>" +
             '<button id="btnEditRecipe" class="btn btn-sm" type="button">Düzenle</button>' +
             '<button id="btnToggleMenuMembership" class="btn btn-sm" type="button" style="margin-left:auto;">' +
               (inMenu ? "Menüden Çıkar" : "+ Misafir Menüsüne Ekle") +
@@ -1667,7 +1999,17 @@
       });
     });
 
+    document.getElementById("btnTogglePrepMode").addEventListener("click", function () {
+      state.prepMode = true;
+      renderRecipeModal(r);
+    });
+
+    document.getElementById("btnMarkMade").addEventListener("click", function () {
+      markRecipeMade(r.id);
+    });
+
     document.getElementById("btnEditRecipe").addEventListener("click", function () {
+      releaseWakeLock();
       openRecipeEditor(r);
     });
 
@@ -1762,6 +2104,7 @@
     var delRecBtn = document.getElementById("btnDeleteRecipe");
     if (delRecBtn) {
       delRecBtn.addEventListener("click", function () {
+        releaseWakeLock();
         apiFetch("./api/recipes/" + encodeURIComponent(r.id), { method: "DELETE" })
           .then(function () {
             document.getElementById("recipeModalOverlay").classList.add("hidden");
@@ -1850,7 +2193,12 @@
       { v: "Wine", k: "wine" },
       { v: "Margarita", k: "margarita" },
       { v: "Flute", k: "flute" },
-      { v: "Hurricane", k: "hurricane" }
+      { v: "Hurricane", k: "hurricane" },
+      { v: "Rakı", k: "raki" },
+      { v: "Bira", k: "beer" },
+      { v: "Bakır Kupa", k: "mug" },
+      { v: "Shot", k: "shot" },
+      { v: "Tiki", k: "tiki" }
     ];
     var allTags = ["Ferah", "Ekşi", "Tatlı", "Tropikal", "Baharatlı", "Acı/Bitter", "Sert", "Anadolu"];
     var tasteAxes = [
@@ -1902,7 +2250,8 @@
           '<label class="field"><span>Tarif Türü</span><select id="edStyle">' + optList(["Klasik", "İmza", "Deneysel"], r.style || "İmza") + "</select></label>" +
           '<label class="field"><span>Hazırlanış Yöntemi</span><select id="edMethod">' + optList(methods, r.method || "Shake") + "</select></label>" +
           '<label class="field"><span>Kadeh</span><select id="edGlass">' + glasses.map(function (g) {
-            return '<option value="' + g.v + '" data-gk="' + g.k + '"' + (g.v === (r.glass || "Rocks") ? " selected" : "") + ">" + g.v + "</option>";
+            var isSel = g.k === (vis.glass || "") || g.v === (r.glass || "Rocks");
+            return '<option value="' + g.v + '" data-gk="' + g.k + '"' + (isSel ? " selected" : "") + ">" + g.v + "</option>";
           }).join("") + "</select></label>" +
         "</div>" +
 
@@ -2171,11 +2520,19 @@
       );
     }).join("");
 
+    var themeStyle = m.theme_style || "speakeasy";
     body.innerHTML =
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:start;">' +
         '<form id="formGuestMenu" style="display:flex;flex-direction:column;gap:10px;">' +
           '<label class="field"><span>Menü Başlığı</span><input id="menuTitleInput" type="text" maxlength="100" value="' + esc(m.title || "Bu Akşamın Menüsü") + '"></label>' +
           '<label class="field"><span>Alt Başlık</span><input id="menuSubtitleInput" type="text" maxlength="160" value="' + esc(m.subtitle || "") + '"></label>' +
+          '<label class="field"><span>Menü Teması</span>' +
+            '<select id="menuThemeStyleSelect">' +
+              '<option value="speakeasy"' + (themeStyle === "speakeasy" ? " selected" : "") + ">Speakeasy Klasik (Altın Çerçeve)</option>" +
+              '<option value="mediterranean"' + (themeStyle === "mediterranean" ? " selected" : "") + ">Akdeniz / Yaz (Yeşil &amp; Yuvarlak)</option>" +
+              '<option value="minimal"' + (themeStyle === "minimal" ? " selected" : "") + ">Minimalist Modern (Sade)</option>" +
+            "</select>" +
+          "</label>" +
           '<label class="field"><span>QR Menü Adresi (opsiyonel LAN URL)</span><input id="menuUrlInput" type="text" maxlength="250" placeholder="http://192.168.1.50:8080/menu" value="' + esc(m.custom_guest_url || "") + '"></label>' +
           '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.88rem;">' +
             '<input id="menuOrderingToggle" type="checkbox" ' + (m.ordering_enabled !== false ? "checked" : "") + ">" +
@@ -2186,6 +2543,7 @@
           "</div>" +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
             '<button class="btn btn-primary" type="submit">Menüyü Kaydet</button>' +
+            '<button id="btnMenuOpenPartyCalc" class="btn" type="button">Parti Hesaplayıcı</button>' +
             '<a class="btn" href="./menu" target="_blank" rel="noopener">Menüyü Önizle ↗</a>' +
           "</div>" +
         "</form>" +
@@ -2195,6 +2553,17 @@
           '<button id="btnRefreshQr" class="btn btn-sm" type="button">QR Kodunu Güncelle</button>' +
         "</div>" +
       "</div>";
+
+    document.getElementById("btnMenuOpenPartyCalc").addEventListener("click", function () {
+      var checkedIds = [];
+      body.querySelectorAll("[data-menu-rid]:checked").forEach(function (cb) {
+        checkedIds.push(cb.getAttribute("data-menu-rid"));
+      });
+      if (checkedIds.length) state.partyRecipeIds = checkedIds;
+      document.getElementById("menuModalOverlay").classList.add("hidden");
+      state.guideTab = "party";
+      openGuideModal();
+    });
 
     document.getElementById("btnRefreshQr").addEventListener("click", function () {
       var u = document.getElementById("menuUrlInput").value.trim();
@@ -2218,6 +2587,7 @@
         body: JSON.stringify({
           title: document.getElementById("menuTitleInput").value.trim() || "Bu Akşamın Menüsü",
           subtitle: document.getElementById("menuSubtitleInput").value.trim(),
+          theme_style: document.getElementById("menuThemeStyleSelect").value || "speakeasy",
           custom_guest_url: document.getElementById("menuUrlInput").value.trim(),
           ordering_enabled: document.getElementById("menuOrderingToggle").checked,
           recipe_ids: rids
@@ -2236,7 +2606,7 @@
     updateOverlayScrollLock();
   }
 
-  /* 5-Tab Spirits Library & Mixology Guide Modal */
+  /* 7-Tab Spirits Library, Mixology Guide & Party Calculator Modal */
   function openGuideModal() {
     renderGuideModal();
     document.getElementById("guideModalOverlay").classList.remove("hidden");
@@ -2251,7 +2621,8 @@
       { id: "library", label: "İçki Kütüphanesi" },
       { id: "balance", label: "Tat & Oranlar" },
       { id: "diy", label: "Ev Yapımı (DIY)" },
-      { id: "shopping", label: "Alışveriş Önerileri" }
+      { id: "shopping", label: "Alışveriş Önerileri" },
+      { id: "party", label: "Parti Hesaplayıcı" }
     ];
     var tabsHtml =
       '<div class="guide-tabs" role="tablist" aria-label="Rehber bölümleri">' +
@@ -2272,8 +2643,8 @@
         return (
           "<tr>" +
             "<td><strong>" + esc(p.gin) + "</strong>" + (p.style ? "<div class='inv-meta'>" + esc(p.style) + "</div>" : "") + "<div class='inv-meta'>" + esc(p.profile || "") + "</div></td>" +
-            "<td>" + esc(p.tonic || "") + (p.note ? "<div class='inv-meta'>" + esc(p.note) + "</div>" : "") + "</td>" +
-            "<td>" + esc(p.garnish || "") + "</td>" +
+            '<td data-label="Önerilen Tonik">' + esc(p.tonic || "") + (p.note ? "<div class='inv-meta'>" + esc(p.note) + "</div>" : "") + "</td>" +
+            '<td data-label="Garnitür">' + esc(p.garnish || "") + "</td>" +
           "</tr>"
         );
       }).join("");
@@ -2281,8 +2652,8 @@
         return (
           "<tr>" +
             "<td><strong>" + esc(t.style) + "</strong><div class='inv-meta'>" + esc(t.brands || "") + "</div></td>" +
-            "<td>" + esc(t.profile || "") + "</td>" +
-            "<td>" + esc(t.best_for || "") + "</td>" +
+            '<td data-label="Karakter">' + esc(t.profile || "") + "</td>" +
+            '<td data-label="En İyi Eşleşme">' + esc(t.best_for || "") + "</td>" +
           "</tr>"
         );
       }).join("");
@@ -2292,12 +2663,12 @@
           '<input id="guideGtSearch" class="search-input" style="padding-left:12px;" type="search" placeholder="Cin, stil veya tonik ara..." value="' + esc(state.guideGtQuery || "") + '">' +
         "</div>" +
         '<h3 class="guide-section-title">Cin &amp; Tonik Eşleştirme Matrisi (' + gtList.length + ")</h3>" +
-        '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Cin</th><th>Önerilen Tonik</th><th>Garnitür</th></tr></thead><tbody>' +
+        '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Cin</th><th>Önerilen Tonik</th><th>Garnitür</th></tr></thead><tbody>' +
           (gtRows || '<tr><td colspan="3" class="inv-meta">Eşleşen cin bulunamadı.</td></tr>') +
         "</tbody></table></div>" +
         (tonicRows
           ? '<h3 class="guide-section-title" style="margin-top:18px;">Tonik Türleri Rehberi</h3>' +
-            '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Tonik Stili</th><th>Karakter</th><th>En İyi Eşleşme</th></tr></thead><tbody>' + tonicRows + "</tbody></table></div>"
+            '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Tonik Stili</th><th>Karakter</th><th>En İyi Eşleşme</th></tr></thead><tbody>' + tonicRows + "</tbody></table></div>"
           : "");
     } else if (state.guideTab === "anatolian") {
       var an = k.anatolian_mixology || {};
@@ -2315,8 +2686,8 @@
         return (
           "<tr>" +
             "<td><strong>" + esc(mp.cocktail) + "</strong></td>" +
-            "<td>" + esc(mp.meze) + "</td>" +
-            "<td>" + esc(mp.why) + "</td>" +
+            '<td data-label="Meze / Yemek">' + esc(mp.meze) + "</td>" +
+            '<td data-label="Neden Uyumlu?">' + esc(mp.why) + "</td>" +
           "</tr>"
         );
       }).join("");
@@ -2329,7 +2700,7 @@
         '<h3 class="guide-section-title">6 Anadolu &amp; Ege Lezzet Ekseni</h3>' +
         '<div class="guide-grid">' + pillarCards + "</div>" +
         '<h3 class="guide-section-title">Meze &amp; Yemek Eşleştirme Rehberi</h3>' +
-        '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Kokteyl / Mocktail</th><th>Meze / Yemek</th><th>Neden Uyumlu?</th></tr></thead><tbody>' + mezeRows + "</tbody></table></div>" +
+        '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Kokteyl / Mocktail</th><th>Meze / Yemek</th><th>Neden Uyumlu?</th></tr></thead><tbody>' + mezeRows + "</tbody></table></div>" +
         (rbTips
           ? '<h3 class="guide-section-title" style="margin-top:16px;">Rakı &amp; Bira Servis İpuçları</h3>' +
             '<ul class="guide-step-list">' + rbTips + "</ul>"
@@ -2341,8 +2712,8 @@
           return (
             "<tr>" +
               "<td><strong>" + esc(s.name) + "</strong></td>" +
-              "<td>" + esc(s.profile || "") + "<div class='inv-meta'><strong>Markalar:</strong> " + esc(s.brands || "") + "</div></td>" +
-              "<td>" + esc(s.best_for || "") + "</td>" +
+              '<td data-label="Profil & Markalar">' + esc(s.profile || "") + "<div class='inv-meta'><strong>Markalar:</strong> " + esc(s.brands || "") + "</div></td>" +
+              '<td data-label="Kullanım Alanı">' + esc(s.best_for || "") + "</td>" +
             "</tr>"
           );
         }).join("");
@@ -2357,7 +2728,7 @@
             "</summary>" +
             '<div class="inv-accordion-body">' +
               '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);">' + esc(fam.summary || "") + "</p>" +
-              '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Tür / Stil</th><th>Profil &amp; Popüler Markalar</th><th>Kullanım Alanı</th></tr></thead><tbody>' + stylesRows + "</tbody></table></div>" +
+              '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Tür / Stil</th><th>Profil &amp; Popüler Markalar</th><th>Kullanım Alanı</th></tr></thead><tbody>' + stylesRows + "</tbody></table></div>" +
               tipsHtml +
             "</div>" +
           "</details>"
@@ -2386,7 +2757,7 @@
         );
       }).join("");
       var troubleRows = (tb.troubleshooting || []).map(function (tr) {
-        return "<tr><td><strong>" + esc(tr.problem) + "</strong></td><td>" + esc(tr.fix) + "</td></tr>";
+        return "<tr><td><strong>" + esc(tr.problem) + '</strong></td><td data-label="Hızlı Çözüm">' + esc(tr.fix) + "</td></tr>";
       }).join("");
       var techCards = (tb.techniques || []).map(function (tc) {
         return (
@@ -2405,7 +2776,7 @@
         '<h3 class="guide-section-title">Klasik Kokteyl Oran Şablonları</h3>' +
         '<div class="guide-grid">' + templatesHtml + "</div>" +
         '<h3 class="guide-section-title">Tadı Bozuldu, Nasıl Düzeltirim?</h3>' +
-        '<div class="table-scroll" style="margin-bottom:14px;"><table class="knowledge-table"><thead><tr><th>Durum</th><th>Hızlı Çözüm</th></tr></thead><tbody>' + troubleRows + "</tbody></table></div>" +
+        '<div class="table-scroll" style="margin-bottom:14px;"><table class="knowledge-table responsive-cards"><thead><tr><th>Durum</th><th>Hızlı Çözüm</th></tr></thead><tbody>' + troubleRows + "</tbody></table></div>" +
         (techCards
           ? '<details class="inv-accordion" open>' +
               '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Barmen Teknikleri &amp; Buz Bilimi</span><span class="pill">' + (tb.techniques || []).length + " teknik</span></summary>" +
@@ -2431,7 +2802,7 @@
 
       var inf = diy.infusions || {};
       var infTimingRows = (inf.timing_table || []).map(function (row) {
-        return "<tr><td><strong>" + esc(row.category) + "</strong><div class='inv-meta'>" + esc(row.examples || "") + "</div></td><td>" + esc(row.duration) + "</td><td>" + esc(row.note) + "</td></tr>";
+        return "<tr><td><strong>" + esc(row.category) + "</strong><div class='inv-meta'>" + esc(row.examples || "") + '</div></td><td data-label="İdeal Süre">' + esc(row.duration) + '</td><td data-label="Not">' + esc(row.note) + "</td></tr>";
       }).join("");
       var infCards = (inf.recipes || []).map(function (r) {
         return (
@@ -2463,7 +2834,7 @@
           '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>İnfüzyon Yapımı (Aromalı İçki)</span><span class="pill">' + (inf.recipes || []).length + " tarif</span></summary>" +
           '<div class="inv-accordion-body">' +
             '<ul class="guide-step-list" style="margin-bottom:12px;">' + (inf.rules || []).map(function (rl) { return "<li>" + esc(rl) + "</li>"; }).join("") + "</ul>" +
-            '<div class="table-scroll" style="margin-bottom:12px;"><table class="knowledge-table"><thead><tr><th>Kategori</th><th>İdeal Süre</th><th>Not</th></tr></thead><tbody>' + infTimingRows + "</tbody></table></div>" +
+            '<div class="table-scroll" style="margin-bottom:12px;"><table class="knowledge-table responsive-cards"><thead><tr><th>Kategori</th><th>İdeal Süre</th><th>Not</th></tr></thead><tbody>' + infTimingRows + "</tbody></table></div>" +
             '<div class="guide-grid" style="margin-bottom:0;">' + infCards + "</div>" +
           "</div>" +
         "</details>" +
@@ -2530,6 +2901,108 @@
         }).join("");
         return '<h3 class="guide-section-title">' + esc(tier) + "</h3>" + rowsHtml;
       }).join("");
+    } else if (state.guideTab === "party") {
+      var allRecs = (state.bootstrap && state.bootstrap.recipes) || [];
+      var menuIds = (state.bootstrap && state.bootstrap.menu && state.bootstrap.menu.recipe_ids) || [];
+      if (!Array.isArray(state.partyRecipeIds)) {
+        state.partyRecipeIds = menuIds.length
+          ? menuIds.slice()
+          : allRecs.slice(0, 4).map(function (x) { return x.id; });
+      }
+      var selectedRecs = allRecs.filter(function (x) { return state.partyRecipeIds.indexOf(x.id) !== -1; });
+      var guests = Math.max(2, Math.min(50, Number(state.partyGuests || 8)));
+      var hours = Math.max(1, Math.min(6, Number(state.partyHours || 3)));
+      var drinksPerGuest = 1.5 + Math.max(0, hours - 1) * 1.0;
+      var totalDrinks = Math.round(guests * drinksPerGuest);
+      var iceKg = Math.max(1, Math.ceil((totalDrinks * 0.14) * 2) / 2);
+      var perRecipe = selectedRecs.length ? Math.ceil(totalDrinks / selectedRecs.length) : 0;
+
+      var aggMap = {};
+      var aggOrder = [];
+      selectedRecs.forEach(function (rec) {
+        (rec.ingredients || []).forEach(function (ing) {
+          if (ing.optional) return;
+          var key = String(ing.ingredient_key || ing.name || "").toLowerCase();
+          if (!key) return;
+          if (!aggMap[key]) {
+            aggMap[key] = {
+              key: ing.ingredient_key || key,
+              name: ing.name || key,
+              totalMl: 0,
+              countUses: 0,
+              hasAbv: Number(ing.default_abv || 0) > 0,
+              inStock: Boolean(ing.in_stock)
+            };
+            aggOrder.push(key);
+          } else {
+            aggMap[key].inStock = aggMap[key].inStock && Boolean(ing.in_stock);
+          }
+          var volCl = Number(ing.amount_cl || 0) + Number(ing.top_up_cl || 0);
+          if (volCl > 0) aggMap[key].totalMl += volCl * 10 * perRecipe;
+          else aggMap[key].countUses += perRecipe;
+        });
+      });
+
+      var missingForShop = [];
+      var ingRowsHtml = aggOrder.map(function (kId) {
+        var entry = aggMap[kId];
+        var inList = isInShoppingList(entry.key, entry.name);
+        if (!entry.inStock && !inList) missingForShop.push(entry);
+        var amtText = "";
+        if (entry.totalMl > 0) {
+          var roundedMl = Math.round(entry.totalMl);
+          amtText = state.unit === "cl" ? (formatNumber(roundedMl / 10) + " cl") : (roundedMl + " ml");
+          if (entry.hasAbv && roundedMl >= 200) {
+            amtText += " (~" + Math.ceil(roundedMl / 700) + " şişe 700ml)";
+          } else if ((kId === "limon_suyu" || kId === "lime_suyu") && roundedMl > 0) {
+            amtText += " (~" + Math.ceil(roundedMl / 30) + " limon)";
+          }
+        } else {
+          amtText = entry.countUses + " porsiyon";
+        }
+        var statusPill = entry.inStock
+          ? '<span class="pill pill-ok">Stokta</span>'
+          : (inList ? '<span class="pill">Listede ✓</span>' : '<span class="pill pill-warn">Eksik</span>');
+        return (
+          '<div class="party-ing-row ' + (entry.inStock ? "" : "missing") + '">' +
+            '<div style="min-width:0;flex:1;"><strong>' + esc(entry.name) + '</strong><div class="inv-meta">' + esc(amtText) + "</div></div>" +
+            statusPill +
+          "</div>"
+        );
+      }).join("");
+
+      var pickerHtml = allRecs.map(function (rec) {
+        var checked = state.partyRecipeIds.indexOf(rec.id) !== -1;
+        return (
+          '<label class="menu-picker-item">' +
+            '<input type="checkbox" data-party-rid="' + esc(rec.id) + '" ' + (checked ? "checked" : "") + ">" +
+            '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(rec.name) + "</span>" +
+          "</label>"
+        );
+      }).join("");
+
+      bodyHtml =
+        '<div class="party-controls-grid">' +
+          '<label class="field"><span>Misafir Sayısı (2–50): <strong id="partyGuestsVal">' + guests + '</strong></span><input id="partyGuestsInput" type="range" min="2" max="50" step="1" value="' + guests + '" style="accent-color:var(--accent);"></label>' +
+          '<label class="field"><span>Etkinlik Süresi (1–6 saat): <strong id="partyHoursVal">' + hours + '</strong></span><input id="partyHoursInput" type="range" min="1" max="6" step="1" value="' + hours + '" style="accent-color:var(--accent);"></label>' +
+        "</div>" +
+        '<div class="party-kpi-strip">' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + totalDrinks + '</span><span class="bar-stat-label">Tahmini Toplam Kokteyl</span></div>' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + iceKg + ' kg</span><span class="bar-stat-label">Önerilen Buz</span></div>' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + selectedRecs.length + '</span><span class="bar-stat-label">Seçili Tarif (' + perRecipe + '/adet)</span></div>' +
+        "</div>" +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '<h3 class="guide-section-title" style="margin:0;">Kokteyl Seçkisi</h3>' +
+          (menuIds.length ? '<button id="btnPartyUseMenu" class="btn btn-sm" type="button">Misafir Menüsünü Seç</button>' : "") +
+        "</div>" +
+        '<div class="party-recipe-picker">' + pickerHtml + "</div>" +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<h3 class="guide-section-title" style="margin:0;">Toplam Malzeme İhtiyacı</h3>' +
+          '<button id="btnPartyAddMissing" class="btn btn-primary btn-sm" type="button"' + (missingForShop.length === 0 ? " disabled" : "") + ">Eksikleri Alışveriş Listesine Ekle (" + missingForShop.length + ")</button>" +
+        "</div>" +
+        '<div class="party-ing-list">' +
+          (ingRowsHtml || '<div class="empty-state">Hesaplamak için en az bir kokteyl seçin.</div>') +
+        "</div>";
     }
 
     var body = document.getElementById("guideModalBody");
@@ -2565,13 +3038,100 @@
         );
       });
     });
+
+    var pGuests = document.getElementById("partyGuestsInput");
+    if (pGuests) {
+      pGuests.addEventListener("change", function () {
+        state.partyGuests = Number(pGuests.value || 8);
+        renderGuideModal();
+      });
+      pGuests.addEventListener("input", function () {
+        var lbl = document.getElementById("partyGuestsVal");
+        if (lbl) lbl.textContent = pGuests.value;
+      });
+    }
+    var pHours = document.getElementById("partyHoursInput");
+    if (pHours) {
+      pHours.addEventListener("change", function () {
+        state.partyHours = Number(pHours.value || 3);
+        renderGuideModal();
+      });
+      pHours.addEventListener("input", function () {
+        var lbl = document.getElementById("partyHoursVal");
+        if (lbl) lbl.textContent = pHours.value;
+      });
+    }
+    var pMenuBtn = document.getElementById("btnPartyUseMenu");
+    if (pMenuBtn) {
+      pMenuBtn.addEventListener("click", function () {
+        var mIds = (state.bootstrap && state.bootstrap.menu && state.bootstrap.menu.recipe_ids) || [];
+        if (mIds.length) {
+          state.partyRecipeIds = mIds.slice();
+          renderGuideModal();
+        }
+      });
+    }
+    body.querySelectorAll("[data-party-rid]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var rid = cb.getAttribute("data-party-rid");
+        var list = Array.isArray(state.partyRecipeIds) ? state.partyRecipeIds.slice() : [];
+        var idx = list.indexOf(rid);
+        if (cb.checked && idx === -1) list.push(rid);
+        if (!cb.checked && idx !== -1) list.splice(idx, 1);
+        state.partyRecipeIds = list;
+        renderGuideModal();
+      });
+    });
+    var pAddMissing = document.getElementById("btnPartyAddMissing");
+    if (pAddMissing) {
+      pAddMissing.addEventListener("click", function () {
+        var allRecs2 = (state.bootstrap && state.bootstrap.recipes) || [];
+        var sel2 = allRecs2.filter(function (x) { return (state.partyRecipeIds || []).indexOf(x.id) !== -1; });
+        var seen = {};
+        var toAdd = [];
+        sel2.forEach(function (rec) {
+          (rec.ingredients || []).forEach(function (ing) {
+            if (ing.optional || ing.in_stock) return;
+            var k2 = String(ing.ingredient_key || ing.name || "").toLowerCase();
+            if (!k2 || seen[k2] || isInShoppingList(ing.ingredient_key, ing.name)) return;
+            seen[k2] = true;
+            toAdd.push({ ingredient_key: ing.ingredient_key || "", name: ing.name || "" });
+          });
+        });
+        if (!toAdd.length) return;
+        pAddMissing.disabled = true;
+        var chain = Promise.resolve();
+        toAdd.forEach(function (item) {
+          chain = chain.then(function () {
+            return apiFetch("./api/shopping", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(item)
+            });
+          });
+        });
+        chain.then(function () {
+          showToast(toAdd.length + " eksik malzeme alışveriş listesine eklendi");
+          return loadBootstrap();
+        }).then(function () {
+          renderGuideModal();
+        }).catch(function (e) {
+          pAddMissing.disabled = false;
+          showToast(e.message);
+        });
+      });
+    }
   }
 
   /* Orders Polling & Drawer */
   function updateOrdersBadge(count) {
-    var el = document.getElementById("ordersBadge");
-    el.textContent = String(count);
-    el.classList.toggle("zero", count === 0);
+    ["ordersBadge", "mobOrdersBadge"].forEach(function (bid) {
+      var el = document.getElementById(bid);
+      if (el) {
+        el.textContent = String(count);
+        el.classList.toggle("zero", count === 0);
+      }
+    });
   }
 
   function fetchOrders(renderIfOpen) {
@@ -2860,10 +3420,16 @@
 
   function switchTab(tabName) {
     state.tab = tabName;
+    if (tabName !== "bar") state.lastCocktailTab = tabName;
     document.querySelectorAll(".tab-btn").forEach(function (btn) {
       var active = btn.getAttribute("data-tab") === tabName;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-mob-nav]").forEach(function (btn) {
+      var target = btn.getAttribute("data-mob-nav");
+      var isAct = (target === "bar" && tabName === "bar") || (target === "cocktails" && tabName !== "bar");
+      btn.classList.toggle("active", isAct);
     });
     document.getElementById("tabAll").hidden = tabName !== "all";
     document.getElementById("tabMakeable").hidden = tabName !== "makeable";
@@ -3025,16 +3591,43 @@
       sendAiMessage(text);
     });
 
+    document.querySelectorAll("[data-mob-nav]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.getAttribute("data-mob-nav");
+        if (target === "cocktails") {
+          switchTab(state.lastCocktailTab || "makeable");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (target === "bar") {
+          switchTab("bar");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (target === "guide") {
+          openGuideModal();
+        } else if (target === "shopping") {
+          openShoppingDrawer();
+        } else if (target === "orders") {
+          document.getElementById("ordersDrawerOverlay").classList.remove("hidden");
+          updateOverlayScrollLock();
+          fetchOrders(true);
+        }
+      });
+    });
+
     function closePair(overlayId, btnId) {
       document.getElementById(btnId).addEventListener("click", function () {
         document.getElementById(overlayId).classList.add("hidden");
-        if (overlayId === "recipeModalOverlay") state.activeRecipeId = null;
+        if (overlayId === "recipeModalOverlay") {
+          state.activeRecipeId = null;
+          releaseWakeLock();
+        }
         updateOverlayScrollLock();
       });
       document.getElementById(overlayId).addEventListener("click", function (ev) {
         if (ev.target === this) {
           this.classList.add("hidden");
-          if (overlayId === "recipeModalOverlay") state.activeRecipeId = null;
+          if (overlayId === "recipeModalOverlay") {
+            state.activeRecipeId = null;
+            releaseWakeLock();
+          }
           updateOverlayScrollLock();
         }
       });
@@ -3055,6 +3648,7 @@
           document.getElementById(id).classList.add("hidden");
         });
         state.activeRecipeId = null;
+        releaseWakeLock();
         updateOverlayScrollLock();
       }
     });

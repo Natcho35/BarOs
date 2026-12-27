@@ -126,6 +126,9 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 self.assertIn(req_rcat, rec_cats)
             anadolu_recs = [r for r in recipes if "Anadolu" in r.tags]
             self.assertGreaterEqual(len(anadolu_recs), 18)
+            glasses_present = {r.visual.glass for r in recipes}
+            for new_glass in ("raki", "beer", "mug", "shot", "tiki"):
+                self.assertIn(new_glass, glasses_present)
 
             # v1.3.0: fresh seed catalog starts ALL 160 items out of stock (0 / Bitti)
             self.assertEqual(len(inventory), 160)
@@ -502,6 +505,12 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                     copy_r["rating"] = 5
                     copy_r["tasting_note"] = "Kişisel not korunmalı"
                 legacy.append(copy_r)
+            aslan_seed = next(r for r in seed_all if r["id"] == "aslan-bahcesi")
+            aslan_legacy = json.loads(json.dumps(aslan_seed))
+            aslan_legacy["glass"] = "Rocks"
+            aslan_legacy["visual"]["glass"] = "rocks"
+            aslan_legacy["source"] = "seed"
+            legacy.append(aslan_legacy)
             legacy.append(
                 {
                     "id": "my-ai-drink",
@@ -552,6 +561,8 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertEqual(by_id["cosmopolitan"].style, "Klasik")
             self.assertEqual(by_id["cosmopolitan"].rating, 5)
             self.assertEqual(by_id["cosmopolitan"].tasting_note, "Kişisel not korunmalı")
+            self.assertEqual(by_id["aslan-bahcesi"].visual.glass, "raki")
+            self.assertEqual(by_id["aslan-bahcesi"].glass, "Rakı")
             for field in ("ice_note", "garnish", "story", "pairing"):
                 self.assertTrue(getattr(by_id["cosmopolitan"], field).strip(), f"Backfill missing {field}")
             self.assertEqual(by_id["east-8-hold-up"].style, "İmza")
@@ -990,6 +1001,22 @@ class TestLiveServerIntegration(unittest.TestCase):
                 self.assertEqual(_http_req(f"{base}/api/shopping")[0], 403)
                 self.assertEqual(
                     _http_req(
+                        f"{base}/api/inventory/quick-stock",
+                        method="POST",
+                        data=b'{"ingredient_keys":["cin"]}',
+                        headers={"Content-Type": "application/json"},
+                    )[0],
+                    403,
+                )
+                self.assertEqual(
+                    _http_req(
+                        f"{base}/api/recipes/cosmopolitan/made",
+                        method="POST",
+                    )[0],
+                    403,
+                )
+                self.assertEqual(
+                    _http_req(
                         f"{base}/api/ai/chat",
                         method="POST",
                         data=b'{"message":"hi"}',
@@ -997,6 +1024,35 @@ class TestLiveServerIntegration(unittest.TestCase):
                     )[0],
                     403,
                 )
+
+                # Guest order status works without X-Ingress-Path and leaks NO PII
+                (Path(tmp) / "orders.json").write_text(
+                    json.dumps(
+                        [
+                            {
+                                "id": "ord-pub1",
+                                "recipe_id": "aperol-spritz",
+                                "recipe_name": "Aperol Spritz",
+                                "guest_name": "SECRET_GUEST_NAME",
+                                "note": "SECRET_GUEST_NOTE",
+                                "status": "preparing",
+                                "created_at": "2026-12-27T09:00:00+00:00",
+                            }
+                        ]
+                    ),
+                    encoding="utf-8",
+                )
+                st_code, _, st_raw = _http_req(f"{base}/api/orders/status?ids=ord-pub1")
+                self.assertEqual(st_code, 200)
+                self.assertNotIn(b"SECRET_GUEST_NAME", st_raw)
+                self.assertNotIn(b"SECRET_GUEST_NOTE", st_raw)
+                st_json = json.loads(st_raw.decode("utf-8"))
+                self.assertEqual(len(st_json["orders"]), 1)
+                self.assertEqual(
+                    set(st_json["orders"][0].keys()),
+                    {"id", "recipe_name", "status", "created_at"},
+                )
+                self.assertEqual(st_json["orders"][0]["status"], "preparing")
 
                 # Guest routes allowed without X-Ingress-Path
                 code, hdrs, menu_html = _http_req(f"{base}/menu")
@@ -1319,7 +1375,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.3.0")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.4.0")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -1527,6 +1583,166 @@ class TestLiveServerIntegration(unittest.TestCase):
                     headers={"Content-Type": "application/json"},
                 )
                 self.assertEqual(nf_code, 404)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+    def test_v140_quick_stock_made_counter_order_status_and_menu_theme(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                # 1. Quick-stock spirits (Dolu) and count mixers (quantity >= 3) idempotently
+                qs_code, _, qs_raw = _http_req(
+                    f"{base}/api/inventory/quick-stock",
+                    method="POST",
+                    data=json.dumps({"ingredient_keys": ["cin", "tonik", "limon_suyu", "buz"]}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(qs_code, 200)
+                qs_data = json.loads(qs_raw.decode("utf-8"))
+                self.assertEqual(qs_data["updated_count"], 4)
+
+                # Calling again does not overwrite already-stocked items
+                qs2_code, _, qs2_raw = _http_req(
+                    f"{base}/api/inventory/quick-stock",
+                    method="POST",
+                    data=json.dumps({"ingredient_keys": ["cin", "tonik"]}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(qs2_code, 200)
+                self.assertEqual(json.loads(qs2_raw.decode("utf-8"))["updated_count"], 0)
+
+                inv_after = DataStore(Path(tmp), SEED_DIR).get_inventory()
+                cin_stocked = [i for i in inv_after if i.ingredient_key == "cin" and i.status == "Dolu"]
+                tonik_stocked = [i for i in inv_after if i.ingredient_key == "tonik" and (i.quantity or 0) >= 3]
+                self.assertEqual(len(cin_stocked), 1)
+                self.assertEqual(len(tonik_stocked), 1)
+
+                # 2. Mark recipe made twice, survives PUT, and round-trips via export/import
+                m1_code, _, m1_raw = _http_req(
+                    f"{base}/api/recipes/cosmopolitan/made",
+                    method="POST",
+                )
+                self.assertEqual(m1_code, 200)
+                self.assertEqual(json.loads(m1_raw.decode("utf-8"))["made_count"], 1)
+
+                m2_code, _, m2_raw = _http_req(
+                    f"{base}/api/recipes/cosmopolitan/made",
+                    method="POST",
+                )
+                self.assertEqual(m2_code, 200)
+                self.assertEqual(json.loads(m2_raw.decode("utf-8"))["made_count"], 2)
+
+                _, _, boot_raw = _http_req(f"{base}/api/bootstrap")
+                cosmo = next(r for r in json.loads(boot_raw.decode("utf-8"))["recipes"] if r["id"] == "cosmopolitan")
+                self.assertEqual(cosmo["made_count"], 2)
+                put_payload = {
+                    "name": cosmo["name"],
+                    "category": cosmo["category"],
+                    "style": cosmo["style"],
+                    "method": cosmo["method"],
+                    "glass": cosmo["glass"],
+                    "description": cosmo["description"],
+                    "instructions": cosmo["instructions"],
+                    "adaptation_note": cosmo["adaptation_note"],
+                    "ice_note": cosmo["ice_note"],
+                    "garnish": cosmo["garnish"],
+                    "story": cosmo["story"],
+                    "pairing": cosmo["pairing"],
+                    "tags": cosmo["tags"],
+                    "taste": cosmo["taste"],
+                    "ingredients": [
+                        {
+                            "ingredient_key": i["ingredient_key"],
+                            "name": i["name"],
+                            "amount_cl": i["amount_cl"],
+                            "top_up_cl": i["top_up_cl"],
+                            "display_amount": i["display_amount"],
+                            "recommended_brands": i["recommended_brands"],
+                            "default_abv": i["default_abv"],
+                            "optional": i["optional"],
+                        }
+                        for i in cosmo["ingredients"]
+                    ],
+                    "visual": cosmo["visual"],
+                }
+                p_code, _, p_raw = _http_req(
+                    f"{base}/api/recipes/cosmopolitan",
+                    method="PUT",
+                    data=json.dumps(put_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(p_code, 200)
+                self.assertEqual(json.loads(p_raw.decode("utf-8"))["made_count"], 2)
+
+                _, _, exp_raw = _http_req(f"{base}/api/profile/export")
+                bundle = json.loads(exp_raw.decode("utf-8"))
+                self.assertEqual(bundle["made_counts"].get("cosmopolitan"), 2)
+                # Mutate made_counts in bundle and re-import to verify round-trip
+                bundle["made_counts"]["cosmopolitan"] = 5
+                i_code, _, _ = _http_req(
+                    f"{base}/api/profile/import",
+                    method="POST",
+                    data=json.dumps(bundle).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(i_code, 200)
+                reloaded_cosmo = next(r for r in DataStore(Path(tmp), SEED_DIR).get_recipes() if r.id == "cosmopolitan")
+                self.assertEqual(reloaded_cosmo.made_count, 5)
+
+                # 3. Menu theme_style persists and exposes on /api/menu
+                _, _, cur_menu_raw = _http_req(f"{base}/api/bootstrap")
+                cur_menu = json.loads(cur_menu_raw.decode("utf-8"))["menu"]
+                cur_menu["theme_style"] = "mediterranean"
+                if not cur_menu["recipe_ids"]:
+                    cur_menu["recipe_ids"] = ["aperol-spritz"]
+                mu_code, _, mu_raw = _http_req(
+                    f"{base}/api/menu",
+                    method="PUT",
+                    data=json.dumps(cur_menu).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(mu_code, 200)
+                self.assertEqual(json.loads(mu_raw.decode("utf-8"))["menu"]["theme_style"], "mediterranean")
+
+                mg_code, _, mg_raw = _http_req(f"{base}/api/menu")
+                self.assertEqual(mg_code, 200)
+                mg_data = json.loads(mg_raw.decode("utf-8"))
+                self.assertEqual(mg_data["theme_style"], "mediterranean")
+
+                # 4. Guest order status live lifecycle without PII leak
+                o_code, _, o_raw = _http_req(
+                    f"{base}/api/orders",
+                    method="POST",
+                    data=json.dumps(
+                        {"recipe_id": cur_menu["recipe_ids"][0], "guest_name": "Deniz Özel", "note": "Gizli not"}
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(o_code, 201)
+                oid = json.loads(o_raw.decode("utf-8"))["id"]
+
+                s1_code, _, s1_raw = _http_req(f"{base}/api/orders/status?ids={oid},invalid-id")
+                self.assertEqual(s1_code, 200)
+                self.assertNotIn(b"Deniz", s1_raw)
+                self.assertNotIn(b"Gizli not", s1_raw)
+                self.assertEqual(json.loads(s1_raw.decode("utf-8"))["orders"][0]["status"], "pending")
+
+                _http_req(
+                    f"{base}/api/orders/{oid}",
+                    method="PATCH",
+                    data=b'{"status":"preparing"}',
+                    headers={"Content-Type": "application/json"},
+                )
+                s2_code, _, s2_raw = _http_req(f"{base}/api/orders/status?ids={oid}")
+                self.assertEqual(s2_code, 200)
+                self.assertEqual(json.loads(s2_raw.decode("utf-8"))["orders"][0]["status"], "preparing")
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)

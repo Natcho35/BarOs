@@ -469,6 +469,18 @@ class DataStore:
                     if not rec.get(field) and seed_match.get(field):
                         rec[field] = seed_match[field]
                         changed = True
+                if rec.get("source", "seed") == "seed":
+                    seed_vis = seed_match.get("visual") or {}
+                    new_glass = seed_vis.get("glass")
+                    if new_glass in {"raki", "beer", "mug", "shot", "tiki"}:
+                        if not isinstance(rec.get("visual"), dict):
+                            rec["visual"] = dict(seed_vis)
+                            rec["glass"] = seed_match.get("glass", rec.get("glass", ""))
+                            changed = True
+                        elif rec["visual"].get("glass") != new_glass:
+                            rec["visual"]["glass"] = new_glass
+                            rec["glass"] = seed_match.get("glass", rec.get("glass", ""))
+                            changed = True
 
         for seed_rec in seed_raw:
             if not isinstance(seed_rec, dict):

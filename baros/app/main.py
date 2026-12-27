@@ -15,7 +15,7 @@ from PIL import Image, UnidentifiedImageError
 
 from .ai_bartender import chat_with_bartender, list_models
 from .config import Settings, load_settings
-from .engine import analyze_one_missing, evaluate_all_recipes
+from .engine import analyze_one_missing, evaluate_all_recipes, is_item_available
 from .models import (
     BartenderChatRequest,
     GuestOrder,
@@ -27,6 +27,7 @@ from .models import (
     OrderStatusUpdate,
     ProfileExportBundle,
     ProfileSettings,
+    QuickStockRequest,
     Recipe,
     RecipeCreate,
     RecipeNoteUpdate,
@@ -103,7 +104,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.3.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.4.0", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -127,7 +128,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.3.0",
+            "version": "1.4.0",
         }
 
     @app.get("/")
@@ -210,6 +211,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "title": menu.title,
             "subtitle": menu.subtitle,
+            "theme_style": menu.theme_style,
             "ordering_enabled": menu.ordering_enabled,
             "active_order_count": active_count,
             "max_active_orders": settings.max_active_orders,
@@ -275,6 +277,38 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             store.save_orders(orders[:100])
 
         return order.model_dump()
+
+    @app.get("/api/orders/status")
+    async def get_guest_order_statuses(
+        ids: str = Query(default="", max_length=400),
+    ) -> dict[str, Any]:
+        raw_ids = [part.strip() for part in ids.split(",") if part.strip()]
+        seen: set[str] = set()
+        valid_ids: list[str] = []
+        for raw_id in raw_ids:
+            if not re.fullmatch(r"ord-[a-zA-Z0-9_-]{1,32}", raw_id):
+                continue
+            if raw_id in seen:
+                continue
+            seen.add(raw_id)
+            valid_ids.append(raw_id)
+            if len(valid_ids) >= 10:
+                break
+        if not valid_ids:
+            return {"orders": []}
+        orders_by_id = {o.id: o for o in store.get_orders()}
+        matched = [orders_by_id[oid] for oid in valid_ids if oid in orders_by_id]
+        return {
+            "orders": [
+                {
+                    "id": o.id,
+                    "recipe_name": o.recipe_name,
+                    "status": o.status,
+                    "created_at": o.created_at,
+                }
+                for o in matched
+            ]
+        }
 
     # ------------------------------------------------------------------
     # Admin-only Endpoints (Ingress-protected in HA mode)
@@ -374,6 +408,29 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             store.save_inventory(new_items)
         return {"deleted": True}
 
+    @app.post("/api/inventory/quick-stock", dependencies=[Depends(require_admin)])
+    async def quick_stock_inventory(payload: QuickStockRequest) -> dict[str, Any]:
+        req_keys = {k.strip().lower() for k in payload.ingredient_keys if k.strip()}
+        if not req_keys:
+            return {"updated_count": 0, "updated_ids": []}
+        updated_ids: list[str] = []
+        async with store.lock:
+            items = store.get_inventory()
+            for key in sorted(req_keys):
+                matches = [it for it in items if it.ingredient_key.lower() == key]
+                if not matches or any(is_item_available(it) for it in matches):
+                    continue
+                target = matches[0]
+                if target.track_mode == "count":
+                    target.quantity = max(target.quantity or 0, 3)
+                    target.status = "Dolu"
+                else:
+                    target.status = "Dolu"
+                updated_ids.append(target.id)
+            if updated_ids:
+                store.save_inventory(items)
+        return {"updated_count": len(updated_ids), "updated_ids": updated_ids}
+
     # --- Recipes CRUD & Notes & Photo Upload ---
     @app.get("/api/recipes", dependencies=[Depends(require_admin)])
     async def get_recipes() -> dict[str, Any]:
@@ -452,12 +509,28 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 tasting_note=existing.tasting_note,
                 image_url=existing.image_url,
                 source=new_source,
+                made_count=existing.made_count,
             )
             recipes[idx] = updated
             store.save_recipes(recipes)
             inventory = store.get_inventory()
             profile = store.get_profile()
         return evaluate_all_recipes([updated], inventory, profile)[0]
+
+    @app.post("/api/recipes/{recipe_id}/made", dependencies=[Depends(require_admin)])
+    async def mark_recipe_made(recipe_id: str) -> dict[str, Any]:
+        async with store.lock:
+            recipes = store.get_recipes()
+            idx = next((i for i, r in enumerate(recipes) if r.id == recipe_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+            recipes[idx].made_count = (recipes[idx].made_count or 0) + 1
+            store.save_recipes(recipes)
+            updated = recipes[idx]
+        return {
+            "id": updated.id,
+            "made_count": updated.made_count,
+        }
 
     @app.patch("/api/recipes/{recipe_id}/notes", dependencies=[Depends(require_admin)])
     async def update_recipe_notes(recipe_id: str, payload: RecipeNoteUpdate) -> dict[str, Any]:
@@ -573,12 +646,18 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             for r in recipes
             if r.rating is not None or r.tasting_note.strip()
         }
+        made_counts = {
+            r.id: r.made_count
+            for r in recipes
+            if r.made_count > 0
+        }
         bundle = ProfileExportBundle(
             exported_at=_utc_now_iso(),
             profile=profile,
             inventory=inventory,
             custom_recipes=custom_recipes,
             recipe_notes=notes,
+            made_counts=made_counts,
             menu=menu,
             shopping=shopping,
         )
@@ -604,6 +683,9 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 if rid in by_id:
                     by_id[rid].rating = note_obj.rating
                     by_id[rid].tasting_note = note_obj.tasting_note
+            for rid, cnt in payload.made_counts.items():
+                if rid in by_id:
+                    by_id[rid].made_count = max(0, int(cnt))
             store.save_recipes(list(by_id.values()))
 
             if payload.menu is not None:

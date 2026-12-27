@@ -20,7 +20,10 @@ from .storage import DataStore
 
 logger = logging.getLogger("baros.ai")
 
-_VALID_GLASSES = frozenset({"coupe", "highball", "rocks", "margarita", "flute", "wine", "hurricane"})
+_VALID_GLASSES = frozenset({
+    "coupe", "highball", "rocks", "margarita", "flute", "wine", "hurricane",
+    "raki", "beer", "mug", "shot", "tiki",
+})
 _VALID_ICES = frozenset({"none", "cubes", "big_cube", "crushed"})
 _VALID_RIMS = frozenset({"none", "salt", "sugar"})
 _VALID_GARNISHES = frozenset({

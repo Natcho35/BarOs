@@ -8,7 +8,11 @@ StockStatus = Literal["Dolu", "Yarım", "Dipte", "Bitti"]
 TrackMode = Literal["level", "count"]
 OrderStatus = Literal["pending", "preparing", "done", "cancelled"]
 RecipeStyle = Literal["Klasik", "İmza", "Deneysel"]
-GlassType = Literal["coupe", "highball", "rocks", "margarita", "flute", "wine", "hurricane"]
+MenuThemeStyle = Literal["speakeasy", "mediterranean", "minimal"]
+GlassType = Literal[
+    "coupe", "highball", "rocks", "margarita", "flute", "wine", "hurricane",
+    "raki", "beer", "mug", "shot", "tiki",
+]
 IceType = Literal["none", "cubes", "big_cube", "crushed"]
 RimType = Literal["none", "salt", "sugar"]
 GarnishType = Literal[
@@ -137,6 +141,7 @@ class Recipe(BaseModel):
     tasting_note: str = Field(default="", max_length=400)
     image_url: Optional[str] = Field(default=None, max_length=200)
     source: str = Field(default="custom", max_length=20)
+    made_count: int = Field(default=0, ge=0)
 
 
 class RecipeCreate(BaseModel):
@@ -224,6 +229,7 @@ class MenuConfig(BaseModel):
     ordering_enabled: bool = True
     custom_guest_url: str = Field(default="", max_length=250)
     recipe_ids: list[str] = Field(default_factory=list)
+    theme_style: MenuThemeStyle = "speakeasy"
 
 
 class GuestOrder(BaseModel):
@@ -314,6 +320,10 @@ class ShoppingUpdate(BaseModel):
     note: Optional[str] = Field(default=None, max_length=200)
 
 
+class QuickStockRequest(BaseModel):
+    ingredient_keys: list[str] = Field(min_length=1, max_length=60)
+
+
 class ProfileExportBundle(BaseModel):
     format: str = "baros-profile-v1"
     exported_at: str = ""
@@ -321,5 +331,6 @@ class ProfileExportBundle(BaseModel):
     inventory: list[InventoryItem]
     custom_recipes: list[Recipe] = Field(default_factory=list)
     recipe_notes: dict[str, RecipeNoteUpdate] = Field(default_factory=dict)
+    made_counts: dict[str, int] = Field(default_factory=dict)
     menu: Optional[MenuConfig] = None
     shopping: list[ShoppingItem] = Field(default_factory=list)

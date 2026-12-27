@@ -583,7 +583,7 @@
     "name": "Cherry Citrus Mule",
     "category": "Votka",
     "method": "Build",
-    "glass": "Highball",
+    "glass": "Bakır Kupa",
     "description": "Vişne, taze limon ve maden suyunun hafif, ferah ve düşük alkollü buluşması.",
     "instructions": "Buzlu uzun bardağa votka, vişne suyu ve limon suyunu ekleyin, soda ile tamamlayıp alttan üste karıştırın.",
     "adaptation_note": "Düşük şeker için şeker ilavesiz %100 vişne suyu kullanın.",
@@ -645,7 +645,7 @@
       }
     ],
     "visual": {
-      "glass": "highball",
+      "glass": "mug",
       "colors": [
         "#B82B4C",
         "#7C1830"
@@ -2410,7 +2410,7 @@
     "name": "Dr. Funk",
     "category": "Rom",
     "method": "Shake & Build",
-    "glass": "Highball",
+    "glass": "Tiki",
     "description": "Koyu rom, limon, vişne dokunuşu ve soda ile klasik tiki esintili ferah içim.",
     "instructions": "Soda hariç çalkalayıp kırık buzlu bardağa süzün, üzerini sade sodayla tamamlayın.",
     "adaptation_note": "Grenadine yerine doğal vişne suyu ile hazırlanır.",
@@ -2471,7 +2471,7 @@
       }
     ],
     "visual": {
-      "glass": "highball",
+      "glass": "tiki",
       "colors": [
         "#B84A3E",
         "#732320"
@@ -2497,7 +2497,7 @@
     "name": "Blue Hawaii",
     "category": "Rom",
     "method": "Shake",
-    "glass": "Hurricane",
+    "glass": "Tiki",
     "description": "Hindistan cevizi, ananas ve Blue Curaçao ile tropikal ve parlak turkuaz klasik.",
     "instructions": "Bol buzla rengi homojen olana kadar çalkalayıp taze buzlu uzun bardağa süzün.",
     "adaptation_note": "Beyaz rom yerine Malibu kullanılarak hindistan cevizi aroması öne çıkarılır.",
@@ -2580,7 +2580,7 @@
       }
     ],
     "visual": {
-      "glass": "hurricane",
+      "glass": "tiki",
       "colors": [
         "#34C9B8",
         "#0E859C"
@@ -5763,7 +5763,7 @@
     "category": "Likör & Aperatif",
     "style": "Deneysel",
     "method": "Drop-Shot",
-    "glass": "Highball",
+    "glass": "Shot",
     "description": "Bitkisel ve kahveli likör shot'unun soğuk enerji içeceğine bırakıldığı enerjik drop-shot.",
     "instructions": "Soğuk enerji içeceğini bardağa dökün; soğutulmuş Jägermeister (veya Cold Brew) shot bardağını içine bırakarak servis edin.",
     "adaptation_note": "Daha düşük şeker için şekersiz enerji içeceğiyle deneyin.",
@@ -5804,7 +5804,7 @@
       }
     ],
     "visual": {
-      "glass": "highball",
+      "glass": "shot",
       "colors": [
         "#F0C04A",
         "#5C2E14"
@@ -5830,7 +5830,7 @@
     "category": "Viski",
     "style": "Deneysel",
     "method": "Drop-Shot",
-    "glass": "Highball",
+    "glass": "Shot",
     "description": "Guinness stout, İrlanda viskisi ve Baileys kremasının klasik drop-shot ritüeli.",
     "instructions": "Soğuk Guinness'i geniş bardağa alın. Ayrı shot bardağında viski ve Baileys'i birleştirip bardağa bırakın ve krema kesilmeden hemen tüketin.",
     "adaptation_note": "Guinness ve Baileys alışveriş listesinde yer alıyor; asidite krema kesmesine yol açtığı için bekletmeden için.",
@@ -5884,7 +5884,7 @@
       }
     ],
     "visual": {
-      "glass": "highball",
+      "glass": "shot",
       "colors": [
         "#C7A479",
         "#1E1410"
@@ -6297,7 +6297,7 @@
     "category": "Rakı",
     "style": "İmza",
     "method": "Muddle & Shake",
-    "glass": "Rocks",
+    "glass": "Rakı",
     "description": "Rakı sofrasının yeşilliklerini — roka, dereotu ve salatalığı — limon ve zencefilli balla kadehe taşıyan modern tarif.",
     "instructions": "Roka, dereotu ve salatalığı hafifçe ezin; önceden soğutulmuş rakı, limon ve bal şurubunu buzla çalkalayıp çift süzün.",
     "adaptation_note": "Anason yoğunluğunu yumuşatmak için rakıyı servis öncesi dondurucuda soğutun.",
@@ -6394,7 +6394,7 @@
       }
     ],
     "visual": {
-      "glass": "rocks",
+      "glass": "raki",
       "colors": [
         "#B8D98E",
         "#6B9B54"
@@ -6516,7 +6516,7 @@
     "category": "Rakı",
     "style": "İmza",
     "method": "Shake",
-    "glass": "Rocks",
+    "glass": "Rakı",
     "description": "Kütür yeşil erik asiditesi, limon ve doğal bal şurubuyla dengelenen modern rakı sour.",
     "instructions": "Çekirdeği çıkarılmış yeşil erikleri bal şurubuyla ezin; soğutulmuş rakı ve limonu buzla çalkalayıp çift süzün.",
     "adaptation_note": "İpeksi köpük için 2 damla vegan köpük veya aquafaba ekleyip kuru çalkalayabilirsiniz.",
@@ -6592,7 +6592,7 @@
       }
     ],
     "visual": {
-      "glass": "rocks",
+      "glass": "raki",
       "colors": [
         "#CBE07A",
         "#8EB04E"
@@ -6614,7 +6614,7 @@
     "category": "Rakı",
     "style": "İmza",
     "method": "Muddle & Build",
-    "glass": "Wine",
+    "glass": "Rakı",
     "description": "Olgun kavun, taze fesleğen, rakı ve sodanın ferahlatıcı yaz akşamı yorumu.",
     "instructions": "Kavun ve fesleğeni hafifçe ezip şarap kadehine süzün; bol buz, soğutulmuş rakı, limon ve soda ekleyip nazikçe karıştırın.",
     "adaptation_note": "Kavun şekerliyse ekstra şurup eklemeyin; soda yerine köpüklü şarapla daha festival tarzı olur.",
@@ -6690,7 +6690,7 @@
       }
     ],
     "visual": {
-      "glass": "wine",
+      "glass": "raki",
       "colors": [
         "#F6D79A",
         "#E2B26B"
@@ -7429,7 +7429,7 @@
     "category": "Alkolsüz",
     "style": "Deneysel",
     "method": "Build",
-    "glass": "Highball",
+    "glass": "Bakır Kupa",
     "description": "Şalgamın fermente ekşiliği, taze rendelenmiş zencefil ve zencefilli gazozla karakterli alkolsüz mule.",
     "instructions": "Buz dolu bardağa ezilmiş zencefil, şalgam suyu ve limonu ekleyin; soğuk zencefilli gazozla tamamlayıp hafifçe karıştırın.",
     "adaptation_note": "Akşam yemeklerinde alkolsüz olarak et ve baharatlı mezelerin yanına çok yakışır.",
@@ -7493,7 +7493,7 @@
       }
     ],
     "visual": {
-      "glass": "highball",
+      "glass": "mug",
       "colors": [
         "#8E1A3E",
         "#5A0D27"
@@ -8058,7 +8058,7 @@
     "category": "Alkolsüz",
     "style": "İmza",
     "method": "Build",
-    "glass": "Highball",
+    "glass": "Bakır Kupa",
     "description": "Ananas suyunun tropikal gövdesini taze zencefil ve limonla dengeleyen alkolsüz mule.",
     "instructions": "Taze zencefili hafifçe ezip buzlu bardağa alın; ananas suyu ve limonu ekleyip zencefilli gazozla tamamlayın.",
     "adaptation_note": "Taze nane ve ananas dilimiyle misafir menüsünde çok şık görünür.",
@@ -8121,7 +8121,7 @@
       }
     ],
     "visual": {
-      "glass": "highball",
+      "glass": "mug",
       "colors": [
         "#F4C430",
         "#D99B26"
@@ -8398,7 +8398,7 @@
     "category": "Bira",
     "style": "Klasik",
     "method": "Build",
-    "glass": "Highball",
+    "glass": "Bira",
     "description": "Soğuk lager bira, domates suyu, limon, Worcestershire ve acılı-tuzlu çemberle Meksika klasiği.",
     "instructions": "Bardağın kenarını tuz ve pul biberle kaplayın; buz üstüne domates suyu, limon ve sosları ekleyip soğuk birayı yavaşça tamamlayın.",
     "adaptation_note": "Birayı ve bardağı önceden iyice soğutun; fazla köpürmemesi için karıştırma yerine nazikçe çevirin.",
@@ -8484,7 +8484,7 @@
       }
     ],
     "visual": {
-      "glass": "highball",
+      "glass": "beer",
       "colors": [
         "#C43B2B",
         "#E07D28"
@@ -8506,7 +8506,7 @@
     "category": "Bira",
     "style": "Klasik",
     "method": "Build",
-    "glass": "Highball",
+    "glass": "Bira",
     "description": "Eşit oranda soğuk pilsner bira ve limonlu gazozun hafif, susuzluk gideren Avrupa klasiği.",
     "instructions": "Soğutulmuş bardağa önce limonlu gazozu, ardından kenardan yavaşça soğuk birayı ekleyin.",
     "adaptation_note": "Daha sek bir profile ulaşmak için gazoz yerine 2 cl taze limon suyu + soda kullanabilirsiniz.",
@@ -8553,7 +8553,7 @@
       }
     ],
     "visual": {
-      "glass": "highball",
+      "glass": "beer",
       "colors": [
         "#E5C34A",
         "#F6E27F"
