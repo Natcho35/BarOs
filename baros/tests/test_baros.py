@@ -111,15 +111,24 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             recipes = store.get_recipes()
             profile = store.get_profile()
 
-            self.assertEqual(len(recipes), 68)
+            self.assertEqual(len(recipes), 102)
             styles_present = {r.style for r in recipes}
             self.assertEqual(styles_present, {"Klasik", "İmza", "Deneysel"})
             all_tags = {t for r in recipes for t in r.tags}
             self.assertIn("Tropikal", all_tags)
             self.assertIn("Baharatlı", all_tags)
+            self.assertIn("Anadolu", all_tags)
+            for r in recipes:
+                for field in ("ice_note", "garnish", "story", "pairing"):
+                    self.assertTrue(getattr(r, field).strip(), f"Missing {field} in {r.id}")
+            rec_cats = {r.category for r in recipes}
+            for req_rcat in ("Rakı", "Bira", "Alkolsüz", "Diğer"):
+                self.assertIn(req_rcat, rec_cats)
+            anadolu_recs = [r for r in recipes if "Anadolu" in r.tags]
+            self.assertGreaterEqual(len(anadolu_recs), 18)
 
-            # v1.2.0: fresh seed catalog starts ALL 144 items out of stock (0 / Bitti)
-            self.assertEqual(len(inventory), 144)
+            # v1.3.0: fresh seed catalog starts ALL 160 items out of stock (0 / Bitti)
+            self.assertEqual(len(inventory), 160)
             for item in inventory:
                 self.assertEqual(item.status, "Bitti")
                 if item.track_mode == "count":
@@ -137,11 +146,14 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 "Bacardi Carta Blanca", "Havana Club 7 Años", "Olmeca Altos Blanco",
                 "St-Germain", "Disaronno", "Yeni Rakı", "Beylerbeyi Göbek",
                 "Efes Pilsen", "Guinness Draught", "Hennessy / Rémy Martin VS",
+                "Skinos Mastiha", "Roots Mastic",
             ):
                 self.assertIn(req_brand, brands)
 
             empty_eval = evaluate_all_recipes(recipes, inventory, profile)
             self.assertEqual([r for r in empty_eval if r["can_make"]], [])
+            mocktails = [r for r in empty_eval if r["estimated_abv"] == 0.0]
+            self.assertEqual(len(mocktails), 12)
 
             # Check requested catalog additions and label cleanups
             inv_keys = {i.ingredient_key for i in inventory}
@@ -150,6 +162,9 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 "worcestershire_sos", "kereviz_sapi", "karabiber", "tuz",
                 "cubuk_tarcin", "carkifelek_surubu", "nar_surubu", "visne_surubu",
                 "vegan_kopuk", "aquafaba", "sade_gazoz", "frambuazli_gazoz",
+                "damla_sakizi_likoru", "salgam_suyu", "sumak", "taze_reyhan",
+                "taze_adacayi", "dereotu", "roka", "turk_kahvesi", "bergamot_cayi",
+                "hibiskus", "yesil_erik", "kavun", "taze_zencefil", "pul_biber", "kakule_karanfil",
             ):
                 self.assertIn(req_key, inv_keys)
             sugar_names = [i.name for i in inventory if i.ingredient_key == "seker_surubu"]
@@ -259,12 +274,18 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertGreaterEqual(len(tb.get("effects", [])), 5)
             self.assertGreaterEqual(len(tb.get("templates", [])), 5)
             self.assertGreaterEqual(len(tb.get("troubleshooting", [])), 4)
+            self.assertEqual(len(tb.get("techniques", [])), 6)
+            an = k.get("anatolian_mixology", {})
+            self.assertTrue(an.get("philosophy"))
+            self.assertEqual(len(an.get("flavor_pillars", [])), 6)
+            self.assertEqual(len(an.get("meze_pairings", [])), 6)
+            self.assertEqual(len(an.get("raki_beer_tips", [])), 4)
             diy = k.get("diy_guides", {})
-            self.assertGreaterEqual(len(diy.get("syrups", [])), 4)
-            self.assertGreaterEqual(len(diy.get("infusions", {}).get("recipes", [])), 4)
+            self.assertGreaterEqual(len(diy.get("syrups", [])), 7)
+            self.assertGreaterEqual(len(diy.get("infusions", {}).get("recipes", [])), 6)
             self.assertGreaterEqual(len(diy.get("liqueurs", {}).get("recipes", [])), 3)
             shop = k.get("shopping_suggestions", [])
-            self.assertGreaterEqual(len(shop), 12)
+            self.assertGreaterEqual(len(shop), 21)
             for entry in shop:
                 self.assertIsInstance(entry, dict)
                 for field in ("tier", "name", "ingredient_key", "category", "reason"):
@@ -527,14 +548,18 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             migrated = store.get_recipes()
             by_id = {r.id: r for r in migrated}
 
-            self.assertEqual(len(migrated), 69)  # 68 seed + 1 custom AI recipe
+            self.assertEqual(len(migrated), 103)  # 102 seed + 1 custom AI recipe
             self.assertEqual(by_id["cosmopolitan"].style, "Klasik")
             self.assertEqual(by_id["cosmopolitan"].rating, 5)
             self.assertEqual(by_id["cosmopolitan"].tasting_note, "Kişisel not korunmalı")
+            for field in ("ice_note", "garnish", "story", "pairing"):
+                self.assertTrue(getattr(by_id["cosmopolitan"], field).strip(), f"Backfill missing {field}")
             self.assertEqual(by_id["east-8-hold-up"].style, "İmza")
             self.assertEqual(by_id["my-ai-drink"].style, "Deneysel")
             self.assertEqual(by_id["my-ai-drink"].image_url, "./api/uploads/custom.webp")
             self.assertIn("paper-plane", by_id)
+            self.assertIn("bodrum-satsuma", by_id)
+            self.assertIn("reyhan-limon-spritz", by_id)
             self.assertEqual(by_id["irish-car-bomb"].style, "Deneysel")
 
     def test_low_stock_and_avoid_warning_without_hiding(self) -> None:
@@ -1294,7 +1319,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.2.0")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.3.0")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -1371,6 +1396,137 @@ class TestLiveServerIntegration(unittest.TestCase):
 
                 _, _, list_raw = _http_req(f"{base}/api/shopping")
                 self.assertEqual(json.loads(list_raw.decode("utf-8"))["items"], [])
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+    def test_manual_recipe_create_update_and_delete(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                # Create custom recipe
+                new_payload = {
+                    "name": "Özel Ege Karışımı",
+                    "category": "Cin",
+                    "style": "İmza",
+                    "method": "Shake",
+                    "glass": "Coupe",
+                    "description": "Deneme tarif",
+                    "instructions": "Buzla çalkala",
+                    "ice_note": "Soğutulmuş kadeh",
+                    "garnish": "Adaçayı yaprağı",
+                    "story": "Evde test amaçlı oluşturuldu.",
+                    "pairing": "Beyaz peynir",
+                    "tags": ["Anadolu", "Ferah"],
+                    "taste": {"tatli": 2, "eksi": 4, "aci": 2, "sertlik": 3, "ferahlik": 5},
+                    "ingredients": [
+                        {"ingredient_key": "cin", "name": "Cin", "amount_cl": 5.0, "default_abv": 40.0},
+                        {"ingredient_key": "limon_suyu", "name": "Limon Suyu", "amount_cl": 2.5, "default_abv": 0.0},
+                    ],
+                    "source": "custom",
+                }
+                c_code, _, c_raw = _http_req(
+                    f"{base}/api/recipes",
+                    method="POST",
+                    data=json.dumps(new_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_code, 201)
+                created = json.loads(c_raw.decode("utf-8"))
+                self.assertEqual(created["source"], "custom")
+                self.assertEqual(created["garnish"], "Adaçayı yaprağı")
+                rid = created["id"]
+
+                # Edit custom recipe
+                new_payload["name"] = "Özel Ege Karışımı v2"
+                new_payload["garnish"] = "Limon kabuğu"
+                u_code, _, u_raw = _http_req(
+                    f"{base}/api/recipes/{rid}",
+                    method="PUT",
+                    data=json.dumps(new_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(u_code, 200)
+                updated = json.loads(u_raw.decode("utf-8"))
+                self.assertEqual(updated["name"], "Özel Ege Karışımı v2")
+                self.assertEqual(updated["garnish"], "Limon kabuğu")
+                self.assertEqual(updated["source"], "custom")
+
+                # Add rating & note to a seed recipe, then edit it via PUT -> preserves note & sets source="edited"
+                _http_req(
+                    f"{base}/api/recipes/cosmopolitan/notes",
+                    method="PATCH",
+                    data=json.dumps({"rating": 4, "tasting_note": "Harika denge"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                _, _, boot_raw = _http_req(f"{base}/api/bootstrap")
+                cosmo = next(r for r in json.loads(boot_raw.decode("utf-8"))["recipes"] if r["id"] == "cosmopolitan")
+                edit_seed = {
+                    "name": cosmo["name"],
+                    "category": cosmo["category"],
+                    "style": cosmo["style"],
+                    "method": cosmo["method"],
+                    "glass": cosmo["glass"],
+                    "description": cosmo["description"],
+                    "instructions": cosmo["instructions"],
+                    "adaptation_note": cosmo["adaptation_note"],
+                    "ice_note": "Ekstra soğuk coupe",
+                    "garnish": cosmo["garnish"],
+                    "story": cosmo["story"],
+                    "pairing": cosmo["pairing"],
+                    "tags": cosmo["tags"],
+                    "taste": cosmo["taste"],
+                    "ingredients": [
+                        {
+                            "ingredient_key": i["ingredient_key"],
+                            "name": i["name"],
+                            "amount_cl": i["amount_cl"],
+                            "top_up_cl": i["top_up_cl"],
+                            "display_amount": i["display_amount"],
+                            "recommended_brands": i["recommended_brands"],
+                            "default_abv": i["default_abv"],
+                            "optional": i["optional"],
+                        }
+                        for i in cosmo["ingredients"]
+                    ],
+                    "visual": cosmo["visual"],
+                }
+                s_code, _, s_raw = _http_req(
+                    f"{base}/api/recipes/cosmopolitan",
+                    method="PUT",
+                    data=json.dumps(edit_seed).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(s_code, 200)
+                s_updated = json.loads(s_raw.decode("utf-8"))
+                self.assertEqual(s_updated["source"], "edited")
+                self.assertEqual(s_updated["rating"], 4)
+                self.assertEqual(s_updated["tasting_note"], "Harika denge")
+                self.assertEqual(s_updated["ice_note"], "Ekstra soğuk coupe")
+
+                # Verify profile export includes edited seed recipe and custom recipe
+                _, _, exp_raw = _http_req(f"{base}/api/profile/export")
+                exp_ids = {r["id"] for r in json.loads(exp_raw.decode("utf-8"))["custom_recipes"]}
+                self.assertIn(rid, exp_ids)
+                self.assertIn("cosmopolitan", exp_ids)
+
+                # Delete custom recipe
+                d_code, _, _ = _http_req(f"{base}/api/recipes/{rid}", method="DELETE")
+                self.assertEqual(d_code, 200)
+                # 404 on unknown recipe PUT
+                nf_code, _, _ = _http_req(
+                    f"{base}/api/recipes/nonexistent-id",
+                    method="PUT",
+                    data=json.dumps(new_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(nf_code, 404)
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)

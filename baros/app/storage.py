@@ -11,7 +11,7 @@ from typing import Any
 
 from .models import GuestOrder, InventoryItem, MenuConfig, ProfileSettings, Recipe, ShoppingItem
 
-INVENTORY_MIGRATION_VERSION = "1.2.0"
+INVENTORY_MIGRATION_VERSION = "1.3.0"
 
 KEY_TO_CATEGORY: dict[str, str] = {
     "votka": "Votka",
@@ -50,6 +50,7 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "chartreuse": "Likör & Aperatif",
     "vanilya_likoru": "Likör & Aperatif",
     "nane_likoru": "Likör & Aperatif",
+    "damla_sakizi_likoru": "Likör & Aperatif",
     "prosecco": "Köpüklü & Şarap",
     "vermut": "Köpüklü & Şarap",
     "tatli_vermut": "Köpüklü & Şarap",
@@ -76,6 +77,7 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "nar_suyu": "Meyve Suyu",
     "domates_suyu": "Meyve Suyu",
     "mandalina_suyu": "Meyve Suyu",
+    "salgam_suyu": "Meyve Suyu",
     "gazoz": "Gazoz",
     "sade_gazoz": "Gazoz",
     "frambuazli_gazoz": "Gazoz",
@@ -96,6 +98,9 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "visne_surubu": "Şurup",
     "vanilya_surubu": "Şurup",
     "espresso": "Kahve & Çay",
+    "turk_kahvesi": "Kahve & Çay",
+    "bergamot_cayi": "Kahve & Çay",
+    "hibiskus": "Kahve & Çay",
     "soguk_yesil_cay": "Kahve & Çay",
     "buz": "Su / Buz",
     "su": "Su / Buz",
@@ -106,15 +111,25 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "ananas": "Meyve",
     "greyfurt": "Meyve",
     "lime_suyu": "Meyve",
+    "yesil_erik": "Meyve",
+    "kavun": "Meyve",
     "kereviz_sapi": "Sebze",
     "salatalik": "Sebze",
     "jalapeno": "Sebze",
+    "taze_zencefil": "Sebze",
     "taze_nane": "Ot",
     "taze_feslegen": "Ot",
+    "taze_reyhan": "Ot",
+    "taze_adacayi": "Ot",
+    "dereotu": "Ot",
+    "roka": "Ot",
     "tuz": "Baharat",
     "deniz_tuzu": "Baharat",
     "karabiber": "Baharat",
     "cubuk_tarcin": "Baharat",
+    "sumak": "Baharat",
+    "pul_biber": "Baharat",
+    "kakule_karanfil": "Baharat",
     "worcestershire_sos": "Sos & Süt Ürünleri",
     "tabasco": "Sos & Süt Ürünleri",
     "vegan_kopuk": "Sos & Süt Ürünleri",
@@ -440,8 +455,8 @@ class DataStore:
             rid = rec.get("id")
             if isinstance(rid, str):
                 existing_ids.add(rid)
+            seed_match = seed_by_id.get(rid) if isinstance(rid, str) else None
             if rec.get("style") not in valid_styles:
-                seed_match = seed_by_id.get(rid) if isinstance(rid, str) else None
                 if seed_match and seed_match.get("style") in valid_styles:
                     rec["style"] = seed_match["style"]
                 elif rec.get("source") == "ai":
@@ -449,6 +464,11 @@ class DataStore:
                 else:
                     rec["style"] = "İmza"
                 changed = True
+            if seed_match:
+                for field in ("ice_note", "garnish", "story", "pairing"):
+                    if not rec.get(field) and seed_match.get(field):
+                        rec[field] = seed_match[field]
+                        changed = True
 
         for seed_rec in seed_raw:
             if not isinstance(seed_rec, dict):

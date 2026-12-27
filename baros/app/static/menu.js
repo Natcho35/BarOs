@@ -76,10 +76,14 @@
       var warnings = (item.avoid_warnings || []).map(function (w) {
         return '<span class="pill pill-danger">⚠ ' + esc(w.label) + " (" + esc(w.ingredient_name) + ")</span>";
       }).join("");
-      var abvLabel = "~%" + Number(item.estimated_abv || 0).toFixed(item.estimated_abv % 1 === 0 ? 0 : 1) + " ABV";
+      var abvVal = Number(item.estimated_abv || 0);
+      var abvLabel = abvVal === 0 ? "Alkolsüz (%0)" : "~%" + abvVal.toFixed(abvVal % 1 === 0 ? 0 : 1) + " ABV";
       var orderBtn = data.ordering_enabled
         ? '<button class="btn btn-primary btn-sm" type="button" data-order-id="' + esc(item.id) + '" ' + (data.orders_full ? "disabled" : "") + ">Sipariş Ver</button>"
         : "";
+      var extraMeta = [];
+      if (item.garnish) extraMeta.push("Garnitür: " + esc(item.garnish));
+      if (item.pairing) extraMeta.push(esc(item.pairing));
 
       return (
         '<article class="menu-entry">' +
@@ -89,10 +93,12 @@
             '<h2 class="menu-entry-title">' + esc(item.name) + "</h2>" +
             (brands ? '<div class="menu-entry-brands">' + brands + "</div>" : "") +
             '<p class="menu-entry-desc">' + esc(item.description) + "</p>" +
+            (item.story ? '<p class="menu-entry-story">' + esc(item.story) + "</p>" : "") +
+            (extraMeta.length ? '<div class="menu-entry-brands" style="margin-bottom:6px;">' + extraMeta.join(" · ") + "</div>" : "") +
             (warnings ? '<div class="card-badges" style="margin-bottom:6px;">' + warnings + "</div>" : "") +
             '<div class="menu-entry-foot">' +
               '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">' +
-                '<span class="pill ' + (item.estimated_abv < 12 ? "pill-ok" : "") + '">' + esc(abvLabel) + "</span>" +
+                '<span class="pill ' + (abvVal < 12 ? "pill-ok" : "") + '">' + esc(abvLabel) + "</span>" +
                 tags +
               "</div>" +
               orderBtn +

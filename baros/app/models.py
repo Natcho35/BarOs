@@ -125,6 +125,10 @@ class Recipe(BaseModel):
     description: str = Field(default="", max_length=400)
     instructions: str = Field(default="", max_length=1200)
     adaptation_note: str = Field(default="", max_length=600)
+    ice_note: str = Field(default="", max_length=120)
+    garnish: str = Field(default="", max_length=160)
+    story: str = Field(default="", max_length=320)
+    pairing: str = Field(default="", max_length=160)
     tags: list[str] = Field(default_factory=list)
     taste: TasteProfile = Field(default_factory=TasteProfile)
     ingredients: list[RecipeIngredient] = Field(min_length=1)
@@ -144,11 +148,34 @@ class RecipeCreate(BaseModel):
     description: str = Field(default="", max_length=400)
     instructions: str = Field(default="", max_length=1200)
     adaptation_note: str = Field(default="", max_length=600)
+    ice_note: str = Field(default="", max_length=120)
+    garnish: str = Field(default="", max_length=160)
+    story: str = Field(default="", max_length=320)
+    pairing: str = Field(default="", max_length=160)
     tags: list[str] = Field(default_factory=list)
     taste: TasteProfile = Field(default_factory=TasteProfile)
     ingredients: list[RecipeIngredient] = Field(min_length=1)
     visual: RecipeVisual = Field(default_factory=RecipeVisual)
     source: str = Field(default="ai", max_length=20)
+
+
+class RecipeUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    category: str = Field(default="Özel", max_length=50)
+    style: RecipeStyle = "Klasik"
+    method: str = Field(default="Shake", max_length=40)
+    glass: str = Field(default="Rocks", max_length=40)
+    description: str = Field(default="", max_length=400)
+    instructions: str = Field(default="", max_length=1200)
+    adaptation_note: str = Field(default="", max_length=600)
+    ice_note: str = Field(default="", max_length=120)
+    garnish: str = Field(default="", max_length=160)
+    story: str = Field(default="", max_length=320)
+    pairing: str = Field(default="", max_length=160)
+    tags: list[str] = Field(default_factory=list)
+    taste: TasteProfile = Field(default_factory=TasteProfile)
+    ingredients: list[RecipeIngredient] = Field(min_length=1)
+    visual: RecipeVisual = Field(default_factory=RecipeVisual)
 
 
 class RecipeNoteUpdate(BaseModel):
@@ -240,6 +267,10 @@ class BartenderStructuredRecipe(BaseModel):
     description: str = ""
     instructions: str = ""
     adaptation_note: str = ""
+    ice_note: str = ""
+    garnish: str = ""
+    story: str = ""
+    pairing: str = ""
     tags: list[str] = Field(default_factory=list)
     taste: TasteProfile = Field(default_factory=TasteProfile)
     ingredients: list[RecipeIngredient] = Field(default_factory=list)

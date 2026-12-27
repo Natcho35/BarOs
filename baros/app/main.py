@@ -30,6 +30,7 @@ from .models import (
     Recipe,
     RecipeCreate,
     RecipeNoteUpdate,
+    RecipeUpdate,
     ShoppingCreate,
     ShoppingItem,
     ShoppingUpdate,
@@ -102,7 +103,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.2.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.3.0", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -126,7 +127,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.2.0",
+            "version": "1.3.0",
         }
 
     @app.get("/")
@@ -191,6 +192,10 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                     "method": rec["method"],
                     "glass": rec["glass"],
                     "description": rec["description"],
+                    "ice_note": rec.get("ice_note", ""),
+                    "garnish": rec.get("garnish", ""),
+                    "story": rec.get("story", ""),
+                    "pairing": rec.get("pairing", ""),
                     "tags": rec["tags"],
                     "taste": rec["taste"],
                     "estimated_abv": rec["estimated_abv"],
@@ -400,6 +405,10 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 description=payload.description.strip(),
                 instructions=payload.instructions.strip(),
                 adaptation_note=payload.adaptation_note.strip(),
+                ice_note=payload.ice_note.strip(),
+                garnish=payload.garnish.strip(),
+                story=payload.story.strip(),
+                pairing=payload.pairing.strip(),
                 tags=payload.tags[:6],
                 taste=payload.taste,
                 ingredients=payload.ingredients,
@@ -411,6 +420,44 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             inventory = store.get_inventory()
             profile = store.get_profile()
         return evaluate_all_recipes([recipe], inventory, profile)[0]
+
+    @app.put("/api/recipes/{recipe_id}", dependencies=[Depends(require_admin)])
+    async def update_recipe(recipe_id: str, payload: RecipeUpdate) -> dict[str, Any]:
+        async with store.lock:
+            recipes = store.get_recipes()
+            idx = next((i for i, r in enumerate(recipes) if r.id == recipe_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+            existing = recipes[idx]
+            new_source = "edited" if existing.source == "seed" else existing.source
+            updated = Recipe(
+                id=existing.id,
+                name=payload.name.strip(),
+                category=payload.category.strip() or "Özel",
+                style=payload.style,
+                method=payload.method.strip() or "Shake",
+                glass=payload.glass.strip() or "Rocks",
+                description=payload.description.strip(),
+                instructions=payload.instructions.strip(),
+                adaptation_note=payload.adaptation_note.strip(),
+                ice_note=payload.ice_note.strip(),
+                garnish=payload.garnish.strip(),
+                story=payload.story.strip(),
+                pairing=payload.pairing.strip(),
+                tags=payload.tags[:6],
+                taste=payload.taste,
+                ingredients=payload.ingredients,
+                visual=payload.visual,
+                rating=existing.rating,
+                tasting_note=existing.tasting_note,
+                image_url=existing.image_url,
+                source=new_source,
+            )
+            recipes[idx] = updated
+            store.save_recipes(recipes)
+            inventory = store.get_inventory()
+            profile = store.get_profile()
+        return evaluate_all_recipes([updated], inventory, profile)[0]
 
     @app.patch("/api/recipes/{recipe_id}/notes", dependencies=[Depends(require_admin)])
     async def update_recipe_notes(recipe_id: str, payload: RecipeNoteUpdate) -> dict[str, Any]:

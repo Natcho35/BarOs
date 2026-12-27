@@ -84,7 +84,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Portakal kabuğu bükümü veya ince dilim",
+    "story": "1980'lerde modern bar kültürünün simgesine dönüşen, parlak narenciye ve kırmızı meyve dengeli ikon.",
+    "pairing": "Aperatif · Hafif deniz ürünleri & peynir tabağı"
   },
   {
     "id": "sex-on-the-beach",
@@ -169,7 +173,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Taze portakal dilimi ve kokteyl vişnesi",
+    "story": "Şeftali ve kırmızı meyvenin yazlık, enerjik birlikteliğiyle bilinen klasik plaj kokteyli.",
+    "pairing": "Yaz buluşmaları · Hafif atıştırmalıklar"
   },
   {
     "id": "sea-breeze",
@@ -242,7 +250,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon veya greyfurt dilimi",
+    "story": "Greyfurtun keskin ferahlığını vişne/kızılcık asiditesiyle yumuşatan sade yaz highball'ı.",
+    "pairing": "Aperatif · Izgara balık ve salatalar"
   },
   {
     "id": "east-8-hold-up",
@@ -340,7 +352,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Taze ananas parçası veya portakal dilimi",
+    "story": "Londra'da doğan, çarkıfelek ve Aperol'ü ananasla birleştiren modern klasik.",
+    "pairing": "Akşamüstü · Asya/baharatlı atıştırmalıklar"
   },
   {
     "id": "blue-lagoon",
@@ -429,7 +445,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon tekerleği",
+    "story": "Canlı turkuaz rengiyle parti sofralarının zamansız ve serinletici gazozlu klasiği.",
+    "pairing": "Parti · Tuzlu cips & çıtır tabaklar"
   },
   {
     "id": "bloody-mary",
@@ -552,7 +572,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz (bardakta)",
+    "garnish": "Kereviz sapı, limon dilimi ve karabiber",
+    "story": "1920'lerin Paris'inde ortaya çıkan, tuzlu-baharatlı brunch ve meze klasiği.",
+    "pairing": "Brunch · Zeytin, peynir & tuzlu mezeler"
   },
   {
     "id": "cherry-citrus-mule",
@@ -636,7 +660,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Kırık veya bol küp buz",
+    "garnish": "Limon dilimi ve taze nane",
+    "story": "Klasik Moscow Mule'un vişne ve narenciye dokunuşlu canlı ev yorumu.",
+    "pairing": "Akşamüstü · Baharatlı kanat & taco"
   },
   {
     "id": "palazzo-jungle",
@@ -740,7 +768,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Taze nane dalı ve ananas yaprağı",
+    "story": "Soğuk yeşil çay ile tropikal meyveleri buluşturan ferah ve modern imza reçete.",
+    "pairing": "Aperatif · Izgara tavuk & taze mezeler"
   },
   {
     "id": "burning-hot",
@@ -843,7 +875,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Deneysel"
+    "style": "Deneysel",
+    "ice_note": "Büyük tek buz",
+    "garnish": "İnce jalapeño dilimi",
+    "story": "Çarkıfeleğin tatlılığına taze jalapeño ateşi ekleyen cesur tat dengesi.",
+    "pairing": "Gece başlangıcı · Izgara et & baharatlı mezeler"
   },
   {
     "id": "gin-fizz",
@@ -916,7 +952,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon tekerleği",
+    "story": "1800'lerden beri klasik barmenlik sınavlarının vazgeçilmezi olan gazlı narenciye klasiği.",
+    "pairing": "Aperatif · Zeytinyağlılar & hafif peynirler"
   },
   {
     "id": "cucumber-collins",
@@ -1009,7 +1049,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Uzun şerit salatalık ve limon dilimi",
+    "story": "Salatalığın sulu serinliğini cin ve soda köpüğüyle uzatan ferah bahçe kokteyli.",
+    "pairing": "Yaz akşamüstü · Beyaz peynir & cacık esintili tabaklar"
   },
   {
     "id": "blue-lake",
@@ -1098,7 +1142,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon tekerleği",
+    "story": "Mavi portakal likörünü toniğin acılığı ve cinin ardıç yapısıyla dengeleyen ferah yüksek bardak.",
+    "pairing": "Aperatif · Deniz ürünleri & kalamar"
   },
   {
     "id": "around-the-world",
@@ -1171,7 +1219,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Deneysel"
+    "style": "Deneysel",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Taze nane yaprağı",
+    "story": "1939 Dünya Fuarı ruhundan esinlenen, nane ve ananaslı klasik coupe kokteyli.",
+    "pairing": "Aperatif · Hafif tavuk ve meyveli salatalar"
   },
   {
     "id": "pink-suzy",
@@ -1255,7 +1307,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Taze nane dalı",
+    "story": "Meyveli ve çiçeksi notaları düşük alkollü, ferah bir highball dengesine taşıyan ev imzası.",
+    "pairing": "Brunch · Meyveli tartlar & yumuşak peynirler"
   },
   {
     "id": "ninotchka",
@@ -1350,7 +1406,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Taze nane yaprağı",
+    "story": "Pembe greyfurt ve Aperol'ün tatlı-acı uyumunu cin omurgasında buluşturan şık coupe.",
+    "pairing": "Aperatif · Füme balık & bruschetta"
   },
   {
     "id": "gin-passion-tonic",
@@ -1427,7 +1487,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Limon tekerleği",
+    "story": "Klasik Cin & Tonik'e çarkıfeleğin egzotik kokusunu ekleyen İspanyol copa usulü yorum.",
+    "pairing": "Aperatif · Deniz mahsulleri & hafif tapas"
   },
   {
     "id": "kiss",
@@ -1522,7 +1586,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Pembe greyfurt dilimi",
+    "story": "Kuru çalkalamayla ipeksi köpük yakalanan, şeftali ve greyfurtlu zarif sour yorumu.",
+    "pairing": "Romantik akşam · Hafif başlangıçlar"
   },
   {
     "id": "margarita",
@@ -1599,7 +1667,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Soğutulmuş, buzsuz kadeh (tuzlu kenar)",
+    "garnish": "Tuz çemberi ve misket limonu/limon dilimi",
+    "story": "1930'larda Meksika sınırında doğan, tekila-portakal likörü-asit üçlüsünün zamansız zirvesi.",
+    "pairing": "Aperatif · Taco, guacamole & ızgara"
   },
   {
     "id": "peach-margarita",
@@ -1672,7 +1744,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Soğutulmuş, buzsuz kadeh (şekerli kenar)",
+    "garnish": "İnce limon dilimi",
+    "story": "Klasik Margarita'ya olgun şeftali yumuşaklığı katan yazlık meyvemsi varyasyon.",
+    "pairing": "Yaz akşamı · Hafif peynir & nachos"
   },
   {
     "id": "tequila-sunrise",
@@ -1745,7 +1821,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Portakal dilimi ve kokteyl vişnesi",
+    "story": "Kadehte gün doğumu katmanları yaratan 1970'lerin ikonlaşmış renkli klasiği.",
+    "pairing": "Brunch · Meyveli atıştırmalıklar"
   },
   {
     "id": "cherry-breeze",
@@ -1850,7 +1930,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Kokteyl vişnesi",
+    "story": "Tekilanın temiz agave tadını vişne, ananas ve hindistan ceviziyle yuvarlayan tropikal karışım.",
+    "pairing": "Parti · Izgara tavuk & baharatlı tabaklar"
   },
   {
     "id": "sex-on-the-beach-tequila",
@@ -1941,7 +2025,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Deneysel"
+    "style": "Deneysel",
+    "ice_note": "Bol küp buz",
+    "garnish": "Portakal dilimi",
+    "story": "Klasik reçetenin votka yerine %100 agave tekilayla daha karakterli ve canlı hali.",
+    "pairing": "Yaz akşamı · Deniz ürünleri & atıştırmalıklar"
   },
   {
     "id": "tangerine",
@@ -2036,7 +2124,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Portakal dilimi veya mandalina kabuğu",
+    "story": "İrlanda viskisinin yumuşak gövdesini mandalina ve Aperol'ün tatlı-acılığıyla buluşturan imza.",
+    "pairing": "Akşamüstü · Fındıklı atıştırmalık & peynir"
   },
   {
     "id": "paradise-hell",
@@ -2122,7 +2214,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Deneysel"
+    "style": "Deneysel",
+    "ice_note": "Büyük tek buz",
+    "garnish": "3 adet kavrulmuş kahve çekirdeği",
+    "story": "Üç fıçı viski ile soğuk demlenmiş bitkisel kahve likörünün koyu, baharatlı buluşması.",
+    "pairing": "Digestif · Bitter çikolata & tiramisu"
   },
   {
     "id": "pine-colada-coffee",
@@ -2206,7 +2302,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Deneysel"
+    "style": "Deneysel",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Kavrulmuş kahve çekirdeği",
+    "story": "Ananas ve kahvenin şaşırtıcı uyumunu viski etrafında kuran deneysel imza tarif.",
+    "pairing": "Digestif · Karamelize tatlılar"
   },
   {
     "id": "mojito-dark",
@@ -2299,7 +2399,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Kırık buz",
+    "garnish": "Bol taze nane dalı ve limon dilimi",
+    "story": "Havana klasiğinin yıllanmış koyu romla daha baharatlı ve derin yorumu.",
+    "pairing": "Yaz gecesi · Izgara et & deniz ürünleri"
   },
   {
     "id": "dr-funk",
@@ -2382,7 +2486,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Kırık buz",
+    "garnish": "Limon tekerleği",
+    "story": "Polinezya esintili eski tiki kültüründen uyarlanan ferah, vişneli ve gazlı rom klasiği.",
+    "pairing": "Tiki akşamı · Baharatlı ızgaralar"
   },
   {
     "id": "blue-hawaii",
@@ -2487,7 +2595,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Üçgen taze ananas dilimi",
+    "story": "1957'de Waikiki'de doğan, rengi ve tropikal karakteriyle klasikleşen tatil kokteyli.",
+    "pairing": "Parti · Tropikal meyveler & çıtır karides"
   },
   {
     "id": "daiquiri-dark",
@@ -2560,7 +2672,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "İnce limon tekerleği",
+    "story": "Klasik Küba ekşi-tatlı dengesinin koyu romla daha karamelimsi ve tok yorumu.",
+    "pairing": "Aperatif · Füme etler & kuruyemiş"
   },
   {
     "id": "classic-white-mojito",
@@ -2654,7 +2770,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Kırık buz",
+    "garnish": "Canlı taze nane dalı ve limon dilimi",
+    "story": "Ernest Hemingway'in de favorisi olan, taze nane ve beyaz romlu en ünlü yaz klasiği.",
+    "pairing": "Yaz öğleden sonrası · Salata & ızgara"
   },
   {
     "id": "classic-white-daiquiri",
@@ -2728,7 +2848,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Limon/lime dilimi",
+    "story": "Üç malzemeyle barmenlik dengesinin en saf sınavı: rom, taze asit ve ince şeker.",
+    "pairing": "Aperatif · Ceviche & hafif deniz ürünleri"
   },
   {
     "id": "aperol-spritz",
@@ -2803,7 +2927,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz (geniş şarap kadehi)",
+    "garnish": "Taze portakal dilimi",
+    "story": "Kuzey İtalya'nın 3-2-1 aperitivo geleneğini tüm dünyaya yayan akşamüstü klasiği.",
+    "pairing": "Aperatif · Zeytin, peynir & bruschetta"
   },
   {
     "id": "campari-spritz",
@@ -2875,7 +3003,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz (geniş şarap kadehi)",
+    "garnish": "Portakal dilimi",
+    "story": "Aperol Spritz'in daha kuru, belirgin acı ve yoğun bitkisel karakterli Venedik kardeşi.",
+    "pairing": "Aperatif · Tuzlu kuruyemiş & şarküteri"
   },
   {
     "id": "sunlight-punch",
@@ -2948,7 +3080,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz (geniş şarap kadehi)",
+    "garnish": "Ananas dilimi",
+    "story": "Prosecco köpüklerini tropikal meyve sularıyla hafifleten neşeli brunch punch'ı.",
+    "pairing": "Brunch · Meyve tabağı & kruvasan"
   },
   {
     "id": "peach-bellini",
@@ -3008,7 +3144,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Soğutulmuş, buzsuz flüt kadeh",
+    "garnish": "Garnitürsüz (sade)",
+    "story": "1948'de Venedik Harry's Bar'da ressam Bellini'nin renklerinden ilhamla yaratılan zarif klasik.",
+    "pairing": "Brunch · Hafif kanepeler & tatlılar"
   },
   {
     "id": "mimosa",
@@ -3068,7 +3208,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Soğutulmuş, buzsuz flüt kadeh",
+    "garnish": "İnce portakal dilimi",
+    "story": "Taze portakal suyu ve köpüklü şarabın zahmetsiz, ışıldayan sabah-öğle buluşması.",
+    "pairing": "Brunch · Yumurta yemekleri & pastane"
   },
   {
     "id": "long-island-iced-tea",
@@ -3195,7 +3339,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon dilimi",
+    "story": "İçinde çay olmamasına rağmen rengi ve kolay içimiyle şaşırtan beş alkollü dev klasik.",
+    "pairing": "Gece ilerledikçe · Burger & patates"
   },
   {
     "id": "dead-island",
@@ -3306,7 +3454,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Kokteyl vişnesi",
+    "story": "Long Island omurgasının kola yerine vişne/kızılcık asiditesiyle keskinleştirilmiş hali.",
+    "pairing": "Parti · Izgara & baharatlı atıştırmalık"
   },
   {
     "id": "love-island",
@@ -3417,7 +3569,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Deneysel"
+    "style": "Deneysel",
+    "ice_note": "Bol küp buz",
+    "garnish": "Ananas dilimi",
+    "story": "Çarkıfelek ve mavi portakal likörünün Long Island gücünü yumuşattığı tropikal karışım.",
+    "pairing": "Parti · Deniz mahsulleri & meyve"
   },
   {
     "id": "citrus-shine",
@@ -3502,7 +3658,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon tekerleği",
+    "story": "Limon ve mandalina aromalarını cinle parlatan parlak ve kolay içimli ev reçetesi.",
+    "pairing": "Aperatif · Zeytinyağlı & beyaz peynir"
   },
   {
     "id": "sunset-crush",
@@ -3585,7 +3745,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz (geniş şarap kadehi)",
+    "garnish": "Portakal dilimi",
+    "story": "Aperol'ün tatlı-acılığını çarkıfeleğin egzotik asidiyle gün batımına uyarlayan spritz.",
+    "pairing": "Akşamüstü · Peynir & meyve tabağı"
   },
   {
     "id": "spicy-peach-fizz",
@@ -3668,7 +3832,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "İmza"
+    "style": "İmza",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon tekerleği",
+    "story": "Viski ve şeftaliyi hafif baharatlı gazlı bir bitişle buluşturan sürprizli highball.",
+    "pairing": "Akşamüstü · Izgara tavuk & taco"
   },
   {
     "id": "becherovka-tonic",
@@ -3744,7 +3912,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon dilimi",
+    "story": "Çekya'nın meşhur 'Beton' klasiği: 20'den fazla baharat içeren Becherovka ve keskin tonik.",
+    "pairing": "Digestif · Koyu peynir & sıcak atıştırmalık"
   },
   {
     "id": "gin-tonic-classic",
@@ -3821,7 +3993,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Biberiye dalı veya limon dilimi",
+    "story": "Ardıç ve kinin uyumunun 19. yüzyıldan günümüze uzanan en sade ve etkili klasiği.",
+    "pairing": "Aperatif · Zeytin, badem & Akdeniz mezeleri"
   },
   {
     "id": "limoncello-spritz",
@@ -3894,7 +4070,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz (geniş şarap kadehi)",
+    "garnish": "Limon dilimi ve taze nane",
+    "story": "Amalfi kıyılarının güneşte olgunlaşmış limon likörünü köpüklü şarapla hafifleten yaz klasiği.",
+    "pairing": "Aperatif · Pizza, burrata & salata"
   },
   {
     "id": "irish-whiskey-sour",
@@ -3967,7 +4147,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Kokteyl vişnesi ve limon kabuğu",
+    "story": "İrlanda viskisinin yuvarlak yapısını taze limon ve köpüklü dokuyla taçlandıran zamansız sour.",
+    "pairing": "Akşamüstü · Fındık, füme peynir"
   },
   {
     "id": "vodka-martini-dry",
@@ -4029,7 +4213,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Limon kabuğu bükümü veya zeytin",
+    "story": "Soğuk, berrak ve tavizsiz; karıştırarak (stir) berraklığını koruyan saf klasik.",
+    "pairing": "Aperatif · Zeytin & hafif kanepeler"
   },
   {
     "id": "greyhound-salted",
@@ -4093,7 +4281,11 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik"
+    "style": "Klasik",
+    "ice_note": "Bol küp buz",
+    "garnish": "Pembe greyfurt dilimi",
+    "story": "İki malzemeli minimalist klasik; bir çimdik tuz eklendiğinde 'Salty Dog' karakteri kazanır.",
+    "pairing": "Brunch · Balık & ferah salatalar"
   },
   {
     "id": "coastal-highball",
@@ -4178,7 +4370,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz (tuzlu kenar)",
+    "garnish": "Limon dilimi ve tuz dokunuşu",
+    "story": "Limoncello'nun tatlılığını deniz tuzu ve bol sodalı keskinlikle sahile taşıyan imza tarif.",
+    "pairing": "Akşamüstü · Deniz mahsulleri & midye"
   },
   {
     "id": "jager-cold-brew-espresso-martini",
@@ -4264,7 +4460,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "3 adet kavrulmuş kahve çekirdeği",
+    "story": "Soğuk kahve demlemeli bitkisel likörün Espresso Martini'ye kattığı kadifemsi baharat yorumu.",
+    "pairing": "Digestif · Çikolatalı tatlı & tiramisu"
   },
   {
     "id": "black-white-russian",
@@ -4340,7 +4540,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Kahve çekirdeği (opsiyonel)",
+    "story": "Kahve likörü ve votkanın minimal ikilisi; krema eklendiğinde tatlı bir gece kapanışına döner.",
+    "pairing": "Digestif · Pasta, kurabiye & kahve yanı"
   },
   {
     "id": "bees-knees",
@@ -4414,7 +4618,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "İnce limon tekerleği",
+    "story": "1920'lerin Yasak Dönemi'nde rafine şeker yerine doğal balla yaratılan zarif cin klasiği.",
+    "pairing": "Aperatif · Keçi peyniri & incir"
   },
   {
     "id": "limoncello-french-75",
@@ -4500,7 +4708,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Soğutulmuş, buzsuz flüt kadeh",
+    "garnish": "Limon kabuğu spiralı",
+    "story": "Paris'in şampanyalı klasiğine İtalyan Amalfi limonu zarafeti katan köpüklü kutlama içkisi.",
+    "pairing": "Kutlama · İstiridye, peynir & hafif mezeler"
   },
   {
     "id": "limoncello-basil-smash",
@@ -4586,7 +4798,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Taze fesleğen yaprağı",
+    "story": "Hamburg'da doğan Gin Basil Smash'in limoncello ile daha aromatik ve Akdenizli yorumu.",
+    "pairing": "Aperatif · Pesto, burrata & domates"
   },
   {
     "id": "tommys-margarita",
@@ -4662,7 +4878,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Büyük tek buz (tuzlu kenar)",
+    "garnish": "Misket limonu/limon dilimi",
+    "story": "San Francisco'lu Julio Bermejo'nun portakal likörü yerine saf agaveyle yarattığı modern klasik.",
+    "pairing": "Aperatif · Izgara & Meksika mutfağı"
   },
   {
     "id": "paloma",
@@ -4746,7 +4966,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz (tuzlu kenar)",
+    "garnish": "Pembe greyfurt dilimi",
+    "story": "Meksika'nın sokaklarda en sevilen içkisi: tekila, greyfurt ferahlığı ve tuz kontrastı.",
+    "pairing": "Yaz akşamı · Izgara et & taco"
   },
   {
     "id": "mexican-spritz",
@@ -4832,7 +5056,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz (geniş şarap kadehi)",
+    "garnish": "Pembe greyfurt dilimi",
+    "story": "İtalyan Spritz hafifliğini tekila ve greyfurtun keskin canlılığıyla birleştiren melez aperatif.",
+    "pairing": "Aperatif · Zeytin, tortilla & salsa"
   },
   {
     "id": "the-212",
@@ -4908,7 +5136,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Pembe greyfurt kabuğu bükümü",
+    "story": "Üç malzemeli, sert ve tatlı-acı dengesi keskin modern bir New York aperatifi.",
+    "pairing": "Gece başlangıcı · Tuzlu badem & peynir"
   },
   {
     "id": "gold-rush",
@@ -4982,7 +5214,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Büyük tek buz",
+    "garnish": "İnce limon tekerleği",
+    "story": "2000'lerin başında Milk & Honey'de doğan, bal şurubu ve viskinin modern altın klasiği.",
+    "pairing": "Akşamüstü · Izgara & olgun kaşar"
   },
   {
     "id": "paper-plane",
@@ -5070,7 +5306,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Garnitürsüz (sade)",
+    "story": "Sam Ross'un eşit oranlı (1:1:1:1) tatlı-acı-ekşi dengesiyle modern klasiklere giren başyapıtı.",
+    "pairing": "Aperatif · Şarküteri & bitter çikolata"
   },
   {
     "id": "el-bohemio",
@@ -5133,7 +5373,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz",
+    "garnish": "Pembe greyfurt dilimi",
+    "story": "Bitkisel Becherovka'yı taze pembe greyfurtla açan, kolay içimli ve baharatlı Orta Avrupa ikilisi.",
+    "pairing": "Digestif · Kuru et & baharatlı peynir"
   },
   {
     "id": "viski-kola",
@@ -5206,7 +5450,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon dilimi",
+    "story": "Pratik ve zahmetsiz; limon dokunuşuyla kolanın şekerini kesen ev klasiği.",
+    "pairing": "Rahat akşam · Burger & cips"
   },
   {
     "id": "viski-enerji",
@@ -5268,7 +5516,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon dilimi",
+    "story": "Hızlı ve yüksek enerjili akşamlar için pratik ayak üstü karışım.",
+    "pairing": "Parti · Gece atıştırmalıkları"
   },
   {
     "id": "votka-visne",
@@ -5344,7 +5596,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz",
+    "garnish": "Kokteyl vişnesi veya limon dilimi",
+    "story": "Türkiye'nin en sevilen pratik ikililerinden; limonla ferahlayan ekşi-tatlı klasik.",
+    "pairing": "Parti · Kuruyemiş & atıştırmalıklar"
   },
   {
     "id": "votka-soda-skinny-bitch",
@@ -5417,7 +5673,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon dilimi",
+    "story": "Şekersiz, düşük kalorili ve taze limon sıkımıyla tertemiz içimli minimal klasik.",
+    "pairing": "Hafif akşam · Izgara & salatalar"
   },
   {
     "id": "whiskey-ginger",
@@ -5491,7 +5751,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon dilimi",
+    "story": "İrlanda viskisinin yumuşak karakterine zencefilli gazozun baharatını ekleyen klasik highball.",
+    "pairing": "Akşamüstü · Izgara & kuru yemiş"
   },
   {
     "id": "jager-bomb",
@@ -5554,7 +5818,11 @@
     "rating": null,
     "tasting_note": "",
     "image_url": null,
-    "source": "seed"
+    "source": "seed",
+    "ice_note": "Buzsuz (soğuk servis)",
+    "garnish": "Garnitürsüz",
+    "story": "Bitkisel likörün soğutulmuş enerji içeceğine bırakılmasıyla servis edilen ünlü drop-shot.",
+    "pairing": "Parti · Gece eğlencesi"
   },
   {
     "id": "irish-car-bomb",
@@ -5626,6 +5894,3198 @@
       "foam": true,
       "rim": "none",
       "garnish": "none"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "ice_note": "Buzsuz (soğutulmuş bira)",
+    "garnish": "Garnitürsüz",
+    "story": "Guinness'in kavruk maltını İrlanda viskisi ve kremalı likörle birleştiren geleneksel drop-shot.",
+    "pairing": "Pub gecesi · Hemen içilir"
+  },
+  {
+    "id": "bodrum-satsuma",
+    "name": "Bodrum Satsuma",
+    "category": "Votka",
+    "style": "İmza",
+    "method": "Shake",
+    "glass": "Coupe",
+    "description": "Taze sıkılmış Bodrum mandalinası, portakal likörü ve limonla canlı Ege klasiği.",
+    "instructions": "Tüm malzemeleri bol buzla 12–15 saniye sertçe çalkalayın, soğutulmuş kadehe çift süzün.",
+    "adaptation_note": "Mandalina çok tatlıysa limon suyunu 2.5 cl'ye çıkarın; cinle de mükemmel sonuç verir.",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Mandalina kabuğu bükümü veya dilimi",
+    "story": "Bodrum mandalinasının kokulu kabuk yağlarını modern İstanbul barlarına taşıyan sevilen Ege imzası.",
+    "pairing": "Aperatif · Ege mezeleri & ızgara levrek",
+    "tags": [
+      "Anadolu",
+      "Ekşi",
+      "Ferah",
+      "Tatlı"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "votka",
+        "name": "Votka",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [
+          "Absolut",
+          "Cîroc"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "mandalina",
+        "name": "Mandalina Suyu (Satsuma)",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "cointreau",
+        "name": "Cointreau (Triple Sec)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [
+          "Cointreau"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#F28A2E",
+        "#F5B841"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": false,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "satsuma-passion",
+    "name": "Satsuma Passion",
+    "category": "Votka",
+    "style": "İmza",
+    "method": "Shake",
+    "glass": "Rocks",
+    "description": "Satsuma mandalinası ile çarkıfeleğin yoğun aromatik ve tropikal Ege buluşması.",
+    "instructions": "Tüm malzemeleri bol buzla 15 saniye çalkalayın ve büyük küp buzlu rocks kadehe süzün.",
+    "adaptation_note": "Çarkıfelek likörü yerine çarkıfelek şurubu kullanıyorsanız Cointreau'yu 2.5 cl tutun.",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Taze mandalina dilimi",
+    "story": "İstanbul ve Bodrum barlarında yaz akşamlarının en çok tercih edilen modern satsuma yorumu.",
+    "pairing": "Yaz akşamı · Çıtır kalamar & peynir",
+    "tags": [
+      "Anadolu",
+      "Tropikal",
+      "Tatlı",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 4,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 2,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "votka",
+        "name": "Votka",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Absolut",
+          "Cîroc"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "carkifelek_likoru",
+        "name": "Çarkıfelek Likörü",
+        "amount_cl": 2.5,
+        "top_up_cl": 0.0,
+        "display_amount": "2.5 cl",
+        "recommended_brands": [],
+        "default_abv": 17.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "cointreau",
+        "name": "Cointreau",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [
+          "Cointreau"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "mandalina",
+        "name": "Mandalina Suyu (Satsuma)",
+        "amount_cl": 4.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#F59E0B",
+        "#E05A2B"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": true,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "ege-esintisi",
+    "name": "Ege Esintisi (Satsuma & Mastika)",
+    "category": "Cin",
+    "style": "İmza",
+    "method": "Shake",
+    "glass": "Rocks",
+    "description": "London Dry cin, damla sakızı likörü, satsuma mandalinası ve yeşil elmanın ferah reçetesi.",
+    "instructions": "Tüm malzemeleri shaker'a alıp bol buzla iyice çalkalayın, çift süzerek buz dolu kadehe aktarın.",
+    "adaptation_note": "Moda Lelabbo'nun Curly Wave tarifinden ilhamla; cin yerine votka da kullanılabilir.",
+    "ice_note": "Büyük tek buz",
+    "garnish": "İnce yeşil elma dilimi",
+    "story": "İki Ege ikonunu — damla sakızı ve satsuma mandalinasını — taze yeşil elmayla kadehte buluşturan tarif.",
+    "pairing": "Aperatif · Fesleğenli peynir & zeytinyağlılar",
+    "tags": [
+      "Anadolu",
+      "Ferah",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 4,
+      "aci": 2,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "London Dry Cin",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Beefeater London Dry",
+          "Bombay Sapphire"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "damla_sakizi_likoru",
+        "name": "Damla Sakızı Likörü (Mastika)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [
+          "Skinos Mastiha",
+          "Roots Mastic"
+        ],
+        "default_abv": 30.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "mandalina",
+        "name": "Mandalina Suyu (Satsuma)",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "elma_suyu",
+        "name": "Elma Suyu (Yeşil)",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#DCE8A0",
+        "#9FC172"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": false,
+      "rim": "none",
+      "garnish": "lemon_wheel"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "mastika-salatalik-tonik",
+    "name": "Mastika & Salatalık Tonik",
+    "category": "Cin",
+    "style": "İmza",
+    "method": "Build",
+    "glass": "Wine",
+    "description": "Damla sakızının reçineli serinliğini salatalık, cin ve kuru tonikle uzatan Ege G&T yorumu.",
+    "instructions": "Geniş kadehi bol buzla doldurun, cin ve damla sakızı likörünü ekleyip soğuk tonikle tamamlayın.",
+    "adaptation_note": "Daha düşük şekerli profil için Fever-Tree Refreshingly Light tonik seçin.",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Uzun şerit salatalık ve limon kabuğu",
+    "story": "Sakız Adası ve Çeşme esintilerini klasik Gin & Tonic sadeliğinde buluşturan serin akşamüstü içkisi.",
+    "pairing": "Aperatif · Beyaz peynir, kavun & deniz ürünleri",
+    "tags": [
+      "Anadolu",
+      "Ferah",
+      "Acı/Bitter"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 2,
+      "aci": 3,
+      "sertlik": 2,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "Cin",
+        "amount_cl": 3.5,
+        "top_up_cl": 0.0,
+        "display_amount": "3.5 cl",
+        "recommended_brands": [
+          "Hendrick's",
+          "Bombay Sapphire",
+          "Gin Mare"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "damla_sakizi_likoru",
+        "name": "Damla Sakızı Likörü (Mastika)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [
+          "Skinos Mastiha",
+          "Roots Mastic"
+        ],
+        "default_abv": 30.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "salatalik",
+        "name": "Salatalık",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 şerit",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "tonik",
+        "name": "Tonik",
+        "amount_cl": 0.0,
+        "top_up_cl": 12.0,
+        "display_amount": "12 cl (top up)",
+        "recommended_brands": [
+          "Fever-Tree"
+        ],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#D7EFE4",
+        "#8EC5B2"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "cucumber"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "aslan-bahcesi",
+    "name": "Aslan Bahçesi (Lion's Garden)",
+    "category": "Rakı",
+    "style": "İmza",
+    "method": "Muddle & Shake",
+    "glass": "Rocks",
+    "description": "Rakı sofrasının yeşilliklerini — roka, dereotu ve salatalığı — limon ve zencefilli balla kadehe taşıyan modern tarif.",
+    "instructions": "Roka, dereotu ve salatalığı hafifçe ezin; önceden soğutulmuş rakı, limon ve bal şurubunu buzla çalkalayıp çift süzün.",
+    "adaptation_note": "Anason yoğunluğunu yumuşatmak için rakıyı servis öncesi dondurucuda soğutun.",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Dereotu dalı ve ince salatalık dilimi",
+    "story": "Dünya barmenlik sahnesinde rakının modernize edilmesinde öncü olan Lion's Garden reçetesinden ilhamla.",
+    "pairing": "Aperatif · Beyaz peynir, haydari & deniz börülcesi",
+    "tags": [
+      "Anadolu",
+      "Ferah",
+      "Ekşi",
+      "Baharatlı"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 2,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "raki",
+        "name": "Rakı",
+        "amount_cl": 4.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 cl",
+        "recommended_brands": [
+          "Beylerbeyi Göbek",
+          "Yeni Rakı"
+        ],
+        "default_abv": 45.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "roka",
+        "name": "Roka",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "dereotu",
+        "name": "Dereotu",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 dal",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "salatalik",
+        "name": "Salatalık",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bal_surubu",
+        "name": "Bal Şurubu (1:1)",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "taze_zencefil",
+        "name": "Taze Zencefil",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 ince dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#B8D98E",
+        "#6B9B54"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": false,
+      "rim": "none",
+      "garnish": "cucumber"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "rakipresso",
+    "name": "Rakıpresso",
+    "category": "Rakı",
+    "style": "Deneysel",
+    "method": "Shake & Build",
+    "glass": "Coupe",
+    "description": "Anasonlu rakı, taze soğuk espresso ve damla sakızı dokunuşlu cesur Türk digestif'i.",
+    "instructions": "Soğutulmuş rakı, espresso, damla sakızı likörü ve şurubu bol buzla sertçe çalkalayıp soğuk coupe'a süzün; istenirse 2 cl soda ekleyin.",
+    "adaptation_note": "Daha hafif içim için 2 cl soğuk soda ile tamamlayın. Türk kahvesi veya espresso kullanılabilir.",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "3 adet kahve çekirdeği",
+    "story": "İki kadim sohbet içkisi — rakı ve kahve — tek bir köpüklü kadehte buluşuyor.",
+    "pairing": "Digestif · Cevizli incir tatlısı & bitter çikolata",
+    "tags": [
+      "Anadolu",
+      "Baharatlı",
+      "Sert"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 1,
+      "aci": 4,
+      "sertlik": 4,
+      "ferahlik": 2
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "raki",
+        "name": "Rakı",
+        "amount_cl": 3.5,
+        "top_up_cl": 0.0,
+        "display_amount": "3.5 cl",
+        "recommended_brands": [
+          "Beylerbeyi Göbek",
+          "Yeni Rakı"
+        ],
+        "default_abv": 45.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "espresso",
+        "name": "Espresso / Türk Kahvesi",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "damla_sakizi_likoru",
+        "name": "Damla Sakızı Likörü (Mastika)",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [
+          "Skinos Mastiha"
+        ],
+        "default_abv": 30.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seker_surubu",
+        "name": "Şeker Şurubu (1:1)",
+        "amount_cl": 1.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 2.0,
+        "display_amount": "2 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#4A2E22",
+        "#261712"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": true,
+      "rim": "none",
+      "garnish": "coffee_beans"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "yesil-erik-raki-sour",
+    "name": "Yeşil Erikli Rakı Sour",
+    "category": "Rakı",
+    "style": "İmza",
+    "method": "Shake",
+    "glass": "Rocks",
+    "description": "Kütür yeşil erik asiditesi, limon ve doğal bal şurubuyla dengelenen modern rakı sour.",
+    "instructions": "Çekirdeği çıkarılmış yeşil erikleri bal şurubuyla ezin; soğutulmuş rakı ve limonu buzla çalkalayıp çift süzün.",
+    "adaptation_note": "İpeksi köpük için 2 damla vegan köpük veya aquafaba ekleyip kuru çalkalayabilirsiniz.",
+    "ice_note": "Büyük tek buz",
+    "garnish": "İnce yeşil erik dilimi",
+    "story": "Anadolu baharının simgesi yeşil eriğin keskin ekşiliği, anasonla şaşırtıcı derecede zarif bir denge kurar.",
+    "pairing": "Yaz akşamı · Tulum peyniri & çağla/badem",
+    "tags": [
+      "Anadolu",
+      "Ekşi",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 5,
+      "aci": 2,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "raki",
+        "name": "Rakı",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [
+          "Beylerbeyi Göbek",
+          "Efe Yaş Üzüm"
+        ],
+        "default_abv": 45.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "yesil_erik",
+        "name": "Yeşil Erik",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3–4 adet",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bal_surubu",
+        "name": "Bal Şurubu (1:1)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "vegan_kopuk",
+        "name": "Vegan Köpük Oluşturucu",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 damla",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#CBE07A",
+        "#8EB04E"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": true,
+      "rim": "none",
+      "garnish": "lemon_wheel"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "kavun-feslegen-raki-spritz",
+    "name": "Kavun & Fesleğenli Rakı Spritz",
+    "category": "Rakı",
+    "style": "İmza",
+    "method": "Muddle & Build",
+    "glass": "Wine",
+    "description": "Olgun kavun, taze fesleğen, rakı ve sodanın ferahlatıcı yaz akşamı yorumu.",
+    "instructions": "Kavun ve fesleğeni hafifçe ezip şarap kadehine süzün; bol buz, soğutulmuş rakı, limon ve soda ekleyip nazikçe karıştırın.",
+    "adaptation_note": "Kavun şekerliyse ekstra şurup eklemeyin; soda yerine köpüklü şarapla daha festival tarzı olur.",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Taze fesleğen dalı ve kavun topu",
+    "story": "Rakı masasının vazgeçilmez kavun-peynir geleneğini köpüklü bir yaz spritzine dönüştüren imza tarif.",
+    "pairing": "Aperatif · Beyaz peynir & karpuz-kavun tabağı",
+    "tags": [
+      "Anadolu",
+      "Ferah",
+      "Tatlı"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 2,
+      "aci": 1,
+      "sertlik": 2,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "raki",
+        "name": "Rakı",
+        "amount_cl": 4.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 cl",
+        "recommended_brands": [
+          "Beylerbeyi Göbek",
+          "Yeni Rakı"
+        ],
+        "default_abv": 45.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "kavun",
+        "name": "Kavun",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1–2 dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "taze_feslegen",
+        "name": "Taze Fesleğen",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 10.0,
+        "display_amount": "10 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#F6D79A",
+        "#E2B26B"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "mint"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "adana-mary",
+    "name": "Adana Mary",
+    "category": "Votka",
+    "style": "Deneysel",
+    "method": "Roll",
+    "glass": "Highball",
+    "description": "Fermente şalgam ve domates suyuyla hazırlanan, sumaklı tuz çemberli Anadolu Bloody Mary'si.",
+    "instructions": "Kadeh kenarını sumaklı tuzla kaplayın; tüm malzemeleri buzlu bardakta shaker'dan shaker'a aktararak (rolling) karıştırıp süzün.",
+    "adaptation_note": "Acılık derecesini orta acılı şalgam ve pul biber/isotla damak tadınıza göre ayarlayın.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Sumaklı tuz çemberi ve kereviz sapı",
+    "story": "Çukurova'nın fermente şalgam mirasını klasik brunch kokteyline taşıyan umami zengini imza.",
+    "pairing": "Aperatif & Izgara · Adana kebap & acılı mezeler",
+    "tags": [
+      "Anadolu",
+      "Baharatlı",
+      "Ekşi",
+      "Acı/Bitter"
+    ],
+    "taste": {
+      "tatli": 1,
+      "eksi": 4,
+      "aci": 3,
+      "sertlik": 3,
+      "ferahlik": 3
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "votka",
+        "name": "Votka",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Absolut",
+          "Belvedere"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "salgam_suyu",
+        "name": "Şalgam Suyu",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "domates_suyu",
+        "name": "Domates Suyu",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "worcestershire_sos",
+        "name": "Worcestershire Sos",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 damla",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "sumak",
+        "name": "Sumak",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 çay kaşığı",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "pul_biber",
+        "name": "Pul Biber / İsot",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 fiske",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "tuz",
+        "name": "Tuz",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 fiske",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#7A122E",
+        "#B62432"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "salt",
+      "garnish": "celery"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "salgam-spritz",
+    "name": "Şalgam Spritz",
+    "category": "Köpüklü",
+    "style": "Deneysel",
+    "method": "Build",
+    "glass": "Wine",
+    "description": "Acı-ekşi fermente şalgamın Prosecco ve portakal suyuyla hafifletildiği yerli aperatif.",
+    "instructions": "Buzlu geniş şarap kadehine şalgam ve portakal suyunu dökün; üstüne soğuk Prosecco ekleyip hafifçe bir kez çevirin.",
+    "adaptation_note": "Acı-bitter seven ancak Campari tercih etmeyenler için doğal, şekersiz harika bir aperatif alternatifi.",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Taze portakal dilimi",
+    "story": "Klasik İtalyan spritz kültürünü Güneydoğu Anadolu'nun fermente şalgamıyla yeniden düşünen modern yorum.",
+    "pairing": "Aperatif · Mutabbal, muhammara & ızgara et",
+    "tags": [
+      "Anadolu",
+      "Ekşi",
+      "Baharatlı",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 1,
+      "eksi": 4,
+      "aci": 2,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "salgam_suyu",
+        "name": "Şalgam Suyu",
+        "amount_cl": 8.0,
+        "top_up_cl": 0.0,
+        "display_amount": "8 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "portakal_suyu",
+        "name": "Portakal Suyu",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "prosecco",
+        "name": "Prosecco",
+        "amount_cl": 0.0,
+        "top_up_cl": 7.0,
+        "display_amount": "7 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 11.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#8F1639",
+        "#C42F4C"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "sumakli-paloma",
+    "name": "Sumaklı Greyfurt Paloma",
+    "category": "Tekila",
+    "style": "İmza",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Blanco tekila, pembe greyfurt ve agaveye sumaklı-isotlu tuz çemberiyle Anadolu dokunuşu.",
+    "instructions": "Kadeh kenarını sumak ve tuzla kaplayın; buz dolu bardağa tekila, limon, agave ve greyfurt suyunu ekleyip sodayla tamamlayın.",
+    "adaptation_note": "Daha isli profil için tekila yerine mezkal kullanabilirsiniz.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Sumaklı tuz çemberi ve greyfurt dilimi",
+    "story": "Meksika'nın ulusal highball'ına Anadolu baharat rafından gelen ekşi ve kırmızı dokunuş.",
+    "pairing": "Aperatif · Taco, ızgara tavuk & közlenmiş biber",
+    "tags": [
+      "Anadolu",
+      "Ekşi",
+      "Baharatlı",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 3,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "tekila",
+        "name": "Blanco Tekila (%100 Agave)",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [
+          "Olmeca Altos Blanco"
+        ],
+        "default_abv": 38.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "greyfurt_suyu",
+        "name": "Pembe Greyfurt Suyu",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "agave_surubu",
+        "name": "Agave Şurubu",
+        "amount_cl": 1.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 6.0,
+        "display_amount": "6 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "sumak",
+        "name": "Sumak",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "Kenar için",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "tuz",
+        "name": "Deniz Tuzu",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "Kenar için",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#E55D5B",
+        "#F3926D"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "salt",
+      "garnish": "grapefruit"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "adacayi-hibiskus-sour",
+    "name": "Adaçayı & Hibiskus Cin Sour",
+    "category": "Cin",
+    "style": "İmza",
+    "method": "Dry Shake",
+    "glass": "Coupe",
+    "description": "Toros adaçayı aroması, yakut renkli hibiskus demlemesi ve bal şurubuyla kadifemsi cin sour.",
+    "instructions": "Adaçayı yapraklarını shaker'da hafifçe ezin; kalan malzemeleri ekleyip önce buzsuz, sonra buzlu çalkalayıp çift süzün.",
+    "adaptation_note": "Hibiskus çayını 1:5 oranında sıcak suda 10 dakika demleyip soğutarak hazır bulundurun.",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Taze adaçayı yaprağı",
+    "story": "Akdeniz kıyılarının şifalı adaçayı ve hibiskusunu ipeksi bir sour dokusunda buluşturan zarif imza.",
+    "pairing": "Akşamüstü · Keçi peyniri & cevizli mezeler",
+    "tags": [
+      "Anadolu",
+      "Ekşi",
+      "Ferah",
+      "Baharatlı"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 2,
+      "sertlik": 3,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "Cin",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [
+          "Gin Mare",
+          "The Botanist",
+          "Bombay Sapphire"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "hibiskus",
+        "name": "Hibiskus Çayı (soğutulmuş)",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.5,
+        "top_up_cl": 0.0,
+        "display_amount": "2.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bal_surubu",
+        "name": "Bal Şurubu (1:1)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "taze_adacayi",
+        "name": "Taze Adaçayı",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "vegan_kopuk",
+        "name": "Vegan Köpük / Aquafaba",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 damla",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#B3264F",
+        "#7D1639"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": true,
+      "rim": "none",
+      "garnish": "rosemary"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "bergamot-cay-fizz",
+    "name": "Bergamotlu Çay Fizz",
+    "category": "Cin",
+    "style": "İmza",
+    "method": "Shake & Build",
+    "glass": "Highball",
+    "description": "Demlenmiş bergamotlu/Earl Grey çayı, cin, limon ve bal şurubuyla çay saati zarafetinde fizz.",
+    "instructions": "Cin, soğutulmuş bergamot çayı, limon ve bal şurubunu buzla çalkalayıp buz dolu highball bardağa süzün; sodayla tamamlayın.",
+    "adaptation_note": "Earl Grey infüzyonlu cin kullanıyorsanız çay miktarını 2 cl'ye düşürebilirsiniz.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon tekerleği veya portakal kabuğu",
+    "story": "Türkiye'nin bergamotlu çay alışkanlığını Londra klasik kokteyl kültürüne bağlayan ferah yüksek bardak.",
+    "pairing": "Brunch & Akşamüstü · Tuzlu kurabiye & peynir",
+    "tags": [
+      "Anadolu",
+      "Ferah",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 3,
+      "aci": 2,
+      "sertlik": 2,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "Cin",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Bombay Sapphire",
+          "Beefeater London Dry"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bergamot_cayi",
+        "name": "Bergamotlu Çay (soğuk dem)",
+        "amount_cl": 4.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bal_surubu",
+        "name": "Bal Şurubu (1:1)",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 6.0,
+        "display_amount": "6 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#C68642",
+        "#9A5B25"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": true,
+      "rim": "none",
+      "garnish": "lemon_wheel"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "turk-kahveli-martini",
+    "name": "Türk Kahveli & Kakuleli Martini",
+    "category": "Votka",
+    "style": "İmza",
+    "method": "Shake",
+    "glass": "Coupe",
+    "description": "Süzülüp soğutulmuş Türk kahvesi, kahve likörü ve hafif kakule aromalı koyu akşamüstü klasiği.",
+    "instructions": "Votka, telvesiz soğutulmuş Türk kahvesi, kahve likörü ve bir tutam kakuleyi buzla sertçe çalkalayıp köpüklü süzün.",
+    "adaptation_note": "Kahve likörü yerine Jägermeister Cold Brew kullanabilir, şekeri isteğe göre azaltabilirsiniz.",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "3 adet kahve çekirdeği ve hafif kakule",
+    "story": "Klasik Espresso Martini'ye geleneksel kakuleli Türk kahvesi karakteri kazandıran sofistike kapanış.",
+    "pairing": "Digestif · Lokum, baklava & bitter çikolata",
+    "tags": [
+      "Anadolu",
+      "Baharatlı",
+      "Sert",
+      "Tatlı"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 1,
+      "aci": 4,
+      "sertlik": 4,
+      "ferahlik": 2
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "votka",
+        "name": "Votka",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Absolut",
+          "Belvedere"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "turk_kahvesi",
+        "name": "Türk Kahvesi (soğuk, süzülmüş)",
+        "amount_cl": 3.5,
+        "top_up_cl": 0.0,
+        "display_amount": "3.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "kahlua",
+        "name": "Kahve Likörü (Kahlúa)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [
+          "Kahlúa"
+        ],
+        "default_abv": 20.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "kakule_karanfil",
+        "name": "Kakule (öğütülmüş)",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 fiske",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seker_surubu",
+        "name": "Şeker Şurubu (1:1)",
+        "amount_cl": 0.5,
+        "top_up_cl": 0.0,
+        "display_amount": "0.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#3E2217",
+        "#1F0F0A"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": true,
+      "rim": "none",
+      "garnish": "coffee_beans"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "reyhan-limon-spritz",
+    "name": "Reyhan & Limon Spritz",
+    "category": "Alkolsüz",
+    "style": "İmza",
+    "method": "Build",
+    "glass": "Wine",
+    "description": "Taze mor reyhanın doğal yakut rengi, limon asiditesi ve maden suyuyla şekeri düşük Osmanlı esintili mocktail.",
+    "instructions": "Reyhan yapraklarını limon suyu ve bal şurubuyla nazikçe ezin; buzlu şarap kadehine süzüp soğuk maden suyuyla tamamlayın.",
+    "adaptation_note": "45 ml cin veya prosecco ekleyerek 10 saniyede alkollü imza kokteyle çevirebilirsiniz.",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Taze reyhan dalı ve ince limon dilimi",
+    "story": "Geleneksel Anadolu reyhan şerbetinin az şekerli, köpüklü ve modern yetişkin yorumu.",
+    "pairing": "Aperatif · Zeytinyağlılar & hafif mezeler",
+    "tags": [
+      "Anadolu",
+      "Ferah",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "taze_reyhan",
+        "name": "Taze Reyhan",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6–8 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bal_surubu",
+        "name": "Bal Şurubu (1:1)",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "maden_suyu",
+        "name": "Maden Suyu",
+        "amount_cl": 0.0,
+        "top_up_cl": 14.0,
+        "display_amount": "14 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#C1356B",
+        "#7E1A47"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "mint"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "anadolu-salgam-mule",
+    "name": "Anadolu Şalgam Mule",
+    "category": "Alkolsüz",
+    "style": "Deneysel",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Şalgamın fermente ekşiliği, taze rendelenmiş zencefil ve zencefilli gazozla karakterli alkolsüz mule.",
+    "instructions": "Buz dolu bardağa ezilmiş zencefil, şalgam suyu ve limonu ekleyin; soğuk zencefilli gazozla tamamlayıp hafifçe karıştırın.",
+    "adaptation_note": "Akşam yemeklerinde alkolsüz olarak et ve baharatlı mezelerin yanına çok yakışır.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Limon dilimi ve ince zencefil şeridi",
+    "story": "Moscow Mule'u Anadolu'nun fermente şalgamı ve taze zencefiliyle yeniden yorumlayan keskin mocktail.",
+    "pairing": "Izgara & Et yemekleri · Kebap & acılı mezeler",
+    "tags": [
+      "Anadolu",
+      "Baharatlı",
+      "Ekşi",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 2,
+      "sertlik": 1,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "salgam_suyu",
+        "name": "Şalgam Suyu",
+        "amount_cl": 8.0,
+        "top_up_cl": 0.0,
+        "display_amount": "8 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "taze_zencefil",
+        "name": "Taze Zencefil",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 ince dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "ginger_ale",
+        "name": "Zencefilli Gazoz (Ginger Ale)",
+        "amount_cl": 0.0,
+        "top_up_cl": 10.0,
+        "display_amount": "10 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#8E1A3E",
+        "#5A0D27"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "lemon_wheel"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "hibiskus-karanfil-cooler",
+    "name": "Hibiskus & Karanfil Cooler",
+    "category": "Alkolsüz",
+    "style": "İmza",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Soğuk demlenmiş hibiskus çayı, karanfil, tarçın ve portakal suyuyla baharatlı yakut kırmızısı cooler.",
+    "instructions": "Demlenip soğutulmuş hibiskus çayını buzlu bardağa alın; portakal, limon ve bal şurubunu ekleyip sodayla tamamlayın.",
+    "adaptation_note": "Kışın sıcak su ve portakal kabuğuyla sıcak baharatlı şerbet olarak da servis edilebilir.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Çubuk tarçın ve portakal dilimi",
+    "story": "Saray şerbetlerinin doğal baharat derinliğini düşük şekerli ferah bir spritze dönüştüren mocktail.",
+    "pairing": "Aperatif & Akşam · Kuruyemiş & hafif tabaklar",
+    "tags": [
+      "Anadolu",
+      "Baharatlı",
+      "Ferah",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 3,
+      "aci": 2,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "hibiskus",
+        "name": "Hibiskus (demlenmiş, soğuk)",
+        "amount_cl": 9.0,
+        "top_up_cl": 0.0,
+        "display_amount": "9 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "portakal_suyu",
+        "name": "Portakal Suyu",
+        "amount_cl": 4.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "cubuk_tarcin",
+        "name": "Çubuk Tarçın",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 adet",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "kakule_karanfil",
+        "name": "Karanfil",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 adet",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bal_surubu",
+        "name": "Bal Şurubu (1:1)",
+        "amount_cl": 1.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 6.0,
+        "display_amount": "6 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#B31E46",
+        "#6D0E2B"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "salatalik-dereotu-nojito",
+    "name": "Salatalık, Dereotu & Elma Nojito",
+    "category": "Alkolsüz",
+    "style": "İmza",
+    "method": "Muddle & Build",
+    "glass": "Highball",
+    "description": "Taze salatalık, dereotu, yeşil elma suyu ve limonla Ege bahçesini andıran alkolsüz ferahlatıcı.",
+    "instructions": "Salatalık ve dereotunu bardağın dibinde nazikçe ezin; elma suyu, limon ve kırık buzu ekleyip maden suyuyla tamamlayın.",
+    "adaptation_note": "Klasik tatlı mocktaillerden sıkılan yetişkin damaklar için şeker ilavesiz yeşil bir seçenek.",
+    "ice_note": "Kırık veya bol küp buz",
+    "garnish": "Salatalık şeridi ve dereotu dalı",
+    "story": "Ege'nin serin bahçe otlarını sıfır alkollü modern bir nojito kurgusuyla birleştirir.",
+    "pairing": "Brunch & Yaz öğleni · Akdeniz salataları",
+    "tags": [
+      "Anadolu",
+      "Ferah",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 3,
+      "aci": 1,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "salatalik",
+        "name": "Salatalık",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "dereotu",
+        "name": "Dereotu",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 dal",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "elma_suyu",
+        "name": "Elma Suyu",
+        "amount_cl": 7.0,
+        "top_up_cl": 0.0,
+        "display_amount": "7 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "maden_suyu",
+        "name": "Maden Suyu",
+        "amount_cl": 0.0,
+        "top_up_cl": 10.0,
+        "display_amount": "10 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#A6D47D",
+        "#6CA355"
+      ],
+      "layered": false,
+      "ice": "crushed",
+      "foam": false,
+      "rim": "none",
+      "garnish": "cucumber"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "virgin-paloma",
+    "name": "Virgin Paloma",
+    "category": "Alkolsüz",
+    "style": "Klasik",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Pembe greyfurt, taze limon, agave dokunuşu ve tuzlu kenarıyla alkolsüz ama yetişkin bir aperatif.",
+    "instructions": "Kadeh kenarını hafifçe tuzlayın; buz dolu bardağa greyfurt suyu, limon ve agaveyi ekleyip sodayla tamamlayın.",
+    "adaptation_note": "Daha keskin baharat için kenar tuzuna yarım çay kaşığı sumak ekleyebilirsiniz.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Tuz çemberi ve pembe greyfurt dilimi",
+    "story": "Meksika'nın en sevilen narenciye highball'ının alkolsüz ama acı-ekşi karakterini koruyan hali.",
+    "pairing": "Aperatif · Taco, guacamole & ızgara",
+    "tags": [
+      "Ferah",
+      "Ekşi",
+      "Acı/Bitter"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 3,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "greyfurt_suyu",
+        "name": "Pembe Greyfurt Suyu",
+        "amount_cl": 9.0,
+        "top_up_cl": 0.0,
+        "display_amount": "9 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "agave_surubu",
+        "name": "Agave Şurubu",
+        "amount_cl": 1.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 9.0,
+        "display_amount": "9 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "tuz",
+        "name": "Deniz Tuzu",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "Kenar için",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#F17F72",
+        "#E2535A"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "salt",
+      "garnish": "grapefruit"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "virgin-mojito",
+    "name": "Virgin Mojito",
+    "category": "Alkolsüz",
+    "style": "Klasik",
+    "method": "Muddle & Build",
+    "glass": "Highball",
+    "description": "Taze nane, limon suyu ve maden suyuyla zamansız, ferah ve sıfır alkollü klasik.",
+    "instructions": "Nane yapraklarını şeker şurubu ve limonla bardakta hafifçe ezin; kırık buz ve maden suyu ekleyip alttan üste karıştırın.",
+    "adaptation_note": "Gazoz yerine sade maden suyu ve az şurup kullanmak çok daha ferah bir sonuç verir.",
+    "ice_note": "Kırık buz",
+    "garnish": "Dolgun taze nane dalı ve limon dilimi",
+    "story": "Küba'nın dünyaca ünlü nane-limon ritüelinin her yaştan misafire uygun ferah yorumu.",
+    "pairing": "Yaz akşamı · Hafif salatalar & ızgara",
+    "tags": [
+      "Ferah",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "taze_nane",
+        "name": "Taze Nane",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "10 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seker_surubu",
+        "name": "Şeker Şurubu (1:1)",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "maden_suyu",
+        "name": "Maden Suyu",
+        "amount_cl": 0.0,
+        "top_up_cl": 14.0,
+        "display_amount": "14 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#D9F0E1",
+        "#93CCA8"
+      ],
+      "layered": false,
+      "ice": "crushed",
+      "foam": false,
+      "rim": "none",
+      "garnish": "mint"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "espresso-tonic-zero",
+    "name": "Espresso Tonic",
+    "category": "Alkolsüz",
+    "style": "Klasik",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Taze soğuk espresso ve toniğin şaşırtıcı katmanlı, narenciye-bitter sıfır alkollü uyumu.",
+    "instructions": "Buz dolu bardağa soğuk toniği dökün; taze çekilmiş/soğutulmuş espressoyu buzun üzerinden yavaşça gezdirin.",
+    "adaptation_note": "Köpürmemesi için espressoyu önce birkaç saniye soğutup kaşık sırtından yavaşça dökün.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Portakal kabuğu bükümü",
+    "story": "İskandinav nitelikli kahve kültüründen dünyaya yayılan, akşamüstü için harika bir sıfır alkollü klasik.",
+    "pairing": "Öğleden sonra · Cheesecake & bademli kurabiye",
+    "tags": [
+      "Acı/Bitter",
+      "Ferah",
+      "Baharatlı"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 2,
+      "aci": 4,
+      "sertlik": 1,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "espresso",
+        "name": "Espresso (soğutulmuş)",
+        "amount_cl": 4.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "tonik",
+        "name": "Tonik",
+        "amount_cl": 0.0,
+        "top_up_cl": 14.0,
+        "display_amount": "14 cl (top up)",
+        "recommended_brands": [
+          "Fever-Tree"
+        ],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "portakal",
+        "name": "Portakal Kabuğu",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 şerit",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#3A1F14",
+        "#E6D3B3"
+      ],
+      "layered": true,
+      "ice": "cubes",
+      "foam": true,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "alkolsuz-cin-tonik",
+    "name": "Alkolsüz Botanik Cin & Tonik",
+    "category": "Alkolsüz",
+    "style": "Klasik",
+    "method": "Build",
+    "glass": "Wine",
+    "description": "Alkolsüz botanik cin alternatifi ve kaliteli tonikle gerçek bir G&T deneyimi.",
+    "instructions": "Geniş kadehi bol buzla doldurun, alkolsüz cini döküp soğuk tonikle tamamlayın ve garnitürle aroma verin.",
+    "adaptation_note": "Akdeniz toniği ve biberiye dalıyla alkollü versiyonuna şaşırtıcı derecede yakın olur.",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Taze biberiye dalı ve limon dilimi",
+    "story": "Araba kullanan veya alkol almayan misafirlerin G&T ritüelinden kopmamasını sağlayan modern çözüm.",
+    "pairing": "Aperatif · Zeytin, badem & Akdeniz mezeleri",
+    "tags": [
+      "Ferah",
+      "Acı/Bitter"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 2,
+      "aci": 3,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "alkolsuz_cin",
+        "name": "Alkolsüz Cin",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "tonik",
+        "name": "Tonik",
+        "amount_cl": 0.0,
+        "top_up_cl": 15.0,
+        "display_amount": "15 cl (top up)",
+        "recommended_brands": [
+          "Fever-Tree"
+        ],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Dilimi",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#EFF6F5",
+        "#CBE0DE"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "rosemary"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "zencefilli-ananas-mule",
+    "name": "Zencefilli Ananas Mule",
+    "category": "Alkolsüz",
+    "style": "İmza",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Ananas suyunun tropikal gövdesini taze zencefil ve limonla dengeleyen alkolsüz mule.",
+    "instructions": "Taze zencefili hafifçe ezip buzlu bardağa alın; ananas suyu ve limonu ekleyip zencefilli gazozla tamamlayın.",
+    "adaptation_note": "Taze nane ve ananas dilimiyle misafir menüsünde çok şık görünür.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Ananas dilimi ve taze nane",
+    "story": "Sıfır alkollü ama düz meyve suyu olmayan, katmanlı ve baharatlı tropikal bir alternatif.",
+    "pairing": "Parti · Izgara tavuk & baharatlı atıştırmalık",
+    "tags": [
+      "Tropikal",
+      "Baharatlı",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 3,
+      "aci": 1,
+      "sertlik": 1,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "ananas_suyu",
+        "name": "Ananas Suyu",
+        "amount_cl": 8.0,
+        "top_up_cl": 0.0,
+        "display_amount": "8 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "taze_zencefil",
+        "name": "Taze Zencefil",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "ginger_ale",
+        "name": "Zencefilli Gazoz (Ginger Ale)",
+        "amount_cl": 0.0,
+        "top_up_cl": 10.0,
+        "display_amount": "10 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#F4C430",
+        "#D99B26"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": true,
+      "rim": "none",
+      "garnish": "pineapple"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "visneli-shirley-cooler",
+    "name": "Vişneli & Zencefilli Cooler",
+    "category": "Alkolsüz",
+    "style": "Klasik",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Klasik Shirley Temple'ın yapay şurup yerine vişne suyu ve limonla dengelenmiş daha yetişkin versiyonu.",
+    "instructions": "Buzlu highball bardağına vişne ve limon suyunu dökün; soğuk zencefilli gazozla tamamlayın.",
+    "adaptation_note": "Daha tatlı bir profil için 1 cl nar şurubu (grenadine) ekleyebilirsiniz.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Kokteyl vişnesi ve limon dilimi",
+    "story": "1930'ların Hollywood klasiğinin ekşi vişneyle arındırılmış modern ev uyarlaması.",
+    "pairing": "Aile sofrası · Pizza & hafif atıştırmalıklar",
+    "tags": [
+      "Tatlı",
+      "Ekşi",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 3,
+      "aci": 1,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "visne_suyu",
+        "name": "Vişne Suyu",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "ginger_ale",
+        "name": "Zencefilli Gazoz (Ginger Ale)",
+        "amount_cl": 0.0,
+        "top_up_cl": 12.0,
+        "display_amount": "12 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#C92A4C",
+        "#E06A4B"
+      ],
+      "layered": true,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "cherry"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "carkifelek-narenciye-spritz",
+    "name": "Çarkıfelek & Narenciye Spritz",
+    "category": "Alkolsüz",
+    "style": "İmza",
+    "method": "Shake & Build",
+    "glass": "Wine",
+    "description": "Çarkıfelek şurubu, portakal ve limonun maden suyuyla köpürtüldüğü canlı gün batımı mocktail'i.",
+    "instructions": "Çarkıfelek şurubu, portakal ve limon suyunu buzla çalkalayıp kadehe süzün; soğuk maden suyuyla tamamlayın.",
+    "adaptation_note": "Aperol Spritz yerine masadaki alkolsüz misafirlere görsel olarak aynı şıklıkta eşlik eder.",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Portakal dilimi",
+    "story": "Alkolsüz spritz arayanlara parlak rengi ve dengeli asiditesiyle harika bir seçenek.",
+    "pairing": "Akşamüstü · Peynir, meyve & hafif kanepeler",
+    "tags": [
+      "Tropikal",
+      "Tatlı",
+      "Ekşi",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 3,
+      "aci": 1,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "carkifelek_surubu",
+        "name": "Çarkıfelek Şurubu",
+        "amount_cl": 2.5,
+        "top_up_cl": 0.0,
+        "display_amount": "2.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "portakal_suyu",
+        "name": "Portakal Suyu",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "maden_suyu",
+        "name": "Maden Suyu",
+        "amount_cl": 0.0,
+        "top_up_cl": 10.0,
+        "display_amount": "10 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#FF8E2B",
+        "#F5B841"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": true,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "salatalik-feslegen-smash-zero",
+    "name": "Salatalık & Fesleğen Smash (Alkolsüz)",
+    "category": "Alkolsüz",
+    "style": "İmza",
+    "method": "Muddle & Shake",
+    "glass": "Rocks",
+    "description": "Canlı fesleğen, serin salatalık, limon ve hafif bal şurubuyla zümrüt yeşili alkolsüz smash.",
+    "instructions": "Fesleğen ve salatalığı shaker'da hafifçe ezin; limon ve bal şurubunu buzla çalkalayıp buz dolu kadehe çift süzün.",
+    "adaptation_note": "İsterseniz üstüne 3–4 cl soda ekleyerek daha uzun servis edebilirsiniz.",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Taze fesleğen yaprağı",
+    "story": "Gin Basil Smash'in bitkisel ruhunu ve rengini sıfır alkolle sofraya taşır.",
+    "pairing": "Aperatif · Burrata, domates & pesto",
+    "tags": [
+      "Ferah",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "taze_feslegen",
+        "name": "Taze Fesleğen",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "8 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "salatalik",
+        "name": "Salatalık",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bal_surubu",
+        "name": "Bal Şurubu (1:1)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 4.0,
+        "display_amount": "4 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#5CB85C",
+        "#2F7D32"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": true,
+      "rim": "none",
+      "garnish": "mint"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "michelada",
+    "name": "Michelada",
+    "category": "Bira",
+    "style": "Klasik",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Soğuk lager bira, domates suyu, limon, Worcestershire ve acılı-tuzlu çemberle Meksika klasiği.",
+    "instructions": "Bardağın kenarını tuz ve pul biberle kaplayın; buz üstüne domates suyu, limon ve sosları ekleyip soğuk birayı yavaşça tamamlayın.",
+    "adaptation_note": "Birayı ve bardağı önceden iyice soğutun; fazla köpürmemesi için karıştırma yerine nazikçe çevirin.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Tuz-pul biber çemberi ve limon dilimi",
+    "story": "Meksika'nın sıcak günlerinde bira ve baharatlı Bloody Mary ruhunu birleştiren ikonik içecek.",
+    "pairing": "Brunch & Yaz akşamı · Taco, nachos & ızgara",
+    "tags": [
+      "Baharatlı",
+      "Ekşi",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 1,
+      "eksi": 4,
+      "aci": 2,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "bira",
+        "name": "Soğuk Lager / Pilsner Bira",
+        "amount_cl": 0.0,
+        "top_up_cl": 25.0,
+        "display_amount": "25 cl (top up)",
+        "recommended_brands": [
+          "Corona Extra",
+          "Efes Pilsen"
+        ],
+        "default_abv": 5.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "domates_suyu",
+        "name": "Domates Suyu",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "worcestershire_sos",
+        "name": "Worcestershire Sos",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 damla",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "tabasco",
+        "name": "Tabasco",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 damla",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "tuz",
+        "name": "Tuz",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "Kenar için",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#C43B2B",
+        "#E07D28"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": true,
+      "rim": "salt",
+      "garnish": "lemon_wheel"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "radler-shandy",
+    "name": "Limonlu Radler / Shandy",
+    "category": "Bira",
+    "style": "Klasik",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Eşit oranda soğuk pilsner bira ve limonlu gazozun hafif, susuzluk gideren Avrupa klasiği.",
+    "instructions": "Soğutulmuş bardağa önce limonlu gazozu, ardından kenardan yavaşça soğuk birayı ekleyin.",
+    "adaptation_note": "Daha sek bir profile ulaşmak için gazoz yerine 2 cl taze limon suyu + soda kullanabilirsiniz.",
+    "ice_note": "Buzsuz (iyice soğutulmuş)",
+    "garnish": "İnce limon dilimi",
+    "story": "1920'lerde Bavyera'da bisikletçiler için yaratılan düşük alkollü, ferah yaz birası karışımı.",
+    "pairing": "Öğleden sonra · Kızartmalar & hafif sandviçler",
+    "tags": [
+      "Ferah",
+      "Ekşi",
+      "Tatlı"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 2,
+      "aci": 2,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "bira",
+        "name": "Pilsner / Lager Bira",
+        "amount_cl": 15.0,
+        "top_up_cl": 0.0,
+        "display_amount": "15 cl",
+        "recommended_brands": [
+          "Efes Pilsen",
+          "Carlsberg",
+          "Heineken"
+        ],
+        "default_abv": 5.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "gazoz",
+        "name": "Limonlu Gazoz",
+        "amount_cl": 15.0,
+        "top_up_cl": 0.0,
+        "display_amount": "15 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#E5C34A",
+        "#F6E27F"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": true,
+      "rim": "none",
+      "garnish": "lemon_wheel"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "caipirinha",
+    "name": "Caipirinha",
+    "category": "Diğer",
+    "style": "Klasik",
+    "method": "Muddle & Build",
+    "glass": "Rocks",
+    "description": "Brezilya'nın ulusal içkisi: şeker kamışı distilatı Cachaça, ezilmiş limon ve şurup dengesi.",
+    "instructions": "Bardağa 4 parça limonu ve şeker şurubunu alıp nazikçe ezin; kırık buz ve Cachaça ekleyip karıştırın.",
+    "adaptation_note": "Beyaz kabukları çok ezmemeye dikkat edin, yoksa acılık artar.",
+    "ice_note": "Kırık buz",
+    "garnish": "Limon dilimi",
+    "story": "Brezilya sokaklarından tüm dünyaya yayılan, hammaddesi saf şeker kamışı olan ferah klasik.",
+    "pairing": "Yaz akşamı · Izgara et & deniz mahsulleri",
+    "tags": [
+      "Ekşi",
+      "Tatlı",
+      "Ferah",
+      "Sert"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 4,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cachaca",
+        "name": "Cachaça",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon / Lime",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "½ adet (dörde bölünmüş)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seker_surubu",
+        "name": "Şeker Şurubu (1:1)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#E2F0B9",
+        "#B4D179"
+      ],
+      "layered": false,
+      "ice": "crushed",
+      "foam": false,
+      "rim": "none",
+      "garnish": "lime_wedge"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "sidecar",
+    "name": "Sidecar",
+    "category": "Diğer",
+    "style": "Klasik",
+    "method": "Shake",
+    "glass": "Coupe",
+    "description": "Konyak, Cointreau ve taze limon suyunun altın dengesini sunan asil 1920'ler klasiği.",
+    "instructions": "Tüm malzemeleri bol buzla 12–15 saniye sertçe çalkalayıp soğutulmuş, yarısı şeker çemberli coupe kadehe süzün.",
+    "adaptation_note": "Daha yumuşak ve yuvarlak içim için 0.5 cl şeker şurubu ekleyebilirsiniz.",
+    "ice_note": "Soğutulmuş, buzsuz kadeh",
+    "garnish": "Portakal kabuğu bükümü (opsiyonel şeker kenar)",
+    "story": "I. Dünya Savaşı sonrası Paris barlarında doğduğu anlatılan, konyak kokteyllerinin en ünlüsü.",
+    "pairing": "Akşam yemeği öncesi · Karamelize kuruyemiş & brie",
+    "tags": [
+      "Ekşi",
+      "Sert"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 4,
+      "aci": 2,
+      "sertlik": 4,
+      "ferahlik": 3
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "konyak",
+        "name": "Konyak / Brendi",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [
+          "Hennessy / Rémy Martin VS"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "cointreau",
+        "name": "Cointreau (Triple Sec)",
+        "amount_cl": 2.5,
+        "top_up_cl": 0.0,
+        "display_amount": "2.5 cl",
+        "recommended_brands": [
+          "Cointreau"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#D99B26",
+        "#A9691B"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": false,
+      "rim": "sugar",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "amaretto-sour",
+    "name": "Amaretto Sour",
+    "category": "Likör & Aperatif",
+    "style": "Klasik",
+    "method": "Dry Shake",
+    "glass": "Rocks",
+    "description": "Badem likörü Amaretto'nun tatlılığını taze limon ve köpüklü dokuyla dengeleyen modern sour.",
+    "instructions": "Tüm malzemeleri önce buzsuz (dry shake), sonra buzla çalkalayıp büyük küp buzlu rocks kadehe süzün.",
+    "adaptation_note": "Jeffrey Morgenthaler tekniğiyle daha dengeli bir versiyon için 1.5 cl yüksek alkollü bourbon ekleyin.",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Kokteyl vişnesi ve limon dilimi",
+    "story": "Badem ve kayısı çekirdeği aromalarını limon asidiyle dengeleyen, herkesin sevdiği tatlı-ekşi klasik.",
+    "pairing": "Digestif & Sohbet · Bademli tatlı & peynir",
+    "tags": [
+      "Tatlı",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 4,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 2,
+      "ferahlik": 3
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "amaretto",
+        "name": "Amaretto (Badem Likörü)",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Disaronno"
+        ],
+        "default_abv": 28.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "bourbon",
+        "name": "Bourbon Viski (denge için)",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 45.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 2.5,
+        "top_up_cl": 0.0,
+        "display_amount": "2.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seker_surubu",
+        "name": "Şeker Şurubu (1:1)",
+        "amount_cl": 0.5,
+        "top_up_cl": 0.0,
+        "display_amount": "0.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "vegan_kopuk",
+        "name": "Vegan Köpük / Aquafaba",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 damla",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#D98E32",
+        "#A95F1C"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": true,
+      "rim": "none",
+      "garnish": "cherry"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "hugo-spritz",
+    "name": "Hugo Spritz",
+    "category": "Köpüklü",
+    "style": "Klasik",
+    "method": "Build",
+    "glass": "Wine",
+    "description": "Mürver çiçeği likörü, Prosecco, taze nane ve sodanın çiçeksi ve çok hafif yaz aperatifi.",
+    "instructions": "Buzlu şarap kadehine mürver likörü ve naneyi ekleyin; soğuk Prosecco ve sodayı döküp nazikçe karıştırın.",
+    "adaptation_note": "Aperol sevmeyenler için acısız, zarif ve düşük alkollü harika bir alternatif.",
+    "ice_note": "Bol küp buz (geniş kadeh)",
+    "garnish": "Taze nane dalı ve limon dilimi",
+    "story": "2005'te Güney Tirol'de yaratılan ve kısa sürede tüm Avrupa teraslarını fetheden hafif spritz.",
+    "pairing": "Aperatif & Brunch · Hafif salata & beyaz peynir",
+    "tags": [
+      "Ferah",
+      "Tatlı"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 2,
+      "aci": 1,
+      "sertlik": 1,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "murver_cicegi_likoru",
+        "name": "Mürver Çiçeği Likörü (St-Germain)",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [
+          "St-Germain"
+        ],
+        "default_abv": 20.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "prosecco",
+        "name": "Prosecco",
+        "amount_cl": 0.0,
+        "top_up_cl": 10.0,
+        "display_amount": "10 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 11.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 4.0,
+        "display_amount": "4 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "taze_nane",
+        "name": "Taze Nane",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 1.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#F1F5D8",
+        "#DCE8B4"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "mint"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "mezcal-paloma",
+    "name": "İsli Mezkal Paloma",
+    "category": "Tekila",
+    "style": "İmza",
+    "method": "Build",
+    "glass": "Highball",
+    "description": "Toprak altında közlenen agaveden üretilen Mezkal'in greyfurt ve tuzla buluştuğu isli Paloma.",
+    "instructions": "Kadeh kenarını tuzlayın; buz dolu bardağa mezkal, limon ve greyfurt suyunu ekleyip sodayla tamamlayın.",
+    "adaptation_note": "İlk kez mezkal deniyorsanız 2.5 cl tekila + 2.5 cl mezkal şeklinde karıştırarak başlayabilirsiniz.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Tuz çemberi ve pembe greyfurt dilimi",
+    "story": "Klasik Paloma'ya Oaxaca'nın ateşli, topraksı dumanını katan çağdaş bar favorisi.",
+    "pairing": "Akşam · Izgara et & köz sebzeler",
+    "tags": [
+      "Ekşi",
+      "Acı/Bitter",
+      "Baharatlı",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 1,
+      "eksi": 4,
+      "aci": 3,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "mezcal",
+        "name": "Mezkal (Mezcal)",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Del Maguey Vida"
+        ],
+        "default_abv": 42.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "greyfurt_suyu",
+        "name": "Pembe Greyfurt Suyu",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0.0,
+        "top_up_cl": 7.0,
+        "display_amount": "7 cl (top up)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "agave_surubu",
+        "name": "Agave Şurubu",
+        "amount_cl": 0.5,
+        "top_up_cl": 0.0,
+        "display_amount": "0.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "highball",
+      "colors": [
+        "#E36E5B",
+        "#C84B55"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "salt",
+      "garnish": "grapefruit"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
+    "id": "negroni",
+    "name": "Negroni",
+    "category": "Cin",
+    "style": "Klasik",
+    "method": "Stir",
+    "glass": "Rocks",
+    "description": "Eşit oranda Cin, Campari ve tatlı vermutla dünyanın en bilinen tatlı-acı aperatifi.",
+    "instructions": "Karıştırma bardağında bol buzla 25–30 saniye karıştırın (stir) ve büyük tek buzlu rocks kadehe süzün.",
+    "adaptation_note": "İçinde Campari ve vermut bulundurduğu için ev sahibi profilinde kaçınma uyarısı gösterebilir; misafirler için menüde tutulabilir.",
+    "ice_note": "Büyük tek buz",
+    "garnish": "Büyük portakal kabuğu bükümü",
+    "story": "1919'da Floransa'da Kont Camillo Negroni'nin Americano'suna soda yerine cin istemesiyle doğan efsane.",
+    "pairing": "Aperatif · Zeytin, parmesan & şarküteri",
+    "tags": [
+      "Acı/Bitter",
+      "Sert"
+    ],
+    "taste": {
+      "tatli": 2,
+      "eksi": 1,
+      "aci": 5,
+      "sertlik": 4,
+      "ferahlik": 2
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "London Dry Cin",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [
+          "Beefeater London Dry",
+          "Tanqueray"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "campari",
+        "name": "Campari",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [
+          "Campari"
+        ],
+        "default_abv": 25.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "tatli_vermut",
+        "name": "Tatlı (Rosso) Vermut",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 16.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#C11F2D",
+        "#8B101D"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": false,
+      "rim": "none",
+      "garnish": "orange_slice"
     },
     "rating": null,
     "tasting_note": "",
