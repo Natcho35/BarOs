@@ -11,37 +11,62 @@ from typing import Any
 
 from .models import GuestOrder, InventoryItem, MenuConfig, ProfileSettings, Recipe, ShoppingItem
 
-INVENTORY_MIGRATION_VERSION = "1.1.0"
+INVENTORY_MIGRATION_VERSION = "1.2.0"
 
 KEY_TO_CATEGORY: dict[str, str] = {
     "votka": "Votka",
     "cin": "Cin",
     "tekila": "Tekila",
+    "mezcal": "Tekila",
     "koyu_rom": "Rom",
     "beyaz_rom": "Rom",
+    "altin_rom": "Rom",
+    "baharatli_rom": "Rom",
     "malibu": "Rom",
     "viski": "Viski",
     "bourbon": "Viski",
+    "rye_viski": "Viski",
+    "iskoc_viski": "Viski",
     "cointreau": "Likör & Aperatif",
     "blue_curacao": "Likör & Aperatif",
     "aperol": "Likör & Aperatif",
     "campari": "Likör & Aperatif",
     "becherovka": "Likör & Aperatif",
+    "jagermeister": "Likör & Aperatif",
     "jager_cold_brew": "Likör & Aperatif",
     "carkifelek_likoru": "Likör & Aperatif",
     "limoncello": "Likör & Aperatif",
     "seftali_likoru": "Likör & Aperatif",
     "kahlua": "Likör & Aperatif",
     "baileys": "Likör & Aperatif",
+    "amaretto": "Likör & Aperatif",
+    "findik_likoru": "Likör & Aperatif",
+    "murver_cicegi_likoru": "Likör & Aperatif",
+    "ahududu_likoru": "Likör & Aperatif",
+    "kavun_likoru": "Likör & Aperatif",
+    "maraschino": "Likör & Aperatif",
     "amaro_nonino": "Likör & Aperatif",
+    "fernet_branca": "Likör & Aperatif",
+    "chartreuse": "Likör & Aperatif",
+    "vanilya_likoru": "Likör & Aperatif",
     "nane_likoru": "Likör & Aperatif",
     "prosecco": "Köpüklü & Şarap",
     "vermut": "Köpüklü & Şarap",
+    "tatli_vermut": "Köpüklü & Şarap",
     "sarap": "Köpüklü & Şarap",
     "angostura_bitters": "Bitterler",
     "orange_bitters": "Bitterler",
-    "guinness": "Bira & Diğer",
-    "raki": "Bira & Diğer",
+    "peychauds_bitters": "Bitterler",
+    "raki": "Rakı",
+    "guinness": "Bira",
+    "bira": "Bira",
+    "bugday_bira": "Bira",
+    "ipa": "Bira",
+    "konyak": "Diğer",
+    "cachaca": "Diğer",
+    "absinthe": "Diğer",
+    "sake": "Diğer",
+    "alkolsuz_cin": "Diğer",
     "visne_suyu": "Meyve Suyu",
     "ananas_suyu": "Meyve Suyu",
     "portakal_suyu": "Meyve Suyu",
@@ -99,7 +124,7 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "krema": "Sos & Süt Ürünleri",
 }
 
-_LEGACY_CATEGORIES = {"Taze & Mikser", "Tekila & Rom", "Diğer"}
+_LEGACY_CATEGORIES = {"Taze & Mikser", "Tekila & Rom", "Diğer", "Bira & Diğer"}
 _GENERIC_BRAND_EXACT = {
     "sprite / 7up",
     "7up / sprite",
@@ -239,6 +264,7 @@ def migrate_inventory_list(
     migrated: list[dict[str, Any]] = []
     existing_ids: set[str] = set()
     existing_keys: set[str] = set()
+    existing_key_brands: set[tuple[str, str]] = set()
     has_rich_sugar = False
 
     for raw in existing_raw:
@@ -250,10 +276,16 @@ def migrate_inventory_list(
         migrated.append(cleaned)
         iid = str(cleaned.get("id") or "")
         ikey = str(cleaned.get("ingredient_key") or "").lower()
+        brand_or_name = (
+            str(cleaned.get("brand") or "").strip()
+            or str(cleaned.get("name") or "").strip()
+        ).lower()
         if iid:
             existing_ids.add(iid)
         if ikey:
             existing_keys.add(ikey)
+            if brand_or_name:
+                existing_key_brands.add((ikey, brand_or_name))
         if ikey == "seker_surubu" and "1:2" in f"{cleaned.get('name', '')} {cleaned.get('brand', '')}":
             has_rich_sugar = True
 
@@ -263,6 +295,10 @@ def migrate_inventory_list(
                 continue
             sid = str(seed_item.get("id") or "")
             skey = str(seed_item.get("ingredient_key") or "").lower()
+            sbrand_or_name = (
+                str(seed_item.get("brand") or "").strip()
+                or str(seed_item.get("name") or "").strip()
+            ).lower()
             if sid and sid in existing_ids:
                 continue
             # Special case: allow adding 1:2 rich sugar syrup even when 1:1 already exists
@@ -277,9 +313,14 @@ def migrate_inventory_list(
                 has_rich_sugar = True
                 changed = True
                 continue
-            # Skip duplicate generic seed entries when the user already has that ingredient_key
-            if skey and skey in existing_keys:
-                continue
+            # For spirits (track_mode == "level"), allow multiple distinct brands per ingredient_key
+            if seed_item.get("track_mode") == "level":
+                if skey and sbrand_or_name and (skey, sbrand_or_name) in existing_key_brands:
+                    continue
+            else:
+                # For count-tracked mixers/other, skip duplicates by ingredient_key
+                if skey and skey in existing_keys:
+                    continue
             new_item = dict(seed_item)
             if new_item.get("track_mode") == "count":
                 new_item["status"] = "Bitti"
@@ -292,6 +333,8 @@ def migrate_inventory_list(
                 existing_ids.add(sid)
             if skey:
                 existing_keys.add(skey)
+                if sbrand_or_name:
+                    existing_key_brands.add((skey, sbrand_or_name))
             changed = True
 
     return migrated, changed

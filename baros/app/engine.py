@@ -37,6 +37,10 @@ BUILT_IN_EQUIVALENTS: dict[str, tuple[str, ...]] = {
     "yumurta_aki": ("vegan_kopuk", "aquafaba"),
     "deniz_tuzu": ("tuz",),
     "tuz": ("deniz_tuzu",),
+    "koyu_rom": ("altin_rom", "baharatli_rom"),
+    "viski": ("bourbon", "rye_viski", "iskoc_viski"),
+    "jager_cold_brew": ("jagermeister",),
+    "jagermeister": ("jager_cold_brew",),
 }
 
 

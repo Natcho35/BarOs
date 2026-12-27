@@ -118,14 +118,27 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertIn("Tropikal", all_tags)
             self.assertIn("Baharatlı", all_tags)
 
-            # v1.1.0: fresh seed catalog starts ALL items out of stock (0 / Bitti)
-            self.assertEqual(len(inventory), 82)
+            # v1.2.0: fresh seed catalog starts ALL 144 items out of stock (0 / Bitti)
+            self.assertEqual(len(inventory), 144)
             for item in inventory:
                 self.assertEqual(item.status, "Bitti")
                 if item.track_mode == "count":
                     self.assertEqual(item.quantity, 0)
                 else:
                     self.assertIsNone(item.quantity)
+
+            # Check Rakı, Bira, Diğer dedicated spirit categories and popular brands
+            cats = {i.category for i in inventory}
+            for req_cat in ("Votka", "Cin", "Tekila", "Rom", "Viski", "Likör & Aperatif", "Köpüklü & Şarap", "Bitterler", "Rakı", "Bira", "Diğer"):
+                self.assertIn(req_cat, cats)
+            brands = {i.brand for i in inventory if i.brand}
+            for req_brand in (
+                "Absolut", "Bombay Sapphire", "Hendrick's", "Tanqueray No. TEN",
+                "Bacardi Carta Blanca", "Havana Club 7 Años", "Olmeca Altos Blanco",
+                "St-Germain", "Disaronno", "Yeni Rakı", "Beylerbeyi Göbek",
+                "Efes Pilsen", "Guinness Draught", "Hennessy / Rémy Martin VS",
+            ):
+                self.assertIn(req_brand, brands)
 
             empty_eval = evaluate_all_recipes(recipes, inventory, profile)
             self.assertEqual([r for r in empty_eval if r["can_make"]], [])
@@ -205,8 +218,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             counts = [g["unlock_count"] for g in groups]
             self.assertEqual(counts, sorted(counts, reverse=True))
 
-            # Smart built-in equivalents: maden_suyu->soda, vegan_kopuk->yumurta_aki,
-            # agave_surubu->seker_surubu, sade_gazoz->gazoz, portakal->portakal_suyu
+            # Smart built-in equivalents: mixer & spirit families
             equiv_inv = store.get_inventory()
             for item in equiv_inv:
                 if item.ingredient_key in ("cin", "seftali_likoru", "greyfurt_suyu", "limon_suyu", "vegan_kopuk"):
@@ -222,12 +234,41 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertTrue(eq_eval["paloma"]["can_make"])
             self.assertTrue(eq_eval["tommys-margarita"]["can_make"])
             self.assertTrue(eq_eval["tequila-sunrise"]["can_make"])
-            # Ensure sade_gazoz matches gazoz (blue-lagoon)
+            # Ensure sade_gazoz matches gazoz (blue-lagoon) & spirit family equivalents work
             for item in equiv_inv:
-                if item.ingredient_key in ("votka", "blue_curacao"):
+                if item.ingredient_key in ("votka", "blue_curacao", "baharatli_rom", "iskoc_viski", "bal_surubu", "jagermeister", "enerji_icecegi"):
                     item.status = "Dolu"
+                    if item.track_mode == "count":
+                        item.quantity = 2
             eq_eval2 = {r["id"]: r for r in evaluate_all_recipes(recipes, equiv_inv, profile)}
             self.assertTrue(eq_eval2["blue-lagoon"]["can_make"])
+            self.assertTrue(eq_eval2["daiquiri-dark"]["can_make"])  # baharatli_rom -> koyu_rom
+            self.assertTrue(eq_eval2["gold-rush"]["can_make"])      # iskoc_viski -> viski
+            self.assertTrue(eq_eval2["jager-bomb"]["can_make"])     # jagermeister -> jager_cold_brew
+
+    def test_knowledge_guide_v120_structure(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            k = store.get_knowledge()
+            self.assertGreaterEqual(len(k.get("gin_tonic_pairings", [])), 15)
+            self.assertGreaterEqual(len(k.get("tonic_styles", [])), 5)
+            self.assertEqual(len(k.get("spirits_library", [])), 8)
+            tb = k.get("taste_balance", {})
+            self.assertIn("golden_ratio", tb)
+            self.assertGreaterEqual(len(tb.get("effects", [])), 5)
+            self.assertGreaterEqual(len(tb.get("templates", [])), 5)
+            self.assertGreaterEqual(len(tb.get("troubleshooting", [])), 4)
+            diy = k.get("diy_guides", {})
+            self.assertGreaterEqual(len(diy.get("syrups", [])), 4)
+            self.assertGreaterEqual(len(diy.get("infusions", {}).get("recipes", [])), 4)
+            self.assertGreaterEqual(len(diy.get("liqueurs", {}).get("recipes", [])), 3)
+            shop = k.get("shopping_suggestions", [])
+            self.assertGreaterEqual(len(shop), 12)
+            for entry in shop:
+                self.assertIsInstance(entry, dict)
+                for field in ("tier", "name", "ingredient_key", "category", "reason"):
+                    self.assertTrue(entry.get(field), f"Missing {field} in {entry}")
 
     def test_inventory_migration_v110_cleans_labels_preserves_stock_and_is_idempotent(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -345,6 +386,34 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                     "abv": 0.0,
                     "notes": "",
                 },
+                {
+                    "id": "inv-guinness",
+                    "ingredient_key": "guinness",
+                    "name": "Guinness Draught",
+                    "brand": "Guinness",
+                    "category": "Bira & Diğer",
+                    "track_mode": "level",
+                    "status": "Dolu",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 4.2,
+                    "notes": "",
+                },
+                {
+                    "id": "inv-legacy-raki",
+                    "ingredient_key": "raki",
+                    "name": "Göbek Rakısı",
+                    "brand": "Klasik",
+                    "category": "Bira & Diğer",
+                    "track_mode": "level",
+                    "status": "Yarım",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 45.0,
+                    "notes": "",
+                },
             ]
             (tmp_path / "inventory.json").write_text(json.dumps(legacy_inv), encoding="utf-8")
 
@@ -353,10 +422,16 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             migrated = store.get_inventory()
             by_id = {i.id: i for i in migrated}
 
-            # Custom brand & status preserved
+            # Custom brand & status preserved, no duplicate Absolut appended
             self.assertEqual(by_id["inv-vodka-craft"].brand, "Absolut")
             self.assertEqual(by_id["inv-vodka-craft"].status, "Yarım")
             self.assertEqual(by_id["inv-vodka-craft"].notes, "Özel not")
+            self.assertNotIn("inv-vodka-absolut", by_id)
+            # Legacy Bira & Diğer migrated to Bira and Rakı
+            self.assertEqual(by_id["inv-guinness"].category, "Bira")
+            self.assertEqual(by_id["inv-guinness"].status, "Dolu")
+            self.assertEqual(by_id["inv-legacy-raki"].category, "Rakı")
+            self.assertEqual(by_id["inv-legacy-raki"].status, "Yarım")
             # %100 Agave tequila preserved, category updated
             self.assertEqual(by_id["inv-tequila-blanco"].name, "Blanco %100 Agave Tekila")
             self.assertEqual(by_id["inv-tequila-blanco"].category, "Tekila")
@@ -382,6 +457,8 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertEqual(by_id["mix-sugar-syrup-rich"].quantity, 0)
             self.assertIn("mix-vegan-foamer", by_id)
             self.assertEqual(by_id["mix-vegan-foamer"].quantity, 0)
+            self.assertIn("inv-gin-hendricks", by_id)
+            self.assertEqual(by_id["inv-gin-hendricks"].status, "Bitti")
 
             # Deleting an item and re-running ensure_initialized must NOT resurrect it
             remaining = [i for i in migrated if i.id != "mix-vegan-foamer"]
@@ -574,7 +651,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             )
             self.assertIn("DİPTE", prompt)
             self.assertIn("Şurubu 0.5 cl azalt", prompt)
-            self.assertIn("Nötr Buğday Votkası", prompt)
+            self.assertIn("Absolut", prompt)
             self.assertIn("Fever-Tree", prompt)
 
     def test_ai_thinking_level_low_and_fallback(self) -> None:
@@ -1217,7 +1294,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.1.0")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.2.0")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:

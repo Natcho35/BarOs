@@ -1,42 +1,275 @@
 {
   "gin_tonic_pairings": [
-    { "gin": "Tanqueray No. TEN", "profile": "Zarif narenciye (greyfurt, portakal, papatya)", "tonic": "Fever-Tree Premium Indian Tonic", "garnish": "Büyük dilim pembe greyfurt", "note": "Narin yağları ezmemek için nötr tonik." },
-    { "gin": "Beefeater Klasik", "profile": "Tok, güçlü ardıç, keskin London Dry", "tonic": "Thomas Henry Tonic Water", "garnish": "Limon ve portakal dilimi", "note": "Yüksek gazlı ve acımsı toniği iyi taşır." },
-    { "gin": "Bombay Sapphire", "profile": "Buhar infüzyonu, hafif baharatlı (kişniş), yumuşak", "tonic": "Fever-Tree Premium Indian veya Mediterranean", "garnish": "Limon dilimi", "note": "Dengeli ve ferah." },
-    { "gin": "Gin Mare", "profile": "Akdeniz, otsu/tuzlu (biberiye, kekik, fesleğen, zeytin)", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "Taze biberiye dalı + yeşil zeytin", "note": "İkonik Akdeniz eşleşmesi." },
-    { "gin": "Malfy Con Limone", "profile": "Yoğun Amalfi limonu, ferah limonata karakteri", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "İnce limon tekerleği", "note": "Limon asiditesini yumuşatır." },
-    { "gin": "Malfy Originale", "profile": "İtalyan ardıcı ve limon bazlı klasik", "tonic": "Fever-Tree Premium Indian Tonic", "garnish": "Limon dilimi", "note": "Temiz ve ferah." },
-    { "gin": "Bombay Bramble", "profile": "Gerçek ahududu ve böğürtlen infüzyonu", "tonic": "Fever-Tree Indian Tonic veya Thomas Henry Cherry Blossom", "garnish": "Taze ahududu/böğürtlen + nane", "note": "İlave şeker içermez (No Added Sugar)." },
-    { "gin": "Beefeater Pink", "profile": "Yoğun çilek aromalı, tatlı", "tonic": "Fever-Tree Refreshingly Light Tonic", "garnish": "İkiye bölünmüş taze çilek", "note": "Yüksek rafine şeker içerdiğinden light tonik denge sağlar." },
-    { "gin": "Puerto de Indias Strawberry", "profile": "Doğal İspanyol çilek infüzyonu", "tonic": "Fever-Tree Refreshingly Light / Indian", "garnish": "Taze çilek", "note": "Sek karaktere daha yakın." },
-    { "gin": "Roku Gin", "profile": "Ardıç, yeşil çay (Sencha/Gyokuro), sansho biberi", "tonic": "Fever-Tree Indian Tonic", "garnish": "Taze zencefil çubukları", "note": "Katmanlı ve baharatlı bitiş." },
-    { "gin": "Ukiyo Tokyo Dry", "profile": "Japon London Dry; yuzu, mikan, sakura, sansho", "tonic": "Thomas Henry veya Fever-Tree Indian", "garnish": "Portakal dilimi veya taze zencefil", "note": "Temiz, gevrek ve hafif baharatlı." },
-    { "gin": "Ukiyo Yuzu Gin", "profile": "Pirinç tabanlı, ipeksi doku, yoğun yuzu", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "Bol buz veya sade maden suyu", "note": "Ardıç geri planda, saf narenciye." }
+    { "gin": "Tanqueray No. TEN", "style": "Narenciye Odaklı", "profile": "Zarif taze narenciye (greyfurt, portakal, papatya)", "tonic": "Fever-Tree Premium Indian Tonic", "garnish": "Büyük dilim pembe greyfurt", "note": "Narin turunçgil yağlarını ezmemek için nötr tonik seçin." },
+    { "gin": "Tanqueray London Dry", "style": "London Dry", "profile": "Klasik ardıç, kişniş ve dengeli narenciye", "tonic": "Thomas Henry veya Schweppes Dry Tonic", "garnish": "Limon veya misket limonu dilimi", "note": "Yüksek %43.1 ABV yapısıyla keskin toniği dengeler." },
+    { "gin": "Beefeater London Dry", "style": "London Dry", "profile": "Tok, güçlü ardıç ve keskin klasik omurga", "tonic": "Thomas Henry Tonic Water", "garnish": "Limon ve portakal dilimi", "note": "Yüksek gazlı ve acımsı kinin yapısını rahatça taşır." },
+    { "gin": "Bombay Sapphire", "style": "Botanik / Yumuşak", "profile": "Buhar infüzyonu, hafif baharatlı ve yumuşak", "tonic": "Fever-Tree Premium Indian veya Mediterranean", "garnish": "Limon dilimi veya ince narenciye kabuğu", "note": "Dengeli ve geniş kitleye hitap eden ferah profil." },
+    { "gin": "Hendrick's", "style": "Modern / Botanik", "profile": "Taze salatalık, hafif gül yaprağı ve yumuşak ardıç", "tonic": "Fever-Tree Premium Indian veya Refreshingly Light", "garnish": "Uzun şerit salatalık + karabiber (opsiyonel)", "note": "Çiçeksi profili bastırmamak için sade/hafif tonik idealdir." },
+    { "gin": "Gin Mare", "style": "Akdeniz / Otsu", "profile": "Biberiye, kekik, fesleğen ve Arbequina zeytini", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "Taze biberiye dalı + yeşil zeytin", "note": "İkonik Akdeniz ve tuzlu-otsu eşleşme." },
+    { "gin": "Malfy Con Limone", "style": "Narenciye / İtalyan", "profile": "Yoğun Amalfi limonu, ferah limonata karakteri", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "İnce limon tekerleği", "note": "Akdeniz toniği limon asiditesini yumuşatır." },
+    { "gin": "Malfy Originale", "style": "London Dry / İtalyan", "profile": "İtalyan ardıcı ve taze limon bazlı klasik", "tonic": "Fever-Tree Premium Indian Tonic", "garnish": "Limon dilimi", "note": "Temiz, keskin ve ferah bitiş." },
+    { "gin": "Gordon's", "style": "London Dry", "profile": "Belirgin ardıç, klasik ve ekonomik profil", "tonic": "Schweppes Indian veya Dry Tonic", "garnish": "Limon dilimi ve bol buz", "note": "Günlük klasik cin-tonik için güvenilir başlangıç." },
+    { "gin": "Monkey 47", "style": "Kompleks Craft", "profile": "47 botanikli, baharatlı, odunsu ve meyvemsi", "tonic": "Fever-Tree Indian Tonic (az miktarda)", "garnish": "Greyfurt kabuğu veya yaban mersini", "note": "Aromaları kaybetmemek için 1:2 cin-tonik oranı deneyin." },
+    { "gin": "The Botanist", "style": "Modern Craft", "profile": "22 yerel İskoç ada otu, ipeksi ve dengeli", "tonic": "Fever-Tree Mediterranean veya Indian", "garnish": "Taze kekik veya portakal kabuğu", "note": "Katmanlı otsu yapısıyla soğuk ve sade servis edilir." },
+    { "gin": "Roku Gin", "style": "Japon Craft", "profile": "Ardıç, yeşil çay (Sencha/Gyokuro), sansho biberi, yuzu", "tonic": "Fever-Tree Indian Tonic", "garnish": "Taze zencefil şeritleri", "note": "Zencefil baharatlı ve taze bitişi vurgular." },
+    { "gin": "Plymouth Gin", "style": "Plymouth", "profile": "London Dry'a göre daha yumuşak, topraksı ve dolgun", "tonic": "Fever-Tree Premium Indian Tonic", "garnish": "Limon kabuğu bükümü", "note": "Az şekerli, pürüzsüz kokteyl klasiği." },
+    { "gin": "Bombay Bramble", "style": "Meyveli (Şekersiz)", "profile": "Gerçek ahududu ve böğürtlen infüzyonu", "tonic": "Fever-Tree Indian veya Thomas Henry Cherry Blossom", "garnish": "Taze böğürtlen/ahududu + nane", "note": "İlave şeker içermez; meyve toniğini iyi taşır." },
+    { "gin": "Beefeater Pink", "style": "Meyveli / Tatlı", "profile": "Yoğun çilek aromalı, tatlı profil", "tonic": "Fever-Tree Refreshingly Light Tonic", "garnish": "İkiye bölünmüş taze çilek", "note": "Şeker dengesi için düşük şekerli light tonik önerilir." },
+    { "gin": "Puerto de Indias Strawberry", "style": "Meyveli / İspanyol", "profile": "Doğal çilek infüzyonlu, daha sek bitişli", "tonic": "Fever-Tree Refreshingly Light / Indian", "garnish": "Taze çilek ve limon kabuğu", "note": "Aşırı tatlı olmayan çilekli cin-tonik alternatifi." },
+    { "gin": "Ukiyo Tokyo Dry", "style": "Japon London Dry", "profile": "Yuzu, mikan mandalinası, sakura ve sansho", "tonic": "Thomas Henry veya Fever-Tree Indian", "garnish": "Portakal dilimi veya taze zencefil", "note": "Temiz, gevrek ve hafif baharatlı." },
+    { "gin": "Ukiyo Yuzu Gin", "style": "Narenciye / Japon", "profile": "Pirinç tabanlı, ipeksi doku ve yoğun yuzu", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "Bol buz veya sade maden suyu", "note": "Ardıç geri plandadır; saf narenciye öne çıkar." }
   ],
-  "vodka_notes": [
-    "İsveç Klasikleri: Renat (temiz, F/P), Kronvodka (arpa maltı, tok yapı), Explorer (parti mikseri).",
-    "İsveç Craft: Stockholms Bränneri (organik, pürüzsüz), Wet City Spirits WOW (vanilya/narenciye), Elin Organic (otsu), Norrbottens Kalix (mineral), Åre Bränneri (crisp), Hammarby Sjöstad (Espresso Martini için temiz).",
-    "Ultra-Premium: Purity Vodka (17/34/51 damıtım), Spirit of Hven Organic (meşemsi), Absolut Elyx (bakır imbik), Virtuous Vodka (filtresiz meyveli organik).",
-    "Diğer: Finlandia (buzul suyu, keskin), Koskenkorva (daha yuvarlak), Ukiyo Japanese Rice Vodka (pirinç distilatı, ipeksi)."
+  "tonic_styles": [
+    { "style": "Indian / Klasik Tonik", "brands": "Fever-Tree Premium Indian, Schweppes Indian", "profile": "Nötr, temiz ve dengeli kinin acılığı", "best_for": "Narenciyeli, Japon ve kompleks botanik cinler" },
+    { "style": "Dry / Yüksek Gazlı Tonik", "brands": "Thomas Henry Tonic, Schweppes Dry", "profile": "Yüksek gazlı, keskin ve daha acı kinin yapısı", "best_for": "London Dry cinler (Beefeater, Tanqueray) ve Becherovka" },
+    { "style": "Akdeniz (Mediterranean)", "brands": "Fever-Tree Mediterranean", "profile": "Kekik, biberiye ve hafif narenciyeli yumuşak profil", "best_for": "Gin Mare, Malfy Con Limone, The Botanist" },
+    { "style": "Light / Düşük Şekerli", "brands": "Fever-Tree Refreshingly Light", "profile": "Azaltılmış şeker, temiz ve kuru bitiş", "best_for": "Meyveli/tatlı cinler veya düşük kalorili highball" },
+    { "style": "Çiçeksi / Meyveli", "brands": "Thomas Henry Cherry Blossom, Fever-Tree Elderflower", "profile": "Hafif kırmızı meyve veya mürver çiçeği aromalı", "best_for": "Şekersiz meyveli cinler (Bombay Bramble) ve aperatifler" },
+    { "style": "Narenciye / Yuzu", "brands": "Fever-Tree Aromatic / Clementine / Yuzu seçenekleri", "profile": "Parlak portakal-limon kabuğu ve baharat vurgulu", "best_for": "Sek votka, beyaz rom ve hafif narenciye cinleri" }
   ],
-  "tequila_mezcal_notes": [
-    "Mixto tekilalar (%51 agave + %49 şeker kamışı/mısır alkolü ve yapay karamel boyalı Gold versiyonlar) yerine %100 Mavi Agave tercih edin.",
-    "Highlands (Altos Blanco, Espolòn, Don Julio): Meyvemsi, çiçeksi ve yumuşak.",
-    "Lowlands (Herradura Reposado, Tequila Ocho): Topraksı, baharatlı ve bitkisel.",
-    "Sınıflar: Blanco (saf agave, kokteyl), Reposado (2-12 ay meşe), Añejo (1-3 yıl meşe).",
-    "Tekila vs Mezkal: Tekila buharlı fırında sadece Mavi Agave (Jalisco); Mezkal toprak altı közlemede 50+ yabani agave (Oaxaca, isli profil)."
+  "spirits_library": [
+    {
+      "id": "gin",
+      "title": "Cin (Gin)",
+      "summary": "Ardıç meyvesi (juniper) baskın aromalı botanik distilat. Stil farkı, tonik ve kokteyl seçimini doğrudan belirler.",
+      "styles": [
+        { "name": "London Dry", "profile": "Sek, ardıç baskın, ilave şekersiz klasik yapı", "brands": "Beefeater, Tanqueray, Gordon's, Sipsmith", "best_for": "G&T, Negroni, Dry Martini, Gin Fizz, Basil Smash" },
+        { "name": "Modern / Botanik", "profile": "Salatalık, çay, çiçek veya yerel otların öne çıktığı yumuşak profil", "brands": "Hendrick's, Bombay Sapphire, The Botanist, Roku, Monkey 47", "best_for": "Salatalıklı Collins, modern G&T, French 75" },
+        { "name": "Akdeniz / Narenciye", "profile": "Biberiye, kekik, zeytin veya yoğun limon/greyfurt kabuğu", "brands": "Gin Mare, Malfy Con Limone, Tanqueray No. TEN", "best_for": "Hafif aperatifler, Akdeniz G&T, Spritz uyarlamaları" },
+        { "name": "Meyveli / Pink", "profile": "Kırmızı meyve infüzyonlu (şekersiz Bramble veya tatlı Pink)", "brands": "Bombay Bramble, Beefeater Pink, Puerto de Indias", "best_for": "Light tonikli ferah yaz içecekleri" }
+      ],
+      "tips": [
+        "Klasik G&T oranı genellikle 1:3 (50 ml cin + 150 ml tonik), kompleks craft cinlerde 1:2 oranıdır.",
+        "Buz ne kadar büyük ve donmuş olursa toniğin gazı o kadar uzun süre korunur."
+      ]
+    },
+    {
+      "id": "vodka",
+      "title": "Votka (Vodka)",
+      "summary": "Nötr ve temiz içimli baz içki. Kullanılan hammadde (buğday, çavdar, arpa, patates, üzüm) ağızda bıraktığı dokuyu değiştirir.",
+      "styles": [
+        { "name": "Buğday & Arpa", "profile": "Temiz, net, hafif narenciye veya tahıl hissi", "brands": "Absolut, Grey Goose, Ketel One, Finlandia", "best_for": "Cosmopolitan, Sea Breeze, Vodka Soda, Moscow Mule" },
+        { "name": "Çavdar (Rye)", "profile": "Daha gövdeli, hafif biberli ve kremsi bitiş", "brands": "Belvedere, Wyborowa", "best_for": "Espresso Martini, Vodka Martini, Bloody Mary" },
+        { "name": "Üzüm & Özel Distilat", "profile": "Hafif meyvemsi, ipeksi ve yumuşak doku", "brands": "Cîroc, Ukiyo Rice Vodka", "best_for": "Tropikal kokteyller, East 8 Hold-Up, sade servis" },
+        { "name": "Günlük Klasik Tahıl", "profile": "Nötr, mikserle hızlı uyum sağlayan F/P şişeler", "brands": "Smirnoff, Stolichnaya, Koskenkorva", "best_for": "Votka Vişne, Blue Lagoon, Long Island Iced Tea" }
+      ],
+      "tips": [
+        "Espresso Martini ve Cosmopolitan'da temiz, keskin karakterli votka aromaları daha iyi taşır.",
+        "Aromalı/tatlı votkalar yerine nötr votkayı evde meyve/kahve ile infüze etmek şekeri kontrol etmenizi sağlar."
+      ]
+    },
+    {
+      "id": "rum",
+      "title": "Rom (Rum)",
+      "summary": "Şeker kamışı veya melastan üretilir. Yıllanma süresi arttıkça taze narenciye uyumu yerini vanilya, kakao ve baharat derinliğine bırakır.",
+      "styles": [
+        { "name": "Beyaz (White / Light)", "profile": "Hafif, temiz, taze şeker kamışı ve hafif meyvemsi", "brands": "Bacardi Carta Blanca, Havana Club 3 Años, Planteray 3 Stars", "best_for": "Mojito, Daiquiri, Piña Colada, Long Island" },
+        { "name": "Koyu / Yıllandırılmış (Dark / Aged)", "profile": "Karamel, meşe, kuru meyve, kakao ve vanilya", "brands": "Havana Club 7 Años, Diplomático, Appleton Estate, El Dorado", "best_for": "Dark Daiquiri, Dark 'n' Stormy, Mai Tai, Rum Old Fashioned" },
+        { "name": "Baharatlı (Spiced)", "profile": "Tarçın, karanfil, vanilya ve hindistan cevizi vurgulu", "brands": "Captain Morgan Spiced Gold, Kraken Black Spiced", "best_for": "Rom-Kola, zencefilli gazozlu highball ve sıcak kokteyller" },
+        { "name": "Hindistan Cevizi Likörü", "profile": "Düşük ABV (%21), tatlı ve tropikal hindistan cevizi", "brands": "Malibu", "best_for": "Tropikal punch, Cherry Breeze, ananaslı karışımlar" }
+      ],
+      "tips": [
+        "Tarif 'Rom' dediğinde hafif ekşi içeceklerde beyaz, baharatlı/zengin içeceklerde koyu rom kullanmak dengeyi güçlendirir."
+      ]
+    },
+    {
+      "id": "tequila",
+      "title": "Tekila & Mezkal",
+      "summary": "Agave bitkisi distilatları. Kalite ve mide dostu içim için etikette mutlaka '%100 Agave' ibaresini arayın.",
+      "styles": [
+        { "name": "Blanco / Silver", "profile": "Yıllandırılmamış, saf agave, parlak narenciye ve biberimsi bitiş", "brands": "Olmeca Altos Blanco, Espolòn Blanco, Don Julio Blanco, Patrón Silver", "best_for": "Margarita, Tommy's Margarita, Paloma, Tequila Sunrise" },
+        { "name": "Reposado", "profile": "2–12 ay meşe fıçı; vanilya, hafif baharat ve yumuşak gövde", "brands": "Olmeca Altos Reposado, Herradura Reposado, Espolòn Reposado", "best_for": "Old Fashioned uyarlamaları, Paloma, sek yudumlama" },
+        { "name": "Añejo", "profile": "1–3 yıl meşe fıçı; karamel, çikolata ve koyu meşe", "brands": "Don Julio Añejo, Herradura Añejo", "best_for": "Yemek sonrası sek servis veya digestif kokteyller" },
+        { "name": "Mezkal (Mezcal)", "profile": "Toprak altında közlenen yabani agave; belirgin isli ve topraksı profil", "brands": "Del Maguey Vida, Montelobos, Banhez", "best_for": "Smoky Margarita, Naked & Famous, isli Paloma" }
+      ],
+      "tips": [
+        "Mixto tekilalar (%51 agave + %49 diğer şeker alkolleri ve karamel boya) yerine %100 Mavi Agave tercih edin.",
+        "Highlands (Altos, Don Julio) daha meyvemsi; Lowlands (Herradura, Ocho) daha bitkisel ve topraksı karakter verir."
+      ]
+    },
+    {
+      "id": "whiskey",
+      "title": "Viski (Whiskey / Whisky)",
+      "summary": "Tahıl kökenine göre tatlılık ve baharat seviyesi değişir; Bourbon tatlı, Rye baharatlı, İrlanda yumuşak, İskoç ise malt/is odaklıdır.",
+      "styles": [
+        { "name": "İrlanda Viskisi", "profile": "Üç kez damıtılmış, hafif, yuvarlak ve elma-bal notalı", "brands": "Jameson, Bushmills, Tullamore D.E.W.", "best_for": "Whiskey Ginger, Irish Coffee, Gold Rush, Paradise Hell" },
+        { "name": "Bourbon & Tennessee", "profile": "En az %51 mısır; karamel, vanilya ve yeni meşe tatlılığı", "brands": "Maker's Mark, Bulleit Bourbon, Woodford Reserve, Jack Daniel's", "best_for": "Whiskey Sour, Old Fashioned, Paper Plane, Viski Kola" },
+        { "name": "Çavdar Viskisi (Rye)", "profile": "En az %51 çavdar; daha kuru, keskin ve karabiber-baharatlı", "brands": "Bulleit Rye, Rittenhouse Rye", "best_for": "Manhattan, Sazerac, Boulevardier" },
+        { "name": "İskoç (Scotch)", "profile": "Malt gövdeli, bal-kuru meyve veya turba/is aromalı", "brands": "Monkey Shoulder, Johnnie Walker Black Label, Laphroaig", "best_for": "Penicillin, Rusty Nail, Highball, sek servis" }
+      ],
+      "tips": [
+        "Tatlı kokteyllerde (Whiskey Sour, Old Fashioned) baharatlı/yüksek ABV (%45) Bourbon veya Rye dengeyi korur."
+      ]
+    },
+    {
+      "id": "liqueurs",
+      "title": "Likör & Aperatifler",
+      "summary": "Kokteyle asıl imzasını ve aromatik derinliğini veren şişeler. Az miktarda bile içkinin karakterini tamamen dönüştürür.",
+      "styles": [
+        { "name": "Portakal Likörleri", "profile": "Sek veya konyak bazlı yoğun narenciye kabuğu", "brands": "Cointreau (Triple Sec), Grand Marnier, Bols Blue Curaçao", "best_for": "Margarita, Cosmopolitan, Sidecar, Blue Lagoon" },
+        { "name": "Bitter & Spritz Aperatifler", "profile": "Tatlı-acı portakal, otlar ve kök baharatlar (%11–25)", "brands": "Aperol, Campari, Select", "best_for": "Aperol Spritz, Mexican Spritz, Ninotchka, Negroni" },
+        { "name": "Bitkisel & Amaro / Digestif", "profile": "Tarçın, karanfil, mentol ve acı kök katmanları", "brands": "Becherovka, Jägermeister (Klasik/Cold Brew), Amaro Nonino, Fernet-Branca, Green Chartreuse", "best_for": "Beton, Paper Plane, Espresso Martini varyasyonları, yemek sonrası" },
+        { "name": "Kahve & Krema", "profile": "Kavrulmuş kahve, kakao ve ipeksi süt/krema", "brands": "Kahlúa, Baileys, Sheridan's", "best_for": "Espresso Martini, Black/White Russian, Irish Car Bomb" },
+        { "name": "Meyve, Çiçek & Kuruyemiş", "profile": "Şeftali, çarkıfelek, mürver çiçeği, badem, fındık, ahududu, kavun", "brands": "St-Germain, Disaronno, Frangelico, Chambord, Midori, Passoã, Limoncello, Luxardo Maraschino, Licor 43", "best_for": "Amaretto Sour, Hugo Spritz, East 8 Hold-Up, Limoncello Spritz" }
+      ],
+      "tips": [
+        "Kremalı likörler ve vermutlar açıldıktan sonra buzdolabında saklanmalıdır; yüksek alkollü/şekerli likörler oda sıcaklığında ışık görmeden uzun süre dayanır."
+      ]
+    },
+    {
+      "id": "raki",
+      "title": "Rakı",
+      "summary": "Üzüm suması ve anason tohumunun bakır imbikte damıtılmasıyla üretilen geleneksel anasonlu distilat.",
+      "styles": [
+        { "name": "Klasik & Yüksek Anasonlu", "profile": "Belirgin anason kokusu, güçlü ve geleneksel gövde", "brands": "Yeni Rakı, Kulüp Rakı (%50 ABV)", "best_for": "Klasik soğuk su + buz servisi, yağlı mezeler ve balık" },
+        { "name": "Yaş Üzüm & Göbek", "profile": "İlk damıtmadan alınan yumuşak ve pürüzsüz kalp (göbek) rakısı", "brands": "Beylerbeyi Göbek, Yeni Rakı Yeni Seri, Efe Yaş Üzüm", "best_for": "Yumuşak içim ve uzun sohbet sofraları" },
+        { "name": "Meşe Fıçıda Dinlendirilmiş", "profile": "Amber renk dokunuşu, hafif vanilya ve yuvarlak bitiş", "brands": "Tekirdağ Altın Seri, Efe Gold, Beylerbeyi Teragold", "best_for": "Izgara et, sıcak mezeler ve hafif soğutulmuş servis" }
+      ],
+      "tips": [
+        "Önce rakı, sonra soğuk su, en son buz eklenirse anason yağı kristalleşmez ve ideal beyazlık (louche) korunur.",
+        "Rakı kokteyllerinde narenciye (limon/greyfurt), taze nane veya kavun gibi ferah eşlikçiler anasonu dengeler."
+      ]
+    },
+    {
+      "id": "beer",
+      "title": "Bira (Beer)",
+      "summary": "Tahıl, su, maya ve şerbetçiotundan fermente edilen içecek. Kokteyllerde (Shandy, Michelada, Irish Car Bomb) gövde ve köpük katar.",
+      "styles": [
+        { "name": "Pilsner / Lager", "profile": "Temiz, ferah, hafif şerbetçiotu acılığı (%4.5–5.0)", "brands": "Efes Pilsen, Bomonti Filtresiz, Carlsberg, Heineken, Corona Extra", "best_for": "Shandy (limonlu gazozla), Michelada (domates/limon)" },
+        { "name": "Buğday Birası (Weissbier)", "profile": "Bulanık, yumuşak, muz ve hafif karanfil aromalı (%5.2–5.5)", "brands": "Weihenstephaner, Erdinger, Franziskaner", "best_for": "Portakal dilimi ile ferah yaz servisi" },
+        { "name": "IPA (India Pale Ale)", "profile": "Yüksek şerbetçiotu; greyfurt, çam ve belirgin acılık (%5.5–7.0)", "brands": "Craft IPA çeşitleri", "best_for": "Acı/bitter sevenler, baharatlı yemek eşlikçisi" },
+        { "name": "Stout (Koyu Bira)", "profile": "Kavrulmuş malt, kahve, bitter çikolata ve kremsi köpük", "brands": "Guinness Draught", "best_for": "Irish Car Bomb, Black Velvet (köpüklü şarapla)" }
+      ],
+      "tips": [
+        "Bira kokteyllerinde (ör. Irish Car Bomb, Michelada) yüksek sıcaklık köpürmeyi taşırır; bardağı ve birayı iyice soğutun."
+      ]
+    }
   ],
-  "diy_infusions": [
-    "Ev Yapımı Şekersiz Çilek Cini: Kaliteli London Dry cin içine 7-8 ikiye bölünmüş taze çilek ekleyip karanlıkta 3-5 gün bekletin ve süzün."
-  ],
+  "taste_balance": {
+    "golden_ratio": "Altın Oran (Sour / Ekşi-Tatlı Temeli): 2 ölçü baz alkol : 1 ölçü ekşi (limon/lime) : 0.75–1 ölçü tatlı (şurup/likör). Örneğin: 60 ml baz içki + 25–30 ml limon suyu + 15–20 ml 1:1 şeker şurubu. Her yeni kokteyli bu çizgide tadarak ince ayar yapabilirsiniz.",
+    "effects": [
+      { "factor": "Şeker / Şurup Artarsa", "effect": "Yumuşatır & Gövde Katar", "detail": "Alkolün keskinliğini yuvarlar, asidi kırar ve ağızda dolgunluk bırakır. Fazlası aromaları boğup baygın ve yapışkan bir tat yaratır." },
+      { "factor": "Limon / Asit Artarsa", "effect": "Ferahlatır & Parlatır", "detail": "Tatlılığı keser, meyvemsi notaları canlandırır ve ferah bitiş verir. Fazlası dişi kamaştıran keskinlik yaratıp alkolün karakterini gizler." },
+      { "factor": "1:1 vs 1:2 (Rich) Şurup", "effect": "Seyreltme & Yoğunluk Farkı", "detail": "1:1 şurup (~%50 şeker) daha sulu ve hafiftir; 1:2 şurup (~%66 şeker) ipeksi gövde verir, buzdolabında daha uzun dayanır ve köpüklü/highball içkilerde gazı söndürmez. 20 ml 1:1 yerine yaklaşık 14 ml 1:2 kullanın (%25–30 azaltın)." },
+      { "factor": "Tatlandırıcı Türü", "effect": "Aroma & Tatlılık Gücü", "detail": "Beyaz şeker nötrdür. Esmer/Demerara şeker karamel notası verir. 1:1 bal şurubu çiçeksi ve yumuşaktır. Agave şurubu beyaz şekere göre ~1.25× daha tatlı ve hafif topraksıdır (daha az ekleyin)." },
+      { "factor": "Buz & Seyreltme", "effect": "Dengeyi Bağlar", "detail": "Su bir eksiktir, kusur değil! Shake (~%25), Stir (~%20) ve Build (~%10) eriyen buz suyu ile alkolü, asidi ve şekeri pürüzsüz bir bütün haline getirir." },
+      { "factor": "Tuz & Bitter Dokunuşu", "effect": "Derinlik & Kontrast", "detail": "1 küçük çimdik tuz, özellikle greyfurt, karpuz veya limoncello gibi içkilerde acılığı azaltıp meyvemsi tatlılığı öne çıkarır. 1–2 damla bitter ise katman ekler." }
+    ],
+    "templates": [
+      { "name": "Sour / Ekşi (Daiquiri, Whiskey Sour, Gimlet)", "ratio": "60 ml baz · 25–30 ml limon · 15–20 ml şurup (1:1)", "note": "Köpük için +15–20 ml yumurta akı / vegan köpük, önce buzsuz sonra buzlu çalkala." },
+      { "name": "Daisy / Narenciye Likörlü (Margarita, Cosmo)", "ratio": "50 ml baz · 25 ml limon · 20–25 ml portakal likörü", "note": "Likör şekerli olduğu için ekstra şuruba çoğu zaman gerek kalmaz." },
+      { "name": "Old Fashioned (Sert & Aromatik)", "ratio": "60 ml yıllanmış baz · 5–10 ml rich şurup (1:2) · 2–3 dash bitter", "note": "Büyük buzla karıştırarak (stir) soğut; portakal kabuğu yağı sık." },
+      { "name": "Highball (Viski Soda, Cin Tonik, Paloma)", "ratio": "45–50 ml baz · 120–150 ml gazlı mikser · 10–15 ml limon (opsiyonel)", "note": "Önce bol buz, sonra baz ve soğuk mikser; sadece nazikçe 1 kez karıştır." },
+      { "name": "Spritz (Aperol / Limoncello Spritz)", "ratio": "3 ölçü köpüklü · 2 ölçü aperatif/likör · 1 ölçü soda", "note": "Klasik 90 ml Prosecco + 60 ml Aperol + 30 ml soda." },
+      { "name": "Eşit Oranlı (Negroni, Paper Plane, Last Word)", "ratio": "1 : 1 : 1 (veya 4'lüde 1:1:1:1)", "note": "Örn. Paper Plane: 22.5 ml Bourbon, Aperol, Amaro Nonino, limon." }
+    ],
+    "troubleshooting": [
+      { "problem": "Çok ekşi oldu", "fix": "5 ml şeker/agave şurubu veya 1 küçük çimdik tuz ekle." },
+      { "problem": "Çok tatlı / baygın oldu", "fix": "5–10 ml taze limon suyu, 1–2 dash bitter veya bir miktar sade soda ekle." },
+      { "problem": "Çok sert / alkol yakıyor", "fix": "Buzla 5–8 saniye daha çalkala/karıştır (ek seyreltme) veya 10–15 ml soda/narenciye ekle." },
+      { "problem": "Tadı düz / sönük kaldı", "fix": "5 ml limon suyu ile asidi yükselt ve bardağa taze portakal/limon kabuğu yağı sık." },
+      { "problem": "Çok sulandı", "fix": "Bir dahaki sefere daha büyük ve kuru buz kullan; shake süresini 10–12 sn ile sınırla." }
+    ]
+  },
+  "diy_guides": {
+    "syrups": [
+      {
+        "title": "1:1 Klasik Şeker Şurubu",
+        "ratio": "1 ölçü şeker : 1 ölçü su (ağırlıkça)",
+        "ingredients": ["200 g toz şeker", "200 ml sıcak içme suyu"],
+        "steps": ["Suyu kaynama noktasına yaklaştırıp ocaktan alın (kaynatmanıza gerek yok).", "Şekeri ekleyip tamamen berraklaşana kadar karıştırın.", "Oda sıcaklığına gelince temiz cam şişeye aktarıp buzdolabında saklayın."],
+        "shelf_life": "Buzdolabında ~3–4 hafta",
+        "tip": "Taze, hafif ve ferah kokteyller (Mojito, Gin Fizz, Daiquiri) için en kolay çözülen şuruptur."
+      },
+      {
+        "title": "1:2 Yoğun (Rich) Şeker Şurubu",
+        "ratio": "2 ölçü şeker : 1 ölçü su (ağırlıkça)",
+        "ingredients": ["400 g toz şeker", "200 ml sıcak içme suyu"],
+        "steps": ["Suyu ısıtın ancak uzun süre kaynatmayın (su buharlaşırsa oran bozulur).", "Şekeri yavaşça ekleyip kısık ısıda karıştırarak tamamen eritin.", "Soğutunca steril cam şişeye doldurup buzdolabına alın."],
+        "shelf_life": "Buzdolabında ~2–3 ay",
+        "tip": "1:1 şuruba göre %25–30 daha az ekleyin; az su kattığı için Spritz/Highball gazını korur ve ipeksi gövde verir."
+      },
+      {
+        "title": "1:1 Bal Şurubu",
+        "ratio": "1 ölçü doğal bal : 1 ölçü sıcak su",
+        "ingredients": ["150 g doğal çiçek/çam balı", "150 ml sıcak su (~60–70°C)"],
+        "steps": ["Balı kaynatmadan sıcak suyla karıştırın (yüksek ısı balın aromasını bozar).", "Pürüzsüz olunca soğutup kapalı şişeye alın."],
+        "shelf_life": "Buzdolabında ~3–4 hafta",
+        "tip": "Bee's Knees ve Gold Rush gibi tariflerde ham bal buzda donmadan kolayca karışır."
+      },
+      {
+        "title": "2:1 Demerara / Esmer Şeker Şurubu",
+        "ratio": "2 ölçü esmer/Demerara şeker : 1 ölçü su",
+        "ingredients": ["300 g Demerara veya ham esmer şeker", "150 ml sıcak su"],
+        "steps": ["Suyu ısıtın, esmer şekeri ekleyip tamamen eriyene dek karıştırın.", "Soğuyunca koyu cam şişede saklayın."],
+        "shelf_life": "Buzdolabında ~2–3 ay",
+        "tip": "Viski, koyu rom ve kahve bazlı Old Fashioned / Espresso Martini tariflerine karamel derinliği katar."
+      },
+      {
+        "title": "Aromalı Şuruplar (Tarçın, Zencefil, Meyve)",
+        "ratio": "1:1 veya 1:2 şurup tabanı + aroma verici",
+        "ingredients": ["200 ml temel şeker şurubu", "Tarçın (2–3 kırılmış çubuk) veya taze zencefil (40 g dilimlenmiş) veya vişne/nar/çarkıfelek püresi"],
+        "steps": ["Şurup henüz sıcakken baharat/meyveyi içine ekleyin.", "Kapağı kapalı 15–30 dk (meyvede birkaç saat) demlendirin.", "İnce süzgeç veya tülbentle tortusuz süzüp buzdolabında saklayın."],
+        "shelf_life": "Buzdolabında ~2–3 hafta (meyveli olanlarda ~1–2 hafta)",
+        "tip": "Ev yapımı nar şurubu (grenadine) için 1:1 nar suyu + şekeri ısıtarak eritin, 1 tatlı kaşığı nar ekşisi veya portakal çiçeği suyu ekleyin."
+      }
+    ],
+    "infusions": {
+      "rules": [
+        "Temiz cam kavanoz ve yüksek kaliteli baz içki (%37.5–45 ABV) kullanın.",
+        "Kavanozu doğrudan güneş ışığından uzak, serin yerde tutun ve günde 1 kez nazikçe çalkalayın.",
+        "En önemlisi: Her gün küçük bir kaşıkla tadına bakın! İstenen aroma yakalanınca mutlaka tülbent veya kahve filtresinden süzün."
+      ],
+      "timing_table": [
+        { "category": "Acı Biber (Jalapeño, Chili)", "examples": "Jalapeño tekila/votka", "duration": "2 – 12 saat", "note": "Çekirdekleri çıkarırsanız aroma kalır, acılık yumuşar. Çok hızlı geçer!" },
+        { "category": "Çay (Earl Grey, Hibiskus, Yeşil)", "examples": "Earl Grey Cin", "duration": "2 – 4 saat", "note": "Uzun beklerse tanenler aşırı acılık (acı çay tadı) verir." },
+        { "category": "Taze Ot & Salatalık", "examples": "Fesleğen, biberiye, salatalık", "duration": "12 – 48 saat", "note": "Yapraklar kararmaya başlarsa hemen süzün." },
+        { "category": "Yumuşak Meyveler", "examples": "Çilek, ahududu, şeftali, ananas", "duration": "3 – 5 gün", "note": "Büyük parçalara bölün, ezmeden bekletin; şekersiz doğal renk ve koku verir." },
+        { "category": "Narenciye Kabuğu", "examples": "Limon, portakal, greyfurt, mandalina", "duration": "3 – 7 gün", "note": "Beyaz iç kısmı (albedo) mutlaka soyun; sadece renkli dış kabuğu kullanın." },
+        { "category": "Baharat & Kahve Çekirdeği", "examples": "Çubuk tarçın, vanilya, kakao, kahve", "duration": "2 – 7 gün", "note": "Kahve çekirdeklerini kırmadan bütün atmak berraklık sağlar." }
+      ],
+      "recipes": [
+        { "name": "Şekersiz Çilekli Cin", "ratio": "500 ml London Dry Cin + 7–8 ikiye bölünmüş taze çilek", "duration": "3–5 gün (karanlıkta)", "note": "Süzdükten sonra rafine şekersiz, doğal çilekli cin elde edersiniz; light tonikle harikadır." },
+        { "name": "Earl Grey Cin", "ratio": "500 ml Cin + 2 yemek kaşığı dökme Earl Grey çayı", "duration": "2–3 saat", "note": "Bergamot notası çok hızlı çıkar; 2. saatten itibaren tadına bakıp süzün." },
+        { "name": "Jalapeño Tekila", "ratio": "500 ml Blanco %100 Agave Tekila + 4–6 dilim jalapeño", "duration": "4–12 saat", "note": "Spicy Margarita ve Paloma için kontrollü acılık." },
+        { "name": "Kahveli Koyu Rom / Votka", "ratio": "500 ml Rom/Votka + 30–40 g bütün kavrulmuş kahve çekirdeği", "duration": "2–3 gün", "note": "Espresso Martini ve Old Fashioned varyasyonlarında derin kahve kokusu verir." },
+        { "name": "Tarçın & Portakal Kabuklu Viski", "ratio": "500 ml Bourbon/İrlanda Viskisi + 1 çubuk tarçın + 2 şerit portakal kabuğu", "duration": "3–4 gün", "note": "Soğuk mevsim Old Fashioned ve sıcak toddy tarifleri için." }
+      ]
+    },
+    "liqueurs": {
+      "steps_overview": [
+        "1. Macerasyon (Demleme): Aroma vericileri (meyve, kabuk, kahve, baharat) bandrollü baz içki içinde cam kavanozda bekletin.",
+        "2. Süzme: Önce ince tel süzgeçten, ardından berraklık için tülbent veya kahve filtresinden geçirin.",
+        "3. Tatlandırma & Dinlendirme: Ayrı hazırladığınız 1:1 veya 1:2 şeker şurubunu azar azar ekleyip tadarak dengeleyin. Şişeledikten sonra 1–2 hafta karanlıkta dinlendirin.",
+        "Güvenlik notu: Evde kesinlikle damıtma (distilasyon) yapmayın; her zaman güvenilir, bandrollü baz içkiler (votka, beyaz rom, cin) kullanın. Süt/krema içeren ev yapımı likörleri buzdolabında saklayın ve 1–2 hafta içinde tüketin."
+      ],
+      "recipes": [
+        { "name": "Ev Yapımı Limoncello", "ratio": "5–6 organik limon kabuğu (beyazsız) + 500 ml votka (~40% ABV)", "steps": ["Kabukları votkada 7–10 gün karanlıkta bekletip süzün.", "250 g şeker + 300 ml sudan şurup hazırlayıp soğutun ve limonlu votkayla karıştırın.", "1 hafta dinlendirin ve derin dondurucuda soğuk servis edin."] },
+        { "name": "Ev Yapımı Kahve Likörü", "ratio": "250 ml votka veya koyu rom + 200 ml soğuk demi güçlü kahve + 150–200 g esmer şeker", "steps": ["Sıcak kahvede esmer şekeri ve yarım çubuk vanilya (opsiyonel) eritip soğutun.", "Baz içkiyi ekleyip cam şişede 1 hafta dinlendirin.", "Kahlúa yerine Espresso Martini ve White Russian'da kullanabilirsiniz."] },
+        { "name": "Ev Yapımı Portakal / Mandalina Likörü", "ratio": "4 mandalina veya 2 portakal kabuğu (beyazsız) + 500 ml votka", "steps": ["Kabukları votkada 5–7 gün bekletip kahve filtresinden süzün.", "150–200 ml 1:2 rich şeker şurubu ekleyip damak zevkinize göre ayarlayın.", "Narenciye notalı Spritz ve Sour kokteyllerinde kullanın."] },
+        { "name": "Ev Yapımı Vişne / Çarkıfelek Likörü", "ratio": "250 g meyve (çekirdeksiz vişne veya çarkıfelek özü) + 500 ml votka + 150–200 g şeker", "steps": ["Meyveyi baz içki ve şekerle temiz kavanozda 10–14 gün ara ara çalkalayarak bekletin.", "Tülbentten süzüp tortunun çökmesi için 1 hafta dinlendirin.", "Margarita, Spritz veya köpüklü şarap üstünde servis edin."] }
+      ]
+    }
+  },
   "shopping_suggestions": [
-    "Beyaz Rom (Havana Club 3 Años veya Bacardi Carta Blanca) — klasik Mojito ve Daiquiri için.",
-    "Bourbon Viski (Maker's Mark, Bulleit veya Woodford Reserve) — Whiskey Sour ve Paper Plane gibi kokteyller için.",
-    "Kahlúa Kahve Likörü — Black Russian ve White Russian için.",
-    "Guinness Draught ve Baileys Irish Cream — Irish Car Bomb için.",
-    "Amaro Nonino — Paper Plane için.",
-    "Mikserler: Ginger Ale, Ginger Beer ve Pembe Greyfurt Sodası — Paloma ve Whiskey Ginger için.",
-    "Premium Votka (Purity, Spirit of Hven veya Ukiyo Rice Vodka).",
-    "Alternatif %100 Agave Tekila (Espolòn, Don Julio, Herradura Reposado veya Tequila Ocho)."
+    { "tier": "Temel Başlangıç", "name": "Beefeater / Tanqueray (London Dry Cin)", "ingredient_key": "cin", "category": "Cin", "reason": "G&T, Negroni, Fizz ve Basil Smash gibi en çok kokteyl açan omurga." },
+    { "tier": "Temel Başlangıç", "name": "Absolut / Ketel One (Votka)", "ingredient_key": "votka", "category": "Votka", "reason": "Cosmopolitan, Sea Breeze, Bloody Mary ve Highball'lar için nötr taban." },
+    { "tier": "Temel Başlangıç", "name": "Olmeca Altos Blanco (%100 Agave Tekila)", "ingredient_key": "tekila", "category": "Tekila", "reason": "Margarita, Tommy's Margarita ve Paloma için temiz agave tabanı." },
+    { "tier": "Temel Başlangıç", "name": "Cointreau (Triple Sec Portakal Likörü)", "ingredient_key": "cointreau", "category": "Likör & Aperatif", "reason": "Margarita, Cosmopolitan ve Long Island'ı birbirine bağlayan kilit likör." },
+    { "tier": "Çok Tarif Açan Şişeler", "name": "Havana Club 3 Años / Bacardi Carta Blanca (Beyaz Rom)", "ingredient_key": "beyaz_rom", "category": "Rom", "reason": "Klasik Mojito, Daiquiri ve tropikal tarifler için." },
+    { "tier": "Çok Tarif Açan Şişeler", "name": "Maker's Mark / Bulleit Bourbon", "ingredient_key": "bourbon", "category": "Viski", "reason": "Whiskey Sour, Old Fashioned ve Paper Plane için tatlı-baharatlı bourbon." },
+    { "tier": "Çok Tarif Açan Şişeler", "name": "Kahlúa (Kahve Likörü)", "ingredient_key": "kahlua", "category": "Likör & Aperatif", "reason": "Black Russian, White Russian ve Espresso Martini için." },
+    { "tier": "Çok Tarif Açan Şişeler", "name": "St-Germain (Mürver Çiçeği Likörü)", "ingredient_key": "murver_cicegi_likoru", "category": "Likör & Aperatif", "reason": "Hugo Spritz ve çiçeksi cin/köpüklü uyarlamalar için." },
+    { "tier": "Çok Tarif Açan Şişeler", "name": "Disaronno (Amaretto)", "ingredient_key": "amaretto", "category": "Likör & Aperatif", "reason": "Amaretto Sour ve tatlı-bademli kokteyller için." },
+    { "tier": "Çok Tarif Açan Şişeler", "name": "Amaro Nonino", "ingredient_key": "amaro_nonino", "category": "Likör & Aperatif", "reason": "Paper Plane ve dengeli bitkisel digestifler için." },
+    { "tier": "Çok Tarif Açan Şişeler", "name": "Guinness Draught", "ingredient_key": "guinness", "category": "Bira", "reason": "Irish Car Bomb ve koyu bira servisi için." },
+    { "tier": "Çok Tarif Açan Şişeler", "name": "Baileys Irish Cream", "ingredient_key": "baileys", "category": "Likör & Aperatif", "reason": "Irish Car Bomb ve kahveli tatlı içecekler için." },
+    { "tier": "Mikser & Şuruplar", "name": "Fever-Tree Indian / Mediterranean Tonic", "ingredient_key": "tonik", "category": "Tonik", "reason": "Kaliteli cinlerin botanik aromalarını ezmeden parlatan tonikler." },
+    { "tier": "Mikser & Şuruplar", "name": "Zencefilli Gazoz (Ginger Ale)", "ingredient_key": "ginger_ale", "category": "Gazoz", "reason": "Whiskey Ginger, Horse's Neck ve ferah highball'lar için." },
+    { "tier": "Mikser & Şuruplar", "name": "Pembe Greyfurt Sodası", "ingredient_key": "greyfurt_sodasi", "category": "Gazoz", "reason": "Pratik ve canlı bir Paloma için." },
+    { "tier": "Mikser & Şuruplar", "name": "Agave Şurubu", "ingredient_key": "agave_surubu", "category": "Şurup", "reason": "Tommy's Margarita ve doğal düşük şekerli tatlandırma için." },
+    { "tier": "Bitter & Özel Dokunuşlar", "name": "Angostura Aromatic Bitters", "ingredient_key": "angostura_bitters", "category": "Bitterler", "reason": "Tek bir şişe yüzlerce klasik kokteyle 'baharat ve derinlik' katar." },
+    { "tier": "Bitter & Özel Dokunuşlar", "name": "Portakal Bitter", "ingredient_key": "orange_bitters", "category": "Bitterler", "reason": "Old Fashioned, Martini ve narenciyeli tariflerde ekstra parlaklık." },
+    { "tier": "Bitter & Özel Dokunuşlar", "name": "Vegan Köpük Oluşturucu (Foamer)", "ingredient_key": "vegan_kopuk", "category": "Sos & Süt Ürünleri", "reason": "Yumurta akı kokusu olmadan ipeksi Sour köpüğü üretir." }
   ]
 }

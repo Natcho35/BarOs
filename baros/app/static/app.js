@@ -22,6 +22,8 @@
     barSection: "spirits",
     barSearch: "",
     barStockedOnly: false,
+    guideTab: "gintonic",
+    guideGtQuery: "",
     openAccordions: {},
     multiplier: 1,
     activeRecipeId: null,
@@ -40,7 +42,8 @@
       trackMode: "level",
       categories: [
         "Votka", "Cin", "Tekila", "Rom", "Viski",
-        "Likör & Aperatif", "Köpüklü & Şarap", "Bitterler", "Bira & Diğer"
+        "Likör & Aperatif", "Köpüklü & Şarap", "Bitterler",
+        "Rakı", "Bira", "Diğer"
       ]
     },
     beverages: {
@@ -91,8 +94,11 @@
 
   var LIQUEUR_KEYS = [
     "aperol", "campari", "becherovka", "limoncello",
-    "cointreau", "jager_cold_brew", "carkifelek_likoru", "blue_curacao",
-    "kahlua", "amaro_nonino", "baileys", "seftali_likoru", "nane_likoru"
+    "cointreau", "jagermeister", "jager_cold_brew", "carkifelek_likoru",
+    "blue_curacao", "kahlua", "amaro_nonino", "baileys",
+    "seftali_likoru", "nane_likoru", "amaretto", "findik_likoru",
+    "murver_cicegi_likoru", "ahududu_likoru", "kavun_likoru",
+    "maraschino", "fernet_branca", "chartreuse", "vanilya_likoru"
   ];
 
   var OVERLAY_IDS = [
@@ -285,6 +291,9 @@
       if (!document.getElementById("shoppingDrawerOverlay").classList.contains("hidden")) {
         renderShoppingDrawer();
       }
+      if (!document.getElementById("guideModalOverlay").classList.contains("hidden")) {
+        renderGuideModal();
+      }
     }).catch(function (e) { showToast(e.message); });
   }
 
@@ -311,9 +320,9 @@
     var cat = recipe.category || "";
     if (sf === "votka") return cat === "Votka" || hasIngredientKey(recipe, ["votka"]);
     if (sf === "cin") return cat === "Cin" || hasIngredientKey(recipe, ["cin"]);
-    if (sf === "tekila") return cat === "Tekila" || hasIngredientKey(recipe, ["tekila"]);
-    if (sf === "viski") return cat === "Viski" || hasIngredientKey(recipe, ["viski", "bourbon"]);
-    if (sf === "rom") return cat === "Rom" || hasIngredientKey(recipe, ["koyu_rom", "beyaz_rom", "malibu"]);
+    if (sf === "tekila") return cat === "Tekila" || hasIngredientKey(recipe, ["tekila", "mezcal"]);
+    if (sf === "viski") return cat === "Viski" || hasIngredientKey(recipe, ["viski", "bourbon", "rye_viski", "iskoc_viski"]);
+    if (sf === "rom") return cat === "Rom" || hasIngredientKey(recipe, ["koyu_rom", "beyaz_rom", "altin_rom", "baharatli_rom", "malibu", "cachaca"]);
     if (sf === "kopuklu") return cat === "Köpüklü" || hasIngredientKey(recipe, ["prosecco"]);
     if (sf === "likor") return cat === "Likör & Aperatif" || hasIngredientKey(recipe, LIQUEUR_KEYS);
     if (sf === "yuksek") return cat === "Yüksek Alkollü";
@@ -972,12 +981,31 @@
     var addFormBody = state.barSection === "spirits"
       ? (
         '<form id="formAddBarItem" class="form-grid">' +
-          '<label class="field"><span>Tür Anahtarı (örn: votka, beyaz_rom)</span><input name="ingredient_key" required placeholder="beyaz_rom"></label>' +
-          '<label class="field"><span>Marka (opsiyonel)</span><input name="brand" placeholder="Örn: Marka adı"></label>' +
+          '<label class="field"><span>Tür Anahtarı (örn: votka, beyaz_rom)</span><input name="ingredient_key" list="barosSpiritKeys" required placeholder="beyaz_rom"></label>' +
+          '<label class="field"><span>Marka (opsiyonel)</span><input name="brand" list="barosSpiritBrands" placeholder="Örn: Marka adı"></label>' +
           '<label class="field"><span>Ürün Adı</span><input name="name" required placeholder="Beyaz Rom"></label>' +
           '<label class="field"><span>Kategori</span><select name="category">' + activeSec.categories.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></label>" +
           '<label class="field"><span>ABV (%)</span><input name="abv" type="number" step="0.5" min="0" max="100" value="40"></label>' +
           '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">Şişe Ekle</button></div>' +
+          '<datalist id="barosSpiritKeys">' +
+            '<option value="votka"><option value="cin"><option value="tekila"><option value="mezcal">' +
+            '<option value="beyaz_rom"><option value="koyu_rom"><option value="altin_rom"><option value="baharatli_rom">' +
+            '<option value="viski"><option value="bourbon"><option value="rye_viski"><option value="iskoc_viski">' +
+            '<option value="cointreau"><option value="aperol"><option value="campari"><option value="kahlua">' +
+            '<option value="amaretto"><option value="murver_cicegi_likoru"><option value="raki"><option value="bira">' +
+            '<option value="bugday_bira"><option value="ipa"><option value="guinness"><option value="konyak">' +
+            '<option value="cachaca"><option value="sake"><option value="alkolsuz_cin">' +
+          "</datalist>" +
+          '<datalist id="barosSpiritBrands">' +
+            '<option value="Absolut"><option value="Belvedere"><option value="Grey Goose"><option value="Ketel One">' +
+            '<option value="Beefeater"><option value="Tanqueray"><option value="Tanqueray No. TEN"><option value="Hendrick\'s">' +
+            '<option value="Gin Mare"><option value="Malfy Con Limone"><option value="Roku Gin"><option value="Monkey 47">' +
+            '<option value="Olmeca Altos Blanco"><option value="Don Julio Blanco"><option value="Espolòn Blanco"><option value="Patrón Silver">' +
+            '<option value="Bacardi Carta Blanca"><option value="Havana Club 3 Años"><option value="Havana Club 7 Años"><option value="Diplomático Reserva Exclusiva">' +
+            '<option value="Jameson"><option value="Maker\'s Mark"><option value="Bulleit Bourbon"><option value="Monkey Shoulder">' +
+            '<option value="Cointreau"><option value="Grand Marnier"><option value="St-Germain"><option value="Disaronno">' +
+            '<option value="Yeni Rakı"><option value="Tekirdağ Altın Seri"><option value="Beylerbeyi Göbek"><option value="Efes Pilsen">' +
+          "</datalist>" +
         "</form>"
       )
       : (
@@ -1398,13 +1426,21 @@
         '<details class="shopping-suggest-box">' +
           '<summary>BarOS Önerileri (' + suggestions.length + ") ▸</summary>" +
           '<div class="shopping-suggest-list">' +
-            suggestions.map(function (txt) {
-              var shortName = String(txt).split("—")[0].trim().slice(0, 80);
-              var inList = isInShoppingList("", shortName);
+            suggestions.map(function (entry) {
+              var isObj = entry && typeof entry === "object";
+              var sName = isObj ? String(entry.name || "").trim() : String(entry).split("—")[0].trim().slice(0, 80);
+              var sKey = isObj ? String(entry.ingredient_key || "") : "";
+              var sCat = isObj ? String(entry.category || "") : "";
+              var sDesc = isObj ? (entry.reason || "") : String(entry);
+              var sTier = isObj && entry.tier ? ('<span class="inv-meta">' + esc(entry.tier) + " · </span>") : "";
+              var inList = isInShoppingList(sKey, sName);
               return (
                 '<div class="shopping-suggest-row">' +
-                  '<span style="min-width:0;flex:1;">' + esc(txt) + "</span>" +
-                  '<button class="btn btn-sm" type="button" data-shop-quick="' + esc(shortName) + '" ' + (inList ? "disabled" : "") + ">" +
+                  '<span style="min-width:0;flex:1;">' +
+                    "<strong>" + esc(sName) + "</strong>" +
+                    (sDesc ? '<div class="inv-meta">' + sTier + esc(sDesc) + "</div>" : "") +
+                  "</span>" +
+                  '<button class="btn btn-sm" type="button" data-shop-quick="' + esc(sName) + '" data-shop-quick-key="' + esc(sKey) + '" data-shop-quick-cat="' + esc(sCat) + '" ' + (inList ? "disabled" : "") + ">" +
                     (inList ? "✓" : "+") +
                   "</button>" +
                 "</div>"
@@ -1469,7 +1505,11 @@
 
     body.querySelectorAll("[data-shop-quick]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        addToShoppingList("", btn.getAttribute("data-shop-quick") || "");
+        addToShoppingList(
+          btn.getAttribute("data-shop-quick-key") || "",
+          btn.getAttribute("data-shop-quick") || "",
+          btn.getAttribute("data-shop-quick-cat") || ""
+        );
       });
     });
   }
@@ -1790,30 +1830,261 @@
     updateOverlayScrollLock();
   }
 
-  /* Spirits Guide Modal */
+  /* 5-Tab Spirits Library & Mixology Guide Modal */
   function openGuideModal() {
-    var k = state.bootstrap.knowledge || {};
-    var rows = (k.gin_tonic_pairings || []).map(function (p) {
-      return (
-        "<tr><td><strong>" + esc(p.gin) + "</strong><div class='inv-meta'>" + esc(p.profile) + "</div></td>" +
-        "<td>" + esc(p.tonic) + "</td><td>" + esc(p.garnish) + "</td></tr>"
-      );
-    }).join("");
-    var listBlock = function (title, items) {
-      if (!items || !items.length) return "";
-      return '<h3 style="margin:14px 0 6px;font-family:var(--serif);">' + esc(title) + "</h3>" +
-        '<ul style="margin:0;padding-left:18px;font-size:0.86rem;display:flex;flex-direction:column;gap:4px;">' +
-        items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
-    };
-    document.getElementById("guideModalBody").innerHTML =
-      '<h3 style="margin:0 0 8px;font-family:var(--serif);">Cin &amp; Tonik Eşleştirme Matrisi</h3>' +
-      '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Cin</th><th>Önerilen Tonik</th><th>Garnitür</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
-      listBlock("Votka Rehberi", k.vodka_notes) +
-      listBlock("Tekila & Mezkal Notları", k.tequila_mezcal_notes) +
-      listBlock("Ev Yapımı İnfüzyon", k.diy_infusions) +
-      listBlock("Alışveriş Önerileri", k.shopping_suggestions);
+    renderGuideModal();
     document.getElementById("guideModalOverlay").classList.remove("hidden");
     updateOverlayScrollLock();
+  }
+
+  function renderGuideModal() {
+    var k = (state.bootstrap && state.bootstrap.knowledge) || {};
+    var tabDefs = [
+      { id: "gintonic", label: "Cin & Tonik" },
+      { id: "library", label: "İçki Kütüphanesi" },
+      { id: "balance", label: "Tat & Oranlar" },
+      { id: "diy", label: "Ev Yapımı (DIY)" },
+      { id: "shopping", label: "Alışveriş Önerileri" }
+    ];
+    var tabsHtml =
+      '<div class="guide-tabs" role="tablist" aria-label="Rehber bölümleri">' +
+        tabDefs.map(function (t) {
+          return '<button type="button" class="guide-tab ' + (state.guideTab === t.id ? "active" : "") + '" data-guide-tab="' + t.id + '">' + esc(t.label) + "</button>";
+        }).join("") +
+      "</div>";
+
+    var bodyHtml = "";
+
+    if (state.guideTab === "gintonic") {
+      var gtQ = (state.guideGtQuery || "").trim().toLowerCase();
+      var gtList = (k.gin_tonic_pairings || []).filter(function (p) {
+        if (!gtQ) return true;
+        return [p.gin, p.style, p.profile, p.tonic, p.garnish, p.note].join(" ").toLowerCase().indexOf(gtQ) !== -1;
+      });
+      var gtRows = gtList.map(function (p) {
+        return (
+          "<tr>" +
+            "<td><strong>" + esc(p.gin) + "</strong>" + (p.style ? "<div class='inv-meta'>" + esc(p.style) + "</div>" : "") + "<div class='inv-meta'>" + esc(p.profile || "") + "</div></td>" +
+            "<td>" + esc(p.tonic || "") + (p.note ? "<div class='inv-meta'>" + esc(p.note) + "</div>" : "") + "</td>" +
+            "<td>" + esc(p.garnish || "") + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+      var tonicRows = (k.tonic_styles || []).map(function (t) {
+        return (
+          "<tr>" +
+            "<td><strong>" + esc(t.style) + "</strong><div class='inv-meta'>" + esc(t.brands || "") + "</div></td>" +
+            "<td>" + esc(t.profile || "") + "</td>" +
+            "<td>" + esc(t.best_for || "") + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      bodyHtml =
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">' +
+          '<input id="guideGtSearch" class="search-input" style="padding-left:12px;" type="search" placeholder="Cin, stil veya tonik ara..." value="' + esc(state.guideGtQuery || "") + '">' +
+        "</div>" +
+        '<h3 class="guide-section-title">Cin &amp; Tonik Eşleştirme Matrisi (' + gtList.length + ")</h3>" +
+        '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Cin</th><th>Önerilen Tonik</th><th>Garnitür</th></tr></thead><tbody>' +
+          (gtRows || '<tr><td colspan="3" class="inv-meta">Eşleşen cin bulunamadı.</td></tr>') +
+        "</tbody></table></div>" +
+        (tonicRows
+          ? '<h3 class="guide-section-title" style="margin-top:18px;">Tonik Türleri Rehberi</h3>' +
+            '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Tonik Stili</th><th>Karakter</th><th>En İyi Eşleşme</th></tr></thead><tbody>' + tonicRows + "</tbody></table></div>"
+          : "");
+    } else if (state.guideTab === "library") {
+      var families = k.spirits_library || [];
+      bodyHtml = families.map(function (fam, idx) {
+        var stylesRows = (fam.styles || []).map(function (s) {
+          return (
+            "<tr>" +
+              "<td><strong>" + esc(s.name) + "</strong></td>" +
+              "<td>" + esc(s.profile || "") + "<div class='inv-meta'><strong>Markalar:</strong> " + esc(s.brands || "") + "</div></td>" +
+              "<td>" + esc(s.best_for || "") + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+        var tipsHtml = (fam.tips || []).length
+          ? '<ul class="guide-step-list" style="margin-top:10px;">' + fam.tips.map(function (tp) { return "<li>" + esc(tp) + "</li>"; }).join("") + "</ul>"
+          : "";
+        return (
+          '<details class="inv-accordion"' + (idx === 0 ? " open" : "") + ">" +
+            '<summary class="inv-accordion-head">' +
+              '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(fam.title) + "</span>" +
+              '<span class="inv-accordion-meta"><span class="pill">' + (fam.styles || []).length + " tür</span></span>" +
+            "</summary>" +
+            '<div class="inv-accordion-body">' +
+              '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);">' + esc(fam.summary || "") + "</p>" +
+              '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Tür / Stil</th><th>Profil &amp; Popüler Markalar</th><th>Kullanım Alanı</th></tr></thead><tbody>' + stylesRows + "</tbody></table></div>" +
+              tipsHtml +
+            "</div>" +
+          "</details>"
+        );
+      }).join("");
+    } else if (state.guideTab === "balance") {
+      var tb = k.taste_balance || {};
+      var effectsHtml = (tb.effects || []).map(function (ef) {
+        return (
+          '<div class="guide-card">' +
+            '<div class="guide-card-head">' +
+              '<span class="guide-card-title">' + esc(ef.factor) + "</span>" +
+              '<span class="guide-card-effect">' + esc(ef.effect) + "</span>" +
+            "</div>" +
+            "<p>" + esc(ef.detail) + "</p>" +
+          "</div>"
+        );
+      }).join("");
+      var templatesHtml = (tb.templates || []).map(function (tm) {
+        return (
+          '<div class="guide-card">' +
+            '<span class="guide-card-title">' + esc(tm.name) + "</span>" +
+            '<span class="guide-card-effect">' + esc(tm.ratio) + "</span>" +
+            "<p>" + esc(tm.note) + "</p>" +
+          "</div>"
+        );
+      }).join("");
+      var troubleRows = (tb.troubleshooting || []).map(function (tr) {
+        return "<tr><td><strong>" + esc(tr.problem) + "</strong></td><td>" + esc(tr.fix) + "</td></tr>";
+      }).join("");
+
+      bodyHtml =
+        (tb.golden_ratio ? '<div class="ratio-hero">' + esc(tb.golden_ratio) + "</div>" : "") +
+        '<h3 class="guide-section-title">Şeker, Limon &amp; Şurup Oranı Tadı Nasıl Etkiler?</h3>' +
+        '<div class="guide-grid">' + effectsHtml + "</div>" +
+        '<h3 class="guide-section-title">Klasik Kokteyl Oran Şablonları</h3>' +
+        '<div class="guide-grid">' + templatesHtml + "</div>" +
+        '<h3 class="guide-section-title">Tadı Bozuldu, Nasıl Düzeltirim?</h3>' +
+        '<div class="table-scroll"><table class="knowledge-table"><thead><tr><th>Durum</th><th>Hızlı Çözüm</th></tr></thead><tbody>' + troubleRows + "</tbody></table></div>";
+    } else if (state.guideTab === "diy") {
+      var diy = k.diy_guides || {};
+      var syrupCards = (diy.syrups || []).map(function (sy) {
+        return (
+          '<div class="guide-card">' +
+            '<div class="guide-card-head">' +
+              '<span class="guide-card-title">' + esc(sy.title) + "</span>" +
+              '<span class="pill pill-ok">' + esc(sy.shelf_life || "") + "</span>" +
+            "</div>" +
+            '<div class="guide-card-effect">' + esc(sy.ratio || "") + "</div>" +
+            '<div class="inv-meta"><strong>Malzemeler:</strong> ' + (sy.ingredients || []).map(esc).join(", ") + "</div>" +
+            '<ol class="guide-step-list">' + (sy.steps || []).map(function (st) { return "<li>" + esc(st) + "</li>"; }).join("") + "</ol>" +
+            (sy.tip ? '<div class="inv-meta" style="margin-top:4px;"><strong>İpucu:</strong> ' + esc(sy.tip) + "</div>" : "") +
+          "</div>"
+        );
+      }).join("");
+
+      var inf = diy.infusions || {};
+      var infTimingRows = (inf.timing_table || []).map(function (row) {
+        return "<tr><td><strong>" + esc(row.category) + "</strong><div class='inv-meta'>" + esc(row.examples || "") + "</div></td><td>" + esc(row.duration) + "</td><td>" + esc(row.note) + "</td></tr>";
+      }).join("");
+      var infCards = (inf.recipes || []).map(function (r) {
+        return (
+          '<div class="guide-card">' +
+            '<div class="guide-card-head"><span class="guide-card-title">' + esc(r.name) + '</span><span class="pill">' + esc(r.duration || "") + "</span></div>" +
+            '<div class="guide-card-effect">' + esc(r.ratio || "") + "</div>" +
+            "<p>" + esc(r.note || "") + "</p>" +
+          "</div>"
+        );
+      }).join("");
+
+      var liq = diy.liqueurs || {};
+      var liqCards = (liq.recipes || []).map(function (r) {
+        return (
+          '<div class="guide-card">' +
+            '<span class="guide-card-title">' + esc(r.name) + "</span>" +
+            '<div class="guide-card-effect">' + esc(r.ratio || "") + "</div>" +
+            '<ol class="guide-step-list">' + (r.steps || []).map(function (st) { return "<li>" + esc(st) + "</li>"; }).join("") + "</ol>" +
+          "</div>"
+        );
+      }).join("");
+
+      bodyHtml =
+        '<details class="inv-accordion" open>' +
+          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Şeker &amp; Aromalı Şurup Yapımı</span><span class="pill">' + (diy.syrups || []).length + " tarif</span></summary>" +
+          '<div class="inv-accordion-body"><div class="guide-grid" style="margin-bottom:0;">' + syrupCards + "</div></div>" +
+        "</details>" +
+        '<details class="inv-accordion">' +
+          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>İnfüzyon Yapımı (Aromalı İçki)</span><span class="pill">' + (inf.recipes || []).length + " tarif</span></summary>" +
+          '<div class="inv-accordion-body">' +
+            '<ul class="guide-step-list" style="margin-bottom:12px;">' + (inf.rules || []).map(function (rl) { return "<li>" + esc(rl) + "</li>"; }).join("") + "</ul>" +
+            '<div class="table-scroll" style="margin-bottom:12px;"><table class="knowledge-table"><thead><tr><th>Kategori</th><th>İdeal Süre</th><th>Not</th></tr></thead><tbody>' + infTimingRows + "</tbody></table></div>" +
+            '<div class="guide-grid" style="margin-bottom:0;">' + infCards + "</div>" +
+          "</div>" +
+        "</details>" +
+        '<details class="inv-accordion">' +
+          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Ev Yapımı Likör Rehberi</span><span class="pill">' + (liq.recipes || []).length + " tarif</span></summary>" +
+          '<div class="inv-accordion-body">' +
+            '<div class="ratio-hero" style="margin-bottom:12px;">' +
+              '<ul class="guide-step-list" style="margin:0;">' + (liq.steps_overview || []).map(function (st) { return "<li>" + esc(st) + "</li>"; }).join("") + "</ul>" +
+            "</div>" +
+            '<div class="guide-grid" style="margin-bottom:0;">' + liqCards + "</div>" +
+          "</div>" +
+        "</details>";
+    } else if (state.guideTab === "shopping") {
+      var list = k.shopping_suggestions || [];
+      var byTier = {};
+      var tierOrder = [];
+      list.forEach(function (entry) {
+        var isObj = entry && typeof entry === "object";
+        var tier = isObj && entry.tier ? entry.tier : "Genel Öneriler";
+        if (!byTier[tier]) {
+          byTier[tier] = [];
+          tierOrder.push(tier);
+        }
+        byTier[tier].push(isObj ? entry : { tier: tier, name: String(entry), ingredient_key: "", category: "", reason: "" });
+      });
+
+      bodyHtml = tierOrder.map(function (tier) {
+        var rowsHtml = byTier[tier].map(function (item) {
+          var inList = isInShoppingList(item.ingredient_key, item.name);
+          return (
+            '<div class="guide-shop-row">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div style="font-weight:700;font-size:0.9rem;">' + esc(item.name) + "</div>" +
+                '<div class="inv-meta">' + (item.category ? esc(item.category) + " · " : "") + esc(item.reason || "") + "</div>" +
+              "</div>" +
+              '<button type="button" class="btn btn-sm ' + (inList ? "" : "btn-primary") + '" data-guide-shop-name="' + esc(item.name) + '" data-guide-shop-key="' + esc(item.ingredient_key || "") + '" data-guide-shop-cat="' + esc(item.category || "") + '" ' + (inList ? "disabled" : "") + ">" +
+                (inList ? "✓ Listede" : "+ Listeye Ekle") +
+              "</button>" +
+            "</div>"
+          );
+        }).join("");
+        return '<h3 class="guide-section-title">' + esc(tier) + "</h3>" + rowsHtml;
+      }).join("");
+    }
+
+    var body = document.getElementById("guideModalBody");
+    body.innerHTML = tabsHtml + bodyHtml;
+
+    body.querySelectorAll("[data-guide-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.guideTab = btn.getAttribute("data-guide-tab");
+        renderGuideModal();
+      });
+    });
+
+    var gtSearch = document.getElementById("guideGtSearch");
+    if (gtSearch) {
+      gtSearch.addEventListener("input", function (ev) {
+        var pos = ev.target.selectionStart;
+        state.guideGtQuery = ev.target.value;
+        renderGuideModal();
+        var ref = document.getElementById("guideGtSearch");
+        if (ref) {
+          ref.focus();
+          try { ref.setSelectionRange(pos, pos); } catch (e) {}
+        }
+      });
+    }
+
+    body.querySelectorAll("[data-guide-shop-name]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        addToShoppingList(
+          btn.getAttribute("data-guide-shop-key") || "",
+          btn.getAttribute("data-guide-shop-name") || "",
+          btn.getAttribute("data-guide-shop-cat") || ""
+        );
+      });
+    });
   }
 
   /* Orders Polling & Drawer */
