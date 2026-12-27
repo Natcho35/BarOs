@@ -250,6 +250,65 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertIn("Generic Craft Vodka", prompt)
             self.assertIn("Fever-Tree", prompt)
 
+    def test_ai_thinking_level_low_and_fallback(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        calls: list[dict] = []
+        client_opts: list[dict] = []
+
+        class _FakeClient:
+            def __init__(self, api_key: str, http_options: dict | None = None):
+                client_opts.append({"api_key": api_key, "http_options": http_options})
+                self.interactions = self
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def create(self, **kwargs):
+                calls.append(kwargs)
+                if "generation_config" in kwargs and len(calls) == 1:
+                    raise RuntimeError("Invalid argument: thinking_level unsupported")
+                return SimpleNamespace(
+                    output_text=json.dumps({"reply": "Harika seçim!", "suggested_recipe": None})
+                )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            settings = Settings(
+                is_ha_mode=False,
+                data_dir=Path(tmp),
+                seed_dir=SEED_DIR,
+                static_dir=STATIC_DIR,
+                uploads_dir=Path(tmp) / "uploads",
+                options_path=Path(tmp) / "nonexistent.json",
+                gemini_api_key="test-key",
+                gemini_model="gemini-helium",
+                guest_menu_base_url="",
+                allow_direct_admin=True,
+                trusted_ingress_ips=frozenset({"127.0.0.1"}),
+            )
+            fake_genai = SimpleNamespace(Client=_FakeClient)
+            with patch("app.ai_bartender._try_import_genai", return_value=fake_genai):
+                res = chat_with_bartender(
+                    BartenderChatRequest(message="Hafif bir öneri ver"),
+                    settings,
+                    store,
+                )
+
+            self.assertTrue(res["configured"])
+            self.assertEqual(res["reply"], "Harika seçim!")
+            self.assertEqual(client_opts[0]["http_options"], {"timeout": 45_000})
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0]["generation_config"], {"thinking_level": "low"})
+            self.assertFalse(calls[0]["store"])
+            self.assertNotIn("generation_config", calls[1])
+            self.assertFalse(calls[1]["store"])
+
 
 class TestLiveServerIntegration(unittest.TestCase):
     def _spawn(self, env_extra: dict[str, str]) -> tuple[subprocess.Popen, str]:
@@ -568,6 +627,75 @@ class TestLiveServerIntegration(unittest.TestCase):
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)
+
+    def test_ai_chat_does_not_block_event_loop(self) -> None:
+        import threading
+        from unittest.mock import patch
+
+        import uvicorn
+        from app.main import create_app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Settings(
+                is_ha_mode=False,
+                data_dir=Path(tmp),
+                seed_dir=SEED_DIR,
+                static_dir=STATIC_DIR,
+                uploads_dir=Path(tmp) / "uploads",
+                options_path=Path(tmp) / "nonexistent.json",
+                gemini_api_key="dummy-key",
+                gemini_model="gemini-helium",
+                guest_menu_base_url="",
+                allow_direct_admin=True,
+                trusted_ingress_ips=frozenset({"127.0.0.1"}),
+            )
+            port = _free_port()
+            base = f"http://127.0.0.1:{port}"
+            app = create_app(settings)
+            server = uvicorn.Server(
+                uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error")
+            )
+            srv_thread = threading.Thread(target=server.run, daemon=True)
+            srv_thread.start()
+            try:
+                _wait_ready(base)
+
+                def _slow_chat(*args, **kwargs):
+                    time.sleep(0.7)
+                    return {
+                        "configured": True,
+                        "model": "gemini-helium",
+                        "reply": "Hazır",
+                        "suggested_recipe": None,
+                    }
+
+                ai_result: list[int] = []
+
+                with patch("app.main.chat_with_bartender", side_effect=_slow_chat):
+                    chat_thread = threading.Thread(
+                        target=lambda: ai_result.append(
+                            _http_req(
+                                f"{base}/api/ai/chat",
+                                method="POST",
+                                data=b'{"message":"test"}',
+                                headers={"Content-Type": "application/json"},
+                            )[0]
+                        )
+                    )
+                    chat_thread.start()
+                    time.sleep(0.15)
+                    t0 = time.monotonic()
+                    h_code, _, h_raw = _http_req(f"{base}/api/health")
+                    elapsed = time.monotonic() - t0
+                    chat_thread.join(timeout=5)
+
+                self.assertEqual(h_code, 200)
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.0.1")
+                self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
+                self.assertEqual(ai_result, [200])
+            finally:
+                server.should_exit = True
+                srv_thread.join(timeout=5)
 
 
 if __name__ == "__main__":

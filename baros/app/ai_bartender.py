@@ -95,7 +95,7 @@ def list_models(api_key: str, configured_model: str) -> dict[str, Any]:
     fetched: list[dict[str, str]] = []
     if genai is not None:
         try:
-            with genai.Client(api_key=api_key) as client:
+            with genai.Client(api_key=api_key, http_options={"timeout": 15_000}) as client:
                 for m in client.models.list():
                     raw_name = getattr(m, "name", "") or ""
                     model_id = raw_name.replace("models/", "").strip()
@@ -297,9 +297,12 @@ def chat_with_bartender(
 
     convo_lines: list[str] = []
     for item in req.history[-8:]:
+        clean_text = (item.text or "").strip()
+        if not clean_text:
+            continue
         speaker = "Kullanıcı" if item.role == "user" else "Barmen"
-        convo_lines.append(f"{speaker}: {item.text}")
-    convo_lines.append(f"Kullanıcı: {req.message}")
+        convo_lines.append(f"{speaker}: {clean_text}")
+    convo_lines.append(f"Kullanıcı: {req.message.strip()}")
     user_input = "\n".join(convo_lines)
 
     schema = BartenderStructuredReply.model_json_schema()
@@ -308,34 +311,51 @@ def chat_with_bartender(
         candidates.append(DEFAULT_GEMINI_MODEL)
 
     last_err: Exception | None = None
-    with genai.Client(api_key=settings.gemini_api_key) as client:
+    with genai.Client(api_key=settings.gemini_api_key, http_options={"timeout": 45_000}) as client:
         for model_name in candidates:
-            try:
-                interaction = client.interactions.create(
-                    model=model_name,
-                    system_instruction=system_prompt,
-                    input=user_input,
-                    response_format={
-                        "type": "text",
-                        "mime_type": "application/json",
-                        "schema": schema,
-                    },
-                )
-                raw_text = interaction.output_text or ""
-                parsed = BartenderStructuredReply.model_validate_json(raw_text)
-                return {
-                    "configured": True,
-                    "model": model_name,
-                    "reply": parsed.reply,
-                    "suggested_recipe": (
-                        parsed.suggested_recipe.model_dump()
-                        if parsed.suggested_recipe is not None
-                        else None
-                    ),
-                }
-            except Exception as exc:
-                last_err = exc
-                continue
+            base_kwargs: dict[str, Any] = {
+                "model": model_name,
+                "system_instruction": system_prompt,
+                "input": user_input,
+                "store": False,
+                "response_format": {
+                    "type": "text",
+                    "mime_type": "application/json",
+                    "schema": schema,
+                },
+            }
+            attempt_configs: list[dict[str, Any] | None] = (
+                [{"thinking_level": "low"}, None]
+                if model_name.lower().startswith("gemini-")
+                else [None]
+            )
+            for gen_cfg in attempt_configs:
+                try:
+                    kwargs = dict(base_kwargs)
+                    if gen_cfg is not None:
+                        kwargs["generation_config"] = gen_cfg
+                    interaction = client.interactions.create(**kwargs)
+                    raw_text = interaction.output_text or ""
+                    parsed = BartenderStructuredReply.model_validate_json(raw_text)
+                    return {
+                        "configured": True,
+                        "model": model_name,
+                        "reply": parsed.reply,
+                        "suggested_recipe": (
+                            parsed.suggested_recipe.model_dump()
+                            if parsed.suggested_recipe is not None
+                            else None
+                        ),
+                    }
+                except Exception as exc:
+                    last_err = exc
+                    msg_low = str(exc).lower()
+                    if gen_cfg is not None and (
+                        "thinking_level" in msg_low or "generation_config" in msg_low
+                    ):
+                        # Retry same model once without generation_config
+                        continue
+                    break
 
     return {
         "configured": True,

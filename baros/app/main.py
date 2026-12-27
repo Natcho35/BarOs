@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import io
 import re
 import uuid
@@ -86,7 +87,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.0.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.0.1", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -110,7 +111,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.0.0",
+            "version": "1.0.1",
         }
 
     @app.get("/")
@@ -623,11 +624,13 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     # --- Dynamic Gemini Models & AI Bartender ---
     @app.get("/api/models", dependencies=[Depends(require_admin)])
     async def get_models() -> dict[str, Any]:
-        return list_models(settings.gemini_api_key, settings.gemini_model)
+        return await asyncio.to_thread(
+            list_models, settings.gemini_api_key, settings.gemini_model
+        )
 
     @app.post("/api/ai/chat", dependencies=[Depends(require_admin)])
     async def ai_chat(payload: BartenderChatRequest) -> dict[str, Any]:
-        return chat_with_bartender(payload, settings, store)
+        return await asyncio.to_thread(chat_with_bartender, payload, settings, store)
 
     return app
 

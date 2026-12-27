@@ -13,6 +13,7 @@
     bootstrap: null,
     modelsLoaded: false,
     aiHistory: [],
+    aiBusy: false,
     pendingAiRecipes: [],
     orders: []
   };
@@ -1039,14 +1040,30 @@
     }).catch(function () {});
   }
 
+  function setAiBusy(busy) {
+    state.aiBusy = Boolean(busy);
+    var sendBtn = document.getElementById("btnAiSend");
+    var input = document.getElementById("aiChatInput");
+    var modelSel = document.getElementById("aiModelSelect");
+    if (sendBtn) {
+      sendBtn.disabled = state.aiBusy;
+      sendBtn.textContent = state.aiBusy ? "..." : "Gönder";
+    }
+    if (input) input.disabled = state.aiBusy;
+    if (modelSel) modelSel.disabled = state.aiBusy;
+    document.querySelectorAll("[data-ai-chip]").forEach(function (btn) {
+      btn.disabled = state.aiBusy;
+    });
+  }
+
   function renderAiMessages() {
     var body = document.getElementById("aiChatBody");
     state.pendingAiRecipes = [];
-    if (!state.aiHistory.length) {
+    if (!state.aiHistory.length && !state.aiBusy) {
       body.innerHTML = '<div class="empty-state">Stok durumunuza, dipte kalan şişelere ve tadım notlarınıza göre kokteyl sorun.</div>';
       return;
     }
-    body.innerHTML = state.aiHistory.map(function (msg) {
+    var html = state.aiHistory.map(function (msg, idx) {
       var recHtml = "";
       if (msg.suggested_recipe && msg.suggested_recipe.name) {
         var rIdx = state.pendingAiRecipes.push(msg.suggested_recipe) - 1;
@@ -1057,8 +1074,22 @@
             '<button class="btn btn-primary btn-sm" style="margin-top:8px;" type="button" data-save-ai-recipe="' + rIdx + '">+ Tariflerime Ekle</button>' +
           "</div>";
       }
-      return '<div class="chat-msg ' + esc(msg.role) + '">' + esc(msg.text) + recHtml + "</div>";
+      var retryHtml = "";
+      if (msg.isError && msg.retryText) {
+        retryHtml =
+          '<div style="margin-top:8px;">' +
+            '<button class="btn btn-sm" type="button" data-retry-ai="' + idx + '">Tekrar Dene</button>' +
+          "</div>";
+      }
+      var cls = "chat-msg " + esc(msg.role) + (msg.isError ? " error" : "");
+      return '<div class="' + cls + '">' + esc(msg.text) + recHtml + retryHtml + "</div>";
     }).join("");
+
+    if (state.aiBusy) {
+      html += '<div class="chat-msg model chat-loading">Barmen hazırlıyor<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>';
+    }
+
+    body.innerHTML = html;
 
     body.querySelectorAll("[data-save-ai-recipe]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1077,30 +1108,54 @@
       });
     });
 
+    body.querySelectorAll("[data-retry-ai]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (state.aiBusy) return;
+        var idx = Number(btn.getAttribute("data-retry-ai"));
+        var errMsg = state.aiHistory[idx];
+        if (!errMsg || !errMsg.retryText) return;
+        var retryText = errMsg.retryText;
+        state.aiHistory.splice(idx, 1);
+        sendAiMessage(retryText);
+      });
+    });
+
     body.scrollTop = body.scrollHeight;
   }
 
   function sendAiMessage(text) {
-    var msg = text.trim();
+    if (state.aiBusy) return;
+    var msg = String(text || "").trim();
     if (!msg) return;
-    state.aiHistory.push({ role: "user", text: msg });
-    renderAiMessages();
-    var sendBtn = document.getElementById("btnAiSend");
-    sendBtn.disabled = true;
 
-    apiFetch("./api/ai/chat", {
+    // Snapshot clean prior history BEFORE pushing current user message
+    var priorHistory = state.aiHistory
+      .filter(function (h) { return !h.isError && h.text; })
+      .slice(-8)
+      .map(function (h) { return { role: h.role, text: h.text }; });
+
+    state.aiHistory.push({ role: "user", text: msg });
+    setAiBusy(true);
+    renderAiMessages();
+
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 55000) : null;
+
+    var fetchOpts = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: msg,
         model: document.getElementById("aiModelSelect").value || null,
         active_recipe_id: state.activeRecipeId,
-        history: state.aiHistory.slice(-8).map(function (h) {
-          return { role: h.role, text: h.text };
-        })
+        history: priorHistory
       })
-    }).then(function (res) {
-      sendBtn.disabled = false;
+    };
+    if (controller) fetchOpts.signal = controller.signal;
+
+    apiFetch("./api/ai/chat", fetchOpts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      setAiBusy(false);
       state.aiHistory.push({
         role: "model",
         text: res.reply || "",
@@ -1108,8 +1163,18 @@
       });
       renderAiMessages();
     }).catch(function (e) {
-      sendBtn.disabled = false;
-      state.aiHistory.push({ role: "model", text: "Hata: " + e.message, suggested_recipe: null });
+      if (timer) clearTimeout(timer);
+      setAiBusy(false);
+      var errText = e && e.name === "AbortError"
+        ? "Yanıt zaman aşımına uğradı. Lütfen tekrar deneyin."
+        : "Bağlantı kesildi (" + ((e && e.message) || "Bilinmeyen hata") + "). Tekrar deneyebilirsiniz.";
+      state.aiHistory.push({
+        role: "model",
+        isError: true,
+        retryText: msg,
+        text: errText,
+        suggested_recipe: null
+      });
       renderAiMessages();
     });
   }
@@ -1231,8 +1296,10 @@
 
     document.getElementById("aiChatForm").addEventListener("submit", function (ev) {
       ev.preventDefault();
+      if (state.aiBusy) return;
       var input = document.getElementById("aiChatInput");
-      var text = input.value;
+      var text = input.value.trim();
+      if (!text) return;
       input.value = "";
       sendAiMessage(text);
     });
