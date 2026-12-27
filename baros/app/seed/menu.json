@@ -1,0 +1,13 @@
+{
+  "title": "Bu Akşamın Menüsü",
+  "subtitle": "Ev Barı Özel Kokteyl Seçkisi",
+  "ordering_enabled": true,
+  "custom_guest_url": "",
+  "recipe_ids": [
+    "aperol-spritz",
+    "cosmopolitan",
+    "margarita",
+    "gin-passion-tonic",
+    "east-8-hold-up"
+  ]
+}

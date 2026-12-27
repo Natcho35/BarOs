@@ -1,0 +1,38 @@
+{
+  "gin_tonic_pairings": [
+    { "gin": "Tanqueray No. TEN", "profile": "Zarif narenciye (greyfurt, portakal, papatya)", "tonic": "Fever-Tree Premium Indian Tonic", "garnish": "Büyük dilim pembe greyfurt", "note": "Narin yağları ezmemek için nötr tonik." },
+    { "gin": "Beefeater Klasik", "profile": "Tok, güçlü ardıç, keskin London Dry", "tonic": "Thomas Henry Tonic Water", "garnish": "Limon ve portakal dilimi", "note": "Yüksek gazlı ve acımsı toniği iyi taşır." },
+    { "gin": "Bombay Sapphire", "profile": "Buhar infüzyonu, hafif baharatlı (kişniş), yumuşak", "tonic": "Fever-Tree Premium Indian veya Mediterranean", "garnish": "Limon dilimi", "note": "Dengeli ve ferah." },
+    { "gin": "Gin Mare", "profile": "Akdeniz, otsu/tuzlu (biberiye, kekik, fesleğen, zeytin)", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "Taze biberiye dalı + yeşil zeytin", "note": "İkonik Akdeniz eşleşmesi." },
+    { "gin": "Malfy Con Limone", "profile": "Yoğun Amalfi limonu, ferah limonata karakteri", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "İnce limon tekerleği", "note": "Limon asiditesini yumuşatır." },
+    { "gin": "Malfy Originale", "profile": "İtalyan ardıcı ve limon bazlı klasik", "tonic": "Fever-Tree Premium Indian Tonic", "garnish": "Limon dilimi", "note": "Temiz ve ferah." },
+    { "gin": "Bombay Bramble", "profile": "Gerçek ahududu ve böğürtlen infüzyonu", "tonic": "Fever-Tree Indian Tonic veya Thomas Henry Cherry Blossom", "garnish": "Taze ahududu/böğürtlen + nane", "note": "İlave şeker içermez (No Added Sugar)." },
+    { "gin": "Beefeater Pink", "profile": "Yoğun çilek aromalı, tatlı", "tonic": "Fever-Tree Refreshingly Light Tonic", "garnish": "İkiye bölünmüş taze çilek", "note": "Yüksek rafine şeker içerdiğinden light tonik denge sağlar." },
+    { "gin": "Puerto de Indias Strawberry", "profile": "Doğal İspanyol çilek infüzyonu", "tonic": "Fever-Tree Refreshingly Light / Indian", "garnish": "Taze çilek", "note": "Sek karaktere daha yakın." },
+    { "gin": "Roku Gin", "profile": "Ardıç, yeşil çay (Sencha/Gyokuro), sansho biberi", "tonic": "Fever-Tree Indian Tonic", "garnish": "Taze zencefil çubukları", "note": "Katmanlı ve baharatlı bitiş." },
+    { "gin": "Ukiyo Tokyo Dry", "profile": "Japon London Dry; yuzu, mikan, sakura, sansho", "tonic": "Thomas Henry veya Fever-Tree Indian", "garnish": "Portakal dilimi veya taze zencefil", "note": "Temiz, gevrek ve hafif baharatlı." },
+    { "gin": "Ukiyo Yuzu Gin", "profile": "Pirinç tabanlı, ipeksi doku, yoğun yuzu", "tonic": "Fever-Tree Mediterranean Tonic", "garnish": "Bol buz veya sade maden suyu", "note": "Ardıç geri planda, saf narenciye." }
+  ],
+  "vodka_notes": [
+    "İsveç Klasikleri: Renat (temiz, F/P), Kronvodka (arpa maltı, tok yapı), Explorer (parti mikseri).",
+    "İsveç Craft: Stockholms Bränneri (organik, pürüzsüz), Wet City Spirits WOW (vanilya/narenciye), Elin Organic (otsu), Norrbottens Kalix (mineral), Åre Bränneri (crisp), Hammarby Sjöstad (Espresso Martini için temiz).",
+    "Ultra-Premium: Purity Vodka (17/34/51 damıtım), Spirit of Hven Organic (meşemsi), Absolut Elyx (bakır imbik), Virtuous Vodka (filtresiz meyveli organik).",
+    "Diğer: Finlandia (buzul suyu, keskin), Koskenkorva (daha yuvarlak), Ukiyo Japanese Rice Vodka (pirinç distilatı, ipeksi)."
+  ],
+  "tequila_mezcal_notes": [
+    "Mixto tekilalar (%51 agave + %49 şeker kamışı/mısır alkolü ve yapay karamel boyalı Gold versiyonlar) yerine %100 Mavi Agave tercih edin.",
+    "Highlands (Altos Blanco, Espolòn, Don Julio): Meyvemsi, çiçeksi ve yumuşak.",
+    "Lowlands (Herradura Reposado, Tequila Ocho): Topraksı, baharatlı ve bitkisel.",
+    "Sınıflar: Blanco (saf agave, kokteyl), Reposado (2-12 ay meşe), Añejo (1-3 yıl meşe).",
+    "Tekila vs Mezkal: Tekila buharlı fırında sadece Mavi Agave (Jalisco); Mezkal toprak altı közlemede 50+ yabani agave (Oaxaca, isli profil)."
+  ],
+  "diy_infusions": [
+    "Ev Yapımı Şekersiz Çilek Cini: Kaliteli London Dry cin içine 7-8 ikiye bölünmüş taze çilek ekleyip karanlıkta 3-5 gün bekletin ve süzün."
+  ],
+  "shopping_suggestions": [
+    "Beyaz Rom (Havana Club 3 Años veya Bacardi Carta Blanca) — klasik Mojito ve Daiquiri için.",
+    "Bourbon Viski (Maker's Mark, Bulleit veya Woodford Reserve) — Whiskey Sour ve dengeli viski kokteylleri için.",
+    "Premium Votka (Purity, Spirit of Hven veya Ukiyo Rice Vodka).",
+    "Alternatif %100 Agave Tekila (Espolòn, Don Julio, Herradura Reposado veya Tequila Ocho)."
+  ]
+}

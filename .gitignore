@@ -1,0 +1,12 @@
+baros/data/
+data/
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+uploads/
+*nahit*
+*personal*
+.DS_Store
+*.log

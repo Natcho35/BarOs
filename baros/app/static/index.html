@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="tr" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BarOS — Ev Barı &amp; AI Barmen</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("baros_theme") || "auto";
+        if (t === "auto" || t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F1115'/%3E%3Cpath d='M7 6h10l-5 6v6M9 18h6' stroke='%23D99B26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./static/style.css?v=1.0.1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 22h8M12 11v11M19 3H5l7 8Z"/>
+          </svg>
+        </span>
+        <span>
+          <div class="brand-title">BarOS</div>
+          <div class="brand-sub" id="ownerBadge">Ev Barım</div>
+        </span>
+      </a>
+
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Kokteyl, marka veya malzeme ara..." aria-label="Tarif ara">
+      </div>
+
+      <div class="topbar-actions">
+        <select id="themeSelect" class="theme-select" aria-label="Tema seçimi">
+          <option value="auto">Otomatik</option>
+          <option value="dark">Koyu</option>
+          <option value="light">Açık</option>
+        </select>
+        <button id="btnRandom" class="btn" type="button" title="Rastgele kokteyl öner">Bana Seç</button>
+        <button id="btnGuide" class="btn" type="button" title="Cin-Tonik ve İçki Rehberi">Rehber</button>
+        <button id="btnMenuModal" class="btn" type="button">Misafir Menüsü</button>
+        <button id="btnOrders" class="btn" type="button">
+          Siparişler <span id="ordersBadge" class="badge-count zero">0</span>
+        </button>
+        <button id="btnAiDrawer" class="btn btn-primary" type="button">AI Barmen</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filter-bar" aria-label="Tat ve alkol filtreleri">
+      <button class="chip" type="button" data-taste-filter="Ferah">Ferah</button>
+      <button class="chip" type="button" data-taste-filter="Ekşi">Ekşi</button>
+      <button class="chip" type="button" data-taste-filter="Tatlı">Tatlı</button>
+      <button class="chip" type="button" data-taste-filter="Acı/Bitter">Acı/Bitter</button>
+      <button class="chip" type="button" data-taste-filter="Sert">Sert</button>
+      <button id="btnLightAbv" class="chip light-abv" type="button">Hafif (%12 ABV altı)</button>
+
+      <div class="unit-switch" role="group" aria-label="Ölçü birimi">
+        <button type="button" data-unit="cl" class="active">cl</button>
+        <button type="button" data-unit="ml">ml</button>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
+      <button class="tab-btn active" type="button" role="tab" data-tab="makeable" aria-selected="true">
+        Şimdi Yapabileceklerim <span id="countMakeable" class="tab-pill">0</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="missing" aria-selected="false">
+        1 Şişe Eksik <span id="countMissing" class="tab-pill">0</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="bar" aria-selected="false">
+        Barım &amp; İkameler <span id="countInventory" class="tab-pill">0</span>
+      </button>
+    </nav>
+
+    <section id="tabMakeable" role="tabpanel"></section>
+    <section id="tabMissing" role="tabpanel" hidden></section>
+    <section id="tabBar" role="tabpanel" hidden></section>
+  </main>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipeModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="recipeModalTitle">Tarif</h2>
+          <div id="recipeModalSubtitle" class="panel-sub"></div>
+        </div>
+        <button id="btnCloseRecipeModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div id="recipeModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Guest Menu Management Modal -->
+  <div id="menuModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="menuModalTitle">Misafir Menüsü Yönetimi</h2>
+          <div class="panel-sub">Seçtiğiniz kokteyller <code>./menu</code> adresinde butik akşam menüsü olarak yayınlanır.</div>
+        </div>
+        <button id="btnCloseMenuModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div id="menuModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Spirits Guide Modal -->
+  <div id="guideModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="guideModalTitle">İçki Kütüphanesi &amp; Eşleştirme Rehberi</h2>
+          <div class="panel-sub">Cin–Tonik eşleştirme matrisi, votka ve tekila/mezkal özet notları</div>
+        </div>
+        <button id="btnCloseGuideModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div id="guideModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Orders Side Drawer -->
+  <div id="ordersDrawerOverlay" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ordersDrawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 id="ordersDrawerTitle">Misafir Siparişleri</h2>
+          <div id="ordersDrawerMeta" class="panel-sub">0 / 20 aktif sipariş</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="btnClearCompletedOrders" class="btn btn-sm" type="button">Tamamlananı Sil</button>
+          <button id="btnCloseOrdersDrawer" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+      <div id="ordersDrawerBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- AI Bartender Side Drawer -->
+  <div id="aiDrawerOverlay" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 id="aiDrawerTitle">AI Barmen</h2>
+          <div id="aiStatusSub" class="panel-sub">Gemini bağlam destekli öneri asistanı</div>
+        </div>
+        <button id="btnCloseAiDrawer" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;background:var(--surface-2);">
+        <label class="field" style="gap:3px;">
+          <span>Gemini Modeli</span>
+          <select id="aiModelSelect" aria-label="Gemini Modeli"></select>
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <button class="chip btn-sm" type="button" data-ai-chip="Izgara / ağır yemek yanına gidecek dengeli ve ferah bir kokteyl öner.">Izgara / ağır yemek yanına</button>
+          <button class="chip btn-sm" type="button" data-ai-chip="Yemek sonrası (digestif) için elimdeki şişelerden bir öneri ver.">Yemek sonrası (digestif)</button>
+          <button class="chip btn-sm" type="button" data-ai-chip="Hafif, düşük alkollü ve ferah bir başlangıç kokteyli öner.">Hafif ve ferah başlangıç</button>
+          <button class="chip btn-sm" type="button" data-ai-chip="Dipte kalan şişelerimi ve azalan mikserlerimi eritmek için en iyi kokteylleri öner.">Dipte kalan şişeleri erit</button>
+        </div>
+      </div>
+      <div id="aiChatBody" class="drawer-body"></div>
+      <form id="aiChatForm" class="drawer-foot" style="display:flex;gap:8px;">
+        <input id="aiChatInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Şekersiz, ekşi bir cin kokteyli öner..." maxlength="1000" required>
+        <button id="btnAiSend" class="btn btn-primary" type="submit">Gönder</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./static/illustrations.js"></script>
+  <script src="./static/radar.js?v=1.0.1"></script>
+  <script src="./static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,635 @@
+from __future__ import annotations
+
+import io
+import re
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+from PIL import Image, UnidentifiedImageError
+
+from .ai_bartender import chat_with_bartender, list_models
+from .config import Settings, load_settings
+from .engine import analyze_one_missing, evaluate_all_recipes
+from .models import (
+    BartenderChatRequest,
+    GuestOrder,
+    InventoryCreate,
+    InventoryItem,
+    InventoryUpdate,
+    MenuConfig,
+    OrderCreateRequest,
+    OrderStatusUpdate,
+    ProfileExportBundle,
+    ProfileSettings,
+    Recipe,
+    RecipeCreate,
+    RecipeNoteUpdate,
+)
+from .qr_svg import generate_qr_svg
+from .security import SlidingWindowRateLimiter, is_admin_allowed, is_safe_upload_filename, require_admin
+from .storage import DataStore
+
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+MAX_IMAGE_DIM = 960
+ACTIVE_ORDER_STATUSES = ("pending", "preparing")
+
+
+def _slugify(text: str) -> str:
+    tr_map = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+    cleaned = text.translate(tr_map).lower()
+    cleaned = re.sub(r"[^a-z0-9]+", "-", cleaned).strip("-")
+    return cleaned[:50] or "item"
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _resolve_guest_url(request: Request, settings: Settings, menu: MenuConfig) -> str:
+    custom = (menu.custom_guest_url or "").strip()
+    if custom:
+        return custom
+    if settings.guest_menu_base_url:
+        base = settings.guest_menu_base_url.rstrip("/")
+        return base if base.endswith("/menu") else f"{base}/menu"
+    if settings.is_ha_mode or request.headers.get("x-ingress-path"):
+        return "http://homeassistant.local:8080/menu"
+    host = request.headers.get("host") or "localhost:8080"
+    scheme = request.url.scheme or "http"
+    return f"{scheme}://{host}/menu"
+
+
+def _active_order_count(orders: list[GuestOrder]) -> int:
+    return sum(1 for o in orders if o.status in ACTIVE_ORDER_STATUSES)
+
+
+def _clean_text(text: str, max_len: int) -> str:
+    # Strip control characters and collapse excessive whitespace
+    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
+    return " ".join(cleaned.split())[:max_len]
+
+
+def _safe_qr_svg(url: str) -> str:
+    try:
+        return generate_qr_svg(url, margin=4, size_px=200)
+    except ValueError:
+        return generate_qr_svg("http://homeassistant.local:8080/menu", margin=4, size_px=200)
+
+
+def create_app(custom_settings: Settings | None = None) -> FastAPI:
+    settings = custom_settings or load_settings()
+    store = DataStore(settings.data_dir, settings.seed_dir)
+    store.ensure_initialized()
+
+    app = FastAPI(title="BarOS", version="1.0.0", docs_url=None, redoc_url=None)
+    app.state.settings = settings
+    app.state.store = store
+    app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
+
+    @app.middleware("http")
+    async def security_headers_middleware(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        # Intentionally omit X-Frame-Options so Home Assistant Ingress iframe works.
+        return response
+
+    app.mount(
+        "/static",
+        StaticFiles(directory=str(settings.static_dir)),
+        name="static",
+    )
+
+    @app.get("/api/health")
+    async def health() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "mode": "ha" if settings.is_ha_mode else "local",
+            "version": "1.0.0",
+        }
+
+    @app.get("/")
+    async def admin_index(request: Request) -> Response:
+        if not is_admin_allowed(request, settings):
+            html = (
+                "<!doctype html><html lang='tr'><head><meta charset='utf-8'>"
+                "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+                "<title>BarOS</title>"
+                "<style>body{font-family:system-ui,sans-serif;background:#0F1115;color:#F2EFE9;"
+                "display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px;}"
+                ".box{max-width:420px;border:1px solid #2B313E;border-radius:16px;padding:28px;text-align:center;background:#171A21;}"
+                "a{display:inline-block;margin-top:16px;padding:10px 18px;border-radius:10px;background:#D99B26;color:#0F1115;text-decoration:none;font-weight:600;}</style>"
+                "</head><body><div class='box'><h1>BarOS</h1>"
+                "<p>Yönetim paneli yalnızca Home Assistant Ingress üzerinden erişilebilir.</p>"
+                "<a href='./menu'>Misafir Menüsünü Aç</a></div></body></html>"
+            )
+            return HTMLResponse(content=html, status_code=403)
+        return FileResponse(settings.static_dir / "index.html")
+
+    @app.get("/menu")
+    async def guest_menu_page() -> FileResponse:
+        return FileResponse(settings.static_dir / "menu.html")
+
+    @app.get("/menu/")
+    async def guest_menu_slash() -> RedirectResponse:
+        return RedirectResponse(url="../menu", status_code=307)
+
+    @app.get("/api/uploads/{filename}")
+    async def get_upload(filename: str) -> FileResponse:
+        if not is_safe_upload_filename(filename):
+            raise HTTPException(status_code=400, detail="Geçersiz dosya adı.")
+        target = (store.uploads_dir / filename).resolve()
+        if target.parent != store.uploads_dir.resolve() or not target.is_file():
+            raise HTTPException(status_code=404, detail="Görsel bulunamadı.")
+        return FileResponse(target, media_type="image/webp")
+
+    # ------------------------------------------------------------------
+    # Guest-accessible Menu & Order API
+    # ------------------------------------------------------------------
+    @app.get("/api/menu")
+    async def get_guest_menu() -> dict[str, Any]:
+        menu = store.get_menu()
+        inventory = store.get_inventory()
+        profile = store.get_profile()
+        recipes = store.get_recipes()
+        orders = store.get_orders()
+        evaluated = evaluate_all_recipes(recipes, inventory, profile)
+        by_id = {r["id"]: r for r in evaluated}
+
+        curated_items: list[dict[str, Any]] = []
+        for rid in menu.recipe_ids:
+            rec = by_id.get(rid)
+            if not rec:
+                continue
+            curated_items.append(
+                {
+                    "id": rec["id"],
+                    "name": rec["name"],
+                    "category": rec["category"],
+                    "method": rec["method"],
+                    "glass": rec["glass"],
+                    "description": rec["description"],
+                    "tags": rec["tags"],
+                    "taste": rec["taste"],
+                    "estimated_abv": rec["estimated_abv"],
+                    "brand_summary": rec["brand_summary"],
+                    "visual": rec["visual"],
+                    "image_url": rec["image_url"],
+                    "avoid_warnings": rec["avoid_warnings"],
+                }
+            )
+
+        active_count = _active_order_count(orders)
+        return {
+            "title": menu.title,
+            "subtitle": menu.subtitle,
+            "ordering_enabled": menu.ordering_enabled,
+            "active_order_count": active_count,
+            "max_active_orders": settings.max_active_orders,
+            "orders_full": active_count >= settings.max_active_orders,
+            "items": curated_items,
+        }
+
+    @app.post("/api/orders", status_code=201)
+    async def create_guest_order(
+        payload: OrderCreateRequest,
+        request: Request,
+    ) -> dict[str, Any]:
+        client_host = request.client.host if request.client else "unknown"
+        if not app.state.order_limiter.allow(client_host):
+            raise HTTPException(
+                status_code=429,
+                detail="Çok hızlı sipariş gönderdiniz. Lütfen bir dakika sonra tekrar deneyin.",
+            )
+
+        guest_name = _clean_text(payload.guest_name, 40)
+        note = _clean_text(payload.note, 120)
+        if not guest_name:
+            raise HTTPException(status_code=400, detail="Lütfen adınızı girin.")
+
+        async with store.lock:
+            menu = store.get_menu()
+            if not menu.ordering_enabled:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Sipariş alımı şu anda kapalı.",
+                )
+            if payload.recipe_id not in menu.recipe_ids:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Seçilen kokteyl bu akşamın menüsünde yer almıyor.",
+                )
+            recipes = store.get_recipes()
+            recipe = next((r for r in recipes if r.id == payload.recipe_id), None)
+            if not recipe:
+                raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+
+            orders = store.get_orders()
+            if _active_order_count(orders) >= settings.max_active_orders:
+                raise HTTPException(
+                    status_code=429,
+                    detail=(
+                        f"Barmen şu an biraz yoğun ({settings.max_active_orders} aktif sipariş). "
+                        "Biraz sonra tekrar deneyin."
+                    ),
+                )
+
+            order = GuestOrder(
+                id=f"ord-{uuid.uuid4().hex[:8]}",
+                recipe_id=recipe.id,
+                recipe_name=recipe.name,
+                guest_name=guest_name,
+                note=note,
+                status="pending",
+                created_at=_utc_now_iso(),
+            )
+            orders.insert(0, order)
+            # Keep at most 100 historical records
+            store.save_orders(orders[:100])
+
+        return order.model_dump()
+
+    # ------------------------------------------------------------------
+    # Admin-only Endpoints (Ingress-protected in HA mode)
+    # ------------------------------------------------------------------
+    @app.get("/api/bootstrap", dependencies=[Depends(require_admin)])
+    async def bootstrap(request: Request) -> dict[str, Any]:
+        inventory = store.get_inventory()
+        recipes = store.get_recipes()
+        profile = store.get_profile()
+        menu = store.get_menu()
+        orders = store.get_orders()
+        evaluated = evaluate_all_recipes(recipes, inventory, profile)
+        one_missing = analyze_one_missing(evaluated)
+        guest_url = _resolve_guest_url(request, settings, menu)
+
+        return {
+            "is_ha_mode": settings.is_ha_mode,
+            "has_api_key": bool(settings.gemini_api_key),
+            "default_model": settings.gemini_model,
+            "max_active_orders": settings.max_active_orders,
+            "active_order_count": _active_order_count(orders),
+            "inventory": [i.model_dump() for i in inventory],
+            "recipes": evaluated,
+            "one_missing": one_missing,
+            "profile": profile.model_dump(),
+            "menu": menu.model_dump(),
+            "guest_menu_url": guest_url,
+            "qr_svg": _safe_qr_svg(guest_url),
+            "knowledge": store.get_knowledge(),
+        }
+
+    # --- Inventory CRUD ---
+    @app.get("/api/inventory", dependencies=[Depends(require_admin)])
+    async def get_inventory() -> list[dict[str, Any]]:
+        return [i.model_dump() for i in store.get_inventory()]
+
+    @app.post("/api/inventory", status_code=201, dependencies=[Depends(require_admin)])
+    async def create_inventory_item(payload: InventoryCreate) -> dict[str, Any]:
+        async with store.lock:
+            items = store.get_inventory()
+            new_id = f"inv-{_slugify(payload.ingredient_key)}-{uuid.uuid4().hex[:5]}"
+            qty = payload.quantity
+            if payload.track_mode == "count" and qty is None:
+                qty = 1
+            item = InventoryItem(
+                id=new_id,
+                ingredient_key=payload.ingredient_key,
+                name=payload.name.strip(),
+                brand=payload.brand.strip(),
+                category=payload.category.strip() or "Diğer",
+                track_mode=payload.track_mode,
+                status=payload.status,
+                quantity=qty if payload.track_mode == "count" else None,
+                unit=payload.unit.strip() or ("adet" if payload.track_mode == "count" else "şişe"),
+                low_threshold=payload.low_threshold,
+                abv=0.0 if payload.track_mode == "count" else payload.abv,
+                notes=payload.notes.strip(),
+            )
+            items.append(item)
+            store.save_inventory(items)
+        return item.model_dump()
+
+    @app.patch("/api/inventory/{item_id}", dependencies=[Depends(require_admin)])
+    async def update_inventory_item(item_id: str, payload: InventoryUpdate) -> dict[str, Any]:
+        async with store.lock:
+            items = store.get_inventory()
+            idx = next((i for i, it in enumerate(items) if it.id == item_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Envanter öğesi bulunamadı.")
+            current = items[idx].model_dump()
+            updates = payload.model_dump(exclude_unset=True)
+            current.update(updates)
+            updated = InventoryItem.model_validate(current)
+            if updated.track_mode == "count":
+                if updated.quantity is None:
+                    updated.quantity = 0
+                updated.status = (
+                    "Bitti"
+                    if updated.quantity == 0
+                    else ("Dipte" if updated.quantity <= updated.low_threshold else "Dolu")
+                )
+            items[idx] = updated
+            store.save_inventory(items)
+        return updated.model_dump()
+
+    @app.delete("/api/inventory/{item_id}", dependencies=[Depends(require_admin)])
+    async def delete_inventory_item(item_id: str) -> dict[str, bool]:
+        async with store.lock:
+            items = store.get_inventory()
+            new_items = [i for i in items if i.id != item_id]
+            if len(new_items) == len(items):
+                raise HTTPException(status_code=404, detail="Envanter öğesi bulunamadı.")
+            store.save_inventory(new_items)
+        return {"deleted": True}
+
+    # --- Recipes CRUD & Notes & Photo Upload ---
+    @app.get("/api/recipes", dependencies=[Depends(require_admin)])
+    async def get_recipes() -> dict[str, Any]:
+        inventory = store.get_inventory()
+        profile = store.get_profile()
+        recipes = store.get_recipes()
+        evaluated = evaluate_all_recipes(recipes, inventory, profile)
+        return {
+            "recipes": evaluated,
+            "one_missing": analyze_one_missing(evaluated),
+        }
+
+    @app.post("/api/recipes", status_code=201, dependencies=[Depends(require_admin)])
+    async def create_recipe(payload: RecipeCreate) -> dict[str, Any]:
+        async with store.lock:
+            recipes = store.get_recipes()
+            base_id = _slugify(payload.name)
+            existing = {r.id for r in recipes}
+            new_id = base_id if base_id not in existing else f"{base_id}-{uuid.uuid4().hex[:4]}"
+            recipe = Recipe(
+                id=new_id,
+                name=payload.name.strip(),
+                category=payload.category.strip() or "Özel",
+                method=payload.method.strip() or "Shake",
+                glass=payload.glass.strip() or "Rocks",
+                description=payload.description.strip(),
+                instructions=payload.instructions.strip(),
+                adaptation_note=payload.adaptation_note.strip(),
+                tags=payload.tags[:6],
+                taste=payload.taste,
+                ingredients=payload.ingredients,
+                visual=payload.visual,
+                source=payload.source or "custom",
+            )
+            recipes.insert(0, recipe)
+            store.save_recipes(recipes)
+            inventory = store.get_inventory()
+            profile = store.get_profile()
+        return evaluate_all_recipes([recipe], inventory, profile)[0]
+
+    @app.patch("/api/recipes/{recipe_id}/notes", dependencies=[Depends(require_admin)])
+    async def update_recipe_notes(recipe_id: str, payload: RecipeNoteUpdate) -> dict[str, Any]:
+        async with store.lock:
+            recipes = store.get_recipes()
+            idx = next((i for i, r in enumerate(recipes) if r.id == recipe_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+            recipes[idx].rating = payload.rating
+            recipes[idx].tasting_note = payload.tasting_note.strip()
+            store.save_recipes(recipes)
+            updated = recipes[idx]
+        return {
+            "id": updated.id,
+            "rating": updated.rating,
+            "tasting_note": updated.tasting_note,
+        }
+
+    @app.delete("/api/recipes/{recipe_id}", dependencies=[Depends(require_admin)])
+    async def delete_recipe(recipe_id: str) -> dict[str, bool]:
+        async with store.lock:
+            recipes = store.get_recipes()
+            target = next((r for r in recipes if r.id == recipe_id), None)
+            if not target:
+                raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+            new_recipes = [r for r in recipes if r.id != recipe_id]
+            store.save_recipes(new_recipes)
+            menu = store.get_menu()
+            if recipe_id in menu.recipe_ids:
+                menu.recipe_ids = [rid for rid in menu.recipe_ids if rid != recipe_id]
+                store.save_menu(menu)
+            if target.image_url:
+                fname = target.image_url.rsplit("/", 1)[-1]
+                if is_safe_upload_filename(fname):
+                    p = store.uploads_dir / fname
+                    if p.is_file():
+                        p.unlink(missing_ok=True)
+        return {"deleted": True}
+
+    @app.post("/api/recipes/{recipe_id}/image", dependencies=[Depends(require_admin)])
+    async def upload_recipe_image(recipe_id: str, file: UploadFile = File(...)) -> dict[str, str]:
+        data = await file.read(MAX_IMAGE_BYTES + 1)
+        if len(data) > MAX_IMAGE_BYTES:
+            raise HTTPException(status_code=413, detail="Görsel en fazla 8 MB olabilir.")
+        try:
+            with Image.open(io.BytesIO(data)) as img:
+                if img.mode not in ("RGB", "RGBA"):
+                    img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+                img.thumbnail((MAX_IMAGE_DIM, MAX_IMAGE_DIM), Image.Resampling.LANCZOS)
+                out_buf = io.BytesIO()
+                img.save(out_buf, format="WEBP", quality=82, method=4)
+                webp_bytes = out_buf.getvalue()
+        except (UnidentifiedImageError, OSError):
+            raise HTTPException(status_code=400, detail="Geçersiz görsel dosyası.")
+
+        filename = f"{_slugify(recipe_id)}-{uuid.uuid4().hex[:8]}.webp"
+        relative_url = f"./api/uploads/{filename}"
+
+        async with store.lock:
+            recipes = store.get_recipes()
+            idx = next((i for i, r in enumerate(recipes) if r.id == recipe_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+            store.uploads_dir.mkdir(parents=True, exist_ok=True)
+            (store.uploads_dir / filename).write_bytes(webp_bytes)
+            old_url = recipes[idx].image_url
+            recipes[idx].image_url = relative_url
+            store.save_recipes(recipes)
+            if old_url:
+                old_name = old_url.rsplit("/", 1)[-1]
+                if is_safe_upload_filename(old_name) and old_name != filename:
+                    (store.uploads_dir / old_name).unlink(missing_ok=True)
+
+        return {"image_url": relative_url}
+
+    @app.delete("/api/recipes/{recipe_id}/image", dependencies=[Depends(require_admin)])
+    async def delete_recipe_image(recipe_id: str) -> dict[str, bool]:
+        async with store.lock:
+            recipes = store.get_recipes()
+            idx = next((i for i, r in enumerate(recipes) if r.id == recipe_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+            old_url = recipes[idx].image_url
+            recipes[idx].image_url = None
+            store.save_recipes(recipes)
+            if old_url:
+                old_name = old_url.rsplit("/", 1)[-1]
+                if is_safe_upload_filename(old_name):
+                    (store.uploads_dir / old_name).unlink(missing_ok=True)
+        return {"deleted": True}
+
+    # --- Profile, Substitutions, Avoid Rules & JSON Import/Export ---
+    @app.get("/api/profile", dependencies=[Depends(require_admin)])
+    async def get_profile() -> dict[str, Any]:
+        return store.get_profile().model_dump()
+
+    @app.put("/api/profile", dependencies=[Depends(require_admin)])
+    async def update_profile(payload: ProfileSettings) -> dict[str, Any]:
+        async with store.lock:
+            store.save_profile(payload)
+        return payload.model_dump()
+
+    @app.get("/api/profile/export", dependencies=[Depends(require_admin)])
+    async def export_profile() -> Response:
+        inventory = store.get_inventory()
+        profile = store.get_profile()
+        recipes = store.get_recipes()
+        menu = store.get_menu()
+        custom_recipes = [r for r in recipes if r.source != "seed"]
+        notes = {
+            r.id: RecipeNoteUpdate(rating=r.rating, tasting_note=r.tasting_note)
+            for r in recipes
+            if r.rating is not None or r.tasting_note.strip()
+        }
+        bundle = ProfileExportBundle(
+            exported_at=_utc_now_iso(),
+            profile=profile,
+            inventory=inventory,
+            custom_recipes=custom_recipes,
+            recipe_notes=notes,
+            menu=menu,
+        )
+        return JSONResponse(
+            content=bundle.model_dump(),
+            headers={
+                "Content-Disposition": 'attachment; filename="baros-profile.json"',
+            },
+        )
+
+    @app.post("/api/profile/import", dependencies=[Depends(require_admin)])
+    async def import_profile(payload: ProfileExportBundle) -> dict[str, Any]:
+        async with store.lock:
+            store.save_profile(payload.profile)
+            store.save_inventory(payload.inventory)
+
+            recipes = store.get_recipes()
+            by_id = {r.id: r for r in recipes}
+            for custom in payload.custom_recipes:
+                by_id[custom.id] = custom
+            for rid, note_obj in payload.recipe_notes.items():
+                if rid in by_id:
+                    by_id[rid].rating = note_obj.rating
+                    by_id[rid].tasting_note = note_obj.tasting_note
+            store.save_recipes(list(by_id.values()))
+
+            if payload.menu is not None:
+                valid_ids = [rid for rid in payload.menu.recipe_ids if rid in by_id]
+                menu = payload.menu.model_copy(update={"recipe_ids": valid_ids})
+                store.save_menu(menu)
+
+        return {
+            "imported": True,
+            "inventory_count": len(payload.inventory),
+            "custom_recipes_count": len(payload.custom_recipes),
+            "avoid_rules_count": len(payload.profile.avoid_rules),
+        }
+
+    # --- Guest Menu Admin & QR ---
+    @app.put("/api/menu", dependencies=[Depends(require_admin)])
+    async def update_menu(payload: MenuConfig, request: Request) -> dict[str, Any]:
+        async with store.lock:
+            recipes = store.get_recipes()
+            valid_ids = {r.id for r in recipes}
+            filtered_ids = [rid for rid in payload.recipe_ids if rid in valid_ids]
+            # Deduplicate preserving order
+            seen: set[str] = set()
+            dedup_ids: list[str] = []
+            for rid in filtered_ids:
+                if rid not in seen:
+                    seen.add(rid)
+                    dedup_ids.append(rid)
+            menu = payload.model_copy(update={"recipe_ids": dedup_ids})
+            store.save_menu(menu)
+        guest_url = _resolve_guest_url(request, settings, menu)
+        return {
+            "menu": menu.model_dump(),
+            "guest_menu_url": guest_url,
+            "qr_svg": _safe_qr_svg(guest_url),
+        }
+
+    @app.get("/api/menu/qr", dependencies=[Depends(require_admin)])
+    async def get_menu_qr(
+        request: Request,
+        url: str = Query(default="", max_length=250),
+    ) -> dict[str, str]:
+        menu = store.get_menu()
+        target_url = url.strip() or _resolve_guest_url(request, settings, menu)
+        return {
+            "url": target_url,
+            "qr_svg": _safe_qr_svg(target_url),
+        }
+
+    # --- Orders Admin ---
+    @app.get("/api/orders", dependencies=[Depends(require_admin)])
+    async def list_orders() -> dict[str, Any]:
+        orders = store.get_orders()
+        return {
+            "active_count": _active_order_count(orders),
+            "max_active_orders": settings.max_active_orders,
+            "orders": [o.model_dump() for o in orders],
+        }
+
+    @app.patch("/api/orders/{order_id}", dependencies=[Depends(require_admin)])
+    async def update_order_status(order_id: str, payload: OrderStatusUpdate) -> dict[str, Any]:
+        async with store.lock:
+            orders = store.get_orders()
+            idx = next((i for i, o in enumerate(orders) if o.id == order_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Sipariş bulunamadı.")
+            orders[idx].status = payload.status
+            store.save_orders(orders)
+            updated = orders[idx]
+        return updated.model_dump()
+
+    @app.delete("/api/orders/{order_id}", dependencies=[Depends(require_admin)])
+    async def delete_order(order_id: str) -> dict[str, bool]:
+        async with store.lock:
+            orders = store.get_orders()
+            new_orders = [o for o in orders if o.id != order_id]
+            if len(new_orders) == len(orders):
+                raise HTTPException(status_code=404, detail="Sipariş bulunamadı.")
+            store.save_orders(new_orders)
+        return {"deleted": True}
+
+    @app.post("/api/orders/clear-completed", dependencies=[Depends(require_admin)])
+    async def clear_completed_orders() -> dict[str, int]:
+        async with store.lock:
+            orders = store.get_orders()
+            remaining = [o for o in orders if o.status in ACTIVE_ORDER_STATUSES]
+            removed = len(orders) - len(remaining)
+            store.save_orders(remaining)
+        return {"removed": removed}
+
+    # --- Dynamic Gemini Models & AI Bartender ---
+    @app.get("/api/models", dependencies=[Depends(require_admin)])
+    async def get_models() -> dict[str, Any]:
+        return list_models(settings.gemini_api_key, settings.gemini_model)
+
+    @app.post("/api/ai/chat", dependencies=[Depends(require_admin)])
+    async def ai_chat(payload: BartenderChatRequest) -> dict[str, Any]:
+        return chat_with_bartender(payload, settings, store)
+
+    return app
+
+
+app = create_app()

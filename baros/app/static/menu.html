@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BarOS — Akşam Menüsü</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("baros_theme") || "auto";
+        if (t === "auto" || t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F1115'/%3E%3Cpath d='M7 6h10l-5 6v6M9 18h6' stroke='%23D99B26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./static/style.css">
+</head>
+<body>
+  <div class="menu-shell">
+    <div class="menu-topbar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="brand-mark" aria-hidden="true" style="width:30px;height:30px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 22h8M12 11v11M19 3H5l7 8Z"/>
+          </svg>
+        </span>
+        <span style="font-family:var(--serif);font-weight:700;font-size:1.05rem;">BarOS Menü</span>
+      </div>
+      <select id="menuThemeSelect" class="theme-select" aria-label="Tema seçimi">
+        <option value="auto">Otomatik</option>
+        <option value="dark">Koyu</option>
+        <option value="light">Açık</option>
+      </select>
+    </div>
+
+    <div class="menu-frame">
+      <div class="menu-inner-border">
+        <header class="menu-header">
+          <div class="menu-kicker">Kokteyl Seçkisi</div>
+          <h1 id="guestMenuTitle" class="menu-title">Bu Akşamın Menüsü</h1>
+          <p id="guestMenuSubtitle" class="menu-subtitle">Yükleniyor...</p>
+          <div class="menu-ornament" aria-hidden="true"></div>
+        </header>
+
+        <div id="menuQueueNotice" class="notice-box" hidden></div>
+        <div id="guestMenuList" class="menu-list"></div>
+
+        <footer class="menu-footer">
+          Taze sıkılmış narenciye ve seçili şişelerle hazırlanır · Keyifli akşamlar
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guest Order Modal -->
+  <div id="orderModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="modal modal-narrow">
+      <div class="modal-head">
+        <div>
+          <h2 id="orderModalTitle">Sipariş Ver</h2>
+          <div id="orderModalDrink" class="panel-sub"></div>
+        </div>
+        <button id="btnCloseOrderModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <form id="orderForm" class="modal-body">
+        <input id="orderRecipeId" type="hidden">
+        <label class="field" style="margin-bottom:10px;">
+          <span>Adınız</span>
+          <input id="orderGuestName" type="text" required maxlength="40" placeholder="Örn: Deniz">
+        </label>
+        <label class="field" style="margin-bottom:14px;">
+          <span>Kısa not (opsiyonel)</span>
+          <input id="orderNote" type="text" maxlength="120" placeholder="Örn: Az buz, ekstra limon...">
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="btnCancelOrder" class="btn" type="button">Vazgeç</button>
+          <button id="btnSubmitOrder" class="btn btn-primary" type="submit">Barmene İlet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="menuToast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./static/illustrations.js"></script>
+  <script src="./static/menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,574 @@
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from PIL import Image
+
+BAROS_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BAROS_ROOT))
+
+from app.ai_bartender import build_system_prompt, chat_with_bartender, list_models
+from app.config import Settings
+from app.engine import analyze_one_missing, evaluate_all_recipes
+from app.models import BartenderChatRequest
+from app.qr_svg import generate_qr_svg
+from app.storage import DataStore
+
+STATIC_DIR = BAROS_ROOT / "app" / "static"
+SEED_DIR = BAROS_ROOT / "app" / "seed"
+
+
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return int(s.getsockname()[1])
+
+
+def _http_req(
+    url: str,
+    method: str = "GET",
+    data: bytes | None = None,
+    headers: dict[str, str] | None = None,
+) -> tuple[int, dict[str, str], bytes]:
+    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    opener = urllib.request.build_opener(_NoRedirect)
+    try:
+        with opener.open(req, timeout=5) as resp:
+            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
+    except urllib.error.HTTPError as err:
+        return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read()
+
+
+def _wait_ready(base_url: str) -> None:
+    deadline = time.monotonic() + 8.0
+    while time.monotonic() < deadline:
+        try:
+            code, _, _ = _http_req(f"{base_url}/api/health")
+            if code == 200:
+                return
+        except Exception:
+            time.sleep(0.1)
+    raise RuntimeError(f"Server did not become ready at {base_url}")
+
+
+def _multipart_png() -> tuple[bytes, str]:
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (217, 155, 38)).save(buf, format="PNG")
+    png_bytes = buf.getvalue()
+    boundary = "----BarOSTestBoundary7d9e"
+    body = (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="file"; filename="drink.png"\r\n'
+        f"Content-Type: image/png\r\n\r\n"
+    ).encode("utf-8") + png_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    return body, f"multipart/form-data; boundary={boundary}"
+
+
+class TestRelativePathsAndSeed(unittest.TestCase):
+    def test_no_root_absolute_api_or_static_paths(self) -> None:
+        # Match leading /api/ or /static/ NOT preceded by '.' (i.e. forbid root-absolute paths)
+        pattern = re.compile(r'(?<!\.)/(?:api|static)/')
+        files = [
+            "index.html",
+            "menu.html",
+            "app.js",
+            "menu.js",
+            "illustrations.js",
+            "radar.js",
+            "style.css",
+        ]
+        for fname in files:
+            content = (STATIC_DIR / fname).read_text(encoding="utf-8")
+            matches = pattern.findall(content)
+            self.assertEqual(
+                matches,
+                [],
+                f"Root-absolute path found in {fname}: {matches}",
+            )
+
+    def test_seed_recipes_count_makeable_substitutions_and_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            inventory = store.get_inventory()
+            recipes = store.get_recipes()
+            profile = store.get_profile()
+
+            self.assertGreaterEqual(len(recipes), 40)
+            evaluated = evaluate_all_recipes(recipes, inventory, profile)
+            by_id = {r["id"]: r for r in evaluated}
+
+            makeable = [r for r in evaluated if r["can_make"]]
+            self.assertGreaterEqual(len(makeable), 20)
+
+            # Cosmopolitan should use both substitutions and show Vodka brands
+            cosmo = by_id["cosmopolitan"]
+            self.assertTrue(cosmo["can_make"])
+            sub_labels = {s["badge_label"] for s in cosmo["substitutions_used"]}
+            self.assertIn("İkame: Limon", sub_labels)
+            self.assertIn("İkame: Vişne Suyu", sub_labels)
+            vodka_ing = next(i for i in cosmo["ingredients"] if i["ingredient_key"] == "votka")
+            self.assertGreaterEqual(len(vodka_ing["available_brands"]), 2)
+
+            # Margarita should use lime -> lemon substitution
+            marg = by_id["margarita"]
+            self.assertTrue(marg["can_make"])
+            self.assertIn("İkame: Limon", {s["badge_label"] for s in marg["substitutions_used"]})
+
+            # ABV light filter sanity
+            self.assertLess(by_id["aperol-spritz"]["estimated_abv"], 12.0)
+            self.assertLess(by_id["gin-passion-tonic"]["estimated_abv"], 12.0)
+            self.assertGreater(by_id["long-island-iced-tea"]["estimated_abv"], 12.0)
+
+            # One-bottle-missing groups sorted descending by unlock_count
+            groups = analyze_one_missing(evaluated)
+            self.assertGreaterEqual(len(groups), 3)
+            counts = [g["unlock_count"] for g in groups]
+            self.assertEqual(counts, sorted(counts, reverse=True))
+
+    def test_low_stock_and_avoid_warning_without_hiding(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            inventory = store.get_inventory()
+            recipes = store.get_recipes()
+            profile = store.get_profile()
+
+            # Set Campari to Dipte and add avoid rule
+            for item in inventory:
+                if item.ingredient_key == "campari":
+                    item.status = "Dipte"
+                if item.ingredient_key == "limon_suyu":
+                    item.quantity = 1
+            store.save_inventory(inventory)
+
+            from app.models import AvoidRule
+
+            profile.avoid_rules.append(
+                AvoidRule(
+                    id="avoid-campari",
+                    ingredient_key="campari",
+                    label="Ev sahibi sevmiyor",
+                    reason="Acı tat",
+                )
+            )
+            store.save_profile(profile)
+
+            evaluated = evaluate_all_recipes(
+                store.get_recipes(), store.get_inventory(), store.get_profile()
+            )
+            cs = next(r for r in evaluated if r["id"] == "campari-spritz")
+            self.assertTrue(cs["can_make"])
+            self.assertTrue(cs["has_low_stock"])
+            self.assertTrue(any(w["label"] == "Ev sahibi sevmiyor" for w in cs["avoid_warnings"]))
+
+            marg = next(r for r in evaluated if r["id"] == "margarita")
+            self.assertTrue(marg["has_low_stock"])  # limon quantity=1 <= low_threshold=1
+
+    def test_qr_svg_generation(self) -> None:
+        for url in (
+            "http://localhost:8080/menu",
+            "http://homeassistant.local:8080/menu",
+            "https://my-very-long-home-assistant-instance.example.com:8123/api/baros/guest/menu?evening=saturday",
+        ):
+            svg = generate_qr_svg(url)
+            self.assertTrue(svg.startswith("<svg "))
+            self.assertIn('fill="#FFFFFF"', svg)
+            self.assertIn('fill="#111111"', svg)
+            self.assertIn("<path ", svg)
+            self.assertTrue(svg.endswith("</svg>"))
+
+    def test_ai_keyless_safe_mode_and_context_injection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+
+            # Mark one spirit Dipte and add a tasting note
+            inv = store.get_inventory()
+            inv[0].status = "Dipte"
+            store.save_inventory(inv)
+            recs = store.get_recipes()
+            recs[0].rating = 5
+            recs[0].tasting_note = "Şurubu 0.5 cl azalt"
+            store.save_recipes(recs)
+
+            models_res = list_models("", "gemini-helium")
+            self.assertFalse(models_res["configured"])
+            self.assertEqual(models_res["default_model"], "gemini-helium")
+            self.assertGreaterEqual(len(models_res["models"]), 3)
+
+            settings = Settings(
+                is_ha_mode=False,
+                data_dir=Path(tmp),
+                seed_dir=SEED_DIR,
+                static_dir=STATIC_DIR,
+                uploads_dir=Path(tmp) / "uploads",
+                options_path=Path(tmp) / "nonexistent.json",
+                gemini_api_key="",
+                gemini_model="gemini-helium",
+                guest_menu_base_url="",
+                allow_direct_admin=True,
+                trusted_ingress_ips=frozenset({"127.0.0.1"}),
+            )
+            reply = chat_with_bartender(
+                BartenderChatRequest(
+                    message="Ne önerirsin?",
+                    active_recipe_id=recs[0].id,
+                ),
+                settings,
+                store,
+            )
+            self.assertFalse(reply["configured"])
+            self.assertIn("GEMINI_API_KEY", reply["reply"])
+
+            prompt = build_system_prompt(
+                store.get_inventory(),
+                store.get_recipes(),
+                store.get_profile(),
+                store.get_knowledge(),
+                active_recipe=recs[0],
+            )
+            self.assertIn("DİPTE", prompt)
+            self.assertIn("Şurubu 0.5 cl azalt", prompt)
+            self.assertIn("Generic Craft Vodka", prompt)
+            self.assertIn("Fever-Tree", prompt)
+
+
+class TestLiveServerIntegration(unittest.TestCase):
+    def _spawn(self, env_extra: dict[str, str]) -> tuple[subprocess.Popen, str]:
+        port = _free_port()
+        env = os.environ.copy()
+        env.update(env_extra)
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "app.main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(port),
+            ],
+            cwd=str(BAROS_ROOT),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        base = f"http://127.0.0.1:{port}"
+        try:
+            _wait_ready(base)
+        except Exception:
+            proc.terminate()
+            proc.wait(timeout=5)
+            raise
+        return proc, base
+
+    def test_ha_mode_ingress_isolation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            opts = Path(tmp) / "options.json"
+            opts.write_text(
+                json.dumps(
+                    {
+                        "gemini_api_key": "SUPER_SECRET_SHOULD_NOT_LEAK",
+                        "gemini_model": "gemini-helium",
+                        "guest_menu_base_url": "",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            # First verify with TRUSTED_INGRESS_IPS=127.0.0.1
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(opts),
+                    "BAROS_DATA_DIR": tmp,
+                    "TRUSTED_INGRESS_IPS": "127.0.0.1",
+                }
+            )
+            try:
+                # Direct without X-Ingress-Path -> blocked
+                self.assertEqual(_http_req(f"{base}/")[0], 403)
+                self.assertEqual(_http_req(f"{base}/api/bootstrap")[0], 403)
+                self.assertEqual(
+                    _http_req(
+                        f"{base}/api/ai/chat",
+                        method="POST",
+                        data=b'{"message":"hi"}',
+                        headers={"Content-Type": "application/json"},
+                    )[0],
+                    403,
+                )
+
+                # Guest routes allowed without X-Ingress-Path
+                code, hdrs, menu_html = _http_req(f"{base}/menu")
+                self.assertEqual(code, 200)
+                self.assertNotIn("x-frame-options", hdrs)
+                self.assertIn(b"BarOS", menu_html)
+
+                code, hdrs, _ = _http_req(f"{base}/menu/")
+                self.assertEqual(code, 307)
+                self.assertEqual(hdrs.get("location"), "../menu")
+
+                self.assertEqual(_http_req(f"{base}/static/style.css")[0], 200)
+
+                code, _, menu_json_raw = _http_req(f"{base}/api/menu")
+                self.assertEqual(code, 200)
+                self.assertNotIn(b"SUPER_SECRET_SHOULD_NOT_LEAK", menu_json_raw)
+                menu_json = json.loads(menu_json_raw.decode("utf-8"))
+                self.assertNotIn("inventory", menu_json)
+                if menu_json["items"]:
+                    first = menu_json["items"][0]
+                    self.assertNotIn("tasting_note", first)
+                    self.assertNotIn("has_low_stock", first)
+
+                # Valid Ingress header from trusted IP -> allowed
+                code, _, boot_raw = _http_req(
+                    f"{base}/api/bootstrap",
+                    headers={"X-Ingress-Path": "/api/hassio_ingress/tok123"},
+                )
+                self.assertEqual(code, 200)
+                self.assertNotIn(b"SUPER_SECRET_SHOULD_NOT_LEAK", boot_raw)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+            # Now verify spoofed X-Ingress-Path from untrusted IP -> 403!
+            proc2, base2 = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(opts),
+                    "BAROS_DATA_DIR": tmp,
+                    "TRUSTED_INGRESS_IPS": "172.30.32.2",
+                }
+            )
+            try:
+                code, _, _ = _http_req(
+                    f"{base2}/api/bootstrap",
+                    headers={"X-Ingress-Path": "/api/hassio_ingress/spoof"},
+                )
+                self.assertEqual(code, 403)
+            finally:
+                proc2.terminate()
+                proc2.wait(timeout=5)
+
+    def test_orders_cap_20_notes_upload_and_profile_import(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                # Order for non-menu cocktail rejected
+                bad_code, _, _ = _http_req(
+                    f"{base}/api/orders",
+                    method="POST",
+                    data=json.dumps(
+                        {"recipe_id": "bloody-mary", "guest_name": "Ali", "note": ""}
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(bad_code, 400)
+
+                # Fill up 20 active orders directly via different client? Rate limit is 10/min/IP
+                # So pre-seed 19 active orders in orders.json to test exact cap=20 behavior cleanly!
+                orders_path = Path(tmp) / "orders.json"
+                seeded_orders = [
+                    {
+                        "id": f"ord-seed-{i}",
+                        "recipe_id": "aperol-spritz",
+                        "recipe_name": "Aperol Spritz",
+                        "guest_name": f"Guest {i}",
+                        "note": "",
+                        "status": "pending",
+                        "created_at": "2026-12-27T09:00:00+00:00",
+                    }
+                    for i in range(19)
+                ]
+                orders_path.write_text(json.dumps(seeded_orders), encoding="utf-8")
+
+                # 20th succeeds
+                code, _, raw = _http_req(
+                    f"{base}/api/orders",
+                    method="POST",
+                    data=json.dumps(
+                        {"recipe_id": "aperol-spritz", "guest_name": "Deniz", "note": "Az buz"}
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code, 201)
+                ord20_id = json.loads(raw.decode("utf-8"))["id"]
+
+                # 21st rejected (429 queue full)
+                code21, _, raw21 = _http_req(
+                    f"{base}/api/orders",
+                    method="POST",
+                    data=json.dumps(
+                        {"recipe_id": "aperol-spritz", "guest_name": "Ece", "note": ""}
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code21, 429)
+                self.assertIn("20", raw21.decode("utf-8"))
+
+                # Complete 20th -> now 19 active, new order succeeds again!
+                code_done, _, _ = _http_req(
+                    f"{base}/api/orders/{ord20_id}",
+                    method="PATCH",
+                    data=b'{"status":"done"}',
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code_done, 200)
+                code_retry, _, _ = _http_req(
+                    f"{base}/api/orders",
+                    method="POST",
+                    data=json.dumps(
+                        {"recipe_id": "aperol-spritz", "guest_name": "Ece", "note": ""}
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code_retry, 201)
+
+                # Image upload -> WebP served via relative path; traversal blocked
+                mp_body, mp_ct = _multipart_png()
+                code_up, _, raw_up = _http_req(
+                    f"{base}/api/recipes/aperol-spritz/image",
+                    method="POST",
+                    data=mp_body,
+                    headers={"Content-Type": mp_ct},
+                )
+                self.assertEqual(code_up, 200)
+                rel_url = json.loads(raw_up.decode("utf-8"))["image_url"]
+                self.assertTrue(rel_url.startswith("./api/uploads/"))
+                self.assertTrue(rel_url.endswith(".webp"))
+                img_code, img_hdrs, _ = _http_req(f"{base}/{rel_url.removeprefix('./')}")
+                self.assertEqual(img_code, 200)
+                self.assertIn("webp", img_hdrs.get("content-type", ""))
+
+                trav_code, _, _ = _http_req(f"{base}/api/uploads/..%2Forders.json")
+                self.assertIn(trav_code, (400, 404))
+
+                # Rating & tasting note persistence
+                note_code, _, _ = _http_req(
+                    f"{base}/api/recipes/cosmopolitan/notes",
+                    method="PATCH",
+                    data=json.dumps({"rating": 5, "tasting_note": "Limon +0.5 cl"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(note_code, 200)
+                reloaded = DataStore(Path(tmp), SEED_DIR).get_recipes()
+                cosmo = next(r for r in reloaded if r.id == "cosmopolitan")
+                self.assertEqual(cosmo.rating, 5)
+                self.assertEqual(cosmo.tasting_note, "Limon +0.5 cl")
+
+                # Import profile JSON bundle
+                sample_bundle = {
+                    "format": "baros-profile-v1",
+                    "exported_at": "2026-12-27T09:00:00+00:00",
+                    "profile": {
+                        "owner_name": "Test Ev Barı",
+                        "preferences_note": "Az şekerli",
+                        "substitutions": [],
+                        "avoid_rules": [
+                            {
+                                "id": "avoid-campari",
+                                "ingredient_key": "campari",
+                                "label": "Ev sahibi sevmiyor",
+                                "reason": "Bitter",
+                            }
+                        ],
+                    },
+                    "inventory": [
+                        {
+                            "id": "imp-campari",
+                            "ingredient_key": "campari",
+                            "name": "Campari",
+                            "brand": "Campari",
+                            "category": "Likör & Aperatif",
+                            "track_mode": "level",
+                            "status": "Dolu",
+                            "quantity": None,
+                            "unit": "şişe",
+                            "low_threshold": 1,
+                            "abv": 25.0,
+                            "notes": "",
+                        },
+                        {
+                            "id": "imp-prosecco",
+                            "ingredient_key": "prosecco",
+                            "name": "Prosecco",
+                            "brand": "Prosecco",
+                            "category": "Diğer",
+                            "track_mode": "level",
+                            "status": "Dolu",
+                            "quantity": None,
+                            "unit": "şişe",
+                            "low_threshold": 1,
+                            "abv": 11.0,
+                            "notes": "",
+                        },
+                        {
+                            "id": "imp-soda",
+                            "ingredient_key": "soda",
+                            "name": "Sade Soda",
+                            "brand": "Maden Suyu",
+                            "category": "Taze & Mikser",
+                            "track_mode": "count",
+                            "status": "Dolu",
+                            "quantity": 4,
+                            "unit": "şişe",
+                            "low_threshold": 1,
+                            "abv": 0.0,
+                            "notes": "",
+                        },
+                    ],
+                    "custom_recipes": [],
+                    "recipe_notes": {},
+                    "menu": None,
+                }
+                imp_code, _, imp_raw = _http_req(
+                    f"{base}/api/profile/import",
+                    method="POST",
+                    data=json.dumps(sample_bundle).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(imp_code, 200)
+                imp_res = json.loads(imp_raw.decode("utf-8"))
+                self.assertTrue(imp_res["imported"])
+                self.assertEqual(imp_res["avoid_rules_count"], 1)
+
+                _, _, boot_after_raw = _http_req(f"{base}/api/bootstrap")
+                boot_after = json.loads(boot_after_raw.decode("utf-8"))
+                self.assertEqual(boot_after["profile"]["owner_name"], "Test Ev Barı")
+                campari = next(
+                    r for r in boot_after["recipes"] if r["id"] == "campari-spritz"
+                )
+                self.assertTrue(campari["can_make"])
+                self.assertTrue(
+                    any(w["label"] == "Ev sahibi sevmiyor" for w in campari["avoid_warnings"])
+                )
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+
+if __name__ == "__main__":
+    unittest.main()

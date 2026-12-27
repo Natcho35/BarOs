@@ -1,0 +1,281 @@
+from __future__ import annotations
+
+from collections import defaultdict
+from typing import Any
+
+from .models import InventoryItem, ProfileSettings, Recipe, RecipeIngredient
+
+METHOD_DILUTION = {
+    "shake": 1.25,
+    "dry shake": 1.25,
+    "muddle & shake": 1.25,
+    "stir": 1.20,
+    "roll": 1.15,
+    "shake & build": 1.15,
+    "shake & layer": 1.15,
+    "muddle & build": 1.15,
+    "build": 1.10,
+}
+
+
+def is_item_available(item: InventoryItem) -> bool:
+    if item.track_mode == "count":
+        return (item.quantity or 0) > 0
+    return item.status in ("Dolu", "Yarım", "Dipte")
+
+
+def is_item_low(item: InventoryItem) -> bool:
+    if not is_item_available(item):
+        return False
+    if item.track_mode == "count":
+        return (item.quantity or 0) <= item.low_threshold
+    return item.status == "Dipte"
+
+
+def item_display_label(item: InventoryItem) -> str:
+    if item.brand and item.brand.lower() not in item.name.lower():
+        return f"{item.brand} ({item.name})" if item.track_mode == "level" else item.brand
+    return item.name
+
+
+def item_short_brand(item: InventoryItem) -> str:
+    return item.brand.strip() if item.brand.strip() else item.name.strip()
+
+
+def _sort_brand_matches(
+    matches: list[InventoryItem],
+    recommended_brands: list[str],
+) -> list[InventoryItem]:
+    rec_lower = [b.lower() for b in recommended_brands if b.strip()]
+
+    def rank(item: InventoryItem) -> tuple[int, int, str]:
+        label_l = f"{item.brand} {item.name}".lower()
+        is_rec = 0 if any(r in label_l for r in rec_lower) else 1
+        low_rank = 1 if is_item_low(item) else 0
+        return (is_rec, low_rank, item_short_brand(item).lower())
+
+    return sorted(matches, key=rank)
+
+
+def _is_recommended(item: InventoryItem, recommended_brands: list[str]) -> bool:
+    if not recommended_brands:
+        return False
+    label_l = f"{item.brand} {item.name}".lower()
+    return any(r.strip().lower() in label_l for r in recommended_brands if r.strip())
+
+
+def calculate_abv(
+    recipe: Recipe,
+    resolved_abvs: dict[int, float],
+) -> float:
+    total_alcohol = 0.0
+    base_volume = 0.0
+    top_up_volume = 0.0
+    for idx, ing in enumerate(recipe.ingredients):
+        if ing.optional:
+            continue
+        abv = resolved_abvs.get(idx, ing.default_abv)
+        if ing.amount_cl > 0:
+            total_alcohol += ing.amount_cl * (abv / 100.0)
+            base_volume += ing.amount_cl
+        if ing.top_up_cl > 0:
+            total_alcohol += ing.top_up_cl * (abv / 100.0)
+            top_up_volume += ing.top_up_cl
+
+    total_volume = base_volume + top_up_volume
+    if total_volume <= 0:
+        return 0.0
+    method_key = recipe.method.strip().lower()
+    dilution = METHOD_DILUTION.get(method_key, 1.20)
+    # Only the mixed base dilutes strongly; top-ups add minimal melt
+    final_volume = base_volume * dilution + top_up_volume * 1.05
+    if final_volume <= 0:
+        return 0.0
+    return round((total_alcohol / final_volume) * 100.0, 1)
+
+
+def _serialize_brand_chip(
+    item: InventoryItem,
+    recommended_brands: list[str],
+) -> dict[str, Any]:
+    return {
+        "id": item.id,
+        "name": item.name,
+        "brand": item_short_brand(item),
+        "abv": item.abv,
+        "track_mode": item.track_mode,
+        "status": item.status,
+        "quantity": item.quantity,
+        "unit": item.unit,
+        "is_low": is_item_low(item),
+        "is_recommended": _is_recommended(item, recommended_brands),
+    }
+
+
+def evaluate_recipe(
+    recipe: Recipe,
+    inventory: list[InventoryItem],
+    profile: ProfileSettings,
+) -> dict[str, Any]:
+    by_key: dict[str, list[InventoryItem]] = defaultdict(list)
+    for item in inventory:
+        by_key[item.ingredient_key.lower()].append(item)
+
+    sub_by_from = {
+        rule.from_key.lower(): rule
+        for rule in profile.substitutions
+        if rule.enabled
+    }
+    avoid_by_key = {rule.ingredient_key.lower(): rule for rule in profile.avoid_rules}
+
+    enriched_ingredients: list[dict[str, Any]] = []
+    missing_ingredients: list[dict[str, str]] = []
+    substitutions_used: list[dict[str, str]] = []
+    low_stock_items: list[str] = []
+    low_seen: set[str] = set()
+    avoid_warnings: list[dict[str, str]] = []
+    avoid_seen: set[str] = set()
+    resolved_abvs: dict[int, float] = {}
+    brand_summary: list[str] = []
+    summary_seen: set[str] = set()
+
+    for idx, ing in enumerate(recipe.ingredients):
+        key = ing.ingredient_key.lower()
+        direct_avail = [i for i in by_key.get(key, []) if is_item_available(i)]
+        sub_rule = None
+        matched_items = direct_avail
+        used_sub = False
+
+        if not direct_avail and key in sub_by_from:
+            candidate_rule = sub_by_from[key]
+            sub_avail = [
+                i
+                for i in by_key.get(candidate_rule.to_key.lower(), [])
+                if is_item_available(i)
+            ]
+            if sub_avail:
+                sub_rule = candidate_rule
+                matched_items = sub_avail
+                used_sub = True
+
+        sorted_matches = _sort_brand_matches(matched_items, ing.recommended_brands)
+        available_brands = [
+            _serialize_brand_chip(item, ing.recommended_brands)
+            for item in sorted_matches
+        ]
+
+        # Determine ABV from best matching bottle (or fallback default)
+        if sorted_matches:
+            resolved_abvs[idx] = sorted_matches[0].abv
+        else:
+            resolved_abvs[idx] = ing.default_abv
+
+        in_stock = bool(sorted_matches)
+
+        # Avoid rule warning (never hides recipe!)
+        for check_key in (key, sub_rule.to_key.lower() if sub_rule else ""):
+            if check_key and check_key in avoid_by_key and check_key not in avoid_seen:
+                rule = avoid_by_key[check_key]
+                avoid_seen.add(check_key)
+                avoid_warnings.append(
+                    {
+                        "ingredient_key": check_key,
+                        "ingredient_name": ing.name,
+                        "label": rule.label,
+                        "reason": rule.reason,
+                    }
+                )
+
+        if not ing.optional:
+            if not in_stock:
+                missing_ingredients.append({"key": key, "name": ing.name})
+            else:
+                if used_sub and sub_rule is not None:
+                    substitutions_used.append(
+                        {
+                            "from_name": ing.name,
+                            "to_name": sub_rule.to_name,
+                            "badge_label": sub_rule.label,
+                        }
+                    )
+                # Flag low stock when every available option is low, or primary matched bottle is Dipte
+                all_low = all(is_item_low(item) for item in sorted_matches)
+                if all_low:
+                    primary = sorted_matches[0]
+                    lbl = item_short_brand(primary)
+                    if lbl not in low_seen:
+                        low_seen.add(lbl)
+                        low_stock_items.append(lbl)
+                # Menu brand summary: pick top available brand for each key ingredient
+                top_brand = item_short_brand(sorted_matches[0])
+                if top_brand not in summary_seen and key not in ("buz", "soda"):
+                    summary_seen.add(top_brand)
+                    brand_summary.append(top_brand)
+
+        enriched_ingredients.append(
+            {
+                **ing.model_dump(),
+                "in_stock": in_stock,
+                "used_substitution": used_sub,
+                "substitution_label": sub_rule.label if sub_rule else None,
+                "substitution_note": sub_rule.note if sub_rule else None,
+                "substitution_target": sub_rule.to_name if sub_rule else None,
+                "available_brands": available_brands,
+                "effective_abv": resolved_abvs[idx],
+            }
+        )
+
+    # Deduplicate substitution badges preserving order
+    dedup_subs: list[dict[str, str]] = []
+    sub_badges_seen: set[str] = set()
+    for sub in substitutions_used:
+        if sub["badge_label"] not in sub_badges_seen:
+            sub_badges_seen.add(sub["badge_label"])
+            dedup_subs.append(sub)
+
+    estimated_abv = calculate_abv(recipe, resolved_abvs)
+
+    return {
+        **recipe.model_dump(),
+        "ingredients": enriched_ingredients,
+        "can_make": len(missing_ingredients) == 0,
+        "missing_ingredients": missing_ingredients,
+        "substitutions_used": dedup_subs,
+        "has_low_stock": len(low_stock_items) > 0,
+        "low_stock_items": low_stock_items,
+        "avoid_warnings": avoid_warnings,
+        "estimated_abv": estimated_abv,
+        "brand_summary": brand_summary[:5],
+    }
+
+
+def evaluate_all_recipes(
+    recipes: list[Recipe],
+    inventory: list[InventoryItem],
+    profile: ProfileSettings,
+) -> list[dict[str, Any]]:
+    return [evaluate_recipe(r, inventory, profile) for r in recipes]
+
+
+def analyze_one_missing(evaluated_recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    groups: dict[str, dict[str, Any]] = {}
+    for recipe in evaluated_recipes:
+        missing = recipe.get("missing_ingredients", [])
+        if len(missing) != 1:
+            continue
+        item = missing[0]
+        key = item["key"]
+        if key not in groups:
+            groups[key] = {
+                "ingredient_key": key,
+                "ingredient_name": item["name"],
+                "unlock_count": 0,
+                "recipes": [],
+            }
+        groups[key]["unlock_count"] += 1
+        groups[key]["recipes"].append(recipe)
+
+    return sorted(
+        groups.values(),
+        key=lambda g: (-g["unlock_count"], g["ingredient_name"].lower()),
+    )
