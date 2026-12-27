@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .models import GuestOrder, InventoryItem, MenuConfig, ProfileSettings, Recipe, ShoppingItem
+from .models import GuestOrder, InventoryItem, MenuConfig, MenuPreset, ProfileSettings, Recipe, ShoppingItem
 
 INVENTORY_MIGRATION_VERSION = "1.5.0"
 
@@ -568,6 +568,18 @@ class DataStore:
 
     def save_menu(self, menu: MenuConfig) -> None:
         self._write_json_atomic(self.data_dir / "menu.json", menu.model_dump())
+
+    def get_menu_presets(self) -> list[MenuPreset]:
+        raw = self._read_json(self.data_dir / "menu_presets.json", [])
+        if not isinstance(raw, list):
+            return []
+        return [MenuPreset.model_validate(item) for item in raw]
+
+    def save_menu_presets(self, presets: list[MenuPreset]) -> None:
+        self._write_json_atomic(
+            self.data_dir / "menu_presets.json",
+            [preset.model_dump() for preset in presets],
+        )
 
     def get_orders(self) -> list[GuestOrder]:
         raw = self._read_json(self.data_dir / "orders.json", [])

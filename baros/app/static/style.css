@@ -3621,6 +3621,122 @@ html[data-theme="light"] .menu-frame[data-menu-theme="paper"] .menu-entry {
   }
 }
 
+/* v1.6.0 — Saved Guest Menu Presets */
+.menu-presets-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.menu-presets-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+}
+
+.menu-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.menu-preset-chip {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+  max-width: 100%;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.menu-preset-chip:hover {
+  border-color: var(--accent);
+}
+
+.menu-preset-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.menu-preset-apply {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1px;
+  font: inherit;
+}
+
+.menu-preset-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.menu-preset-meta {
+  font-size: 0.68rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.menu-preset-chip.active .menu-preset-meta {
+  color: var(--text-soft);
+}
+
+.menu-preset-del {
+  appearance: none;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  padding: 0 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.menu-preset-del:hover {
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.menu-preset-save-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.menu-preset-save-row input {
+  flex: 1 1 180px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.menu-preset-save-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
 @media print {
   .menu-topbar,
   #guestFilterBar,

@@ -6,7 +6,8 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.5.2-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.6.0-D99B26?style=for-the-badge)
+[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
@@ -65,7 +66,7 @@
 | :--- | :--- |
 | **8 Sekmeli Rehber** | *Cin & Tonik* (22 eşleşme + tonik türleri), **Şaraplar** (*1. Kırmızı → 2. Beyaz → 3. Pembe → 4. Köpüklü*, Türkiye öncelikli), *Anadolu & Türk Miksolojisi*, *İçki Kütüphanesi* (8 aile), *Tat & Oranlar*, *Ev Yapımı (DIY)*, *Alışveriş Önerileri* ve *Parti Hesaplayıcı*. |
 | **Tam Sayfa Alışveriş Listesi** | Eksik malzemelerden, tadım kartlarından veya `BarOS Önerileri` akordeonundan ekleme; marka duyarlı **"Alındı → Barıma Ekle"** ile doğrudan doğru şişeyi stoğa aktarma. |
-| **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, **6 tema** (`Speakeasy`, dokulu `Kağıt / Vintage`, `Ege / Deniz`, `Yaz / Narenciye`, `Kış / Şömine`, `Minimal`), `Yazdır / PDF` çıktısı ve harici API gerektirmeyen inline SVG QR kod. |
+| **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, **6 tema** (`Speakeasy`, dokulu `Kağıt / Vintage`, `Ege / Deniz`, `Yaz / Narenciye`, `Kış / Şömine`, `Minimal`), **5 hazır + özel kaydedilebilir menü şablonu**, `Yazdır / PDF` çıktısı ve harici API gerektirmeyen inline SVG QR kod. |
 | **Canlı Sipariş Kuyruğu** | Aktif **20** sipariş limiti, IP bazlı hız sınırı (`SlidingWindowRateLimiter`), `Bekliyor → Hazırlanıyor → Hazırlandı` akışı ve gizlilik dostu canlı `Siparişlerim` takibi. |
 | **Dinamik Gemini AI Barmen** | `google-genai` SDK, canlı model seçici (`./api/models`), envanter / `Dipte` / tadım notu bağlamı, hızlı çipler ve tek tıkla **"Tariflerime Ekle"**. API anahtarı boşsa güvenli modda çalışır. |
 | **Görseller & Temalar** | 12 inline SVG bardak tipi (`coupe`, `highball`, `rocks`, `margarita`, `flute`, `wine`, `hurricane`, `raki`, `beer`, `mug`, `shot`, `tiki`), isteğe bağlı WebP fotoğraf yükleme ve `Otomatik / Koyu / Açık` ana arayüz teması. |
@@ -152,5 +153,5 @@ python3 -m unittest discover -s baros/tests -v
 ---
 
 <div align="center">
-  <sub>Değişiklik geçmişi için <a href="./baros/CHANGELOG.md">CHANGELOG.md</a> · Detaylı eklenti dokümantasyonu için <a href="./baros/DOCS.md">DOCS.md</a> · Hata bildirimi için <a href="https://github.com/Natcho35/BarOs/issues">GitHub Issues</a></sub>
+  <sub>Değişiklik geçmişi için <a href="./baros/CHANGELOG.md">CHANGELOG.md</a> · Detaylı eklenti dokümantasyonu için <a href="./baros/DOCS.md">DOCS.md</a> · Lisans: <a href="./LICENSE">MIT</a> · Hata bildirimi için <a href="https://github.com/Natcho35/BarOs/issues">GitHub Issues</a></sub>
 </div>

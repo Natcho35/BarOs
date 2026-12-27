@@ -1,0 +1,456 @@
+/* BarOS — js/core.js (Ingress-Safe Relative Paths) */
+(function (App) {
+  "use strict";
+
+  var savedUnit = "ml";
+  try {
+    var su = localStorage.getItem("baros_unit");
+    if (su === "ml" || su === "cl") savedUnit = su;
+  } catch (e) {}
+
+  var state = {
+    page: "cocktails",
+    tab: "makeable",
+    hasInitializedTab: false,
+    unit: savedUnit,
+    search: "",
+    tasteFilters: [],
+    abvLevels: [],
+    styleFilters: [],
+    spiritFilters: [],
+    sortBy: "alpha_asc",
+    missingMode: "all",
+    barSection: "spirits",
+    barSearch: "",
+    barStockedOnly: false,
+    barStockedFirst: false,
+    guideTab: "gintonic",
+    guideGtQuery: "",
+    openAccordions: {},
+    openWineCountries: { "Türkiye": true },
+    multiplier: 1,
+    activeRecipeId: null,
+    lastCocktailTab: "makeable",
+    quickSetupSelected: [],
+    prepMode: false,
+    prepChecked: {},
+    wakeLock: null,
+    partyGuests: 8,
+    partyHours: 3,
+    partyRecipeIds: null,
+    partySearch: "",
+    menuPickerSearch: "",
+    bootstrap: null,
+    modelsLoaded: false,
+    aiHistory: [],
+    aiBusy: false,
+    pendingAiRecipes: [],
+    orders: [],
+    shopping: [],
+    knowledgeCache: null,
+    dirty: { all: true, makeable: true, missing: true, bar: true },
+    lastOrderPollAt: 0,
+    searchTimer: null
+  };
+
+  var QUICK_SETUP_GROUPS = [
+    {
+      title: "Popüler Alkollü Şişeler",
+      items: [
+        { key: "votka", label: "Votka" },
+        { key: "cin", label: "Cin" },
+        { key: "tekila", label: "Tekila" },
+        { key: "beyaz_rom", label: "Beyaz Rom" },
+        { key: "koyu_rom", label: "Koyu Rom" },
+        { key: "viski", label: "Viski" },
+        { key: "raki", label: "Rakı" },
+        { key: "aperol", label: "Aperol" },
+        { key: "cointreau", label: "Cointreau" },
+        { key: "limoncello", label: "Limoncello" },
+        { key: "prosecco", label: "Prosecco" },
+        { key: "bira", label: "Bira" }
+      ]
+    },
+    {
+      title: "Temel Mikser & Taze Malzemeler",
+      items: [
+        { key: "limon_suyu", label: "Limon" },
+        { key: "tonik", label: "Tonik" },
+        { key: "soda", label: "Soda" },
+        { key: "seker_surubu", label: "Şeker Şurubu" },
+        { key: "bal_surubu", label: "Bal Şurubu" },
+        { key: "visne_suyu", label: "Vişne Suyu" },
+        { key: "portakal_suyu", label: "Portakal Suyu" },
+        { key: "ananas_suyu", label: "Ananas Suyu" },
+        { key: "greyfurt_suyu", label: "Greyfurt Suyu" },
+        { key: "kola", label: "Kola" },
+        { key: "gazoz", label: "Limonlu Gazoz" },
+        { key: "taze_nane", label: "Taze Nane" },
+        { key: "buz", label: "Buz" }
+      ]
+    }
+  ];
+
+  var BAR_SECTIONS = {
+    spirits: {
+      label: "İçkiler",
+      trackMode: "level",
+      categories: [
+        "Votka", "Cin", "Tekila", "Rom", "Viski",
+        "Likör & Aperatif", "Şarap (Kırmızı)", "Şarap (Beyaz)",
+        "Şarap (Pembe / Roze)", "Köpüklü & Vermut", "Bitterler",
+        "Rakı", "Bira", "Diğer"
+      ]
+    },
+    beverages: {
+      label: "İçecekler",
+      trackMode: "count",
+      categories: [
+        "Meyve Suyu", "Gazoz", "Tonik", "Maden Suyu",
+        "Soda", "Kola & Enerji", "Şurup", "Kahve & Çay", "Su / Buz"
+      ]
+    },
+    other: {
+      label: "Diğer Malzemeler",
+      trackMode: "count",
+      categories: [
+        "Meyve", "Sebze", "Ot", "Baharat", "Sos & Süt Ürünleri"
+      ]
+    }
+  };
+
+  var STATUS_LIST = ["Dolu", "Yarım", "Dipte", "Bitti"];
+
+  var ABV_LABELS = {
+    none: "Alkolsüz (%0)",
+    light: "Hafif (<%12)",
+    medium: "Orta (%12–20)",
+    strong: "Sert (>%20)"
+  };
+
+  var SPIRIT_LABELS = {
+    votka: "Votka",
+    cin: "Cin",
+    tekila: "Tekila",
+    viski: "Viski",
+    rom: "Rom",
+    raki: "Rakı",
+    bira: "Bira",
+    kopuklu: "Köpüklü / Prosecco",
+    likor: "Likör & Aperatif",
+    diger: "Konyak / Diğer",
+    yuksek: "Yüksek Alkollü",
+    alkolsuz: "Alkolsüz"
+  };
+
+  var SORT_LABELS = {
+    alpha_asc: "Alfabetik (A → Z)",
+    alpha_desc: "Alfabetik (Z → A)",
+    popular: "Çok Tercih Edilen",
+    abv_asc: "Alkol Oranı (Düşük → Yüksek)",
+    abv_desc: "Alkol Oranı (Yüksek → Düşük)",
+    default: "Varsayılan"
+  };
+
+  var LIQUEUR_KEYS = [
+    "aperol", "campari", "becherovka", "limoncello",
+    "cointreau", "jagermeister", "jager_cold_brew", "carkifelek_likoru",
+    "blue_curacao", "kahlua", "amaro_nonino", "baileys",
+    "seftali_likoru", "nane_likoru", "amaretto", "findik_likoru",
+    "murver_cicegi_likoru", "ahududu_likoru", "kavun_likoru",
+    "maraschino", "fernet_branca", "chartreuse", "vanilya_likoru",
+    "damla_sakizi_likoru"
+  ];
+
+  var DRINK_EQUIVALENTS = {
+    sarap: ["sarap", "kirmizi_sarap", "beyaz_sarap", "roze_sarap"],
+    kirmizi_sarap: ["kirmizi_sarap", "sarap"],
+    beyaz_sarap: ["beyaz_sarap", "sarap"],
+    roze_sarap: ["roze_sarap", "sarap"],
+    prosecco: ["prosecco", "sampanya", "cava", "kopuklu_sarap"],
+    sampanya: ["sampanya", "prosecco", "cava", "kopuklu_sarap"],
+    cava: ["cava", "prosecco", "sampanya", "kopuklu_sarap"],
+    kopuklu_sarap: ["kopuklu_sarap", "prosecco", "sampanya", "cava"],
+    lime_suyu: ["lime_suyu", "limon_suyu"],
+    limon_suyu: ["limon_suyu", "lime_suyu"],
+    kizilcik_suyu: ["kizilcik_suyu", "visne_suyu"],
+    visne_suyu: ["visne_suyu", "kizilcik_suyu"],
+    viski: ["viski", "bourbon", "rye_viski", "iskoc_viski"],
+    bourbon: ["bourbon", "viski", "rye_viski"],
+    rye_viski: ["rye_viski", "bourbon", "viski"],
+    iskoc_viski: ["iskoc_viski", "viski"],
+    rom: ["rom", "beyaz_rom", "koyu_rom", "altin_rom"],
+    beyaz_rom: ["beyaz_rom", "rom"],
+    koyu_rom: ["koyu_rom", "rom"]
+  };
+
+  var OVERLAY_IDS = [
+    "filterModalOverlay",
+    "profileModalOverlay",
+    "recipeModalOverlay",
+    "drinkDetailOverlay",
+    "recipeEditorOverlay",
+    "menuModalOverlay",
+    "aiDrawerOverlay"
+  ];
+
+  function compareTr(a, b) {
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "tr", { sensitivity: "base" });
+  }
+
+  function itemDisplayTitle(item) {
+    var brand = ((item && item.brand) || "").trim();
+    var name = ((item && item.name) || "").trim();
+    if (brand && brand.toLowerCase() !== name.toLowerCase()) return brand;
+    return name || brand;
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatAiText(str) {
+    var safe = esc(str);
+    safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    return safe;
+  }
+
+  function syncViewportVars() {
+    var root = document.documentElement;
+    var vv = window.visualViewport;
+    var vpTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    var vpHeight = vv ? Math.round(vv.height) : (window.innerHeight || 0);
+    var bottomPad = 0;
+
+    try {
+      if (window !== window.parent && window.frameElement && window.parent) {
+        var rect = window.frameElement.getBoundingClientRect();
+        var pvv = window.parent.visualViewport;
+        var parentTop = pvv ? pvv.offsetTop : 0;
+        var parentBottom = pvv ? (pvv.offsetTop + pvv.height) : window.parent.innerHeight;
+        var visTopInParent = Math.max(rect.top, parentTop);
+        var visBottomInParent = Math.min(rect.bottom, parentBottom);
+        var visH = visBottomInParent - visTopInParent;
+        var docH = window.innerHeight || root.clientHeight || visH;
+        if (visH >= 200) {
+          vpTop = Math.max(0, Math.round(visTopInParent - rect.top));
+          vpHeight = Math.max(200, Math.round(Math.min(docH, visH)));
+          if (vpTop + vpHeight > docH && docH >= 200) {
+            vpHeight = Math.max(200, Math.round(docH - vpTop));
+          }
+        }
+        bottomPad = Math.max(0, Math.min(260, Math.round(rect.bottom - parentBottom)));
+      }
+    } catch (e) {}
+
+    if (vpHeight >= 200) {
+      root.style.setProperty("--baros-vp-top", vpTop + "px");
+      root.style.setProperty("--baros-vp-height", vpHeight + "px");
+    }
+    root.style.setProperty("--baros-bottom-pad", bottomPad + "px");
+  }
+
+  function initViewportSync() {
+    syncViewportVars();
+    window.addEventListener("resize", syncViewportVars, { passive: true });
+    window.addEventListener("orientationchange", syncViewportVars, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportVars, { passive: true });
+      window.visualViewport.addEventListener("scroll", syncViewportVars, { passive: true });
+    }
+    document.addEventListener("focusin", function () {
+      syncViewportVars();
+      setTimeout(syncViewportVars, 200);
+    });
+    try {
+      if (window !== window.parent && window.parent) {
+        window.parent.addEventListener("resize", syncViewportVars, { passive: true });
+        window.parent.addEventListener("scroll", syncViewportVars, { passive: true, capture: true });
+        if (window.parent.visualViewport) {
+          window.parent.visualViewport.addEventListener("resize", syncViewportVars, { passive: true });
+          window.parent.visualViewport.addEventListener("scroll", syncViewportVars, { passive: true });
+        }
+      }
+    } catch (e) {}
+  }
+
+  function updateOverlayScrollLock() {
+    var anyOpen = OVERLAY_IDS.some(function (id) {
+      var el = document.getElementById(id);
+      return el && !el.classList.contains("hidden");
+    });
+    document.body.classList.toggle("overlay-open", anyOpen);
+    syncViewportVars();
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () {
+      el.classList.add("hidden");
+    }, 3000);
+  }
+
+  function apiFetch(path, options) {
+    return fetch(path, options).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var err = new Error(data.detail || ("İstek hatası (" + res.status + ")"));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function formatNumber(n) {
+    var rounded = Math.round(n * 10) / 10;
+    return rounded % 1 === 0 ? String(rounded) : rounded.toFixed(1);
+  }
+
+  function formatIngredientAmount(ing, mult, unit) {
+    if (ing.amount_cl > 0) {
+      var val = ing.amount_cl * mult;
+      if (unit === "ml") return formatNumber(val * 10) + " ml";
+      return formatNumber(val) + " cl";
+    }
+    if (ing.top_up_cl > 0) {
+      var top = ing.top_up_cl * mult;
+      if (unit === "ml") return formatNumber(top * 10) + " ml (top up)";
+      return formatNumber(top) + " cl (top up)";
+    }
+    if (ing.display_amount) {
+      return mult > 1 ? mult + "× " + ing.display_amount : ing.display_amount;
+    }
+    return "-";
+  }
+
+  function formatAbv(val) {
+    var v = Number(val || 0);
+    if (v === 0) return "Alkolsüz (%0)";
+    return "~%" + (v % 1 === 0 ? String(v) : v.toFixed(1)) + " ABV";
+  }
+
+  function isItemStocked(item) {
+    if (!item) return false;
+    if (item.track_mode === "count") return Number(item.quantity || 0) > 0;
+    return item.status === "Dolu" || item.status === "Yarım" || item.status === "Dipte";
+  }
+
+  function getItemSection(item) {
+    var cat = item.category || "";
+    if (BAR_SECTIONS.spirits.categories.indexOf(cat) !== -1) return "spirits";
+    if (BAR_SECTIONS.beverages.categories.indexOf(cat) !== -1) return "beverages";
+    if (BAR_SECTIONS.other.categories.indexOf(cat) !== -1) return "other";
+    return item.track_mode === "level" ? "spirits" : "other";
+  }
+
+  function isInShoppingList(ingredientKey, name) {
+    var k = String(ingredientKey || "").trim().toLowerCase();
+    var n = String(name || "").trim().toLowerCase();
+    return (state.shopping || []).some(function (s) {
+      if (s.checked) return false;
+      if (k && s.ingredient_key && s.ingredient_key.toLowerCase() === k) return true;
+      if (!k && n && s.name && s.name.toLowerCase() === n) return true;
+      return false;
+    });
+  }
+
+  function addToShoppingList(ingredientKey, name, category) {
+    return apiFetch("./api/shopping", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ingredient_key: ingredientKey || "",
+        name: name || "",
+        category: category || ""
+      })
+    }).then(function () {
+      showToast(name + " alışveriş listesine eklendi");
+      return App.loadBootstrap();
+    }).then(function () {
+      if (state.activeRecipeId && !document.getElementById("recipeModalOverlay").classList.contains("hidden")) {
+        var updated = (state.bootstrap.recipes || []).find(function (x) { return x.id === state.activeRecipeId; });
+        if (updated) App.renderRecipeModal(updated);
+      }
+    }).catch(function (e) { showToast(e.message); });
+  }
+
+  function updateShoppingBadge() {
+    var pending = (state.shopping || []).filter(function (s) { return !s.checked; }).length;
+    ["shoppingBadge", "mobShoppingBadge"].forEach(function (bid) {
+      var el = document.getElementById(bid);
+      if (el) {
+        el.textContent = String(pending);
+        el.classList.toggle("zero", pending === 0);
+      }
+    });
+    var meta = document.getElementById("shoppingPageMeta");
+    if (meta) {
+      meta.textContent = pending + " alınacak · " + (state.shopping || []).length + " toplam";
+    }
+  }
+
+
+  function syncUnitUi() {
+    document.querySelectorAll("[data-unit]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-unit") === state.unit);
+    });
+  }
+
+  /* Theme */
+  function initTheme() {
+    var sel = document.getElementById("themeSelect");
+    var saved = "auto";
+    try { saved = localStorage.getItem("baros_theme") || "auto"; } catch (e) {}
+    if (saved !== "auto" && saved !== "dark" && saved !== "light") saved = "auto";
+    document.documentElement.setAttribute("data-theme", saved);
+    if (sel) {
+      sel.value = saved;
+      sel.addEventListener("change", function () {
+        document.documentElement.setAttribute("data-theme", sel.value);
+        try { localStorage.setItem("baros_theme", sel.value); } catch (e) {}
+      });
+    }
+  }
+
+
+  App.state = state;
+  App.QUICK_SETUP_GROUPS = QUICK_SETUP_GROUPS;
+  App.BAR_SECTIONS = BAR_SECTIONS;
+  App.STATUS_LIST = STATUS_LIST;
+  App.ABV_LABELS = ABV_LABELS;
+  App.SPIRIT_LABELS = SPIRIT_LABELS;
+  App.SORT_LABELS = SORT_LABELS;
+  App.LIQUEUR_KEYS = LIQUEUR_KEYS;
+  App.DRINK_EQUIVALENTS = DRINK_EQUIVALENTS;
+  App.OVERLAY_IDS = OVERLAY_IDS;
+  App.compareTr = compareTr;
+  App.itemDisplayTitle = itemDisplayTitle;
+  App.esc = esc;
+  App.formatAiText = formatAiText;
+  App.syncViewportVars = syncViewportVars;
+  App.initViewportSync = initViewportSync;
+  App.updateOverlayScrollLock = updateOverlayScrollLock;
+  App.showToast = showToast;
+  App.apiFetch = apiFetch;
+  App.formatNumber = formatNumber;
+  App.formatIngredientAmount = formatIngredientAmount;
+  App.formatAbv = formatAbv;
+  App.isItemStocked = isItemStocked;
+  App.getItemSection = getItemSection;
+  App.isInShoppingList = isInShoppingList;
+  App.addToShoppingList = addToShoppingList;
+  App.updateShoppingBadge = updateShoppingBadge;
+  App.syncUnitUi = syncUnitUi;
+  App.initTheme = initTheme;
+})(window.BarOS = window.BarOS || {});

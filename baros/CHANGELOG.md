@@ -2,6 +2,15 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.6.0] - 2026-12-27
+
+### Eklenenler
+- **MIT Lisansı:** Proje köküne `LICENSE` (`Copyright (c) 2026 Natcho35`) eklendi.
+- **Kaydedilebilir Misafir Menü Şablonları:** 5 hazır şablon (*Yaz Balkonu*, *Rakı & Anadolu Sofrası*, *Speakeasy Klasikleri*, *Kış & Şömine*, *Alkolsüz Seçki*) ve özel şablon kaydetme, tek tıkla uygulama, silme (`GET/POST /api/menu/presets`, `POST .../apply`, `DELETE .../{id}`). Özel şablonlar `Profil → Veri Aktarımı` JSON yedeğine dahildir.
+
+### İyileştirmeler
+- **Modüler Frontend Mimarisi:** `app.js` derleme aracı gerektirmeyen `window.BarOS` isim alanı altında 8 odaklı modüle ayrıldı (`js/core.js`, `js/recipes.js`, `js/bar.js`, `js/recipe-modal.js`, `js/guide.js`, `js/profile-shopping.js`, `js/menu-orders-ai.js` ve ince orkestratör `app.js`).
+
 ## [1.5.2] - 2026-12-27
 
 ### Eklenenler

@@ -9,7 +9,7 @@ Home Assistant için **kişisel ev barı envanteri, 5 eksenli tat radarı, içki
 - **102 Kokteyl & Mocktail Tarifi:** Türk & Anadolu imza tarifleri, alkolsüz mocktailler, otomatik seyreltme duyarlı ABV hesabı, `1x–6x` porsiyon çarpanı, `Barmen Modu` ve canlı ABV önizlemeli özel tarif editörü.
 - **Tıklanabilir Tadım Kartları:** Her içki/malzeme için *"Tadı Neye Benzer?"*, aroma etiketleri, 4 eksenli karakter çubukları, servis ipucu ve o içkiyle yapılan kokteyller.
 - **8 Sekmeli Rehber:** *Cin & Tonik*, **Şaraplar** (*Kırmızı → Beyaz → Pembe → Köpüklü*, Türkiye öncelikli), *Anadolu & Türk Miksolojisi*, *İçki Kütüphanesi*, *Tat & Oranlar*, *Ev Yapımı (DIY)*, *Alışveriş Önerileri* ve *Parti Hesaplayıcı*.
-- **Misafir Menüsü (`/menu`):** 6 tema (`Speakeasy`, dokulu `Kağıt / Vintage`, `Ege / Deniz`, `Yaz / Narenciye`, `Kış / Şömine`, `Minimal`), harici API'siz inline SVG QR kod, en fazla **20** aktif siparişlik kuyruk ve canlı `Siparişlerim` takibi.
+- **Misafir Menüsü (`/menu`):** 6 tema (`Speakeasy`, dokulu `Kağıt / Vintage`, `Ege / Deniz`, `Yaz / Narenciye`, `Kış / Şömine`, `Minimal`), **5 hazır + özel kaydedilebilir menü şablonu**, harici API'siz inline SVG QR kod, en fazla **20** aktif siparişlik kuyruk ve canlı `Siparişlerim` takibi.
 - **Dinamik Gemini AI Barmen:** Sağ çekmecede canlı model seçici, envanter/`Dipte` farkındalığı, tadım notu bağlamı ve tek tıkla tarif kaydetme.
 
 ## Hızlı Başlangıç

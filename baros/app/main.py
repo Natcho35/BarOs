@@ -24,6 +24,8 @@ from .models import (
     InventoryItem,
     InventoryUpdate,
     MenuConfig,
+    MenuPreset,
+    MenuPresetCreate,
     OrderCreateRequest,
     OrderStatusUpdate,
     ProfileExportBundle,
@@ -43,8 +45,121 @@ from .storage import KEY_TO_CATEGORY, DataStore
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_DIM = 960
+MAX_CUSTOM_PRESETS = 30
 ACTIVE_ORDER_STATUSES = ("pending", "preparing")
 _SAFE_IMAGE_URL_RE = re.compile(r"^\./api/uploads/[a-zA-Z0-9_-]+\.webp$")
+
+BUILT_IN_MENU_PRESETS: tuple[MenuPreset, ...] = (
+    MenuPreset(
+        id="preset-yaz-balkonu",
+        name="Yaz Balkonu",
+        title="Yaz Balkonu Seçkisi",
+        subtitle="Ferah, narenciyeli ve hafif yaz akşamı kokteylleri",
+        theme_style="summer",
+        recipe_ids=[
+            "aperol-spritz",
+            "limoncello-spritz",
+            "bodrum-satsuma",
+            "paloma",
+            "cucumber-collins",
+            "reyhan-limon-spritz",
+        ],
+        built_in=True,
+    ),
+    MenuPreset(
+        id="preset-raki-anadolu",
+        name="Rakı & Anadolu Sofrası",
+        title="Anadolu & Ege Seçkisi",
+        subtitle="Rakı, mastika, satsuma ve Ege dokunuşlu imza kokteyller",
+        theme_style="coastal",
+        recipe_ids=[
+            "aslan-bahcesi",
+            "yesil-erik-raki-sour",
+            "kavun-feslegen-raki-spritz",
+            "ege-esintisi",
+            "adana-mary",
+            "anadolu-salgam-mule",
+        ],
+        built_in=True,
+    ),
+    MenuPreset(
+        id="preset-speakeasy-klasik",
+        name="Speakeasy Klasikleri",
+        title="Speakeasy Klasikleri",
+        subtitle="Zamansız klasikler ve dengeli akşam kokteylleri",
+        theme_style="speakeasy",
+        recipe_ids=[
+            "cosmopolitan",
+            "margarita",
+            "gold-rush",
+            "bees-knees",
+            "irish-whiskey-sour",
+            "amaretto-sour",
+        ],
+        built_in=True,
+    ),
+    MenuPreset(
+        id="preset-kis-somine",
+        name="Kış & Şömine",
+        title="Kış Akşamı Menüsü",
+        subtitle="Baharatlı, kahveli ve sıcak karakterli seçki",
+        theme_style="winter",
+        recipe_ids=[
+            "paradise-hell",
+            "turk-kahveli-martini",
+            "rakipresso",
+            "gold-rush",
+            "paper-plane",
+            "hibiskus-karanfil-cooler",
+        ],
+        built_in=True,
+    ),
+    MenuPreset(
+        id="preset-alkolsuz-secki",
+        name="Alkolsüz Seçki",
+        title="Alkolsüz Kokteyl Menüsü",
+        subtitle="%0 ABV · Doğal narenciye, taze otlar ve botanik dokunuşlar",
+        theme_style="paper",
+        recipe_ids=[
+            "reyhan-limon-spritz",
+            "salatalik-dereotu-nojito",
+            "hibiskus-karanfil-cooler",
+            "virgin-paloma",
+            "virgin-mojito",
+            "espresso-tonic-zero",
+        ],
+        built_in=True,
+    ),
+)
+BUILT_IN_PRESET_IDS = frozenset(p.id for p in BUILT_IN_MENU_PRESETS)
+
+
+def _dedup_valid_recipe_ids(recipe_ids: list[str], valid_ids: set[str]) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for rid in recipe_ids:
+        if rid in valid_ids and rid not in seen:
+            seen.add(rid)
+            out.append(rid)
+    return out
+
+
+def _all_menu_presets(store: DataStore, valid_ids: set[str]) -> list[MenuPreset]:
+    presets: list[MenuPreset] = []
+    for bp in BUILT_IN_MENU_PRESETS:
+        presets.append(bp.model_copy(update={"recipe_ids": _dedup_valid_recipe_ids(bp.recipe_ids, valid_ids)}))
+    for cp in store.get_menu_presets():
+        if cp.id in BUILT_IN_PRESET_IDS:
+            continue
+        presets.append(
+            cp.model_copy(
+                update={
+                    "built_in": False,
+                    "recipe_ids": _dedup_valid_recipe_ids(cp.recipe_ids, valid_ids),
+                }
+            )
+        )
+    return presets
 
 
 def _encode_image_to_webp(data: bytes) -> bytes:
@@ -116,7 +231,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.5.2", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.6.0", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -147,7 +262,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.5.2",
+            "version": "1.6.0",
         }
 
     @app.get("/")
@@ -363,6 +478,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             "one_missing": one_missing,
             "profile": profile.model_dump(),
             "menu": menu.model_dump(),
+            "menu_presets": [p.model_dump() for p in _all_menu_presets(store, {r.id for r in recipes})],
             "guest_menu_url": guest_url,
             "qr_svg": _safe_qr_svg(guest_url),
         }
@@ -659,6 +775,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         profile = store.get_profile()
         recipes = store.get_recipes()
         menu = store.get_menu()
+        menu_presets = store.get_menu_presets()
         shopping = store.get_shopping()
         custom_recipes = [r for r in recipes if r.source != "seed"]
         notes = {
@@ -679,6 +796,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             recipe_notes=notes,
             made_counts=made_counts,
             menu=menu,
+            menu_presets=menu_presets,
             shopping=shopping,
         )
         return JSONResponse(
@@ -714,6 +832,24 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 valid_ids = [rid for rid in payload.menu.recipe_ids if rid in by_id]
                 menu = payload.menu.model_copy(update={"recipe_ids": valid_ids})
                 store.save_menu(menu)
+
+            if payload.menu_presets:
+                valid_id_set = set(by_id.keys())
+                imported_presets: list[MenuPreset] = []
+                seen_pids: set[str] = set()
+                for preset in payload.menu_presets:
+                    if preset.built_in or preset.id in BUILT_IN_PRESET_IDS or preset.id in seen_pids:
+                        continue
+                    dedup_ids = _dedup_valid_recipe_ids(preset.recipe_ids, valid_id_set)
+                    if not dedup_ids:
+                        continue
+                    seen_pids.add(preset.id)
+                    imported_presets.append(
+                        preset.model_copy(update={"built_in": False, "recipe_ids": dedup_ids})
+                    )
+                    if len(imported_presets) >= MAX_CUSTOM_PRESETS:
+                        break
+                store.save_menu_presets(imported_presets)
 
             if payload.shopping:
                 store.save_shopping(payload.shopping)
@@ -938,6 +1074,83 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             "url": target_url,
             "qr_svg": _safe_qr_svg(target_url),
         }
+
+    @app.get("/api/menu/presets", dependencies=[Depends(require_admin)])
+    async def list_menu_presets() -> dict[str, Any]:
+        valid_ids = {r.id for r in store.get_recipes()}
+        return {
+            "presets": [p.model_dump() for p in _all_menu_presets(store, valid_ids)],
+        }
+
+    @app.post("/api/menu/presets", status_code=201, dependencies=[Depends(require_admin)])
+    async def create_menu_preset(payload: MenuPresetCreate) -> dict[str, Any]:
+        clean_name = _clean_text(payload.name, 80)
+        if not clean_name:
+            raise HTTPException(status_code=400, detail="Şablon adı boş olamaz.")
+        async with store.lock:
+            valid_ids = {r.id for r in store.get_recipes()}
+            dedup_ids = _dedup_valid_recipe_ids(payload.recipe_ids, valid_ids)
+            if not dedup_ids:
+                raise HTTPException(status_code=400, detail="Şablon için en az 1 geçerli kokteyl seçin.")
+            custom_presets = store.get_menu_presets()
+            if len(custom_presets) >= MAX_CUSTOM_PRESETS:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"En fazla {MAX_CUSTOM_PRESETS} özel şablon kaydedebilirsiniz.",
+                )
+            preset = MenuPreset(
+                id=f"preset-{_slugify(clean_name)}-{uuid.uuid4().hex[:5]}",
+                name=clean_name,
+                title=_clean_text(payload.title, 100) or clean_name,
+                subtitle=_clean_text(payload.subtitle, 160),
+                theme_style=payload.theme_style,
+                recipe_ids=dedup_ids,
+                built_in=False,
+                created_at=_utc_now_iso(),
+            )
+            custom_presets.append(preset)
+            store.save_menu_presets(custom_presets)
+        return preset.model_dump()
+
+    @app.post("/api/menu/presets/{preset_id}/apply", dependencies=[Depends(require_admin)])
+    async def apply_menu_preset(preset_id: str, request: Request) -> dict[str, Any]:
+        async with store.lock:
+            valid_ids = {r.id for r in store.get_recipes()}
+            target = next(
+                (p for p in _all_menu_presets(store, valid_ids) if p.id == preset_id),
+                None,
+            )
+            if target is None:
+                raise HTTPException(status_code=404, detail="Menü şablonu bulunamadı.")
+            cur = store.get_menu()
+            menu = cur.model_copy(
+                update={
+                    "title": target.title or target.name,
+                    "subtitle": target.subtitle,
+                    "theme_style": target.theme_style,
+                    "recipe_ids": target.recipe_ids,
+                }
+            )
+            store.save_menu(menu)
+        guest_url = _resolve_guest_url(request, settings, menu)
+        return {
+            "menu": menu.model_dump(),
+            "preset": target.model_dump(),
+            "guest_menu_url": guest_url,
+            "qr_svg": _safe_qr_svg(guest_url),
+        }
+
+    @app.delete("/api/menu/presets/{preset_id}", dependencies=[Depends(require_admin)])
+    async def delete_menu_preset(preset_id: str) -> dict[str, bool]:
+        if preset_id in BUILT_IN_PRESET_IDS:
+            raise HTTPException(status_code=400, detail="Hazır şablonlar silinemez.")
+        async with store.lock:
+            custom_presets = store.get_menu_presets()
+            remaining = [p for p in custom_presets if p.id != preset_id]
+            if len(remaining) == len(custom_presets):
+                raise HTTPException(status_code=404, detail="Menü şablonu bulunamadı.")
+            store.save_menu_presets(remaining)
+        return {"deleted": True}
 
     # --- Orders Admin ---
     @app.get("/api/orders", dependencies=[Depends(require_admin)])

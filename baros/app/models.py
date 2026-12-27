@@ -341,4 +341,24 @@ class ProfileExportBundle(BaseModel):
     recipe_notes: dict[str, RecipeNoteUpdate] = Field(default_factory=dict)
     made_counts: dict[str, int] = Field(default_factory=dict)
     menu: Optional[MenuConfig] = None
+    menu_presets: list["MenuPreset"] = Field(default_factory=list)
     shopping: list[ShoppingItem] = Field(default_factory=list)
+
+
+class MenuPreset(BaseModel):
+    id: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=80)
+    title: str = Field(default="Bu Akşamın Menüsü", max_length=100)
+    subtitle: str = Field(default="", max_length=160)
+    theme_style: MenuThemeStyle = "speakeasy"
+    recipe_ids: list[str] = Field(default_factory=list)
+    built_in: bool = False
+    created_at: str = Field(default="", max_length=60)
+
+
+class MenuPresetCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    title: str = Field(default="Bu Akşamın Menüsü", max_length=100)
+    subtitle: str = Field(default="", max_length=160)
+    theme_style: MenuThemeStyle = "speakeasy"
+    recipe_ids: list[str] = Field(default_factory=list)

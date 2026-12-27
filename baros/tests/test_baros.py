@@ -85,22 +85,19 @@ class TestRelativePathsAndSeed(unittest.TestCase):
     def test_no_root_absolute_api_or_static_paths(self) -> None:
         # Match leading /api/ or /static/ NOT preceded by '.' (i.e. forbid root-absolute paths)
         pattern = re.compile(r'(?<!\.)/(?:api|static)/')
-        files = [
-            "index.html",
-            "menu.html",
-            "app.js",
-            "menu.js",
-            "illustrations.js",
-            "radar.js",
-            "style.css",
-        ]
-        for fname in files:
-            content = (STATIC_DIR / fname).read_text(encoding="utf-8")
+        files = sorted(
+            p for p in STATIC_DIR.rglob("*")
+            if p.is_file() and p.suffix in {".html", ".js", ".css"}
+        )
+        self.assertGreaterEqual(len(files), 14)
+        for path in files:
+            content = path.read_text(encoding="utf-8")
             matches = pattern.findall(content)
+            rel = path.relative_to(STATIC_DIR)
             self.assertEqual(
                 matches,
                 [],
-                f"Root-absolute path found in {fname}: {matches}",
+                f"Root-absolute path found in {rel}: {matches}",
             )
 
     def test_seed_recipes_count_makeable_substitutions_and_missing(self) -> None:
@@ -1461,7 +1458,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.5.2")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.6.0")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -1998,6 +1995,162 @@ class TestLiveServerIntegration(unittest.TestCase):
         for html_name in ("index.html", "menu.html"):
             html_text = (STATIC_DIR / html_name).read_text(encoding="utf-8")
             self.assertIn("./static/icon.png", html_text, f"{html_name} missing ./static/icon.png")
+
+    def test_v160_license_menu_presets_and_modular_js(self) -> None:
+        # 1. MIT LICENSE exists and uses handle (no personal info)
+        lic_path = BAROS_ROOT.parent / "LICENSE"
+        self.assertTrue(lic_path.is_file())
+        lic_text = lic_path.read_text(encoding="utf-8")
+        self.assertIn("MIT License", lic_text)
+        self.assertIn("Natcho35", lic_text)
+
+        # 2. All 7 modular JS files + slim app.js exist and are referenced relatively in index.html
+        modules = (
+            "js/core.js",
+            "js/recipes.js",
+            "js/bar.js",
+            "js/recipe-modal.js",
+            "js/guide.js",
+            "js/profile-shopping.js",
+            "js/menu-orders-ai.js",
+            "app.js",
+        )
+        index_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        for mod in modules:
+            self.assertTrue((STATIC_DIR / mod).is_file(), f"Missing JS module: {mod}")
+            self.assertIn(f"./static/{mod}", index_html, f"index.html missing ./static/{mod}")
+
+        # 3. Local mode: built-in presets, custom create/apply/delete, profile export/import round-trip
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                _, _, boot_raw = _http_req(f"{base}/api/bootstrap")
+                boot = json.loads(boot_raw.decode("utf-8"))
+                valid_rids = {r["id"] for r in boot["recipes"]}
+                boot_presets = boot.get("menu_presets", [])
+                self.assertEqual(len(boot_presets), 5)
+
+                p_code, _, p_raw = _http_req(f"{base}/api/menu/presets")
+                self.assertEqual(p_code, 200)
+                presets = json.loads(p_raw.decode("utf-8"))["presets"]
+                self.assertEqual(len(presets), 5)
+                for p in presets:
+                    self.assertTrue(p["built_in"])
+                    self.assertGreaterEqual(len(p["recipe_ids"]), 4)
+                    for rid in p["recipe_ids"]:
+                        self.assertIn(rid, valid_rids)
+
+                # Built-in preset cannot be deleted
+                db_code, _, _ = _http_req(
+                    f"{base}/api/menu/presets/preset-yaz-balkonu",
+                    method="DELETE",
+                )
+                self.assertEqual(db_code, 400)
+
+                # Set custom_guest_url & ordering_enabled=False to verify apply preserves them
+                _, _, m_raw = _http_req(
+                    f"{base}/api/menu",
+                    method="PUT",
+                    data=json.dumps({
+                        "title": "İlk Menü",
+                        "subtitle": "",
+                        "theme_style": "minimal",
+                        "custom_guest_url": "http://192.168.1.99:8080/menu",
+                        "ordering_enabled": False,
+                        "recipe_ids": ["aperol-spritz"],
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(json.loads(m_raw.decode("utf-8"))["menu"]["custom_guest_url"], "http://192.168.1.99:8080/menu")
+
+                # Apply built-in preset
+                ap_code, _, ap_raw = _http_req(
+                    f"{base}/api/menu/presets/preset-yaz-balkonu/apply",
+                    method="POST",
+                )
+                self.assertEqual(ap_code, 200)
+                ap_data = json.loads(ap_raw.decode("utf-8"))
+                self.assertEqual(ap_data["menu"]["title"], "Yaz Balkonu Seçkisi")
+                self.assertEqual(ap_data["menu"]["theme_style"], "summer")
+                self.assertEqual(ap_data["menu"]["custom_guest_url"], "http://192.168.1.99:8080/menu")
+                self.assertFalse(ap_data["menu"]["ordering_enabled"])
+
+                # Create custom preset
+                cp_code, _, cp_raw = _http_req(
+                    f"{base}/api/menu/presets",
+                    method="POST",
+                    data=json.dumps({
+                        "name": "Hafta Sonu Teras",
+                        "title": "Teras Akşamı",
+                        "subtitle": "Deneme alt başlık",
+                        "theme_style": "coastal",
+                        "recipe_ids": ["margarita", "paloma", "margarita", "nonexistent-id"],
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(cp_code, 201)
+                created = json.loads(cp_raw.decode("utf-8"))
+                self.assertFalse(created["built_in"])
+                self.assertEqual(created["recipe_ids"], ["margarita", "paloma"])
+                cid = created["id"]
+
+                # Profile export includes custom preset
+                _, _, exp_raw = _http_req(f"{base}/api/profile/export")
+                bundle = json.loads(exp_raw.decode("utf-8"))
+                self.assertEqual(len(bundle["menu_presets"]), 1)
+                self.assertEqual(bundle["menu_presets"][0]["id"], cid)
+
+                # Delete custom preset -> gone
+                del_code, _, _ = _http_req(f"{base}/api/menu/presets/{cid}", method="DELETE")
+                self.assertEqual(del_code, 200)
+                _, _, p_after_raw = _http_req(f"{base}/api/menu/presets")
+                self.assertEqual(len(json.loads(p_after_raw.decode("utf-8"))["presets"]), 5)
+
+                # Re-import bundle restores custom preset
+                imp_code, _, _ = _http_req(
+                    f"{base}/api/profile/import",
+                    method="POST",
+                    data=json.dumps(bundle).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(imp_code, 200)
+                _, _, p_restored_raw = _http_req(f"{base}/api/menu/presets")
+                restored_ids = {p["id"] for p in json.loads(p_restored_raw.decode("utf-8"))["presets"]}
+                self.assertIn(cid, restored_ids)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+        # 4. HA ingress isolation: presets endpoints require admin (403 without X-Ingress-Path)
+        with tempfile.TemporaryDirectory() as tmp:
+            opts_path = Path(tmp) / "options.json"
+            opts_path.write_text(json.dumps({"gemini_model": "gemini-3.5-flash-lite"}), encoding="utf-8")
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(opts_path),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "false",
+                }
+            )
+            try:
+                g_code, _, _ = _http_req(f"{base}/api/menu/presets")
+                self.assertEqual(g_code, 403)
+                po_code, _, _ = _http_req(
+                    f"{base}/api/menu/presets",
+                    method="POST",
+                    data=json.dumps({"name": "Yetkisiz", "recipe_ids": ["margarita"]}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(po_code, 403)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
 
 
 if __name__ == "__main__":
