@@ -25,6 +25,8 @@ html[data-theme="light"] {
   --glass-stroke: rgba(28, 25, 23, 0.58);
   --glass-shine: rgba(255, 255, 255, 0.52);
   --radar-grid: rgba(28, 25, 23, 0.16);
+  --bg-glow: radial-gradient(circle at 12% 0%, var(--accent-soft), transparent 40%),
+    radial-gradient(circle at 92% 8%, var(--accent-soft), transparent 36%);
   --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
@@ -55,6 +57,7 @@ html[data-theme="dark"] {
   --glass-stroke: rgba(242, 239, 233, 0.62);
   --glass-shine: rgba(255, 255, 255, 0.34);
   --radar-grid: rgba(242, 239, 233, 0.16);
+  --bg-glow: none;
   color-scheme: dark;
 }
 
@@ -84,6 +87,7 @@ html[data-theme="dark"] {
     --glass-stroke: rgba(242, 239, 233, 0.62);
     --glass-shine: rgba(255, 255, 255, 0.34);
     --radar-grid: rgba(242, 239, 233, 0.16);
+    --bg-glow: none;
     color-scheme: dark;
   }
 }
@@ -111,8 +115,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--bg);
-  background-image: radial-gradient(circle at 12% 0%, var(--accent-soft), transparent 40%),
-    radial-gradient(circle at 92% 8%, var(--accent-soft), transparent 36%);
+  background-image: var(--bg-glow);
   background-repeat: no-repeat;
 }
 
