@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import logging
+import re
 import time
 from typing import Any
 
@@ -8,12 +11,24 @@ from .config import DEFAULT_GEMINI_MODEL, Settings
 from .engine import is_item_available, is_item_low, item_display_label
 from .models import (
     BartenderChatRequest,
-    BartenderStructuredReply,
+    BartenderStructuredRecipe,
     InventoryItem,
     ProfileSettings,
     Recipe,
 )
 from .storage import DataStore
+
+logger = logging.getLogger("baros.ai")
+
+_VALID_GLASSES = frozenset({"coupe", "highball", "rocks", "margarita", "flute", "wine", "hurricane"})
+_VALID_ICES = frozenset({"none", "cubes", "big_cube", "crushed"})
+_VALID_RIMS = frozenset({"none", "salt", "sugar"})
+_VALID_GARNISHES = frozenset({
+    "none", "lemon_wheel", "lime_wedge", "mint", "cherry", "orange_slice",
+    "grapefruit", "cucumber", "rosemary", "celery", "jalapeno", "coffee_beans", "pineapple",
+})
+_FENCED_JSON_RE = re.compile(r"```(?:json)?\s*(\{.*?)\s*```", re.DOTALL | re.IGNORECASE)
+_TR_TRANS = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
 
 CURATED_MODELS: list[dict[str, str]] = [
     {"id": "gemini-helium", "label": "Gemini Helium (Varsayılan · Hızlı)"},
@@ -239,12 +254,195 @@ def build_system_prompt(
 
     sections.append(
         "\n### YANIT KURALLARI\n"
-        "- `reply` alanında net, lezzet odaklı ve uygulanabilir barmen tavsiyesi ver.\n"
-        "- Eğer kullanıcıya yeni veya uyarlanmış bir kokteyl tarifi öneriyorsan `suggested_recipe` alanını "
-        "eksiksiz doldur (malzemelerde mevcut `ingredient_key` değerlerini kullan, 1-5 arası `taste` skorları ve "
-        "uygun `visual` bilgisi ver). Salt sohbet veya bilgi sorusunda `suggested_recipe` alanını `null` bırak."
+        "- Kısa, samimi ve uygulanabilir bir Türkçe barmen yanıtı ver (2–5 kısa cümle, ölçü birimi `cl`).\n"
+        "- Yalnızca yeni veya uyarlanmış bir kokteyl tarifi öneriyorsan, yanıtın EN SONUNA tek bir ```json ... ``` kod bloğu ekle.\n"
+        "- JSON alanları: `name`, `category`, `method`, `glass`, `description`, `instructions`, `adaptation_note`, "
+        "`tags` (dizi), `taste` (`tatli`, `eksi`, `aci`, `sertlik`, `ferahlik`: 1-5 tam sayı), "
+        "`ingredients` (dizi: `ingredient_key`, `name`, `amount_cl`, `top_up_cl`, `display_amount`, `default_abv`), "
+        "`visual` (`glass`: coupe|highball|rocks|margarita|flute|wine|hurricane, `colors`: [\"#HEX\",\"#HEX\"], "
+        "`layered`: bool, `ice`: none|cubes|big_cube|crushed, `foam`: bool, `rim`: none|salt|sugar, "
+        "`garnish`: none|lemon_wheel|lime_wedge|mint|cherry|orange_slice|grapefruit|cucumber|rosemary|celery|jalapeno|coffee_beans|pineapple).\n"
+        "- Salt sohbet veya bilgi sorusunda JSON bloğu EKLEME."
     )
     return "\n".join(sections)
+
+
+def _slugify_key(text: str) -> str:
+    cleaned = text.translate(_TR_TRANS).lower()
+    cleaned = re.sub(r"[^a-z0-9]+", "_", cleaned).strip("_")
+    return cleaned[:60] or "malzeme"
+
+
+def _safe_float(val: Any, default: float = 0.0) -> float:
+    try:
+        num = float(val)
+        return max(0.0, min(100.0, num)) if num == num else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _clamp_taste(val: Any, default: int = 3) -> int:
+    try:
+        return max(1, min(5, int(round(float(val)))))
+    except (TypeError, ValueError):
+        return default
+
+
+def _normalize_recipe_dict(raw: dict[str, Any]) -> dict[str, Any] | None:
+    if not isinstance(raw, dict):
+        return None
+    name = str(raw.get("name") or "").strip()
+    if not name:
+        return None
+
+    raw_ings = raw.get("ingredients")
+    norm_ings: list[dict[str, Any]] = []
+    if isinstance(raw_ings, list):
+        for entry in raw_ings:
+            if not isinstance(entry, dict):
+                continue
+            ing_name = str(entry.get("name") or "").strip()
+            if not ing_name:
+                continue
+            ing_key = str(entry.get("ingredient_key") or "").strip()
+            if not ing_key:
+                ing_key = _slugify_key(ing_name)
+            norm_ings.append(
+                {
+                    "ingredient_key": ing_key,
+                    "name": ing_name[:100],
+                    "amount_cl": _safe_float(entry.get("amount_cl"), 0.0),
+                    "top_up_cl": _safe_float(entry.get("top_up_cl"), 0.0),
+                    "display_amount": str(entry.get("display_amount") or "")[:60],
+                    "recommended_brands": (
+                        [str(b)[:80] for b in entry["recommended_brands"] if b][:5]
+                        if isinstance(entry.get("recommended_brands"), list)
+                        else []
+                    ),
+                    "default_abv": _safe_float(entry.get("default_abv"), 0.0),
+                    "optional": bool(entry.get("optional", False)),
+                }
+            )
+    if not norm_ings:
+        return None
+
+    raw_taste = raw.get("taste") if isinstance(raw.get("taste"), dict) else {}
+    taste = {
+        axis: _clamp_taste(raw_taste.get(axis), 3)
+        for axis in ("tatli", "eksi", "aci", "sertlik", "ferahlik")
+    }
+
+    raw_vis = raw.get("visual") if isinstance(raw.get("visual"), dict) else {}
+    glass = str(raw_vis.get("glass") or "rocks").strip().lower()
+    ice = str(raw_vis.get("ice") or "cubes").strip().lower()
+    rim = str(raw_vis.get("rim") or "none").strip().lower()
+    garnish = str(raw_vis.get("garnish") or "none").strip().lower()
+    raw_colors = raw_vis.get("colors")
+    colors = [
+        str(c).strip()
+        for c in (raw_colors if isinstance(raw_colors, list) else [])
+        if isinstance(c, str) and re.match(r"^#[0-9a-fA-F]{3,8}$", c.strip())
+    ][:3] or ["#D99B26", "#9E5E12"]
+
+    tags = (
+        [str(t).strip()[:30] for t in raw["tags"] if str(t).strip()][:6]
+        if isinstance(raw.get("tags"), list)
+        else []
+    )
+
+    candidate = {
+        "name": name[:120],
+        "category": str(raw.get("category") or "Özel").strip()[:50] or "Özel",
+        "method": str(raw.get("method") or "Shake").strip()[:40] or "Shake",
+        "glass": str(raw.get("glass") or "Rocks").strip()[:40] or "Rocks",
+        "description": str(raw.get("description") or "").strip()[:400],
+        "instructions": str(raw.get("instructions") or "").strip()[:1200],
+        "adaptation_note": str(raw.get("adaptation_note") or "").strip()[:600],
+        "tags": tags,
+        "taste": taste,
+        "ingredients": norm_ings,
+        "visual": {
+            "glass": glass if glass in _VALID_GLASSES else "rocks",
+            "colors": colors,
+            "layered": bool(raw_vis.get("layered", False)),
+            "ice": ice if ice in _VALID_ICES else "cubes",
+            "foam": bool(raw_vis.get("foam", False)),
+            "rim": rim if rim in _VALID_RIMS else "none",
+            "garnish": garnish if garnish in _VALID_GARNISHES else "none",
+        },
+    }
+    try:
+        validated = BartenderStructuredRecipe.model_validate(candidate)
+        return validated.model_dump()
+    except Exception:
+        return None
+
+
+def _extract_reply_and_recipe(raw_text: str) -> tuple[str, dict[str, Any] | None]:
+    text = (raw_text or "").strip()
+    if not text:
+        return "", None
+
+    # Handle raw JSON wrapper if model replies directly in legacy JSON format
+    if text.startswith("{") and text.endswith("}"):
+        try:
+            obj = json.loads(text)
+            if isinstance(obj, dict) and "reply" in obj:
+                reply_txt = str(obj.get("reply") or "").strip()
+                raw_rec = obj.get("suggested_recipe")
+                rec = _normalize_recipe_dict(raw_rec) if isinstance(raw_rec, dict) else None
+                return reply_txt, rec
+        except json.JSONDecodeError:
+            pass
+
+    matches = list(_FENCED_JSON_RE.finditer(text))
+    if not matches:
+        return text, None
+
+    last_match = matches[-1]
+    clean_reply = (text[: last_match.start()] + text[last_match.end() :]).strip()
+    recipe: dict[str, Any] | None = None
+    try:
+        parsed = json.loads(last_match.group(1))
+        if isinstance(parsed, dict):
+            if isinstance(parsed.get("suggested_recipe"), dict):
+                recipe = _normalize_recipe_dict(parsed["suggested_recipe"])
+            else:
+                recipe = _normalize_recipe_dict(parsed)
+    except json.JSONDecodeError:
+        recipe = None
+
+    return clean_reply or text, recipe
+
+
+def _format_ai_error(exc: Exception | None, model_name: str) -> str:
+    if exc is None:
+        return "Gemini'den yanıt alınamadı. Lütfen tekrar deneyin."
+    msg_low = str(exc).lower()
+    if "429" in msg_low or "quota" in msg_low or "rate" in msg_low:
+        return (
+            f"Gemini istek kotası veya hız sınırına takıldı ({model_name}). "
+            "Kısa süre bekleyip tekrar deneyin veya daha hafif bir model seçin."
+        )
+    if "401" in msg_low or "403" in msg_low or "api key" in msg_low or "unauthenticated" in msg_low:
+        return (
+            "Gemini API anahtarı geçersiz veya yetkisiz görünüyor. "
+            "Lütfen eklenti yapılandırmasındaki `gemini_api_key` değerini kontrol edin."
+        )
+    if "404" in msg_low or "not found" in msg_low:
+        return (
+            f"Seçili model ({model_name}) bu API anahtarıyla kullanılamıyor. "
+            "Model seçiciden farklı bir model seçip tekrar deneyin."
+        )
+    if "timeout" in msg_low or "timed out" in msg_low or "deadline" in msg_low:
+        return (
+            f"Gemini ({model_name}) 30 saniye içinde yanıt vermedi. "
+            "Tekrar deneyin veya daha hızlı olan `Gemini 3.5 Flash-Lite` modelini seçin."
+        )
+    return (
+        f"Gemini yanıt verirken bir sorun oluştu ({type(exc).__name__}). "
+        "Detay için BarOS Günlükler (Logs) ekranına bakın veya farklı bir model deneyin."
+    )
 
 
 def chat_with_bartender(
@@ -266,7 +464,7 @@ def chat_with_bartender(
 
     if not settings.gemini_api_key:
         where = (
-            "Home Assistant → Ayarlar → Eklentiler → BarOS → Yapılandırma bölümüne `gemini_api_key`"
+            "Home Assistant → Ayarlar → Uygulamalar → BarOS → Yapılandırma bölümüne `gemini_api_key`"
             if settings.is_ha_mode
             else "proje klasöründeki `.env` dosyasına `GEMINI_API_KEY=...`"
         )
@@ -305,24 +503,21 @@ def chat_with_bartender(
     convo_lines.append(f"Kullanıcı: {req.message.strip()}")
     user_input = "\n".join(convo_lines)
 
-    schema = BartenderStructuredReply.model_json_schema()
     candidates = [selected_model]
     if selected_model != DEFAULT_GEMINI_MODEL:
         candidates.append(DEFAULT_GEMINI_MODEL)
 
+    started = time.monotonic()
     last_err: Exception | None = None
-    with genai.Client(api_key=settings.gemini_api_key, http_options={"timeout": 45_000}) as client:
+    with genai.Client(api_key=settings.gemini_api_key, http_options={"timeout": 30_000}) as client:
         for model_name in candidates:
             base_kwargs: dict[str, Any] = {
                 "model": model_name,
                 "system_instruction": system_prompt,
                 "input": user_input,
                 "store": False,
-                "response_format": {
-                    "type": "text",
-                    "mime_type": "application/json",
-                    "schema": schema,
-                },
+                "automatic_continuation": False,
+                "timeout": 30.0,
             }
             attempt_configs: list[dict[str, Any] | None] = (
                 [{"thinking_level": "low"}, None]
@@ -336,20 +531,30 @@ def chat_with_bartender(
                         kwargs["generation_config"] = gen_cfg
                     interaction = client.interactions.create(**kwargs)
                     raw_text = interaction.output_text or ""
-                    parsed = BartenderStructuredReply.model_validate_json(raw_text)
+                    reply_text, suggested_recipe = _extract_reply_and_recipe(raw_text)
+                    latency_ms = int((time.monotonic() - started) * 1000)
+                    logger.info(
+                        "AI reply ok model=%s latency_ms=%d has_recipe=%s",
+                        model_name,
+                        latency_ms,
+                        suggested_recipe is not None,
+                    )
                     return {
                         "configured": True,
                         "model": model_name,
-                        "reply": parsed.reply,
-                        "suggested_recipe": (
-                            parsed.suggested_recipe.model_dump()
-                            if parsed.suggested_recipe is not None
-                            else None
-                        ),
+                        "reply": reply_text,
+                        "suggested_recipe": suggested_recipe,
+                        "latency_ms": latency_ms,
                     }
                 except Exception as exc:
                     last_err = exc
                     msg_low = str(exc).lower()
+                    logger.warning(
+                        "AI call failed model=%s err=%s: %s",
+                        model_name,
+                        type(exc).__name__,
+                        str(exc)[:180],
+                    )
                     if gen_cfg is not None and (
                         "thinking_level" in msg_low or "generation_config" in msg_low
                     ):
@@ -357,9 +562,11 @@ def chat_with_bartender(
                         continue
                     break
 
+    latency_ms = int((time.monotonic() - started) * 1000)
     return {
         "configured": True,
         "model": selected_model,
-        "reply": f"Gemini yanıt verirken bir sorun oluştu: {type(last_err).__name__}. Lütfen model seçimini veya API anahtarınızı kontrol edin.",
+        "reply": _format_ai_error(last_err, selected_model),
         "suggested_recipe": None,
+        "latency_ms": latency_ms,
     }

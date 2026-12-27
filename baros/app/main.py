@@ -69,6 +69,18 @@ def _active_order_count(orders: list[GuestOrder]) -> int:
     return sum(1 for o in orders if o.status in ACTIVE_ORDER_STATUSES)
 
 
+def _attach_order_counts(
+    evaluated_recipes: list[dict[str, Any]],
+    orders: list[GuestOrder],
+) -> None:
+    counts: dict[str, int] = {}
+    for o in orders:
+        if o.status != "cancelled":
+            counts[o.recipe_id] = counts.get(o.recipe_id, 0) + 1
+    for rec in evaluated_recipes:
+        rec["order_count"] = counts.get(rec["id"], 0)
+
+
 def _clean_text(text: str, max_len: int) -> str:
     # Strip control characters and collapse excessive whitespace
     cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
@@ -87,7 +99,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.0.1", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.0.2", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -111,7 +123,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.0.1",
+            "version": "1.0.2",
         }
 
     @app.get("/")
@@ -266,6 +278,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         menu = store.get_menu()
         orders = store.get_orders()
         evaluated = evaluate_all_recipes(recipes, inventory, profile)
+        _attach_order_counts(evaluated, orders)
         one_missing = analyze_one_missing(evaluated)
         guest_url = _resolve_guest_url(request, settings, menu)
 
@@ -355,7 +368,9 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         inventory = store.get_inventory()
         profile = store.get_profile()
         recipes = store.get_recipes()
+        orders = store.get_orders()
         evaluated = evaluate_all_recipes(recipes, inventory, profile)
+        _attach_order_counts(evaluated, orders)
         return {
             "recipes": evaluated,
             "one_missing": analyze_one_missing(evaluated),

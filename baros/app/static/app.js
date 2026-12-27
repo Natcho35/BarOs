@@ -7,6 +7,8 @@
     unit: "cl",
     search: "",
     tasteFilter: null,
+    spiritFilter: "",
+    sortBy: "default",
     lightAbvOnly: false,
     multiplier: 1,
     activeRecipeId: null,
@@ -80,8 +82,81 @@
     return "~%" + (v % 1 === 0 ? String(v) : v.toFixed(1)) + " ABV";
   }
 
+  var LIQUEUR_KEYS = [
+    "aperol", "campari", "becherovka", "limoncello",
+    "cointreau", "jager_cold_brew", "carkifelek_likoru", "blue_curacao"
+  ];
+
+  var SORT_LABELS = {
+    default: "Varsayılan",
+    popular: "Çok Tercih Edilen",
+    abv_asc: "Alkol Oranı (Düşük → Yüksek)",
+    abv_desc: "Alkol Oranı (Yüksek → Düşük)",
+    alpha_asc: "Alfabetik (A → Z)",
+    alpha_desc: "Alfabetik (Z → A)"
+  };
+
+  function hasIngredientKey(recipe, keys) {
+    return (recipe.ingredients || []).some(function (i) {
+      return keys.indexOf((i.ingredient_key || "").toLowerCase()) !== -1;
+    });
+  }
+
+  function matchesSpiritFilter(recipe) {
+    var sf = state.spiritFilter;
+    if (!sf) return true;
+    var cat = recipe.category || "";
+    if (sf === "votka") return cat === "Votka" || hasIngredientKey(recipe, ["votka"]);
+    if (sf === "cin") return cat === "Cin" || hasIngredientKey(recipe, ["cin"]);
+    if (sf === "tekila") return cat === "Tekila" || hasIngredientKey(recipe, ["tekila"]);
+    if (sf === "viski") return cat === "Viski" || hasIngredientKey(recipe, ["viski"]);
+    if (sf === "rom") return cat === "Rom" || hasIngredientKey(recipe, ["koyu_rom", "beyaz_rom", "malibu"]);
+    if (sf === "kopuklu") return cat === "Köpüklü" || hasIngredientKey(recipe, ["prosecco"]);
+    if (sf === "likor") return hasIngredientKey(recipe, LIQUEUR_KEYS);
+    if (sf === "yuksek") return cat === "Yüksek Alkollü";
+    return true;
+  }
+
+  function sortRecipes(list) {
+    var out = list.slice();
+    var sortBy = state.sortBy || "default";
+    if (sortBy === "default") return out;
+    var menuIds = (state.bootstrap && state.bootstrap.menu && state.bootstrap.menu.recipe_ids) || [];
+    function popScore(r) {
+      var orders = Number(r.order_count || 0);
+      var rating = Number(r.rating || 0);
+      var inMenu = menuIds.indexOf(r.id) !== -1 ? 1 : 0;
+      return orders * 3 + rating * 2 + inMenu;
+    }
+    out.sort(function (a, b) {
+      if (sortBy === "popular") {
+        var diff = popScore(b) - popScore(a);
+        return diff !== 0 ? diff : a.name.localeCompare(b.name, "tr");
+      }
+      if (sortBy === "abv_asc") {
+        var ad = Number(a.estimated_abv || 0) - Number(b.estimated_abv || 0);
+        return ad !== 0 ? ad : a.name.localeCompare(b.name, "tr");
+      }
+      if (sortBy === "abv_desc") {
+        var dd = Number(b.estimated_abv || 0) - Number(a.estimated_abv || 0);
+        return dd !== 0 ? dd : a.name.localeCompare(b.name, "tr");
+      }
+      if (sortBy === "alpha_asc") {
+        return a.name.localeCompare(b.name, "tr");
+      }
+      if (sortBy === "alpha_desc") {
+        return b.name.localeCompare(a.name, "tr");
+      }
+      return 0;
+    });
+    return out;
+  }
+
   function matchesFilters(recipe) {
     if (state.lightAbvOnly && Number(recipe.estimated_abv) >= 12) {
+      return false;
+    }
+    if (!matchesSpiritFilter(recipe)) {
       return false;
     }
     if (state.tasteFilter && (!recipe.tags || recipe.tags.indexOf(state.tasteFilter) === -1)) {
@@ -165,7 +240,7 @@
   function renderMakeableTab() {
     var container = document.getElementById("tabMakeable");
     var allMakeable = (state.bootstrap.recipes || []).filter(function (r) { return r.can_make; });
-    var filtered = allMakeable.filter(matchesFilters);
+    var filtered = sortRecipes(allMakeable.filter(matchesFilters));
     document.getElementById("countMakeable").textContent = String(allMakeable.length);
 
     if (!filtered.length) {
@@ -173,10 +248,11 @@
       return;
     }
 
+    var sortLabel = SORT_LABELS[state.sortBy] || "Varsayılan";
     container.innerHTML =
       '<div class="section-meta">' +
         "<span>" + filtered.length + " kokteyl hazır (mevcut stok + aktif ikamelerle)</span>" +
-        "<span>Sıralama: Varsayılan</span>" +
+        "<span>Sıralama: " + esc(sortLabel) + "</span>" +
       "</div>" +
       '<div class="recipe-grid">' + filtered.map(renderRecipeCardHtml).join("") + "</div>";
 
@@ -202,10 +278,11 @@
       return;
     }
 
+    var hasActiveFilter = Boolean(state.search || state.tasteFilter || state.lightAbvOnly || state.spiritFilter);
     var html = groups.map(function (g) {
       var visible = (g.recipes || []).filter(matchesFilters);
-      if (!visible.length && (state.search || state.tasteFilter || state.lightAbvOnly)) return "";
-      var list = visible.length ? visible : g.recipes;
+      if (!visible.length && hasActiveFilter) return "";
+      var list = sortRecipes(visible.length ? visible : g.recipes);
       return (
         '<div class="missing-group">' +
           '<div class="missing-group-head">' +
@@ -1081,8 +1158,11 @@
             '<button class="btn btn-sm" type="button" data-retry-ai="' + idx + '">Tekrar Dene</button>' +
           "</div>";
       }
+      var metaHtml = msg.meta
+        ? '<div class="inv-meta" style="margin-top:6px;">' + esc(msg.meta) + "</div>"
+        : "";
       var cls = "chat-msg " + esc(msg.role) + (msg.isError ? " error" : "");
-      return '<div class="' + cls + '">' + esc(msg.text) + recHtml + retryHtml + "</div>";
+      return '<div class="' + cls + '">' + esc(msg.text) + recHtml + retryHtml + metaHtml + "</div>";
     }).join("");
 
     if (state.aiBusy) {
@@ -1139,7 +1219,7 @@
     renderAiMessages();
 
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 55000) : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 75000) : null;
 
     var fetchOpts = {
       method: "POST",
@@ -1156,9 +1236,13 @@
     apiFetch("./api/ai/chat", fetchOpts).then(function (res) {
       if (timer) clearTimeout(timer);
       setAiBusy(false);
+      var metaStr = res.latency_ms != null
+        ? (res.model || "") + " · " + (res.latency_ms / 1000).toFixed(1) + " sn"
+        : "";
       state.aiHistory.push({
         role: "model",
         text: res.reply || "",
+        meta: metaStr,
         suggested_recipe: res.suggested_recipe || null
       });
       renderAiMessages();
@@ -1233,6 +1317,18 @@
     document.getElementById("btnLightAbv").addEventListener("click", function () {
       state.lightAbvOnly = !state.lightAbvOnly;
       this.classList.toggle("active", state.lightAbvOnly);
+      renderMakeableTab();
+      renderMissingTab();
+    });
+
+    document.getElementById("spiritFilter").addEventListener("change", function (ev) {
+      state.spiritFilter = ev.target.value;
+      renderMakeableTab();
+      renderMissingTab();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", function (ev) {
+      state.sortBy = ev.target.value;
       renderMakeableTab();
       renderMissingTab();
     });

@@ -273,7 +273,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 if "generation_config" in kwargs and len(calls) == 1:
                     raise RuntimeError("Invalid argument: thinking_level unsupported")
                 return SimpleNamespace(
-                    output_text=json.dumps({"reply": "Harika seçim!", "suggested_recipe": None})
+                    output_text="Hafif ve ferah bir Aperol Spritz harika gider."
                 )
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -301,13 +301,52 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 )
 
             self.assertTrue(res["configured"])
-            self.assertEqual(res["reply"], "Harika seçim!")
-            self.assertEqual(client_opts[0]["http_options"], {"timeout": 45_000})
+            self.assertEqual(res["reply"], "Hafif ve ferah bir Aperol Spritz harika gider.")
+            self.assertIsNone(res["suggested_recipe"])
+            self.assertIsInstance(res["latency_ms"], int)
+            self.assertEqual(client_opts[0]["http_options"], {"timeout": 30_000})
             self.assertEqual(len(calls), 2)
-            self.assertEqual(calls[0]["generation_config"], {"thinking_level": "low"})
+            self.assertNotIn("response_format", calls[0])
+            self.assertEqual(calls[0]["timeout"], 30.0)
+            self.assertFalse(calls[0]["automatic_continuation"])
             self.assertFalse(calls[0]["store"])
+            self.assertEqual(calls[0]["generation_config"], {"thinking_level": "low"})
             self.assertNotIn("generation_config", calls[1])
-            self.assertFalse(calls[1]["store"])
+            self.assertNotIn("response_format", calls[1])
+
+    def test_extract_reply_and_recipe_parser(self) -> None:
+        from app.ai_bartender import _extract_reply_and_recipe
+
+        # Plain Q&A returns no recipe
+        reply, rec = _extract_reply_and_recipe("Vişne suyu ile dengelemek için 0.5 cl limon ekle.")
+        self.assertEqual(reply, "Vişne suyu ile dengelemek için 0.5 cl limon ekle.")
+        self.assertIsNone(rec)
+
+        # Fenced JSON block extracts, slugifies Turkish keys, clamps taste, sanitizes garnish
+        sample = (
+            "Sana ferah bir tarif hazırladım!\n\n"
+            "```json\n"
+            '{"name":"Çilekli Cin Spritz","category":"Cin","method":"Build","glass":"Wine",'
+            '"description":"Düşük şekerli","taste":{"tatli":9,"eksi":0,"aci":2,"sertlik":2,"ferahlik":5},'
+            '"ingredients":[{"name":"Çarkıfelek Likörü","amount_cl":"2.5","default_abv":17}],'
+            '"visual":{"glass":"unknown","colors":["#F28A9E"],"ice":"cubes","garnish":"bad_garnish"}}\n'
+            "```"
+        )
+        reply2, rec2 = _extract_reply_and_recipe(sample)
+        self.assertEqual(reply2, "Sana ferah bir tarif hazırladım!")
+        self.assertIsNotNone(rec2)
+        assert rec2 is not None
+        self.assertEqual(rec2["ingredients"][0]["ingredient_key"], "carkifelek_likoru")
+        self.assertEqual(rec2["ingredients"][0]["amount_cl"], 2.5)
+        self.assertEqual(rec2["taste"]["tatli"], 5)
+        self.assertEqual(rec2["taste"]["eksi"], 1)
+        self.assertEqual(rec2["visual"]["glass"], "rocks")
+        self.assertEqual(rec2["visual"]["garnish"], "none")
+
+        # Malformed JSON degrades gracefully without raising
+        reply3, rec3 = _extract_reply_and_recipe("İşte öneri:\n```json\n{bozuk json\n```")
+        self.assertEqual(reply3, "İşte öneri:")
+        self.assertIsNone(rec3)
 
 
 class TestLiveServerIntegration(unittest.TestCase):
@@ -617,6 +656,10 @@ class TestLiveServerIntegration(unittest.TestCase):
                 _, _, boot_after_raw = _http_req(f"{base}/api/bootstrap")
                 boot_after = json.loads(boot_after_raw.decode("utf-8"))
                 self.assertEqual(boot_after["profile"]["owner_name"], "Test Ev Barı")
+                aperol = next(
+                    r for r in boot_after["recipes"] if r["id"] == "aperol-spritz"
+                )
+                self.assertGreaterEqual(aperol["order_count"], 20)
                 campari = next(
                     r for r in boot_after["recipes"] if r["id"] == "campari-spritz"
                 )
@@ -690,7 +733,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.0.1")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.0.2")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:

@@ -15,7 +15,7 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F1115'/%3E%3Cpath d='M7 6h10l-5 6v6M9 18h6' stroke='%23D99B26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./static/style.css?v=1.0.2">
+  <link rel="stylesheet" href="./static/style.css?v=1.0.3">
 </head>
 <body>
   <header class="topbar">
@@ -64,6 +64,28 @@
       <button class="chip" type="button" data-taste-filter="Acı/Bitter">Acı/Bitter</button>
       <button class="chip" type="button" data-taste-filter="Sert">Sert</button>
       <button id="btnLightAbv" class="chip light-abv" type="button">Hafif (%12 ABV altı)</button>
+
+      <div class="filter-selects">
+        <select id="spiritFilter" class="theme-select" aria-label="Alkol türü filtresi">
+          <option value="">Alkol: Tümü</option>
+          <option value="votka">Votka</option>
+          <option value="cin">Cin</option>
+          <option value="tekila">Tekila</option>
+          <option value="viski">Viski</option>
+          <option value="rom">Rom</option>
+          <option value="kopuklu">Köpüklü / Prosecco</option>
+          <option value="likor">Likör &amp; Aperatif</option>
+          <option value="yuksek">Yüksek Alkollü</option>
+        </select>
+        <select id="sortSelect" class="theme-select" aria-label="Sıralama">
+          <option value="default">Sırala: Varsayılan</option>
+          <option value="popular">Çok Tercih Edilen</option>
+          <option value="abv_asc">Alkol Oranı (Düşük → Yüksek)</option>
+          <option value="abv_desc">Alkol Oranı (Yüksek → Düşük)</option>
+          <option value="alpha_asc">Alfabetik (A → Z)</option>
+          <option value="alpha_desc">Alfabetik (Z → A)</option>
+        </select>
+      </div>
 
       <div class="unit-switch" role="group" aria-label="Ölçü birimi">
         <button type="button" data-unit="cl" class="active">cl</button>
@@ -179,8 +201,8 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./static/illustrations.js?v=1.0.2"></script>
-  <script src="./static/radar.js?v=1.0.2"></script>
-  <script src="./static/app.js?v=1.0.2"></script>
+  <script src="./static/illustrations.js?v=1.0.3"></script>
+  <script src="./static/radar.js?v=1.0.3"></script>
+  <script src="./static/app.js?v=1.0.3"></script>
 </body>
 </html>
