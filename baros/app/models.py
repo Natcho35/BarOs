@@ -8,7 +8,15 @@ StockStatus = Literal["Dolu", "Yarım", "Dipte", "Bitti"]
 TrackMode = Literal["level", "count"]
 OrderStatus = Literal["pending", "preparing", "done", "cancelled"]
 RecipeStyle = Literal["Klasik", "İmza", "Deneysel"]
-MenuThemeStyle = Literal["speakeasy", "mediterranean", "minimal"]
+MenuThemeStyle = Literal[
+    "speakeasy",
+    "paper",
+    "coastal",
+    "summer",
+    "winter",
+    "minimal",
+    "mediterranean",
+]
 GlassType = Literal[
     "coupe", "highball", "rocks", "margarita", "flute", "wine", "hurricane",
     "raki", "beer", "mug", "shot", "tiki",

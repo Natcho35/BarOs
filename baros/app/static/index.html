@@ -15,7 +15,7 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F1115'/%3E%3Cpath d='M7 6h10l-5 6v6M9 18h6' stroke='%23D99B26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./static/style.css?v=1.4.0">
+  <link rel="stylesheet" href="./static/style.css?v=1.5.0">
 </head>
 <body>
   <header class="topbar">
@@ -40,14 +40,7 @@
       </div>
 
       <div class="topbar-actions">
-        <button id="btnShopping" class="btn hide-on-mobile" type="button" title="Alışveriş listesi">
-          Alışveriş <span id="shoppingBadge" class="badge-count zero">0</span>
-        </button>
         <button id="btnMenuModal" class="btn" type="button">Misafir Menüsü</button>
-        <button id="btnOrders" class="btn hide-on-mobile" type="button">
-          Siparişler <span id="ordersBadge" class="badge-count zero">0</span>
-        </button>
-        <button id="btnGuide" class="btn hide-on-mobile" type="button" title="Cin-Tonik ve İçki Rehberi">Rehber</button>
         <button id="btnRandom" class="btn" type="button" title="Rastgele kokteyl öner">Bana Seç</button>
         <button id="btnProfile" class="btn" type="button" title="Profil, tema, veri aktarımı ve kurallar">Profil</button>
         <button id="btnAiDrawer" class="btn btn-primary" type="button">AI Barmen</button>
@@ -56,51 +49,120 @@
   </header>
 
   <main class="container">
-    <section class="filter-bar" aria-label="Filtre ve sıralama araçları">
-      <button id="btnOpenFilters" class="btn" type="button" aria-haspopup="dialog" aria-controls="filterModalOverlay">
-        Filtreler <span id="filterCountBadge" class="badge-count zero">0</span>
+    <nav id="primaryNav" class="primary-nav" aria-label="Ana gezinme">
+      <button type="button" class="primary-nav-btn active" data-page-nav="cocktails" aria-current="page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M12 11v11M19 3H5l7 8Z"/></svg>
+        <span>Kokteyller</span>
+        <span id="countAll" class="tab-pill">0</span>
       </button>
-
-      <select id="sortSelect" class="theme-select" aria-label="Sıralama">
-        <option value="default">Sırala: Varsayılan</option>
-        <option value="popular">Çok Tercih Edilen</option>
-        <option value="abv_asc">Alkol Oranı (Düşük → Yüksek)</option>
-        <option value="abv_desc">Alkol Oranı (Yüksek → Düşük)</option>
-        <option value="alpha_asc">Alfabetik (A → Z)</option>
-        <option value="alpha_desc">Alfabetik (Z → A)</option>
-      </select>
-
-      <button id="btnClearFilters" class="btn btn-sm" type="button" hidden>Temizle</button>
-
-      <button id="btnNewRecipe" class="btn btn-primary btn-sm" type="button">+ Yeni Tarif</button>
-
-      <div class="unit-switch" role="group" aria-label="Ölçü birimi">
-        <button type="button" data-unit="ml" class="active">ml</button>
-        <button type="button" data-unit="cl">cl</button>
-      </div>
-    </section>
-
-    <div id="activeFilterPills" class="active-filter-pills" hidden aria-label="Aktif filtreler"></div>
-
-    <nav class="tabs" role="tablist" aria-label="Ana sekmeler">
-      <button class="tab-btn" type="button" role="tab" data-tab="all" aria-selected="false">
-        Tümü <span id="countAll" class="tab-pill">0</span>
+      <button type="button" class="primary-nav-btn" data-page-nav="bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v4l2 3v11H7V10l2-3V3z"/><path d="M9 7h6"/></svg>
+        <span>Barım</span>
+        <span id="countInventory" class="tab-pill">0</span>
       </button>
-      <button class="tab-btn active" type="button" role="tab" data-tab="makeable" aria-selected="true">
-        Yapılabilecekler <span id="countMakeable" class="tab-pill">0</span>
+      <button type="button" class="primary-nav-btn" data-page-nav="guide">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Rehber</span>
       </button>
-      <button class="tab-btn" type="button" role="tab" data-tab="missing" aria-selected="false">
-        Eksik Malzemeli <span id="countMissing" class="tab-pill">0</span>
+      <button type="button" class="primary-nav-btn" data-page-nav="shopping">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span>Alışveriş</span>
+        <span id="shoppingBadge" class="badge-count zero">0</span>
       </button>
-      <button class="tab-btn" type="button" role="tab" data-tab="bar" aria-selected="false">
-        Barım <span id="countInventory" class="tab-pill">0</span>
+      <button type="button" class="primary-nav-btn" data-page-nav="orders">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Siparişler</span>
+        <span id="ordersBadge" class="badge-count zero">0</span>
       </button>
     </nav>
 
-    <section id="tabAll" role="tabpanel" hidden></section>
-    <section id="tabMakeable" role="tabpanel"></section>
-    <section id="tabMissing" role="tabpanel" hidden></section>
-    <section id="tabBar" role="tabpanel" hidden></section>
+    <section id="pageCocktails" class="app-page" aria-label="Kokteyller">
+      <section id="cocktailFilterBar" class="filter-bar" aria-label="Filtre ve sıralama araçları">
+        <button id="btnOpenFilters" class="btn" type="button" aria-haspopup="dialog" aria-controls="filterModalOverlay">
+          Filtreler <span id="filterCountBadge" class="badge-count zero">0</span>
+        </button>
+
+        <select id="sortSelect" class="theme-select" aria-label="Sıralama">
+          <option value="alpha_asc" selected>Alfabetik (A → Z)</option>
+          <option value="alpha_desc">Alfabetik (Z → A)</option>
+          <option value="popular">Çok Tercih Edilen</option>
+          <option value="abv_asc">Alkol Oranı (Düşük → Yüksek)</option>
+          <option value="abv_desc">Alkol Oranı (Yüksek → Düşük)</option>
+          <option value="default">Sırala: Varsayılan</option>
+        </select>
+
+        <button id="btnClearFilters" class="btn btn-sm" type="button" hidden>Temizle</button>
+
+        <button id="btnNewRecipe" class="btn btn-primary btn-sm" type="button">+ Yeni Tarif</button>
+
+        <div class="unit-switch" role="group" aria-label="Ölçü birimi">
+          <button type="button" data-unit="ml" class="active">ml</button>
+          <button type="button" data-unit="cl">cl</button>
+        </div>
+      </section>
+
+      <div id="activeFilterPills" class="active-filter-pills" hidden aria-label="Aktif filtreler"></div>
+
+      <nav class="tabs cocktail-subtabs" role="tablist" aria-label="Kokteyl görünümleri">
+        <button class="tab-btn" type="button" role="tab" data-tab="all" aria-selected="false">
+          Tümü <span id="subCountAll" class="tab-pill">0</span>
+        </button>
+        <button class="tab-btn active" type="button" role="tab" data-tab="makeable" aria-selected="true">
+          Yapılabilecekler <span id="countMakeable" class="tab-pill">0</span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" data-tab="missing" aria-selected="false">
+          Eksik Malzemeli <span id="countMissing" class="tab-pill">0</span>
+        </button>
+      </nav>
+
+      <section id="tabAll" role="tabpanel" hidden></section>
+      <section id="tabMakeable" role="tabpanel"></section>
+      <section id="tabMissing" role="tabpanel" hidden></section>
+    </section>
+
+    <section id="pageBar" class="app-page" aria-label="Barım" hidden>
+      <div id="tabBar"></div>
+    </section>
+
+    <section id="pageGuide" class="app-page" aria-label="Rehber" hidden>
+      <div class="page-head-row">
+        <div>
+          <h1 class="page-title">İçki Kütüphanesi &amp; Rehber</h1>
+          <p class="panel-sub">Cin–Tonik, şaraplar, Anadolu miksolojisi, tat &amp; teknikler, ev yapımı DIY, alışveriş önerileri ve parti hesaplayıcı</p>
+        </div>
+      </div>
+      <div id="guidePageBody" class="page-body"></div>
+    </section>
+
+    <section id="pageShopping" class="app-page" aria-label="Alışveriş Listesi" hidden>
+      <div class="page-head-row">
+        <div>
+          <h1 class="page-title">Alışveriş Listesi</h1>
+          <div id="shoppingPageMeta" class="panel-sub">0 alınacak</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button id="btnClearCheckedShopping" class="btn btn-sm" type="button">Alınanları Sil</button>
+        </div>
+      </div>
+      <form id="shoppingAddForm" class="page-add-form">
+        <input id="shoppingAddInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Kızılcık suyu, Ginger Ale, Öküzgözü..." maxlength="120" required>
+        <button class="btn btn-primary btn-sm" type="submit">+ Ekle</button>
+      </form>
+      <div id="shoppingPageBody" class="page-body"></div>
+    </section>
+
+    <section id="pageOrders" class="app-page" aria-label="Misafir Siparişleri" hidden>
+      <div class="page-head-row">
+        <div>
+          <h1 class="page-title">Misafir Siparişleri</h1>
+          <div id="ordersPageMeta" class="panel-sub">0 / 20 aktif sipariş</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button id="btnClearCompletedOrders" class="btn btn-sm" type="button">Tamamlananı Sil</button>
+        </div>
+      </div>
+      <div id="ordersPageBody" class="page-body"></div>
+    </section>
   </main>
 
   <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Hızlı gezinme">
@@ -230,27 +292,6 @@
     </div>
   </div>
 
-  <!-- Shopping List Side Drawer -->
-  <div id="shoppingDrawerOverlay" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shoppingDrawerTitle">
-    <div class="drawer">
-      <div class="drawer-head">
-        <div>
-          <h2 id="shoppingDrawerTitle">Alışveriş Listesi</h2>
-          <div id="shoppingDrawerMeta" class="panel-sub">0 alınacak</div>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button id="btnClearCheckedShopping" class="btn btn-sm" type="button">Alınanları Sil</button>
-          <button id="btnCloseShoppingDrawer" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
-        </div>
-      </div>
-      <form id="shoppingAddForm" class="drawer-controls" style="flex-direction:row;align-items:center;gap:6px;">
-        <input id="shoppingAddInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Kızılcık suyu, Ginger Ale..." maxlength="120" required>
-        <button class="btn btn-primary btn-sm" type="submit">+ Ekle</button>
-      </form>
-      <div id="shoppingDrawerBody" class="drawer-body"></div>
-    </div>
-  </div>
-
   <!-- Recipe Detail Modal -->
   <div id="recipeModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="recipeModalTitle">
     <div class="modal">
@@ -262,6 +303,20 @@
         <button id="btnCloseRecipeModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
       </div>
       <div id="recipeModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Drink Detail & Tasting Card Modal -->
+  <div id="drinkDetailOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drinkDetailTitle">
+    <div class="modal modal-narrow">
+      <div class="modal-head">
+        <div>
+          <h2 id="drinkDetailTitle">İçki Detayı</h2>
+          <div id="drinkDetailSubtitle" class="panel-sub"></div>
+        </div>
+        <button id="btnCloseDrinkDetail" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div id="drinkDetailBody" class="modal-body"></div>
     </div>
   </div>
 
@@ -290,37 +345,6 @@
         <button id="btnCloseMenuModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
       </div>
       <div id="menuModalBody" class="modal-body"></div>
-    </div>
-  </div>
-
-  <!-- Spirits Guide Modal -->
-  <div id="guideModalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h2 id="guideModalTitle">İçki Kütüphanesi &amp; Rehber</h2>
-          <div class="panel-sub">Cin–Tonik, Anadolu &amp; Türk Miksolojisi, içki kütüphanesi, tat &amp; teknikler, ev yapımı DIY, alışveriş önerileri ve parti hesaplayıcı</div>
-        </div>
-        <button id="btnCloseGuideModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
-      </div>
-      <div id="guideModalBody" class="modal-body"></div>
-    </div>
-  </div>
-
-  <!-- Orders Side Drawer -->
-  <div id="ordersDrawerOverlay" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ordersDrawerTitle">
-    <div class="drawer">
-      <div class="drawer-head">
-        <div>
-          <h2 id="ordersDrawerTitle">Misafir Siparişleri</h2>
-          <div id="ordersDrawerMeta" class="panel-sub">0 / 20 aktif sipariş</div>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button id="btnClearCompletedOrders" class="btn btn-sm" type="button">Tamamlananı Sil</button>
-          <button id="btnCloseOrdersDrawer" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
-        </div>
-      </div>
-      <div id="ordersDrawerBody" class="drawer-body"></div>
     </div>
   </div>
 
@@ -356,8 +380,8 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./static/illustrations.js?v=1.4.0"></script>
-  <script src="./static/radar.js?v=1.4.0"></script>
-  <script src="./static/app.js?v=1.4.0"></script>
+  <script src="./static/illustrations.js?v=1.5.0"></script>
+  <script src="./static/radar.js?v=1.5.0"></script>
+  <script src="./static/app.js?v=1.5.0"></script>
 </body>
 </html>

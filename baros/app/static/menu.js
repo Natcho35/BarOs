@@ -307,10 +307,14 @@
     );
   }
 
+  function compareTrAlpha(a, b) {
+    return String((a && a.name) || "").localeCompare(String((b && b.name) || ""), "tr", { sensitivity: "base" });
+  }
+
   function renderMenuItems(data) {
     renderFilterBar(data.items || []);
     var list = document.getElementById("guestMenuList");
-    var allItems = data.items || [];
+    var allItems = (data.items || []).slice().sort(compareTrAlpha);
     if (!allItems.length) {
       list.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Bu akşam için henüz kokteyl seçilmedi.</div>';
       return;
@@ -336,6 +340,7 @@
       if (nonEmptySections.length >= 2) {
         var counter = 0;
         nonEmptySections.forEach(function (sd) {
+          grouped[sd.id].sort(compareTrAlpha);
           html += '<div class="menu-section-heading">' + esc(sd.title) + "</div>";
           grouped[sd.id].forEach(function (it) {
             html += renderEntryHtml(it, counter++, data);
@@ -357,14 +362,22 @@
     });
   }
 
+  var VALID_MENU_THEMES = {
+    speakeasy: "speakeasy",
+    paper: "paper",
+    coastal: "coastal",
+    mediterranean: "coastal",
+    summer: "summer",
+    winter: "winter",
+    minimal: "minimal"
+  };
+
   function renderMenu(data) {
     state.menu = data;
     var frame = document.getElementById("menuFrame");
     if (frame) {
-      var themeStyle = data.theme_style || "speakeasy";
-      if (themeStyle !== "speakeasy" && themeStyle !== "mediterranean" && themeStyle !== "minimal") {
-        themeStyle = "speakeasy";
-      }
+      var rawTheme = String(data.theme_style || "speakeasy").toLowerCase();
+      var themeStyle = VALID_MENU_THEMES[rawTheme] || "speakeasy";
       frame.setAttribute("data-menu-theme", themeStyle);
     }
 
@@ -372,14 +385,12 @@
     document.getElementById("guestMenuSubtitle").textContent = data.subtitle || "";
 
     var notice = document.getElementById("menuQueueNotice");
-    if (!data.ordering_enabled) {
-      notice.hidden = false;
-      notice.textContent = "Bu akşam menü salt-okunur moddadır. Siparişinizi ev sahibine iletebilirsiniz.";
-    } else if (data.orders_full) {
+    if (data.ordering_enabled && data.orders_full) {
       notice.hidden = false;
       notice.textContent = "Barmen şu an biraz yoğun (" + data.active_order_count + " / " + data.max_active_orders + " aktif sipariş). Kısa süre sonra yeniden deneyebilirsiniz.";
     } else {
       notice.hidden = true;
+      notice.textContent = "";
     }
 
     renderMenuItems(data);

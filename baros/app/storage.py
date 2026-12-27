@@ -11,7 +11,7 @@ from typing import Any
 
 from .models import GuestOrder, InventoryItem, MenuConfig, ProfileSettings, Recipe, ShoppingItem
 
-INVENTORY_MIGRATION_VERSION = "1.3.0"
+INVENTORY_MIGRATION_VERSION = "1.5.0"
 
 KEY_TO_CATEGORY: dict[str, str] = {
     "votka": "Votka",
@@ -51,10 +51,16 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "vanilya_likoru": "Likör & Aperatif",
     "nane_likoru": "Likör & Aperatif",
     "damla_sakizi_likoru": "Likör & Aperatif",
-    "prosecco": "Köpüklü & Şarap",
-    "vermut": "Köpüklü & Şarap",
-    "tatli_vermut": "Köpüklü & Şarap",
-    "sarap": "Köpüklü & Şarap",
+    "prosecco": "Köpüklü & Vermut",
+    "kopuklu_sarap": "Köpüklü & Vermut",
+    "sampanya": "Köpüklü & Vermut",
+    "cava": "Köpüklü & Vermut",
+    "vermut": "Köpüklü & Vermut",
+    "tatli_vermut": "Köpüklü & Vermut",
+    "sarap": "Şarap (Kırmızı)",
+    "kirmizi_sarap": "Şarap (Kırmızı)",
+    "beyaz_sarap": "Şarap (Beyaz)",
+    "roze_sarap": "Şarap (Pembe / Roze)",
     "angostura_bitters": "Bitterler",
     "orange_bitters": "Bitterler",
     "peychauds_bitters": "Bitterler",
@@ -139,7 +145,7 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "krema": "Sos & Süt Ürünleri",
 }
 
-_LEGACY_CATEGORIES = {"Taze & Mikser", "Tekila & Rom", "Diğer", "Bira & Diğer"}
+_LEGACY_CATEGORIES = {"Taze & Mikser", "Tekila & Rom", "Diğer", "Bira & Diğer", "Köpüklü & Şarap"}
 _GENERIC_BRAND_EXACT = {
     "sprite / 7up",
     "7up / sprite",

@@ -130,8 +130,8 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             for new_glass in ("raki", "beer", "mug", "shot", "tiki"):
                 self.assertIn(new_glass, glasses_present)
 
-            # v1.3.0: fresh seed catalog starts ALL 160 items out of stock (0 / Bitti)
-            self.assertEqual(len(inventory), 160)
+            # v1.5.0: fresh seed catalog starts ALL 233 items out of stock (0 / Bitti)
+            self.assertEqual(len(inventory), 233)
             for item in inventory:
                 self.assertEqual(item.status, "Bitti")
                 if item.track_mode == "count":
@@ -139,15 +139,23 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 else:
                     self.assertIsNone(item.quantity)
 
-            # Check Rakı, Bira, Diğer dedicated spirit categories and popular brands
+            # Check split wine/sparkling categories plus Rakı, Bira, Diğer dedicated spirit categories
             cats = {i.category for i in inventory}
-            for req_cat in ("Votka", "Cin", "Tekila", "Rom", "Viski", "Likör & Aperatif", "Köpüklü & Şarap", "Bitterler", "Rakı", "Bira", "Diğer"):
+            for req_cat in (
+                "Votka", "Cin", "Tekila", "Rom", "Viski", "Likör & Aperatif",
+                "Şarap (Kırmızı)", "Şarap (Beyaz)", "Şarap (Pembe / Roze)", "Köpüklü & Vermut",
+                "Bitterler", "Rakı", "Bira", "Diğer",
+            ):
                 self.assertIn(req_cat, cats)
             brands = {i.brand for i in inventory if i.brand}
             for req_brand in (
-                "Absolut", "Bombay Sapphire", "Hendrick's", "Tanqueray No. TEN",
+                "Absolut", "Absolut Elyx", "Absolut Peppar",
+                "Bombay Sapphire", "Hendrick's", "Tanqueray No. TEN",
+                "Malfy Con Arancia", "Malfy Rosa",
                 "Bacardi Carta Blanca", "Havana Club 7 Años", "Olmeca Altos Blanco",
-                "St-Germain", "Disaronno", "Yeni Rakı", "Beylerbeyi Göbek",
+                "St-Germain", "Disaronno", "Yeni Rakı", "Yeni Rakı Yeni Seri",
+                "Kulüp Rakı", "Beylerbeyi Göbek",
+                "Öküzgözü", "Narince", "Çalkarası Roze",
                 "Efes Pilsen", "Guinness Draught", "Hennessy / Rémy Martin VS",
                 "Skinos Mastiha", "Roots Mastic",
             ):
@@ -264,12 +272,36 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertTrue(eq_eval2["gold-rush"]["can_make"])      # iskoc_viski -> viski
             self.assertTrue(eq_eval2["jager-bomb"]["can_make"])     # jagermeister -> jager_cold_brew
 
+            # v1.5.0: wine & sparkling equivalences (sampanya -> prosecco, kirmizi_sarap -> sarap)
+            wine_eq_inv = store.get_inventory()
+            for item in wine_eq_inv:
+                if item.ingredient_key in ("aperol", "sampanya", "soda", "kirmizi_sarap"):
+                    item.status = "Dolu"
+                    if item.track_mode == "count":
+                        item.quantity = 2
+            from app.models import Recipe, RecipeIngredient
+            wine_test_recipe = Recipe(
+                id="test-wine-spritz",
+                name="Test Wine Spritz",
+                category="Diğer",
+                method="Build",
+                glass="Wine",
+                description="Test",
+                instructions="Dök",
+                ingredients=[
+                    RecipeIngredient(ingredient_key="sarap", name="Şarap", amount_cl=10.0, default_abv=12.5),
+                ],
+            )
+            wine_eval = {r["id"]: r for r in evaluate_all_recipes(recipes + [wine_test_recipe], wine_eq_inv, profile)}
+            self.assertTrue(wine_eval["aperol-spritz"]["can_make"])
+            self.assertTrue(wine_eval["test-wine-spritz"]["can_make"])
+
     def test_knowledge_guide_v120_structure(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             store = DataStore(Path(tmp), SEED_DIR)
             store.ensure_initialized()
             k = store.get_knowledge()
-            self.assertGreaterEqual(len(k.get("gin_tonic_pairings", [])), 15)
+            self.assertGreaterEqual(len(k.get("gin_tonic_pairings", [])), 22)
             self.assertGreaterEqual(len(k.get("tonic_styles", [])), 5)
             self.assertEqual(len(k.get("spirits_library", [])), 8)
             tb = k.get("taste_balance", {})
@@ -293,6 +325,27 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 self.assertIsInstance(entry, dict)
                 for field in ("tier", "name", "ingredient_key", "category", "reason"):
                     self.assertTrue(entry.get(field), f"Missing {field} in {entry}")
+
+            # v1.5.0: wine_guide (Kırmızı -> Beyaz -> Pembe -> Köpüklü, Türkiye first)
+            wg = k.get("wine_guide", {})
+            self.assertEqual([t["id"] for t in wg.get("types", [])], ["red", "white", "rose", "sparkling"])
+            countries = wg.get("countries", [])
+            self.assertGreaterEqual(len(countries), 6)
+            self.assertEqual(countries[0]["country"], "Türkiye")
+            self.assertGreaterEqual(len(countries[0].get("regions", [])), 4)
+            self.assertGreaterEqual(len(wg.get("turkish_pairings", [])), 5)
+            self.assertGreaterEqual(len(wg.get("glossary", [])), 6)
+
+            # v1.5.0: tasting_profiles
+            tp = k.get("tasting_profiles", {})
+            by_brand = tp.get("by_brand", {})
+            by_key = tp.get("by_key", {})
+            self.assertGreaterEqual(len(by_brand), 60)
+            self.assertGreaterEqual(len(by_key), 40)
+            self.assertIn("_default", by_key)
+            for prof in list(by_brand.values())[:10] + [by_key["_default"]]:
+                for field in ("taste_desc", "aroma_notes", "bars", "serve_tip"):
+                    self.assertTrue(prof.get(field), f"Missing {field} in tasting profile {prof}")
 
     def test_inventory_migration_v110_cleans_labels_preserves_stock_and_is_idempotent(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -438,6 +491,34 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                     "abv": 45.0,
                     "notes": "",
                 },
+                {
+                    "id": "inv-legacy-prosecco",
+                    "ingredient_key": "prosecco",
+                    "name": "Prosecco DOC",
+                    "brand": "Prosecco",
+                    "category": "Köpüklü & Şarap",
+                    "track_mode": "level",
+                    "status": "Yarım",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 11.0,
+                    "notes": "",
+                },
+                {
+                    "id": "inv-legacy-wine",
+                    "ingredient_key": "sarap",
+                    "name": "Kırmızı Sofra Şarabı",
+                    "brand": "Ev Şarabı",
+                    "category": "Köpüklü & Şarap",
+                    "track_mode": "level",
+                    "status": "Dolu",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 12.5,
+                    "notes": "",
+                },
             ]
             (tmp_path / "inventory.json").write_text(json.dumps(legacy_inv), encoding="utf-8")
 
@@ -456,6 +537,11 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertEqual(by_id["inv-guinness"].status, "Dolu")
             self.assertEqual(by_id["inv-legacy-raki"].category, "Rakı")
             self.assertEqual(by_id["inv-legacy-raki"].status, "Yarım")
+            # Legacy Köpüklü & Şarap migrated to Köpüklü & Vermut and Şarap (Kırmızı)
+            self.assertEqual(by_id["inv-legacy-prosecco"].category, "Köpüklü & Vermut")
+            self.assertEqual(by_id["inv-legacy-prosecco"].status, "Yarım")
+            self.assertEqual(by_id["inv-legacy-wine"].category, "Şarap (Kırmızı)")
+            self.assertEqual(by_id["inv-legacy-wine"].status, "Dolu")
             # %100 Agave tequila preserved, category updated
             self.assertEqual(by_id["inv-tequila-blanco"].name, "Blanco %100 Agave Tekila")
             self.assertEqual(by_id["inv-tequila-blanco"].category, "Tekila")
@@ -1375,7 +1461,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.4.0")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.5.0")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -1696,25 +1782,26 @@ class TestLiveServerIntegration(unittest.TestCase):
                 reloaded_cosmo = next(r for r in DataStore(Path(tmp), SEED_DIR).get_recipes() if r.id == "cosmopolitan")
                 self.assertEqual(reloaded_cosmo.made_count, 5)
 
-                # 3. Menu theme_style persists and exposes on /api/menu
+                # 3. Menu theme_style persists all 6 v1.5.0 themes + legacy mediterranean on /api/menu
                 _, _, cur_menu_raw = _http_req(f"{base}/api/bootstrap")
                 cur_menu = json.loads(cur_menu_raw.decode("utf-8"))["menu"]
-                cur_menu["theme_style"] = "mediterranean"
                 if not cur_menu["recipe_ids"]:
                     cur_menu["recipe_ids"] = ["aperol-spritz"]
-                mu_code, _, mu_raw = _http_req(
-                    f"{base}/api/menu",
-                    method="PUT",
-                    data=json.dumps(cur_menu).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                )
-                self.assertEqual(mu_code, 200)
-                self.assertEqual(json.loads(mu_raw.decode("utf-8"))["menu"]["theme_style"], "mediterranean")
+                for theme_id in ("speakeasy", "paper", "coastal", "summer", "winter", "minimal", "mediterranean"):
+                    cur_menu["theme_style"] = theme_id
+                    mu_code, _, mu_raw = _http_req(
+                        f"{base}/api/menu",
+                        method="PUT",
+                        data=json.dumps(cur_menu).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                    )
+                    self.assertEqual(mu_code, 200, f"Theme {theme_id} rejected")
+                    self.assertEqual(json.loads(mu_raw.decode("utf-8"))["menu"]["theme_style"], theme_id)
 
-                mg_code, _, mg_raw = _http_req(f"{base}/api/menu")
-                self.assertEqual(mg_code, 200)
-                mg_data = json.loads(mg_raw.decode("utf-8"))
-                self.assertEqual(mg_data["theme_style"], "mediterranean")
+                    mg_code, _, mg_raw = _http_req(f"{base}/api/menu")
+                    self.assertEqual(mg_code, 200)
+                    mg_data = json.loads(mg_raw.decode("utf-8"))
+                    self.assertEqual(mg_data["theme_style"], theme_id)
 
                 # 4. Guest order status live lifecycle without PII leak
                 o_code, _, o_raw = _http_req(

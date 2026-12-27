@@ -46,6 +46,12 @@ BUILT_IN_EQUIVALENTS: dict[str, tuple[str, ...]] = {
     "taze_reyhan": ("taze_feslegen",),
     "mandalina_suyu": ("mandalina",),
     "bira": ("bugday_bira", "ipa"),
+    "sarap": ("kirmizi_sarap", "beyaz_sarap", "roze_sarap"),
+    "kirmizi_sarap": ("sarap",),
+    "beyaz_sarap": ("sarap",),
+    "roze_sarap": ("sarap",),
+    "prosecco": ("sampanya", "cava", "kopuklu_sarap"),
+    "kopuklu_sarap": ("prosecco", "sampanya", "cava"),
 }
 
 
