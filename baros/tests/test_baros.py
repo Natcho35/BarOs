@@ -2177,6 +2177,18 @@ class TestLiveServerIntegration(unittest.TestCase):
                     parsed = yaml.safe_load(text)
                     self.assertIsInstance(parsed, dict, f"Invalid YAML object in {rel}")
 
+        cfg_path = BAROS_ROOT / "config.yaml"
+        cfg_text = cfg_path.read_text(encoding="utf-8")
+        self.assertIn('image: "ghcr.io/natcho35/baros-{arch}"', cfg_text)
+        try:
+            import yaml
+        except ImportError:
+            pass
+        else:
+            cfg = yaml.safe_load(cfg_text)
+            self.assertEqual(cfg.get("image"), "ghcr.io/natcho35/baros-{arch}")
+            self.assertTrue({"amd64", "aarch64"}.issubset(set(cfg.get("arch", []))))
+
         # 2. Local mode: POST /api/shopping/add-low-stock adds only Dipte + 0<qty<=threshold, skips Bitti/Dolu, deduplicates, unchecks checked, restocks exact brand
         with tempfile.TemporaryDirectory() as tmp:
             proc, base = self._spawn(

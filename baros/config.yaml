@@ -3,6 +3,7 @@ version: "1.7.0"
 slug: "baros"
 description: "Kişisel Ev Barı, Tat Radarı, Gemini AI Barmen ve Misafir Menüsü"
 url: "https://github.com/Natcho35/BarOs"
+image: "ghcr.io/natcho35/baros-{arch}"
 arch:
   - amd64
   - aarch64
