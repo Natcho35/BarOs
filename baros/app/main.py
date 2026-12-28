@@ -231,7 +231,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.6.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.7.0", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -262,7 +262,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.6.0",
+            "version": "1.7.0",
         }
 
     @app.get("/")
@@ -951,6 +951,71 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 raise HTTPException(status_code=404, detail="Alışveriş öğesi bulunamadı.")
             store.save_shopping(new_items)
         return {"deleted": True}
+
+    def _is_low_stock_item(item: InventoryItem) -> bool:
+        if item.track_mode == "count":
+            return item.quantity is not None and 0 < item.quantity <= item.low_threshold
+        return item.status == "Dipte"
+
+    def _item_display_label(item: InventoryItem) -> str:
+        brand = (item.brand or "").strip()
+        name = (item.name or "").strip()
+        if brand and brand.lower() != name.lower():
+            return brand
+        return name or brand
+
+    @app.post("/api/shopping/add-low-stock", dependencies=[Depends(require_admin)])
+    async def add_low_stock_to_shopping() -> dict[str, Any]:
+        async with store.lock:
+            low_items = [it for it in store.get_inventory() if _is_low_stock_item(it)]
+            items = store.get_shopping()
+            added: list[ShoppingItem] = []
+            skipped = 0
+            for it in low_items:
+                label = _item_display_label(it)
+                if not label:
+                    continue
+                key = it.ingredient_key.strip().lower()
+                label_l = label.lower()
+                existing = next(
+                    (
+                        s for s in items
+                        if s.ingredient_key.strip().lower() == key
+                        and s.name.strip().lower() == label_l
+                    ),
+                    None,
+                )
+                if existing is None and not (it.brand or "").strip() and key:
+                    existing = next(
+                        (s for s in items if s.ingredient_key.strip().lower() == key),
+                        None,
+                    )
+                if existing is not None:
+                    if existing.checked:
+                        existing.checked = False
+                        added.append(existing)
+                    else:
+                        skipped += 1
+                else:
+                    new_item = ShoppingItem(
+                        id=f"shop-{uuid.uuid4().hex[:8]}",
+                        ingredient_key=key,
+                        name=label,
+                        category=it.category or KEY_TO_CATEGORY.get(key, ""),
+                        note="Dipte / azaldı",
+                        checked=False,
+                        created_at=_utc_now_iso(),
+                    )
+                    items.insert(0, new_item)
+                    added.append(new_item)
+            if added:
+                store.save_shopping(items)
+        return {
+            "added_count": len(added),
+            "skipped_count": skipped,
+            "low_stock_total": len(low_items),
+            "added_items": [a.model_dump() for a in added],
+        }
 
     @app.post("/api/shopping/clear-checked", dependencies=[Depends(require_admin)])
     async def clear_checked_shopping() -> dict[str, int]:

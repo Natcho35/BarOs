@@ -1,0 +1,42 @@
+name: Hata Bildirimi / Bug Report
+description: BarOS eklentisinde karşılaştığınız bir hatayı bildirin
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Sorun Özeti / Summary
+      description: Ne olduğunu kısaca açıklayın.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Tekrarlama Adımları / Steps to Reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Çalışma Modu / Environment
+      options:
+        - Home Assistant Add-on (Ingress)
+        - Home Assistant LAN (:8080 /menu)
+        - Lokal Geliştirme / Docker
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BarOS Sürümü / Version
+      placeholder: "1.7.0"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Ekran Görüntüsü veya Loglar / Logs
+      render: shell

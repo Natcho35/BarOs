@@ -424,6 +424,38 @@
   }
 
 
+  function isItemLowStock(item) {
+    if (!item) return false;
+    if (item.track_mode === "count") {
+      var q = Number(item.quantity || 0);
+      var thr = Number(item.low_threshold != null ? item.low_threshold : 1);
+      return q > 0 && q <= thr;
+    }
+    return item.status === "Dipte";
+  }
+
+  function getLowStockItems() {
+    var inv = (state.bootstrap && state.bootstrap.inventory) || [];
+    return inv.filter(isItemLowStock);
+  }
+
+  function addLowStockToShopping() {
+    return apiFetch("./api/shopping/add-low-stock", { method: "POST" })
+      .then(function (res) {
+        var added = Number(res.added_count || 0);
+        var skipped = Number(res.skipped_count || 0);
+        if (added > 0) {
+          showToast(added + " dipte ürün alışveriş listesine eklendi" + (skipped > 0 ? " (" + skipped + " zaten listede)" : ""));
+        } else if (Number(res.low_stock_total || 0) === 0) {
+          showToast("Dipte veya azalan ürün bulunmuyor");
+        } else {
+          showToast("Tüm dipte ürünler zaten alışveriş listesinde");
+        }
+        return App.loadBootstrap();
+      })
+      .catch(function (e) { showToast(e.message); });
+  }
+
   App.state = state;
   App.QUICK_SETUP_GROUPS = QUICK_SETUP_GROUPS;
   App.BAR_SECTIONS = BAR_SECTIONS;
@@ -447,6 +479,9 @@
   App.formatIngredientAmount = formatIngredientAmount;
   App.formatAbv = formatAbv;
   App.isItemStocked = isItemStocked;
+  App.isItemLowStock = isItemLowStock;
+  App.getLowStockItems = getLowStockItems;
+  App.addLowStockToShopping = addLowStockToShopping;
   App.getItemSection = getItemSection;
   App.isInShoppingList = isInShoppingList;
   App.addToShoppingList = addToShoppingList;

@@ -284,6 +284,12 @@
         return loadBootstrap();
       }).catch(function (e) { showToast(e.message); });
     });
+    var addLowBtn = document.getElementById("btnAddLowStockShopping");
+    if (addLowBtn) {
+      addLowBtn.addEventListener("click", function () {
+        App.addLowStockToShopping();
+      });
+    }
 
     document.getElementById("btnNewRecipe").addEventListener("click", function () { App.openRecipeEditor(null); });
     document.getElementById("btnProfile").addEventListener("click", App.openProfileModal);

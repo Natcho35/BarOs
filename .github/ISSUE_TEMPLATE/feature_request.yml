@@ -1,0 +1,19 @@
+name: Özellik Önerisi / Feature Request
+description: BarOS için yeni bir özellik, kokteyl veya iyileştirme önerin
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Öneri / Feature Idea
+      description: Eklenmesini veya geliştirilmesini istediğiniz özelliği açıklayın.
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Kullanım Senaryosu / Use Case
+      description: Bu özellik ev barınızda veya misafir menüsünde nasıl işinizi kolaylaştırır?
+    validations:
+      required: false

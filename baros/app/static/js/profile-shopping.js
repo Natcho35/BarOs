@@ -7,6 +7,7 @@
   var compareTr = App.compareTr;
   var esc = App.esc;
   var getItemSection = App.getItemSection;
+  var getLowStockItems = App.getLowStockItems;
   var isInShoppingList = App.isInShoppingList;
   var isItemStocked = App.isItemStocked;
   var showToast = App.showToast;
@@ -65,10 +66,17 @@
     var stockedNonSpirits = invAll.filter(function (it) { return getItemSection(it) !== "spirits" && isItemStocked(it); }).length;
     var makeableCount = recsAll.filter(function (r) { return r.can_make; }).length;
     var totalMade = recsAll.reduce(function (sum, r) { return sum + Number(r.made_count || 0); }, 0);
-    var topMade = recsAll.slice().filter(function (r) { return Number(r.made_count || 0) > 0; })
-      .sort(function (a, b) { return Number(b.made_count || 0) - Number(a.made_count || 0); })[0] || null;
+    var topMadeList = recsAll.slice().filter(function (r) { return Number(r.made_count || 0) > 0; })
+      .sort(function (a, b) {
+        var diff = Number(b.made_count || 0) - Number(a.made_count || 0);
+        return diff !== 0 ? diff : compareTr(a.name, b.name);
+      }).slice(0, 5);
+    var topMade = topMadeList[0] || null;
     var topRated = recsAll.slice().filter(function (r) { return Number(r.rating || 0) > 0; })
-      .sort(function (a, b) { return Number(b.rating || 0) - Number(a.rating || 0); })[0] || null;
+      .sort(function (a, b) {
+        var diff = Number(b.rating || 0) - Number(a.rating || 0);
+        return diff !== 0 ? diff : compareTr(a.name, b.name);
+      })[0] || null;
     var topOrdered = recsAll.slice().filter(function (r) { return Number(r.order_count || 0) > 0; })
       .sort(function (a, b) { return Number(b.order_count || 0) - Number(a.order_count || 0); })[0] || null;
 
@@ -77,6 +85,77 @@
     if (topRated) highlights.push('<span class="pill pill-ok">En Yüksek Puan: ' + esc(topRated.name) + " (" + topRated.rating + "★)</span>");
     if (topOrdered) highlights.push('<span class="pill">En Çok Sipariş: ' + esc(topOrdered.name) + " (" + topOrdered.order_count + "×)</span>");
     if (lowSpirits > 0) highlights.push('<span class="pill pill-warn">Dipte Şişe: ' + lowSpirits + "</span>");
+
+    var topMadeHtml = topMadeList.length
+      ? (function () {
+          var maxMade = Number(topMadeList[0].made_count || 1);
+          return '<div class="stat-bar-list">' + topMadeList.map(function (r) {
+            var cnt = Number(r.made_count || 0);
+            var pct = Math.max(8, Math.round((cnt / maxMade) * 100));
+            return (
+              '<button type="button" class="stat-bar-row" data-stat-recipe="' + esc(r.id) + '">' +
+                '<span class="stat-bar-label">' + esc(r.name) + "</span>" +
+                '<span class="stat-bar-track"><span class="stat-bar-fill" style="width:' + pct + '%;"></span></span>' +
+                '<span class="stat-bar-val">' + cnt + "×</span>" +
+              "</button>"
+            );
+          }).join("") + "</div>";
+        })()
+      : '<div class="inv-meta">Henüz hazırlama kaydı yok. Bir tarifte <strong>Hazırladım (+1)</strong> tuşunu kullandıkça burada sıralanır.</div>';
+
+    var distTitle = totalMade > 0 ? "En Çok Kullanılan Baz İçkiler" : "Stoktaki İçki Dağılımı";
+    var distCounts = {};
+    if (totalMade > 0) {
+      recsAll.forEach(function (r) {
+        var cnt = Number(r.made_count || 0);
+        if (cnt > 0) {
+          var cat = r.category || "Diğer";
+          distCounts[cat] = (distCounts[cat] || 0) + cnt;
+        }
+      });
+    } else {
+      invAll.forEach(function (it) {
+        if (getItemSection(it) === "spirits" && isItemStocked(it)) {
+          var cat = it.category || "Diğer";
+          distCounts[cat] = (distCounts[cat] || 0) + 1;
+        }
+      });
+    }
+    var distEntries = Object.keys(distCounts).map(function (k) {
+      return { label: k, count: distCounts[k] };
+    }).sort(function (a, b) {
+      var diff = b.count - a.count;
+      return diff !== 0 ? diff : compareTr(a.label, b.label);
+    }).slice(0, 5);
+    var distHtml = distEntries.length
+      ? (function () {
+          var maxDist = distEntries[0].count || 1;
+          var unitSuffix = totalMade > 0 ? "×" : " şişe";
+          return '<div class="stat-bar-list">' + distEntries.map(function (d) {
+            var pct = Math.max(8, Math.round((d.count / maxDist) * 100));
+            return (
+              '<div class="stat-bar-row stat-bar-row-static">' +
+                '<span class="stat-bar-label">' + esc(d.label) + "</span>" +
+                '<span class="stat-bar-track"><span class="stat-bar-fill stat-bar-fill-alt" style="width:' + pct + '%;"></span></span>' +
+                '<span class="stat-bar-val">' + d.count + unitSuffix + "</span>" +
+              "</div>"
+            );
+          }).join("") + "</div>";
+        })()
+      : '<div class="inv-meta">Stokta henüz alkollü şişe görünmüyor.</div>';
+
+    var favList = recsAll.slice().filter(function (r) { return Number(r.rating || 0) >= 4; })
+      .sort(function (a, b) {
+        var diff = Number(b.rating || 0) - Number(a.rating || 0);
+        return diff !== 0 ? diff : compareTr(a.name, b.name);
+      }).slice(0, 6);
+    var favHtml = favList.length
+      ? '<div class="bar-fav-wrap"><div class="bar-stats-subhead">Favori Tarifler (4–5 ★)</div><div class="bar-fav-strip">' +
+          favList.map(function (r) {
+            return '<button type="button" class="chip" data-stat-recipe="' + esc(r.id) + '">' + esc(r.name) + ' <span style="color:var(--accent);font-weight:700;">' + r.rating + "★</span></button>";
+          }).join("") +
+        "</div></div>"
+      : "";
 
     var statsHtml =
       '<div class="panel" style="margin-bottom:14px;">' +
@@ -88,6 +167,11 @@
           '<div class="bar-stat-tile"><span class="bar-stat-val">' + totalMade + '</span><span class="bar-stat-label">Toplam Hazırlama</span></div>' +
         "</div>" +
         (highlights.length ? '<div class="bar-stats-highlights">' + highlights.join("") + "</div>" : "") +
+        '<div class="bar-stats-breakdown">' +
+          '<div class="bar-stats-col"><div class="bar-stats-subhead">En Çok Hazırlananlar (Top 5)</div>' + topMadeHtml + "</div>" +
+          '<div class="bar-stats-col"><div class="bar-stats-subhead">' + esc(distTitle) + "</div>" + distHtml + "</div>" +
+        "</div>" +
+        favHtml +
       "</div>";
 
     var box = document.getElementById("profileDynamicContent");
@@ -241,6 +325,15 @@
       });
       saveProfile(p, "Uyarı kuralı eklendi");
     });
+
+    box.querySelectorAll("[data-stat-recipe]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var rid = btn.getAttribute("data-stat-recipe");
+        document.getElementById("profileModalOverlay").classList.add("hidden");
+        updateOverlayScrollLock();
+        App.openRecipeModal(rid);
+      });
+    });
   }
 
   function saveProfile(profileObj, msg) {
@@ -261,6 +354,12 @@
   /* Shopping List Page */
   function renderShoppingPage() {
     updateShoppingBadge();
+    var lowBtn = document.getElementById("btnAddLowStockShopping");
+    if (lowBtn) {
+      var lowCount = getLowStockItems().length;
+      lowBtn.hidden = lowCount === 0;
+      lowBtn.textContent = "Diptekileri Ekle (" + lowCount + ")";
+    }
     var body = document.getElementById("shoppingPageBody");
     if (!body) return;
     var items = state.shopping || [];

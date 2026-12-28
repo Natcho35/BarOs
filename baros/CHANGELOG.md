@@ -2,6 +2,13 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.7.0] - 2026-12-28
+
+### Eklenenler
+- **Dipte ürünleri tek tıkla alışverişe aktarma:** `Barım` araç çubuğunda ve `Alışveriş` sayfasında `Dipte` / azalan stok eşiğini görmüş ürünleri tek tıkla alışveriş listesine ekleyen `POST /api/shopping/add-low-stock` ucu ve **Diptekileri Ekle** butonları eklendi (tekrarda mükerrer kayıt oluşturmaz).
+- **Zenginleştirilmiş Profil İstatistikleri:** **Ev Barı Özeti** artık tıklanabilir **En Çok Hazırlananlar (Top 5)** çubuk grafiği, **En Çok Kullanılan Baz İçkiler** (veya stoktaki içki dağılımı) ve tıklanabilir **Favori Tarifler (4–5 ★)** şeridini gösteriyor.
+- **GitHub & Dağıtım Altyapısı:** GitHub Actions CI (`ci.yml`), çoklu mimari GHCR derleme/yayınlama iş akışı (`build.yml`), yapılandırılmış Issue şablonları, Dockerfile OCI etiketleri ve İngilizce dokümantasyon (`README.en.md`) eklendi.
+
 ## [1.6.0] - 2026-12-27
 
 ### Eklenenler

@@ -1,0 +1,162 @@
+<div align="center">
+
+<img src="./docs/banner.png" alt="BarOS — Home Assistant Home Bar, Taste Radar, AI Bartender & Guest Menu" width="100%" />
+
+<p align="center">
+  <a href="./README.md">🇹🇷 Türkçe</a> · 🇬🇧 <strong>English</strong>
+</p>
+
+# BarOS
+
+**A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
+
+![Version](https://img.shields.io/badge/version-1.7.0-D99B26?style=for-the-badge)
+[![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Ingress](https://img.shields.io/badge/HA%20Ingress-Ready-2EA043?style=for-the-badge)
+
+<br />
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FNatcho35%2FBarOs" target="_blank" rel="noreferrer"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Add Repository to Home Assistant" /></a>
+  <a href="https://my.home-assistant.io/redirect/supervisor_app/?app=bd95e6ec_baros" target="_blank" rel="noreferrer"><img src="https://my.home-assistant.io/badges/supervisor_app.svg" alt="Show BarOS on Home Assistant" /></a>
+</p>
+
+<p align="center">
+  <sub><strong>One-click repository note:</strong> Some Home Assistant versions open the dialog without pre-filling the URL. If that happens, paste this address manually:<br /><code>https://github.com/Natcho35/BarOs</code></sub>
+</p>
+
+</div>
+
+---
+
+## Screenshots
+
+| Cocktails (Dark Speakeasy) | Spirit Tasting Card (Absolut Elyx) |
+| :---: | :---: |
+| <img src="./docs/screenshots/desktop-cocktails.png" alt="BarOS Cocktails Screen" width="100%" /> | <img src="./docs/screenshots/desktop-tasting-card.png" alt="BarOS Spirit Tasting Card" width="100%" /> |
+
+| Wine Guide (Red → Sparkling) | Guest Menu (Paper / Vintage Theme) |
+| :---: | :---: |
+| <img src="./docs/screenshots/desktop-wine-guide.png" alt="BarOS Wine Guide" width="100%" /> | <img src="./docs/screenshots/guest-menu-paper.png" alt="BarOS Guest Menu Paper Theme" width="100%" /> |
+
+<p align="center">
+  <strong>Mobile View (390px — Home Assistant Companion App Ready)</strong><br /><br />
+  <img src="./docs/screenshots/mobile-app.png" alt="BarOS Mobile View" width="260" />
+</p>
+
+---
+
+## Features
+
+> *Note: The in-app UI and cocktail catalog are currently authored in Turkish.*
+
+### Inventory, Recipes & Taste Analysis
+| Feature | Details |
+| :--- | :--- |
+| **5 Full-Page Views** | Cocktails, My Bar, Guide, Shopping, and Orders open full-page from the desktop top bar and mobile bottom nav; the AI Bartender opens as a right-hand drawer. |
+| **233-Item Catalog** | Vodka (24), Gin (23), Tequila, Rum, Whiskey, Liqueurs & Aperitifs, separate Red / White / Rosé Wine, Sparkling & Vermouth, Bitters, Rakı (24), Beer, Other, Beverages, and Fresh Ingredients. Starts empty (0 / Out) for everyone. |
+| **102 Cocktails & Mocktails** | 14 Turkish & Anatolian signatures, 12 zero-proof (0% ABV) mocktails, and classics; dilution-aware ABV estimation, 5-axis SVG taste radar, 1x–6x batch scaling, and keep-screen-awake Bartender Mode with Made (+1) tracking. |
+| **233/233 Tasting Cards** | Click any spirit or ingredient in My Bar for tasting descriptions, aroma tags, 4-axis character bars, serving tips, and matching cocktails. |
+| **Substitutions & Warnings** | Editable substitution rules (e.g., Lime → Lemon, Cranberry / Pomegranate → Sour Cherry) and non-hiding avoid badges configured in Profile. |
+| **Filtering, A–Z & Editor** | Multi-select Taste, ABV Level, Style (Classic / Signature / Experimental), and Base Spirit filters; default alphabetical sorting; default ml (or cl) units; custom recipe editor with live ABV preview. |
+| **Profile Stats & Favorites** | Summary KPIs, clickable Top 5 most-made recipes bar chart, most-used base spirits (or stocked spirit distribution), and clickable 4–5★ favorites strip. |
+
+### Guide, Guest Menu & AI Bartender
+| Feature | Details |
+| :--- | :--- |
+| **8-Tab Guide** | Gin & Tonic pairing matrix (22 pairings + tonic styles), Wines (Red → White → Rosé → Sparkling, starting with Turkey), Anatolian Mixology, Spirits Library (8 families), Taste & Ratios, DIY Syrups/Infusions, Shopping Suggestions, and Party Calculator. |
+| **Smart Shopping List** | One-click add from missing ingredients, tasting cards, suggestions, or **all low-stock items at once** (from My Bar or Shopping); brand-aware **Bought → Add to Bar** restocking. |
+| **Guest Menu (`/menu`)** | Restaurant-style sectioned layout, 6 themes (Speakeasy, textured Paper / Vintage, Coastal / Aegean, Summer / Citrus, Winter / Hearth, Minimal), **5 built-in + custom saved menu presets**, Print / PDF support, and offline inline SVG QR code. |
+| **Live Order Queue** | Capped at 20 active orders, IP rate-limiting, Pending → Preparing → Ready workflow, and privacy-friendly live order tracking for guests. |
+| **Dynamic Gemini AI Bartender** | Powered by `google-genai` SDK with live model selector, inventory / low-stock / tasting-note context injection, quick prompt chips, and one-click **Save Recipe**. Falls back cleanly to safe mode when no API key is configured. |
+| **Visuals & Themes** | 12 custom inline SVG glass illustrations, optional WebP photo uploads, and Auto / Dark / Light UI themes. |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  HAUser["Home Assistant User"] -->|"Ingress (X-Ingress-Path)"| BarOS["BarOS FastAPI (:8080)"]
+  Guest["LAN Wi-Fi Guest"] -->|"Read-only /menu & /api/orders"| BarOS
+  BarOS -->|"HA Mode: /data/options.json"| Storage["JSON Store (GZip + Cache)"]
+  BarOS -->|"Local Mode: ./data/ & .env"| Storage
+  BarOS -->|"google-genai SDK"| Gemini["Gemini API (Dynamic Model)"]
+```
+
+- **Dual-Mode Runtime:** Automatically uses `/data/options.json` & `/data/` in Home Assistant Add-on mode, or `./data/` & `.env` locally.
+- **Security & Isolation:** Admin, AI, inventory, and preset endpoints only accept trusted Ingress requests carrying `X-Ingress-Path` in HA mode. Direct port `8080` exposes only `/menu`, `/static/*`, `/api/menu`, `POST /api/orders`, and `GET /api/orders/status`.
+- **Full Ingress Compatibility:** All frontend assets and API calls use relative URLs (`./static/...`, `./api/...`, `./menu`).
+
+---
+
+<details>
+<summary><strong>Manual Installation (Custom Repository or Local Add-on)</strong></summary>
+
+### Option A: Custom Add-on Repository
+1. In Home Assistant, open **Settings → Apps (Add-ons) → Store → `⋮` (top right) → Repositories**.
+2. Add `https://github.com/Natcho35/BarOs`.
+3. Install **BarOS**, start it, and enable **Show in sidebar**.
+
+### Option B: Local Add-on (`/addons/baros`)
+1. Copy the `baros/` directory from this repository to `/addons/baros` on your Home Assistant host.
+2. Click **Check for updates** from the Store menu.
+3. Install and start **BarOS** under **Local Add-ons**.
+
+</details>
+
+<details>
+<summary><strong>Configuration Options</strong></summary>
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `gemini_api_key` | *(empty)* | Google AI Studio API key. If empty, AI Bartender runs safely in setup-guide mode. |
+| `gemini_model` | `gemini-3.5-flash-lite` | Default Gemini model; switchable live inside the AI drawer without rebuilding. |
+| `guest_menu_base_url` | *(empty)* | LAN URL encoded in the QR code (e.g. `http://192.168.1.50:8080/menu`). Defaults to `http://homeassistant.local:8080/menu`. |
+
+> **Port `8080/tcp`:** Optional; exposes the read-only guest menu on your local Wi-Fi without requiring a Home Assistant login.
+
+</details>
+
+<details>
+<summary><strong>Personal Profile JSON Export / Import</strong></summary>
+
+The public repository ships with a clean, empty (0 / Out) starter catalog — no personal bottles, brands, or notes are stored in git.
+
+- Use **1-Minute Bar Setup** on first launch to tick off your core bottles and mixers.
+- Export or import your full inventory, rules, custom recipes, ratings, notes, made counts, custom menu presets, and menu settings as JSON via **Profile → Data Transfer**.
+- Imported custom recipe `image_url` fields are strictly validated to `./api/uploads/*.webp`.
+
+</details>
+
+<details>
+<summary><strong>Local Development & Tests</strong></summary>
+
+```bash
+cd baros
+cp .env.example .env
+# Optional: add GEMINI_API_KEY in .env
+pip install -r requirements.txt
+ALLOW_DIRECT_ADMIN=true uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+```
+
+- Admin panel: `http://localhost:8080/`
+- Guest menu: `http://localhost:8080/menu`
+
+**Run test suite:**
+```bash
+python3 -m unittest discover -s baros/tests -v
+```
+
+</details>
+
+---
+
+<p align="center">
+  <sub><strong>Development Note:</strong> Built with the assistance of the AI coding agent <strong>Antigravity (Google DeepMind / Gemini)</strong>.</sub><br />
+  <sub>Changelog: <a href="./baros/CHANGELOG.md">CHANGELOG.md</a> · Docs: <a href="./baros/DOCS.md">DOCS.md</a> · License: <a href="./LICENSE">MIT</a> · Issues: <a href="https://github.com/Natcho35/BarOs/issues">GitHub Issues</a></sub>
+</p>

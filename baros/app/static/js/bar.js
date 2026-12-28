@@ -5,11 +5,13 @@
   var BAR_SECTIONS = App.BAR_SECTIONS;
   var DRINK_EQUIVALENTS = App.DRINK_EQUIVALENTS;
   var STATUS_LIST = App.STATUS_LIST;
+  var addLowStockToShopping = App.addLowStockToShopping;
   var addToShoppingList = App.addToShoppingList;
   var apiFetch = App.apiFetch;
   var compareTr = App.compareTr;
   var esc = App.esc;
   var getItemSection = App.getItemSection;
+  var getLowStockItems = App.getLowStockItems;
   var isInShoppingList = App.isInShoppingList;
   var isItemStocked = App.isItemStocked;
   var itemDisplayTitle = App.itemDisplayTitle;
@@ -439,6 +441,11 @@
         "</form>"
       );
 
+    var lowCount = getLowStockItems().length;
+    var lowBtnHtml = lowCount > 0
+      ? '<button id="btnBarAddLowStock" class="btn btn-sm btn-warn-outline" type="button">Diptekileri Listeye Ekle (' + lowCount + ")</button>"
+      : "";
+
     container.innerHTML =
       '<div class="page-head-row" style="margin-bottom:10px;"><div><h1 class="page-title">Barım</h1><p class="panel-sub">Tadım profilini ve eşleşen kokteylleri görmek için herhangi bir içki adına dokunun. Liste varsayılan olarak A → Z sıralıdır.</p></div></div>' +
       '<div class="bar-subtabs" role="tablist" aria-label="Barım kategorileri">' + subTabsHtml + "</div>" +
@@ -446,6 +453,7 @@
         '<input id="barSearchInput" class="search-input" type="search" placeholder="Envanterde ara..." value="' + esc(state.barSearch) + '">' +
         '<button id="btnBarStockedOnly" class="chip ' + (state.barStockedOnly ? "active" : "") + '" type="button" aria-pressed="' + (state.barStockedOnly ? "true" : "false") + '">Sadece Stoktakiler</button>' +
         '<button id="btnBarStockedFirst" class="chip ' + (state.barStockedFirst ? "active" : "") + '" type="button" aria-pressed="' + (state.barStockedFirst ? "true" : "false") + '">Stoktakiler Üstte</button>' +
+        lowBtnHtml +
         '<button id="btnToggleAllAccordions" class="btn btn-sm" type="button">' + (allOpen ? "Tümünü Kapat" : "Tümünü Aç") + "</button>" +
       "</div>" +
       '<div id="barAccordionWrap">' +
@@ -492,6 +500,13 @@
         stockFirstToggle.classList.toggle("active", state.barStockedFirst);
         stockFirstToggle.setAttribute("aria-pressed", state.barStockedFirst ? "true" : "false");
         renderBarAccordions(container, accState);
+      });
+    }
+
+    var lowStockBtn = document.getElementById("btnBarAddLowStock");
+    if (lowStockBtn) {
+      lowStockBtn.addEventListener("click", function () {
+        addLowStockToShopping();
       });
     }
 

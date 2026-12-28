@@ -1458,7 +1458,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.6.0")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.7.0")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -2148,6 +2148,108 @@ class TestLiveServerIntegration(unittest.TestCase):
                     headers={"Content-Type": "application/json"},
                 )
                 self.assertEqual(po_code, 403)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+    def test_v170_low_stock_to_shopping_and_github_files(self) -> None:
+        # 1. Verify GitHub workflows, issue templates, and English README exist (and valid YAML when PyYAML available)
+        repo_root = BAROS_ROOT.parent
+        gh_files = (
+            ".github/workflows/ci.yml",
+            ".github/workflows/build.yml",
+            ".github/ISSUE_TEMPLATE/bug_report.yml",
+            ".github/ISSUE_TEMPLATE/feature_request.yml",
+            ".github/ISSUE_TEMPLATE/config.yml",
+            "README.en.md",
+        )
+        for rel in gh_files:
+            p = repo_root / rel
+            self.assertTrue(p.is_file(), f"Missing repo file: {p}")
+            text = p.read_text(encoding="utf-8")
+            self.assertTrue(text.strip(), f"Empty repo file: {p}")
+            if p.suffix in {".yml", ".yaml"}:
+                try:
+                    import yaml
+                except ImportError:
+                    pass
+                else:
+                    parsed = yaml.safe_load(text)
+                    self.assertIsInstance(parsed, dict, f"Invalid YAML object in {rel}")
+
+        # 2. Local mode: POST /api/shopping/add-low-stock adds only Dipte + 0<qty<=threshold, skips Bitti/Dolu, deduplicates, unchecks checked, restocks exact brand
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                inv = DataStore(Path(tmp), SEED_DIR).get_inventory()
+                elyx = next(i for i in inv if i.brand == "Absolut Elyx")
+                plain_abs = next(i for i in inv if i.ingredient_key == "votka" and i.brand == "Absolut")
+                lemon = next(i for i in inv if i.ingredient_key == "limon_suyu" and i.track_mode == "count")
+                soda = next(i for i in inv if i.ingredient_key == "soda" and i.track_mode == "count")
+
+                # Set Absolut Elyx -> Dipte, Absolut -> Dolu, Limon -> qty=1 (low), Soda -> qty=5 (ok); rest remain Bitti/0
+                _http_req(f"{base}/api/inventory/{elyx.id}", method="PATCH", data=b'{"status":"Dipte"}', headers={"Content-Type": "application/json"})
+                _http_req(f"{base}/api/inventory/{plain_abs.id}", method="PATCH", data=b'{"status":"Dolu"}', headers={"Content-Type": "application/json"})
+                _http_req(f"{base}/api/inventory/{lemon.id}", method="PATCH", data=b'{"quantity":1}', headers={"Content-Type": "application/json"})
+                _http_req(f"{base}/api/inventory/{soda.id}", method="PATCH", data=b'{"quantity":5}', headers={"Content-Type": "application/json"})
+
+                c1, _, r1_raw = _http_req(f"{base}/api/shopping/add-low-stock", method="POST")
+                self.assertEqual(c1, 200)
+                r1 = json.loads(r1_raw.decode("utf-8"))
+                self.assertEqual(r1["low_stock_total"], 2)
+                self.assertEqual(r1["added_count"], 2)
+                self.assertEqual(r1["skipped_count"], 0)
+                added_names = {it["name"] for it in r1["added_items"]}
+                self.assertEqual(added_names, {"Absolut Elyx", lemon.name})
+
+                # Repeat -> 0 added, 2 skipped (no duplicates)
+                c2, _, r2_raw = _http_req(f"{base}/api/shopping/add-low-stock", method="POST")
+                self.assertEqual(c2, 200)
+                r2 = json.loads(r2_raw.decode("utf-8"))
+                self.assertEqual(r2["added_count"], 0)
+                self.assertEqual(r2["skipped_count"], 2)
+
+                # Mark Absolut Elyx checked, then add-low-stock unchecks it back
+                _, _, list_raw = _http_req(f"{base}/api/shopping")
+                shop_items = json.loads(list_raw.decode("utf-8"))["items"]
+                elyx_shop = next(s for s in shop_items if s["name"] == "Absolut Elyx")
+                _http_req(f"{base}/api/shopping/{elyx_shop['id']}", method="PATCH", data=b'{"checked":true}', headers={"Content-Type": "application/json"})
+
+                c3, _, r3_raw = _http_req(f"{base}/api/shopping/add-low-stock", method="POST")
+                self.assertEqual(c3, 200)
+                r3 = json.loads(r3_raw.decode("utf-8"))
+                self.assertEqual(r3["added_count"], 1)
+                self.assertEqual(r3["skipped_count"], 1)
+                self.assertFalse(r3["added_items"][0]["checked"])
+
+                # Restock updates Absolut Elyx (not plain Absolut)
+                rc, _, rr_raw = _http_req(f"{base}/api/shopping/{elyx_shop['id']}/restock", method="POST")
+                self.assertEqual(rc, 200)
+                self.assertEqual(json.loads(rr_raw.decode("utf-8"))["inventory_item"]["brand"], "Absolut Elyx")
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+        # 3. HA ingress isolation: add-low-stock returns 403 without X-Ingress-Path
+        with tempfile.TemporaryDirectory() as tmp:
+            opts_path = Path(tmp) / "options.json"
+            opts_path.write_text(json.dumps({"gemini_model": "gemini-3.5-flash-lite"}), encoding="utf-8")
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(opts_path),
+                    "BAROS_DATA_DIR": tmp,
+                    "ALLOW_DIRECT_ADMIN": "false",
+                }
+            )
+            try:
+                f_code, _, _ = _http_req(f"{base}/api/shopping/add-low-stock", method="POST")
+                self.assertEqual(f_code, 403)
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)
