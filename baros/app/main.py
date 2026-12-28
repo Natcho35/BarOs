@@ -512,6 +512,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 low_threshold=payload.low_threshold,
                 abv=0.0 if payload.track_mode == "count" else payload.abv,
                 notes=payload.notes.strip(),
+                personal_note=payload.personal_note.strip(),
+                rebuy_flag=payload.rebuy_flag,
             )
             items.append(item)
             store.save_inventory(items)
@@ -609,6 +611,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 story=payload.story.strip(),
                 pairing=payload.pairing.strip(),
                 tags=payload.tags[:6],
+                techniques=payload.techniques[:4],
                 taste=payload.taste,
                 ingredients=payload.ingredients,
                 visual=payload.visual,
@@ -644,6 +647,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 story=payload.story.strip(),
                 pairing=payload.pairing.strip(),
                 tags=payload.tags[:6],
+                techniques=payload.techniques[:4],
                 taste=payload.taste,
                 ingredients=payload.ingredients,
                 visual=payload.visual,
@@ -658,6 +662,32 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             inventory = store.get_inventory()
             profile = store.get_profile()
         return evaluate_all_recipes([updated], inventory, profile)[0]
+
+    @app.post("/api/recipes/{recipe_id}/reset", dependencies=[Depends(require_admin)])
+    async def reset_seed_recipe(recipe_id: str) -> dict[str, Any]:
+        seed_rec = store.get_seed_recipe(recipe_id)
+        if seed_rec is None:
+            raise HTTPException(status_code=404, detail="Bu tarif için orijinal temel sürüm bulunamadı.")
+        async with store.lock:
+            recipes = store.get_recipes()
+            idx = next((i for i, r in enumerate(recipes) if r.id == recipe_id), None)
+            if idx is None:
+                raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
+            existing = recipes[idx]
+            restored = seed_rec.model_copy(
+                update={
+                    "rating": existing.rating,
+                    "tasting_note": existing.tasting_note,
+                    "made_count": existing.made_count,
+                    "image_url": existing.image_url,
+                    "source": "seed",
+                }
+            )
+            recipes[idx] = restored
+            store.save_recipes(recipes)
+            inventory = store.get_inventory()
+            profile = store.get_profile()
+        return evaluate_all_recipes([restored], inventory, profile)[0]
 
     @app.post("/api/recipes/{recipe_id}/made", dependencies=[Depends(require_admin)])
     async def mark_recipe_made(recipe_id: str) -> dict[str, Any]:
@@ -778,6 +808,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         menu_presets = store.get_menu_presets()
         shopping = store.get_shopping()
         custom_recipes = [r for r in recipes if r.source != "seed"]
+        recipe_overrides = [r for r in recipes if r.source == "edited"]
         notes = {
             r.id: RecipeNoteUpdate(rating=r.rating, tasting_note=r.tasting_note)
             for r in recipes
@@ -793,6 +824,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             profile=profile,
             inventory=inventory,
             custom_recipes=custom_recipes,
+            recipe_overrides=recipe_overrides,
             recipe_notes=notes,
             made_counts=made_counts,
             menu=menu,
@@ -815,7 +847,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
 
             recipes = store.get_recipes()
             by_id = {r.id: r for r in recipes}
-            for custom in payload.custom_recipes:
+            for custom in list(payload.custom_recipes) + list(payload.recipe_overrides):
                 if custom.image_url and not _SAFE_IMAGE_URL_RE.match(custom.image_url):
                     custom = custom.model_copy(update={"image_url": None})
                 by_id[custom.id] = custom
@@ -858,6 +890,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             "imported": True,
             "inventory_count": len(migrated_inv),
             "custom_recipes_count": len(payload.custom_recipes),
+            "recipe_overrides_count": len(payload.recipe_overrides),
             "avoid_rules_count": len(payload.profile.avoid_rules),
         }
 
@@ -1267,6 +1300,11 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/ai/chat", dependencies=[Depends(require_admin)])
     async def ai_chat(payload: BartenderChatRequest) -> dict[str, Any]:
+        if not (payload.message or "").strip() and not (payload.image_base64 or "").strip():
+            raise HTTPException(
+                status_code=400,
+                detail="Lütfen bir mesaj yazın veya analiz için bir fotoğraf ekleyin.",
+            )
         return await asyncio.to_thread(chat_with_bartender, payload, settings, store)
 
     return app

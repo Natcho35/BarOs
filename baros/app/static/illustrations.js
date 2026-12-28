@@ -327,6 +327,21 @@
           '<ellipse cx="-7" cy="0" rx="5.5" ry="3.6" fill="#472818" transform="rotate(-18 -7 0)"/>' +
           '<ellipse cx="5" cy="2" rx="5.5" ry="3.6" fill="#3B2012" transform="rotate(22 5 2)"/>' +
           '<ellipse cx="-1" cy="7" rx="5" ry="3.2" fill="#59321E" transform="rotate(5 -1 7)"/></g>';
+      case "olive":
+        return '<g transform="translate(' + (x - 8) + ',' + (y + 4) + ') rotate(28)">' +
+          '<line x1="0" y1="-20" x2="0" y2="16" stroke="#D9C398" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<ellipse cx="0" cy="1" rx="6.5" ry="8.5" fill="#7D9B45" stroke="#475E21" stroke-width="1.2"/>' +
+          '<circle cx="0" cy="6" r="2.6" fill="#C93B2B"/>' +
+          '<circle cx="-2.2" cy="-2" r="1.6" fill="rgba(255,255,255,0.35)"/></g>';
+      case "strawberry":
+        return '<g transform="translate(' + (x - 4) + ',' + (y - 2) + ') rotate(12)">' +
+          '<path d="M0,-6 C9,-6 11,4 0,14 C-11,4 -9,-6 0,-6 Z" fill="#D93654" stroke="#8C1A31" stroke-width="1.2"/>' +
+          '<path d="M-7,-6 C-3,-11 0,-7 0,-11 C0,-7 3,-11 7,-6 C3,-4 -3,-4 -7,-6 Z" fill="#3B8F4E" stroke="#1E522A" stroke-width="0.9"/>' +
+          '<circle cx="-3" cy="1" r="0.9" fill="#FDE293"/>' +
+          '<circle cx="3" cy="1" r="0.9" fill="#FDE293"/>' +
+          '<circle cx="0" cy="5" r="0.9" fill="#FDE293"/>' +
+          '<circle cx="-2" cy="8" r="0.8" fill="#FDE293"/>' +
+          '<circle cx="2" cy="8" r="0.8" fill="#FDE293"/></g>';
       default:
         return "";
     }

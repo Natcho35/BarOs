@@ -25,8 +25,15 @@
 
   function matchesSingleSpirit(recipe, sf) {
     var cat = recipe.category || "";
-    if (sf === "votka") return cat === "Votka" || hasIngredientKey(recipe, ["votka"]);
-    if (sf === "cin") return cat === "Cin" || hasIngredientKey(recipe, ["cin"]);
+    if (sf === "votka") {
+      return cat === "Votka" || hasIngredientKey(recipe, [
+        "votka", "armutlu_votka", "ahududulu_votka", "narenciye_votka",
+        "vanilyali_votka", "meyveli_votka", "biberli_votka"
+      ]);
+    }
+    if (sf === "cin") {
+      return cat === "Cin" || hasIngredientKey(recipe, ["cin", "pembe_cin", "narenciye_cin"]);
+    }
     if (sf === "tekila") return cat === "Tekila" || hasIngredientKey(recipe, ["tekila", "mezcal"]);
     if (sf === "viski") return cat === "Viski" || hasIngredientKey(recipe, ["viski", "bourbon", "rye_viski", "iskoc_viski"]);
     if (sf === "rom") return cat === "Rom" || hasIngredientKey(recipe, ["koyu_rom", "beyaz_rom", "altin_rom", "baharatli_rom", "malibu"]);
@@ -50,6 +57,9 @@
   }
 
   function matchesFilters(recipe) {
+    if (state.hideAvoid && (recipe.avoid_warnings || []).length > 0) {
+      return false;
+    }
     if (state.abvLevels.length > 0) {
       var abvOk = state.abvLevels.some(function (lv) { return matchesAbvLevel(recipe, lv); });
       if (!abvOk) return false;
@@ -144,6 +154,7 @@
       state.abvLevels.length +
       state.styleFilters.length +
       state.spiritFilters.length +
+      (state.hideAvoid ? 1 : 0) +
       (state.search ? 1 : 0)
     ) > 0;
   }
@@ -170,11 +181,18 @@
       b.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
+    var hideAvoidBtn = document.getElementById("btnToggleHideAvoid");
+    if (hideAvoidBtn) {
+      hideAvoidBtn.classList.toggle("active", Boolean(state.hideAvoid));
+      hideAvoidBtn.setAttribute("aria-pressed", state.hideAvoid ? "true" : "false");
+    }
+
     var modalFilterCount =
       state.tasteFilters.length +
       state.abvLevels.length +
       state.styleFilters.length +
-      state.spiritFilters.length;
+      state.spiritFilters.length +
+      (state.hideAvoid ? 1 : 0);
     var totalCount = modalFilterCount + (state.search ? 1 : 0);
 
     var badge = document.getElementById("filterCountBadge");
@@ -220,6 +238,9 @@
     state.spiritFilters.forEach(function (v) {
       pills.push({ group: "spirit", val: v, label: SPIRIT_LABELS[v] || v });
     });
+    if (state.hideAvoid) {
+      pills.push({ group: "hideAvoid", val: "1", label: "Kaçınılanlar gizli" });
+    }
 
     if (!pills.length) {
       box.hidden = true;
@@ -244,6 +265,10 @@
         else if (g === "abv") state.abvLevels = state.abvLevels.filter(function (x) { return x !== v; });
         else if (g === "style") state.styleFilters = state.styleFilters.filter(function (x) { return x !== v; });
         else if (g === "spirit") state.spiritFilters = state.spiritFilters.filter(function (x) { return x !== v; });
+        else if (g === "hideAvoid") {
+          state.hideAvoid = false;
+          try { localStorage.setItem("baros_hide_avoid", "0"); } catch (e) {}
+        }
         refreshRecipeViews();
       });
     });
@@ -255,6 +280,8 @@
     state.abvLevels = [];
     state.styleFilters = [];
     state.spiritFilters = [];
+    state.hideAvoid = false;
+    try { localStorage.setItem("baros_hide_avoid", "0"); } catch (e) {}
     state.search = "";
     var si = document.getElementById("searchInput");
     if (si) si.value = "";
@@ -286,7 +313,7 @@
   }
 
 
-  /* Recipe Card Rendering */
+  /* Recipe Card & Compact List Rendering */
   function renderRecipeCardHtml(r, opts) {
     var showAvailability = opts && opts.showAvailability;
     var stars = r.rating ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "";
@@ -311,6 +338,9 @@
     (r.avoid_warnings || []).forEach(function (w) {
       badges.push('<span class="pill pill-danger">⚠ ' + esc(w.label) + " (" + esc(w.ingredient_name) + ")</span>");
     });
+    if (r.techniques && r.techniques.length) {
+      badges.push('<span class="pill pill-tech">' + esc(r.techniques[0]) + "</span>");
+    }
     (r.tags || []).slice(0, 2).forEach(function (t) {
       badges.push('<span class="pill">' + esc(t) + "</span>");
     });
@@ -333,6 +363,44 @@
         "</div>" +
       "</article>"
     );
+  }
+
+  function renderRecipeListRowHtml(r, opts) {
+    var showAvailability = opts && opts.showAvailability;
+    var badges = [];
+    if (showAvailability) {
+      if (r.can_make) badges.push('<span class="pill pill-ready">Hazır</span>');
+      else badges.push('<span class="pill pill-missing-count">' + (r.missing_ingredients || []).length + " eksik</span>");
+    }
+    if (r.has_low_stock) badges.push('<span class="pill pill-warn">Dipte</span>');
+    (r.avoid_warnings || []).slice(0, 1).forEach(function (w) {
+      badges.push('<span class="pill pill-danger">⚠ ' + esc(w.ingredient_name) + "</span>");
+    });
+    if (r.rating) badges.push('<span class="card-rating">' + r.rating + "★</span>");
+
+    return (
+      '<div class="recipe-list-row" data-recipe-id="' + esc(r.id) + '" tabindex="0" role="button">' +
+        '<div class="recipe-list-art">' + window.BarOSVisuals.renderCocktailVisual(r) + "</div>" +
+        '<div class="recipe-list-main">' +
+          '<div class="recipe-list-title">' + esc(r.name) + "</div>" +
+          '<div class="inv-meta">' + esc(r.category) + " · " + esc(r.style || "Klasik") + " · " + esc(formatAbv(r.estimated_abv)) +
+            (r.techniques && r.techniques.length ? " · " + esc(r.techniques[0]) : "") +
+          "</div>" +
+        "</div>" +
+        '<div class="recipe-list-badges">' + badges.join("") + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderRecipeCollectionHtml(list, opts) {
+    if (state.viewMode === "list") {
+      return '<div class="recipe-list-view">' + list.map(function (r) {
+        return renderRecipeListRowHtml(r, opts);
+      }).join("") + "</div>";
+    }
+    return '<div class="recipe-grid">' + list.map(function (r) {
+      return renderRecipeCardHtml(r, opts);
+    }).join("") + "</div>";
   }
 
   function bindRecipeCardClicks(container) {
@@ -380,9 +448,7 @@
         "<span>" + filtered.length + " / " + allRecipes.length + " kokteyl listeleniyor</span>" +
         "<span>Sıralama: " + esc(sortLabel) + "</span>" +
       "</div>" +
-      '<div class="recipe-grid">' + filtered.map(function (r) {
-        return renderRecipeCardHtml(r, { showAvailability: true });
-      }).join("") + "</div>";
+      renderRecipeCollectionHtml(filtered, { showAvailability: true });
 
     var bqs = document.getElementById("btnBannerQuickSetup");
     if (bqs) bqs.addEventListener("click", function () { App.switchTab("makeable"); });
@@ -519,9 +585,7 @@
         "<span>" + filtered.length + " kokteyl hazır (mevcut stok + aktif ikamelerle)</span>" +
         "<span>Sıralama: " + esc(sortLabel) + "</span>" +
       "</div>" +
-      '<div class="recipe-grid">' + filtered.map(function (r) {
-        return renderRecipeCardHtml(r, { showAvailability: false });
-      }).join("") + "</div>";
+      renderRecipeCollectionHtml(filtered, { showAvailability: false });
     bindRecipeCardClicks(container);
   }
 

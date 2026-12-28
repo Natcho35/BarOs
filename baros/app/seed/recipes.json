@@ -366,7 +366,7 @@
     "glass": "Highball",
     "description": "Turkuaz renkli, narenciye ferahlığında hafif ve gazlı klasik kokteyl.",
     "instructions": "Buzlu uzun bardağa votka ve Blue Curaçao'yu alın, üzerini limonlu gazozla tamamlayıp hafifçe karıştırın.",
-    "adaptation_note": "Daha aromatik limon karakteri için 1.5 cl Limoncello ekleyebilirsiniz.",
+    "adaptation_note": "Limonlu gazoz yerine 10 cl ev yapımı limonata ve 1 portakal dilimiyle daha dengeli bir varyasyon hazırlanabilir.",
     "tags": [
       "Tatlı",
       "Tropikal",
@@ -889,7 +889,7 @@
     "glass": "Highball",
     "description": "Ardıç, taze limon ve yüksek gazlı sodanın kristal berraklığında buluşması.",
     "instructions": "Soda hariç tüm malzemeleri buzla sertçe çalkalayıp buzlu uzun bardağa süzün, üzerini sodayla yavaşça tamamlayın.",
-    "adaptation_note": "Düşük şeker için şurup minimal tutulabilir; hafif renk dokunuşu için 1 bar kaşığı Blue Curaçao eklenebilir.",
+    "adaptation_note": "Opsiyonel dokunuş: 1 kaşık (0.5 cl) Blue Curaçao ekleyebilir ve kadeh kenarına pudra şekeri sürebilirsiniz.",
     "tags": [
       "Ekşi",
       "Ferah"
@@ -1233,7 +1233,7 @@
     "glass": "Highball",
     "description": "Çarkıfelek, taze limon ve köpüklü soda ile meyveli, düşük şekerli cin spritz.",
     "instructions": "Soda hariç buzla çalkalayıp buzlu bardağa süzün, üzerini sade sodayla tamamlayın.",
-    "adaptation_note": "Ev yapımı şekersiz çilek infüzyonlu cin ile hazırlandığında doğal pembe ton ve aroma verir.",
+    "adaptation_note": "Ev yapımı şekersiz çilek infüzyonlu cin ile daha doğal bir denge yakalanabilir; lime yerine taze limon suyu kullanılabilir.",
     "tags": [
       "Tatlı",
       "Ekşi",
@@ -1248,42 +1248,45 @@
     },
     "ingredients": [
       {
-        "ingredient_key": "cin",
-        "name": "Cin (veya Çilek İnfüzyon)",
+        "ingredient_key": "pembe_cin",
+        "name": "Pembe Cin",
         "amount_cl": 6.0,
-        "top_up_cl": 0,
+        "top_up_cl": 0.0,
         "display_amount": "6 cl",
         "recommended_brands": [
-          "Bombay Sapphire",
-          "Bombay Bramble"
+          "Beefeater Pink",
+          "Gordon's Premium Pink",
+          "Malfy Rosa"
         ],
-        "default_abv": 40.0,
+        "default_abv": 37.5,
         "optional": false
       },
       {
         "ingredient_key": "carkifelek_likoru",
         "name": "Çarkıfelek Likörü",
         "amount_cl": 4.0,
-        "top_up_cl": 0,
+        "top_up_cl": 0.0,
         "display_amount": "4 cl",
-        "recommended_brands": [],
+        "recommended_brands": [
+          "Passoã"
+        ],
         "default_abv": 17.0,
         "optional": false
       },
       {
-        "ingredient_key": "limon_suyu",
-        "name": "Taze Limon Suyu",
-        "amount_cl": 2.5,
-        "top_up_cl": 0,
-        "display_amount": "2.5 cl",
+        "ingredient_key": "lime_suyu",
+        "name": "Lime Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
         "recommended_brands": [],
         "default_abv": 0.0,
         "optional": false
       },
       {
-        "ingredient_key": "soda",
-        "name": "Sade Soda",
-        "amount_cl": 0,
+        "ingredient_key": "cilekli_soda",
+        "name": "Çilekli Soda",
+        "amount_cl": 0.0,
         "top_up_cl": 8.0,
         "display_amount": "8 cl (top up)",
         "recommended_brands": [],
@@ -1301,7 +1304,7 @@
       "ice": "cubes",
       "foam": false,
       "rim": "none",
-      "garnish": "mint"
+      "garnish": "strawberry"
     },
     "rating": null,
     "tasting_note": "",
@@ -1309,7 +1312,7 @@
     "source": "seed",
     "style": "İmza",
     "ice_note": "Bol küp buz",
-    "garnish": "Taze nane dalı",
+    "garnish": "Taze çilek dilimi",
     "story": "Meyveli ve çiçeksi notaları düşük alkollü, ferah bir highball dengesine taşıyan ev imzası.",
     "pairing": "Brunch · Meyveli tartlar & yumuşak peynirler"
   },
@@ -9091,5 +9094,872 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed"
+  },
+  {
+    "id": "abbey",
+    "name": "Abbey",
+    "category": "Cin",
+    "style": "Klasik",
+    "method": "Shake",
+    "glass": "Coupe",
+    "description": "Vermutsuz, taze portakal suyu ve portakal bitteriyle parlayan kuru ve narenciyeli klasik.",
+    "instructions": "Tüm malzemeleri bol buzla 12–15 saniye sertçe çalkalayın, soğutulmuş coupe kadehe çift süzgeçle süzün.",
+    "adaptation_note": "Vermut içermediği için kuru ve temiz bir narenciye profili sunar; daha aromatik sonuç için portakal kabuğu yağı sıkın.",
+    "ice_note": "Buzsuz (önceden soğutulmuş coupe)",
+    "garnish": "Portakal dilimi veya kabuğu",
+    "story": "Erken 20. yüzyıl klasik kokteyl kitaplarında geçen, sade üç malzemeli ve zamansız bir cin klasiği.",
+    "pairing": "Hafif aperatifler · Yeşil zeytin & beyaz peynir",
+    "tags": [
+      "Ferah",
+      "Sert"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 2,
+      "eksi": 2,
+      "aci": 2,
+      "sertlik": 4,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "London Dry Cin",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Beefeater",
+          "Tanqueray"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "portakal_suyu",
+        "name": "Portakal Suyu",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "orange_bitters",
+        "name": "Portakal Bitteri (Orange Bitters)",
+        "amount_cl": 0.2,
+        "top_up_cl": 0.0,
+        "display_amount": "2 dash",
+        "recommended_brands": [
+          "Angostura Orange"
+        ],
+        "default_abv": 28.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#F2A84B",
+        "#D97C24"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": false,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "gin-martini",
+    "name": "Gin Martini",
+    "category": "Cin",
+    "style": "Klasik",
+    "method": "Stir",
+    "glass": "Coupe",
+    "description": "Buz gibi karıştırılmış cin ve dry vermutla kokteyl dünyasının en ikonik klasiği.",
+    "instructions": "Karıştırma kabında bol buzla 25–30 saniye nazikçe karıştırın, soğutulmuş kadehe süzüp limon kabuğu veya yeşil zeytinle servis edin.",
+    "adaptation_note": "Klasik 3:1 (veya daha kuru 6:1) oranla ayarlanabilir. 2–3 arpacık soğan turşusu eklerseniz Gibson Martini olur.",
+    "ice_note": "Buzsuz (dondurulmuş coupe)",
+    "garnish": "Yeşil zeytin veya limon kabuğu",
+    "story": "Netliği ve oranı ile barmenliğin temel sınavı sayılan, 19. yüzyıl sonundan bugüne ulaşan ikon.",
+    "pairing": "Yeşil zeytin · Tütsülenmiş badem & istiridye",
+    "tags": [
+      "Sert",
+      "Acı/Bitter"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 1,
+      "eksi": 1,
+      "aci": 3,
+      "sertlik": 5,
+      "ferahlik": 3
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "London Dry Cin",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [
+          "Tanqueray",
+          "Beefeater",
+          "Bombay Sapphire"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "vermut",
+        "name": "Dry Vermut",
+        "amount_cl": 1.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 cl",
+        "recommended_brands": [
+          "Noilly Prat",
+          "Dolin Dry"
+        ],
+        "default_abv": 18.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "yesil_zeytin",
+        "name": "Yeşil Zeytin",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1-2 adet",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#EBF2EE",
+        "#CEDBD5"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": false,
+      "rim": "none",
+      "garnish": "olive"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "fifty-fifty-martini",
+    "name": "50:50 Martini",
+    "category": "Cin",
+    "style": "Klasik",
+    "method": "Stir",
+    "glass": "Coupe",
+    "description": "Eşit oranda cin ve dry vermutla daha yumuşak, botanik ve düşük sertlikli Martini.",
+    "instructions": "Eşit ölçü cin ve dry vermutu bol buzla 25 saniye karıştırıp soğutulmuş kadehe süzün.",
+    "adaptation_note": "1:1 (50:50) oranı standart Martini'ye göre çok daha aromatik ve aperatif dostudur; 1 dash portakal bitteri ekleyebilirsiniz.",
+    "ice_note": "Buzsuz (soğutulmuş coupe)",
+    "garnish": "Yeşil zeytin veya limon kabuğu",
+    "story": "Akşam yemeği öncesi damak açmak için tercih edilen, eşit oran dengesiyle modern barlarda geri dönen klasik.",
+    "pairing": "Marine zeytin · Keçi peyniri & kraker",
+    "tags": [
+      "Sert",
+      "Ferah",
+      "Acı/Bitter"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 2,
+      "eksi": 1,
+      "aci": 3,
+      "sertlik": 4,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "Cin",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Bombay Sapphire",
+          "Tanqueray"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "vermut",
+        "name": "Dry Vermut",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Dolin Dry",
+          "Noilly Prat"
+        ],
+        "default_abv": 18.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#E9F0EC",
+        "#C9D4C4"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": false,
+      "rim": "none",
+      "garnish": "olive"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "gibson-martini",
+    "name": "Gibson Martini",
+    "category": "Cin",
+    "style": "Klasik",
+    "method": "Stir",
+    "glass": "Coupe",
+    "description": "Arpacık soğan turşusunun tuzlu-keskin dokunuşuyla klasik Martini'nin karakteristik kardeşi.",
+    "instructions": "Cin ve dry vermutu bol buzla 25–30 saniye karıştırın, soğuk kadehe süzüp kokteyl kürdanında 2–3 arpacık soğan turşusuyla servis edin.",
+    "adaptation_note": "Daha belirgin turşu aroması için yarım çay kaşığı soğan turşusu salamura suyu ekleyebilirsiniz.",
+    "ice_note": "Buzsuz (dondurulmuş coupe)",
+    "garnish": "2–3 arpacık soğan turşusu",
+    "story": "İllüstratör Charles Dana Gibson'dan adını alan, zeytin yerine soğan turşusuyla ayrışan zamansız klasik.",
+    "pairing": "Sert peynirler · Füme balık & turşu tabağı",
+    "tags": [
+      "Sert",
+      "Baharatlı"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 1,
+      "eksi": 2,
+      "aci": 3,
+      "sertlik": 5,
+      "ferahlik": 3
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "London Dry Cin",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [
+          "Beefeater",
+          "Tanqueray"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "vermut",
+        "name": "Dry Vermut",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [
+          "Noilly Prat"
+        ],
+        "default_abv": 18.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "sogan_tursusu",
+        "name": "Arpacık Soğan Turşusu",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2-3 adet",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#EEF0E9",
+        "#D3D6C7"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": false,
+      "rim": "none",
+      "garnish": "olive"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "artillery",
+    "name": "Artillery",
+    "category": "Cin",
+    "style": "Klasik",
+    "method": "Stir",
+    "glass": "Coupe",
+    "description": "Tatlı (Rosso) vermut ve cinin 2:1 oranında buluştuğu baharatlı ve dolgun klasik.",
+    "instructions": "Bol buzlu karıştırma kabında 25 saniye karıştırın, soğutulmuş kadehe süzüp vişne veya portakal kabuğuyla tamamlayın.",
+    "adaptation_note": "Negroni'nin Campari'siz ve daha yumuşak ağabeyi gibidir; 2 dash Angostura bitter derinlik katar.",
+    "ice_note": "Buzsuz (soğutulmuş coupe)",
+    "garnish": "Kokteyl vişnesi veya portakal kabuğu",
+    "story": "1930'ların Savoy Cocktail Book reçetelerinden günümüze gelen, zengin botanik yapılı iki malzemeli klasik.",
+    "pairing": "Sert peynirler · Bitter çikolata & kuruyemiş",
+    "tags": [
+      "Sert",
+      "Acı/Bitter",
+      "Baharatlı"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 3,
+      "eksi": 1,
+      "aci": 3,
+      "sertlik": 5,
+      "ferahlik": 2
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "cin",
+        "name": "London Dry Cin",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [
+          "Beefeater",
+          "Tanqueray"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "tatli_vermut",
+        "name": "Sweet (Rosso) Vermut",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [
+          "Carpano Antica",
+          "Martini Rosso"
+        ],
+        "default_abv": 16.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#B3392A",
+        "#6F1D1B"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": false,
+      "rim": "none",
+      "garnish": "cherry"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "pink-daiquiri",
+    "name": "Pink Daiquiri",
+    "category": "Cin",
+    "style": "İmza",
+    "method": "Muddle & Shake",
+    "glass": "Coupe",
+    "description": "Pembe cin, ezilmiş taze çilek ve taze naneyle ferah, kırmızı meyveli modern daiquiri yorumu.",
+    "instructions": "Shaker'da önce taze çileği tek başına ezin. Ardından nane yapraklarını ekleyip hafifçe bastırın; pembe cin, lime suyu, şeker şurubu ve bol buzla 12–15 saniye çalkalayıp çift süzgeçle soğuk kadehe süzün.",
+    "adaptation_note": "Çileği naneden önce ezmek nanenin acılaşmasını önler; lime yerine taze limon suyu kullanılabilir.",
+    "ice_note": "Buzsuz (soğutulmuş coupe)",
+    "garnish": "Taze çilek veya nane yaprağı",
+    "story": "Meyveli cin karakterini taze çilek ve nane ferahlığıyla ekşi-dengeli bir kadehe taşıyan yazlık yorum.",
+    "pairing": "Hafif salatalar · Brie peyniri & çilekli tart",
+    "tags": [
+      "Tatlı",
+      "Ekşi",
+      "Ferah"
+    ],
+    "techniques": [
+      "Çileği Önce Ez",
+      "Çift Süzgeç"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "pembe_cin",
+        "name": "Pembe Cin",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [
+          "Beefeater Pink",
+          "Gordon's Premium Pink"
+        ],
+        "default_abv": 37.5,
+        "optional": false
+      },
+      {
+        "ingredient_key": "lime_suyu",
+        "name": "Lime Suyu",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seker_surubu",
+        "name": "Şeker Şurubu (1:1)",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "cilek",
+        "name": "Taze Çilek",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 adet",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "taze_nane",
+        "name": "Taze Nane",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "coupe",
+      "colors": [
+        "#F46C8C",
+        "#D63A63"
+      ],
+      "layered": false,
+      "ice": "none",
+      "foam": true,
+      "rim": "none",
+      "garnish": "strawberry"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "gin-pink",
+    "name": "Gin Pink",
+    "category": "Cin",
+    "style": "Klasik",
+    "method": "Build",
+    "glass": "Wine",
+    "description": "Pembe cin ve pembe toniğin kırmızı meyvelerle buluştuğu zahmetsiz ve ferah copa bardağı içkisi.",
+    "instructions": "Geniş şarap (copa) bardağını bol buzla doldurun, pembe cin ekleyip üzerini soğuk pembe tonikle tamamlayın ve nazikçe karıştırın.",
+    "adaptation_note": "Düşük şekerli tercih için sade light tonik + 2–3 ezilmemiş çilek/böğürtlen ile de dengeli hazırlanır.",
+    "ice_note": "Bol küp buz",
+    "garnish": "Kırmızı meyveler veya taze çilek",
+    "story": "İspanyol copa de balón servis kültüründen doğan, gün batımı buluşmalarının en pratik favorisi.",
+    "pairing": "Hafif mezeler · Izgara karides & meyve tabağı",
+    "tags": [
+      "Ferah",
+      "Tatlı"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 3,
+      "eksi": 2,
+      "aci": 2,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "pembe_cin",
+        "name": "Pembe Cin",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [
+          "Beefeater Pink",
+          "Malfy Rosa",
+          "Gordon's Premium Pink"
+        ],
+        "default_abv": 37.5,
+        "optional": false
+      },
+      {
+        "ingredient_key": "pembe_tonik",
+        "name": "Pembe Tonik",
+        "amount_cl": 0.0,
+        "top_up_cl": 10.0,
+        "display_amount": "10 cl (top up)",
+        "recommended_brands": [
+          "Thomas Henry Cherry Blossom"
+        ],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "kirmizi_meyveler",
+        "name": "Kırmızı Meyveler",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3-4 adet",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#F7A1B3",
+        "#E86A87"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "strawberry"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "ege-pembe-mastika",
+    "name": "Ege Pembe (Mastika & Vişne)",
+    "category": "Cin",
+    "style": "İmza",
+    "method": "Shake",
+    "glass": "Rocks",
+    "description": "Pembe cin, Ege damla sakızı likörü ve ekşi vişne suyunun aromatik Akdeniz buluşması.",
+    "instructions": "Tüm malzemeleri shaker'da bol buzla 12–15 saniye çalkalayın, büyük buz küplü rocks bardağa süzün.",
+    "adaptation_note": "Sweet & Sour Mix yoksa 15 ml limon suyu + 15 ml 1:1 şeker şurubu kullanın.",
+    "ice_note": "Tek büyük küp buz",
+    "garnish": "Vişne veya taze nane ucu",
+    "story": "Sakız reçinesinin çam-vanilya tazeliğini kırmızı meyve ve vişne asiditesiyle buluşturan Ege imzası.",
+    "pairing": "Ege otlu mezeler · Lor peyniri & ceviz",
+    "tags": [
+      "Anadolu",
+      "Ekşi",
+      "Tatlı",
+      "Ferah"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 3,
+      "eksi": 4,
+      "aci": 1,
+      "sertlik": 3,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "pembe_cin",
+        "name": "Pembe Cin",
+        "amount_cl": 4.5,
+        "top_up_cl": 0.0,
+        "display_amount": "4.5 cl",
+        "recommended_brands": [
+          "Beefeater Pink",
+          "Malfy Rosa"
+        ],
+        "default_abv": 37.5,
+        "optional": false
+      },
+      {
+        "ingredient_key": "damla_sakizi_likoru",
+        "name": "Damla Sakızı Likörü",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [
+          "Skinos Mastiha",
+          "Roots Mastic"
+        ],
+        "default_abv": 30.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "visne_suyu",
+        "name": "Vişne Suyu",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "sweet_and_sour",
+        "name": "Sweet & Sour Mix",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#E15B74",
+        "#A8243E"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": false,
+      "rim": "none",
+      "garnish": "cherry"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "bogurtlen-ananas-rom",
+    "name": "Böğürtlen & Ananas Rom",
+    "category": "Rom",
+    "style": "İmza",
+    "method": "Shake",
+    "glass": "Hurricane",
+    "description": "Beyaz rom, siyah ahududu/böğürtlen likörü ve bol ananas suyuyla yumuşak tropikal kaçamak.",
+    "instructions": "Tüm malzemeleri buzla 12 saniye köpürene kadar çalkalayın, kırık buz dolu hurricane bardağa süzün.",
+    "adaptation_note": "Ananas tatlılığını kırmak için 1 cl taze limon suyu eklemeniz dengeyi yükseltir.",
+    "ice_note": "Kırık buz",
+    "garnish": "Ananas üçgeni veya böğürtlen",
+    "story": "Üç basit bileşenle ananas köpüğü ve derin kırmızı meyve rengini bir araya getiren modern tropikal imza.",
+    "pairing": "Baharatlı tavuk · Izgara ananas & tapas",
+    "tags": [
+      "Tropikal",
+      "Tatlı",
+      "Ferah"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 4,
+      "eksi": 2,
+      "aci": 1,
+      "sertlik": 2,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "beyaz_rom",
+        "name": "Beyaz Rom",
+        "amount_cl": 5.0,
+        "top_up_cl": 0.0,
+        "display_amount": "5 cl",
+        "recommended_brands": [
+          "Havana Club 3 Años",
+          "Bacardi Carta Blanca"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "ahududu_likoru",
+        "name": "Siyah Ahududu Likörü",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [
+          "Chambord"
+        ],
+        "default_abv": 16.5,
+        "optional": false
+      },
+      {
+        "ingredient_key": "ananas_suyu",
+        "name": "Ananas Suyu",
+        "amount_cl": 6.0,
+        "top_up_cl": 0.0,
+        "display_amount": "6 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Limon Suyu",
+        "amount_cl": 1.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "hurricane",
+      "colors": [
+        "#B84A7A",
+        "#6D1F4B"
+      ],
+      "layered": false,
+      "ice": "crushed",
+      "foam": true,
+      "rim": "none",
+      "garnish": "pineapple"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
+  },
+  {
+    "id": "tarcinli-safari-sour",
+    "name": "Tarçınlı Safari Sour",
+    "category": "Viski",
+    "style": "İmza",
+    "method": "Shake",
+    "glass": "Rocks",
+    "description": "Bourbon viski, tropikal Safari, şeftali ve sıcak tarçın dokunuşuyla sonbahar-kış sour'u.",
+    "instructions": "Tüm malzemeleri (tarçın çubuğu hariç) bol buzla sertçe çalkalayın, büyük küp buzlu rocks bardağa süzün ve çubuk tarçınla süsleyin.",
+    "adaptation_note": "Sweet & Sour Mix yoksa 15 ml limon suyu + 15 ml bal/şeker şurubu kullanın.",
+    "ice_note": "Tek büyük küp buz",
+    "garnish": "Portakal dilimi ve çubuk tarçın",
+    "story": "Vanilyalı bourbon gövdesini tropikal meyve ve baharatlı tarçın sıcaklığıyla dengeleyen imza sour.",
+    "pairing": "Izgara etler · Kavrulmuş badem & elmalı tatlı",
+    "tags": [
+      "Baharatlı",
+      "Tatlı",
+      "Ekşi",
+      "Tropikal"
+    ],
+    "techniques": [],
+    "taste": {
+      "tatli": 4,
+      "eksi": 3,
+      "aci": 1,
+      "sertlik": 3,
+      "ferahlik": 3
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "bourbon",
+        "name": "Bourbon Viski",
+        "amount_cl": 4.0,
+        "top_up_cl": 0.0,
+        "display_amount": "4 cl",
+        "recommended_brands": [
+          "Bulleit Bourbon",
+          "Maker's Mark"
+        ],
+        "default_abv": 45.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "safari",
+        "name": "Safari Likörü",
+        "amount_cl": 2.0,
+        "top_up_cl": 0.0,
+        "display_amount": "2 cl",
+        "recommended_brands": [
+          "Safari"
+        ],
+        "default_abv": 20.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seftali_likoru",
+        "name": "Şeftali Likörü",
+        "amount_cl": 1.5,
+        "top_up_cl": 0.0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [
+          "Archers / De Kuyper"
+        ],
+        "default_abv": 18.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "sweet_and_sour",
+        "name": "Sweet & Sour Mix",
+        "amount_cl": 3.0,
+        "top_up_cl": 0.0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "cubuk_tarcin",
+        "name": "Çubuk Tarçın",
+        "amount_cl": 0.0,
+        "top_up_cl": 0.0,
+        "display_amount": "1 adet",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "rocks",
+      "colors": [
+        "#E58E35",
+        "#9B4D18"
+      ],
+      "layered": false,
+      "ice": "big_cube",
+      "foam": true,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "made_count": 0
   }
 ]

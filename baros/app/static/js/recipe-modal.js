@@ -81,6 +81,58 @@
     updateOverlayScrollLock();
   }
 
+  var FAMILY_TOKENS = [
+    ["martini", "gibson", "50:50"],
+    ["mojito", "nojito"],
+    ["daiquiri"],
+    ["margarita"],
+    ["spritz"],
+    ["sex on the beach"],
+    ["blue lagoon", "blue lake", "blue hawaii"],
+    ["sour"],
+    ["mule"],
+    ["tonic", "tonik", "beton"],
+    ["negroni", "artillery", "campari"],
+    ["fizz", "collins"],
+    ["paloma", "greyhound"],
+    ["bloody mary", "adana mary", "michelada"],
+    ["long island", "dead island", "love island"],
+    ["espresso martini", "rakıpresso", "türk kahveli"]
+  ];
+
+  function findRelatedRecipes(target) {
+    var all = (state.bootstrap && state.bootstrap.recipes) || [];
+    var tName = String(target.name || "").toLowerCase();
+    var tKeys = (target.ingredients || []).filter(function (i) {
+      return !i.optional && i.ingredient_key !== "buz" && i.ingredient_key !== "su" && i.ingredient_key !== "soda";
+    }).map(function (i) { return String(i.ingredient_key || "").toLowerCase(); });
+    var tTaste = target.taste || {};
+    var tFamilies = FAMILY_TOKENS.filter(function (grp) {
+      return grp.some(function (tok) { return tName.indexOf(tok) !== -1; });
+    });
+
+    return all.filter(function (r) { return r.id !== target.id; }).map(function (r) {
+      var score = 0;
+      var rName = String(r.name || "").toLowerCase();
+      tFamilies.forEach(function (grp) {
+        if (grp.some(function (tok) { return rName.indexOf(tok) !== -1; })) score += 12;
+      });
+      if (r.category === target.category) score += 4;
+      (r.ingredients || []).forEach(function (ing) {
+        var ik = String(ing.ingredient_key || "").toLowerCase();
+        if (tKeys.indexOf(ik) !== -1) score += 2.5;
+      });
+      var rTaste = r.taste || {};
+      var dist = ["tatli", "eksi", "aci", "sertlik", "ferahlik"].reduce(function (acc, ax) {
+        return acc + Math.abs(Number(tTaste[ax] || 3) - Number(rTaste[ax] || 3));
+      }, 0);
+      score += Math.max(0, 6 - dist * 0.6);
+      return { recipe: r, score: score };
+    }).sort(function (a, b) {
+      return b.score - a.score;
+    }).slice(0, 4).map(function (x) { return x.recipe; });
+  }
+
   function renderRecipeModal(r) {
     document.getElementById("recipeModalTitle").textContent = r.name;
     document.getElementById("recipeModalSubtitle").textContent =
@@ -104,14 +156,16 @@
         if (topBrand) noteBits.push(esc(topBrand));
         if (ing.used_substitution && ing.substitution_label) noteBits.push(esc(ing.substitution_label));
         if (!ing.in_stock && !ing.optional) noteBits.push('<span style="color:var(--danger);">Stokta yok</span>');
+        var hhHint = App.getHouseholdHint ? App.getHouseholdHint(ing.amount_cl, state.multiplier) : "";
         return (
           '<label class="prep-ing-item ' + (checked ? "checked" : "") + '" data-prep-idx="' + idx + '">' +
             '<input type="checkbox" ' + (checked ? "checked" : "") + ">" +
             '<div class="prep-ing-main">' +
               '<div class="prep-ing-name">' + esc(ing.name) + "</div>" +
               (noteBits.length ? '<div class="inv-meta">' + noteBits.join(" · ") + "</div>" : "") +
+              (state.unit === "br" && hhHint ? '<div class="inv-meta">' + esc(hhHint) + "</div>" : "") +
             "</div>" +
-            '<span class="prep-ing-amt">' + esc(formatIngredientAmount(ing, state.multiplier, state.unit)) + "</span>" +
+            '<span class="prep-ing-amt">' + esc(formatIngredientAmount(ing, state.multiplier, state.unit, r.ingredients)) + "</span>" +
           "</label>"
         );
       }).join("");
@@ -119,6 +173,9 @@
       var metaBits = ['<span class="pill">Kadeh: ' + esc(r.glass || "-") + "</span>"];
       if (r.ice_note) metaBits.push('<span class="pill">Buz: ' + esc(r.ice_note) + "</span>");
       if (r.garnish) metaBits.push('<span class="pill">Garnitür: ' + esc(r.garnish) + "</span>");
+      (r.techniques || []).forEach(function (t) {
+        metaBits.push('<span class="pill pill-tech">' + esc(t) + "</span>");
+      });
       var wakeActive = Boolean(state.wakeLock);
 
       body.innerHTML =
@@ -172,6 +229,7 @@
     var inMenu = menuIds.indexOf(r.id) !== -1;
 
     var badges = [App.stylePillHtml(r.style)];
+    if (r.source === "edited") badges.push('<span class="pill pill-sub">Kişiselleştirildi</span>');
     if (madeCount > 0) badges.push('<span class="pill pill-ok">' + madeCount + "× hazırlandı</span>");
     if (r.has_low_stock) badges.push('<span class="pill pill-warn">Stok Dipte: ' + esc(r.low_stock_items.join(", ")) + "</span>");
     (r.substitutions_used || []).forEach(function (s) {
@@ -179,6 +237,9 @@
     });
     (r.avoid_warnings || []).forEach(function (w) {
       badges.push('<span class="pill pill-danger">⚠ ' + esc(w.label) + " (" + esc(w.ingredient_name) + ")</span>");
+    });
+    (r.techniques || []).forEach(function (t) {
+      badges.push('<span class="pill pill-tech">' + esc(t) + "</span>");
     });
 
     var ingRows = (r.ingredients || []).map(function (ing) {
@@ -207,12 +268,15 @@
       var subInfo = ing.used_substitution
         ? ' <span class="pill pill-sub" style="padding:1px 6px;">' + esc(ing.substitution_label) + "</span>"
         : "";
+      var hhHint = state.unit === "br" && App.getHouseholdHint ? App.getHouseholdHint(ing.amount_cl, state.multiplier) : "";
 
       return (
         '<div class="ing-row ' + (!ing.in_stock && !ing.optional ? "missing" : "") + '">' +
           '<div class="ing-main">' +
-            '<span><strong>' + esc(ing.name) + "</strong>" + subInfo + "</span>" +
-            '<span class="ing-amount">' + esc(formatIngredientAmount(ing, state.multiplier, state.unit)) + "</span>" +
+            '<span><strong>' + esc(ing.name) + "</strong>" + subInfo +
+              (hhHint ? ' <span class="inv-meta">(' + esc(hhHint) + ")</span>" : "") +
+            "</span>" +
+            '<span class="ing-amount">' + esc(formatIngredientAmount(ing, state.multiplier, state.unit, r.ingredients)) + "</span>" +
           "</div>" +
           brandChips +
         "</div>"
@@ -228,6 +292,32 @@
     if (r.ice_note) metaItems.push('<div class="recipe-meta-item"><span class="recipe-meta-label">Buz / Servis</span><span class="recipe-meta-val">' + esc(r.ice_note) + "</span></div>");
     if (r.garnish) metaItems.push('<div class="recipe-meta-item"><span class="recipe-meta-label">Garnitür</span><span class="recipe-meta-val">' + esc(r.garnish) + "</span></div>");
     if (r.pairing) metaItems.push('<div class="recipe-meta-item"><span class="recipe-meta-label">Eşleştirme</span><span class="recipe-meta-val">' + esc(r.pairing) + "</span></div>");
+
+    var relatedRecipes = findRelatedRecipes(r);
+    var relatedHtml = relatedRecipes.length
+      ? '<div class="related-recipes-box">' +
+          '<div class="recipe-meta-label" style="margin-bottom:6px;">Kardeş &amp; Benzer Tarifler</div>' +
+          '<div class="related-recipes-row">' +
+            relatedRecipes.map(function (rr) {
+              return '<button type="button" class="related-recipe-chip" data-related-recipe="' + esc(rr.id) + '">' +
+                esc(rr.name) + ' <span class="inv-meta">' + esc(formatAbv(rr.estimated_abv)) + (rr.can_make ? " ✓" : "") + "</span>" +
+              "</button>";
+            }).join("") +
+          "</div>" +
+        "</div>"
+      : "";
+
+    var extraActions = [];
+    if (r.source === "edited") {
+      extraActions.push('<button id="btnResetSeedRecipe" class="btn btn-sm" type="button">Orijinale Dön</button>');
+    }
+    if (r.source === "custom" || r.source === "ai") {
+      extraActions.push('<button id="btnDeleteRecipe" class="btn btn-sm btn-danger" type="button">Bu Özel Tarifi Sil</button>');
+    }
+
+    var householdBar = state.unit === "br"
+      ? '<div class="household-hint-bar">Ev ölçüsü: 1 tatlı kaşığı ≈ 5 ml · 1 yemek kaşığı ≈ 15 ml · 1 limon ≈ 30 ml · 1 dash ≈ 1 ml</div>'
+      : "";
 
     body.innerHTML =
       '<div class="detail-hero">' +
@@ -248,11 +338,13 @@
             '<button id="btnTogglePrepMode" class="btn btn-primary btn-sm" type="button">Barmen Modu</button>' +
             '<button id="btnMarkMade" class="btn btn-sm" type="button">' + esc(madeLabel) + "</button>" +
             '<button id="btnEditRecipe" class="btn btn-sm" type="button">Düzenle</button>' +
+            '<button id="btnDuplicateRecipe" class="btn btn-sm" type="button">Varyasyon Oluştur</button>' +
+            '<button id="btnAiAdaptRecipe" class="btn btn-sm" type="button">AI ile Uyarla</button>' +
             '<button id="btnToggleMenuMembership" class="btn btn-sm" type="button" style="margin-left:auto;">' +
               (inMenu ? "Menüden Çıkar" : "+ Misafir Menüsüne Ekle") +
             "</button>" +
           "</div>" +
-          ((r.source === "custom" || r.source === "ai") ? '<div><button id="btnDeleteRecipe" class="btn btn-sm btn-danger" type="button">Bu Özel Tarifi Sil</button></div>' : "") +
+          (extraActions.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + extraActions.join("") + "</div>" : "") +
         "</div>" +
       "</div>" +
 
@@ -260,6 +352,7 @@
         '<div>' +
           '<h3 style="margin:0 0 6px;font-family:var(--serif);">Malzemeler &amp; Stoktaki Markalar (' + state.multiplier + "x)</h3>" +
           '<div class="ing-list">' + ingRows + "</div>" +
+          householdBar +
         "</div>" +
         '<div class="radar-box">' + window.BarOSRadar.renderRadarSvg(r.taste, 200) + "</div>" +
       "</div>" +
@@ -269,6 +362,8 @@
         '<p style="margin:0 0 8px;">' + esc(r.instructions) + "</p>" +
         (r.adaptation_note ? '<div class="inv-meta"><strong>Not / Uyarlama:</strong> ' + esc(r.adaptation_note) + "</div>" : "") +
       "</div>" +
+
+      relatedHtml +
 
       '<form id="formRecipeNote" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
@@ -300,7 +395,47 @@
 
     document.getElementById("btnEditRecipe").addEventListener("click", function () {
       releaseWakeLock();
-      openRecipeEditor(r);
+      openRecipeEditor(r, false);
+    });
+
+    document.getElementById("btnDuplicateRecipe").addEventListener("click", function () {
+      releaseWakeLock();
+      var clone = JSON.parse(JSON.stringify(r));
+      clone.id = "";
+      clone.name = r.name + " (Varyasyon)";
+      clone.source = "custom";
+      clone.style = "İmza";
+      openRecipeEditor(clone, true);
+    });
+
+    document.getElementById("btnAiAdaptRecipe").addEventListener("click", function () {
+      releaseWakeLock();
+      document.getElementById("recipeModalOverlay").classList.add("hidden");
+      updateOverlayScrollLock();
+      if (App.openAiForRecipeAdaptation) {
+        App.openAiForRecipeAdaptation(r);
+      }
+    });
+
+    var resetBtn = document.getElementById("btnResetSeedRecipe");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        apiFetch("./api/recipes/" + encodeURIComponent(r.id) + "/reset", {
+          method: "POST"
+        }).then(function () {
+          showToast("Tarif orijinal ölçülere döndürüldü");
+          return App.loadBootstrap();
+        }).then(function () {
+          var restored = (state.bootstrap.recipes || []).find(function (x) { return x.id === r.id; });
+          if (restored) renderRecipeModal(restored);
+        }).catch(function (e) { showToast(e.message); });
+      });
+    }
+
+    body.querySelectorAll("[data-related-recipe]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openRecipeModal(btn.getAttribute("data-related-recipe"));
+      });
     });
 
     body.querySelectorAll("[data-modal-shop-name]").forEach(function (btn) {
@@ -437,8 +572,8 @@
       .slice(0, 60);
   }
 
-  function openRecipeEditor(recipeOrNull) {
-    var isEdit = Boolean(recipeOrNull);
+  function openRecipeEditor(recipeOrNull, forceCreate) {
+    var isEdit = Boolean(recipeOrNull) && !forceCreate;
     var r = recipeOrNull || {
       name: "",
       category: "Cin",

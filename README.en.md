@@ -10,7 +10,7 @@
 
 **A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
 
-![Version](https://img.shields.io/badge/version-1.7.0-D99B26?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.8.0-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -58,22 +58,22 @@
 | Feature | Details |
 | :--- | :--- |
 | **5 Full-Page Views** | Cocktails, My Bar, Guide, Shopping, and Orders open full-page from the desktop top bar and mobile bottom nav; the AI Bartender opens as a right-hand drawer. |
-| **233-Item Catalog** | Vodka (24), Gin (23), Tequila, Rum, Whiskey, Liqueurs & Aperitifs, separate Red / White / Rosé Wine, Sparkling & Vermouth, Bitters, Rakı (24), Beer, Other, Beverages, and Fresh Ingredients. Starts empty (0 / Out) for everyone. |
-| **102 Cocktails & Mocktails** | 14 Turkish & Anatolian signatures, 12 zero-proof (0% ABV) mocktails, and classics; dilution-aware ABV estimation, 5-axis SVG taste radar, 1x–6x batch scaling, and keep-screen-awake Bartender Mode with Made (+1) tracking. |
-| **233/233 Tasting Cards** | Click any spirit or ingredient in My Bar for tasting descriptions, aroma tags, 4-axis character bars, serving tips, and matching cocktails. |
-| **Substitutions & Warnings** | Editable substitution rules (e.g., Lime → Lemon, Cranberry / Pomegranate → Sour Cherry) and non-hiding avoid badges configured in Profile. |
-| **Filtering, A–Z & Editor** | Multi-select Taste, ABV Level, Style (Classic / Signature / Experimental), and Base Spirit filters; default alphabetical sorting; default ml (or cl) units; custom recipe editor with live ABV preview. |
+| **246-Item Catalog** | Vodka (flavored keys separated), Gin (dry / pink / citrus separated), Tequila, Rum, Whiskey, Liqueurs & Aperitifs, separate Red / White / Rosé Wine, Sparkling & Vermouth, Bitters, Rakı, Beer, Other, Beverages, and Fresh Ingredients. Starts empty (0 / Out) for everyone. |
+| **112 Cocktails & Mocktails** | Turkish & Anatolian signatures, 12 zero-proof (0% ABV) mocktails, Martini/Gibson/Abbey classics, and modern originals; dilution-aware ABV, 5-axis SVG taste radar, 1x–6x scaling, ice/technique pills, related recipes, duplicate variations, and Bartender Mode. |
+| **246/246 Tasting & Bottle Notes** | Click any spirit or ingredient in My Bar for tasting cards, plus personal bottle notes and **Rebuy / Skip** flags (injected into AI Bartender context). |
+| **Substitutions & Warnings** | Editable substitution rules (Lime → Lemon, Cranberry / Pomegranate → Sour Cherry), non-hiding avoid badges, one-click **Hide Avoided** toggle, and JSON backups including edited seed recipe overrides (`recipe_overrides`). |
+| **Filtering, Views & Units** | Multi-select Taste, ABV Level, Style, and Base Spirit filters; default alphabetical sorting; **ml / cl / Ratio (`br`)** units with household hints; **Grid / Compact List** toggle; custom recipe editor with live ABV preview. |
 | **Profile Stats & Favorites** | Summary KPIs, clickable Top 5 most-made recipes bar chart, most-used base spirits (or stocked spirit distribution), and clickable 4–5★ favorites strip. |
 
 ### Guide, Guest Menu & AI Bartender
 | Feature | Details |
 | :--- | :--- |
-| **8-Tab Guide** | Gin & Tonic pairing matrix (22 pairings + tonic styles), Wines (Red → White → Rosé → Sparkling, starting with Turkey), Anatolian Mixology, Spirits Library (8 families), Taste & Ratios, DIY Syrups/Infusions, Shopping Suggestions, and Party Calculator. |
+| **8-Tab Guide** | Gin & Tonic pairing matrix, Wines (Red → White → Rosé → Sparkling, starting with Turkey), Anatolian Mixology, Spirits Library (8 families), Taste & Ratios (with Ice & Rim guides), DIY Syrups/Infusions (Sweet & Sour, Agave, Strawberry Gin, Butterfly Pea Tea), Shopping Suggestions, and Party Calculator. |
 | **Smart Shopping List** | One-click add from missing ingredients, tasting cards, suggestions, or **all low-stock items at once** (from My Bar or Shopping); brand-aware **Bought → Add to Bar** restocking. |
-| **Guest Menu (`/menu`)** | Restaurant-style sectioned layout, 6 themes (Speakeasy, textured Paper / Vintage, Coastal / Aegean, Summer / Citrus, Winter / Hearth, Minimal), **5 built-in + custom saved menu presets**, Print / PDF support, and offline inline SVG QR code. |
+| **Guest Menu (`/menu`)** | Restaurant-style sectioned layout, **instant TR / EN language switcher**, 6 themes, **5 built-in + custom saved menu presets**, Print / PDF support, and offline inline SVG QR code. |
 | **Live Order Queue** | Capped at 20 active orders, IP rate-limiting, Pending → Preparing → Ready workflow, and privacy-friendly live order tracking for guests. |
-| **Dynamic Gemini AI Bartender** | Powered by `google-genai` SDK with live model selector, inventory / low-stock / tasting-note context injection, quick prompt chips, and one-click **Save Recipe**. Falls back cleanly to safe mode when no API key is configured. |
-| **Visuals & Themes** | 12 custom inline SVG glass illustrations, optional WebP photo uploads, and Auto / Dark / Light UI themes. |
+| **Gemini AI Bartender & Vision** | Powered by `google-genai` SDK with live model selector, inventory/low-stock/bottle-note context, **Notebook Recipe Scanner** & **Bar Menu Analyzer** vision modes, multi-recipe extraction, and one-click **Save Recipe**. Safe mode when no API key is configured. |
+| **Visuals & Themes** | 12 custom inline SVG glass illustrations (including olive and strawberry garnishes), optional WebP photo uploads, and Auto / Dark / Light UI themes. |
 
 ---
 

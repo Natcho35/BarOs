@@ -5,7 +5,18 @@
   var savedUnit = "ml";
   try {
     var su = localStorage.getItem("baros_unit");
-    if (su === "ml" || su === "cl") savedUnit = su;
+    if (su === "ml" || su === "cl" || su === "br") savedUnit = su;
+  } catch (e) {}
+
+  var savedViewMode = "grid";
+  try {
+    var svm = localStorage.getItem("baros_view_mode");
+    if (svm === "grid" || svm === "list") savedViewMode = svm;
+  } catch (e) {}
+
+  var savedHideAvoid = false;
+  try {
+    savedHideAvoid = localStorage.getItem("baros_hide_avoid") === "1";
   } catch (e) {}
 
   var state = {
@@ -13,6 +24,8 @@
     tab: "makeable",
     hasInitializedTab: false,
     unit: savedUnit,
+    viewMode: savedViewMode,
+    hideAvoid: savedHideAvoid,
     search: "",
     tasteFilters: [],
     abvLevels: [],
@@ -44,6 +57,11 @@
     modelsLoaded: false,
     aiHistory: [],
     aiBusy: false,
+    aiImageData: null,
+    aiImageMime: null,
+    aiImagePreviewUrl: null,
+    aiImageName: "",
+    aiPendingVisionPrompt: "",
     pendingAiRecipes: [],
     orders: [],
     shopping: [],
@@ -159,7 +177,7 @@
     "seftali_likoru", "nane_likoru", "amaretto", "findik_likoru",
     "murver_cicegi_likoru", "ahududu_likoru", "kavun_likoru",
     "maraschino", "fernet_branca", "chartreuse", "vanilya_likoru",
-    "damla_sakizi_likoru"
+    "damla_sakizi_likoru", "safari"
   ];
 
   var DRINK_EQUIVALENTS = {
@@ -317,7 +335,46 @@
     return rounded % 1 === 0 ? String(rounded) : rounded.toFixed(1);
   }
 
-  function formatIngredientAmount(ing, mult, unit) {
+  function getHouseholdHint(amountCl, mult) {
+    var totalMl = Number(amountCl || 0) * 10 * Number(mult || 1);
+    if (totalMl <= 0) return "";
+    if (totalMl >= 1 && totalMl <= 3.5) {
+      var dashes = Math.max(1, Math.round(totalMl));
+      return "≈ " + dashes + " dash";
+    }
+    if (Math.abs(totalMl - 5) <= 0.8) return "≈ 1 tatlı kaşığı";
+    if (Math.abs(totalMl - 10) <= 1.2) return "≈ 2 tatlı kaşığı";
+    if (Math.abs(totalMl - 15) <= 1.5) return "≈ 1 yemek kaşığı";
+    if (Math.abs(totalMl - 20) <= 1.5) return "≈ 1.3 yemek kaşığı";
+    if (Math.abs(totalMl - 30) <= 2.5) return "≈ 1 limon / 2 yk";
+    if (Math.abs(totalMl - 45) <= 2.5) return "≈ 3 yemek kaşığı";
+    return "";
+  }
+
+  function formatIngredientAmount(ing, mult, unit, allIngredients) {
+    if (unit === "br") {
+      if (ing.amount_cl > 0) {
+        var liquids = (allIngredients || []).filter(function (x) {
+          return !x.optional && Number(x.amount_cl || 0) >= 0.5;
+        });
+        var minCl = liquids.length
+          ? Math.min.apply(null, liquids.map(function (x) { return Number(x.amount_cl); }))
+          : 0;
+        var scaledMl = ing.amount_cl * mult * 10;
+        if (minCl > 0 && ing.amount_cl >= 0.5) {
+          var ratio = Math.round((ing.amount_cl / minCl) * 2) / 2;
+          return formatNumber(ratio) + " br (" + formatNumber(scaledMl) + " ml)";
+        }
+        return formatNumber(scaledMl) + " ml";
+      }
+      if (ing.top_up_cl > 0) {
+        return "Top up (~" + formatNumber(ing.top_up_cl * mult * 10) + " ml)";
+      }
+      if (ing.display_amount) {
+        return mult > 1 ? mult + "× " + ing.display_amount : ing.display_amount;
+      }
+      return "-";
+    }
     if (ing.amount_cl > 0) {
       var val = ing.amount_cl * mult;
       if (unit === "ml") return formatNumber(val * 10) + " ml";
@@ -476,6 +533,7 @@
   App.showToast = showToast;
   App.apiFetch = apiFetch;
   App.formatNumber = formatNumber;
+  App.getHouseholdHint = getHouseholdHint;
   App.formatIngredientAmount = formatIngredientAmount;
   App.formatAbv = formatAbv;
   App.isItemStocked = isItemStocked;

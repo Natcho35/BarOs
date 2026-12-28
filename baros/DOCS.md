@@ -26,8 +26,10 @@
 
 Üst bardaki **Profil** penceresi altındaki **Veri Aktarımı** bölümünden:
 
-- Tüm envanter durumlarınızı, markalarınızı, ikame/kaçınma kurallarınızı, özel veya düzenlenmiş tariflerinizi, puanlarınızı, tadım notlarınızı, hazırlama sayaçlarınızı, alışveriş listenizi ve misafir menü ayarlarınızı tek bir JSON dosyası olarak dışa aktarabilirsiniz.
+- Tüm envanter durumlarınızı, markalarınızı, kişisel şişe notlarınızı ve *Tekrar Al* etiketlerinizi, ikame/kaçınma kurallarınızı, özel veya düzenlenmiş temel tariflerinizi (`recipe_overrides`), puanlarınızı, tadım notlarınızı, hazırlama sayaçlarınızı, alışveriş listenizi ve misafir menü ayarlarınızı/şablonlarınızı tek bir JSON dosyası olarak dışa aktarabilirsiniz.
 - Kişisel JSON dosyanızı tek tıkla içe aktararak yeni bir Home Assistant kurulumuna saniyeler içinde taşıyabilirsiniz.
+- **Misafir Menüsü Çoklu Dil:** `/menu` ekranının üst barından anlık `TR / EN` dil geçişi yapılabilir (`?lang=en` ile doğrudan İngilizce bağlantı da paylaşılabilir).
+- **Gemini Vision (Fotoğraftan Analiz):** AI Barmen çekmecesindeki kamera ikonuyla el yazısı defter sayfalarından tarif çıkarabilir veya bar menüsü fotoğrafı analiz ettirebilirsiniz.
 
 ## Sorun Giderme
 

@@ -230,6 +230,30 @@
       });
     });
 
+    var hideAvoidBtn = document.getElementById("btnToggleHideAvoid");
+    if (hideAvoidBtn) {
+      hideAvoidBtn.addEventListener("click", function () {
+        state.hideAvoid = !state.hideAvoid;
+        try { localStorage.setItem("baros_hide_avoid", state.hideAvoid ? "1" : "0"); } catch (e) {}
+        App.refreshRecipeViews();
+      });
+    }
+
+    function syncViewModeUi() {
+      document.querySelectorAll("[data-view-mode]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-view-mode") === state.viewMode);
+      });
+    }
+    syncViewModeUi();
+    document.querySelectorAll("[data-view-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.viewMode = btn.getAttribute("data-view-mode") === "list" ? "list" : "grid";
+        try { localStorage.setItem("baros_view_mode", state.viewMode); } catch (e) {}
+        syncViewModeUi();
+        App.refreshRecipeViews();
+      });
+    });
+
     document.getElementById("sortSelect").addEventListener("change", function (ev) {
       state.sortBy = ev.target.value;
       App.refreshRecipeViews();
@@ -321,12 +345,31 @@
       });
     });
 
+    document.querySelectorAll("[data-ai-vision-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        App.triggerAiVisionMode(btn.getAttribute("data-ai-vision-mode") || "notebook");
+      });
+    });
+
+    var aiAttachBtn = document.getElementById("btnAiAttachImage");
+    var aiImageInp = document.getElementById("aiImageInput");
+    if (aiAttachBtn && aiImageInp) {
+      aiAttachBtn.addEventListener("click", function () {
+        aiImageInp.click();
+      });
+      aiImageInp.addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (file) App.handleAiImageSelected(file);
+        aiImageInp.value = "";
+      });
+    }
+
     document.getElementById("aiChatForm").addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (state.aiBusy) return;
       var input = document.getElementById("aiChatInput");
       var text = input.value.trim();
-      if (!text) return;
+      if (!text && !state.aiImageData) return;
       input.value = "";
       App.sendAiMessage(text);
     });

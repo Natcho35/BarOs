@@ -183,6 +183,51 @@ def _build_eval_context(
     return by_key, sub_by_from, avoid_by_key
 
 
+def _derive_techniques(recipe: Recipe) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+
+    def add(label: str) -> None:
+        clean = label.strip()
+        low = clean.lower()
+        if clean and low not in seen:
+            seen.add(low)
+            result.append(clean)
+
+    for explicit in recipe.techniques or []:
+        add(explicit)
+
+    ice_map = {
+        "big_cube": "Büyük Küp",
+        "crushed": "Kırık Buz",
+        "none": "Buzsuz (Up)",
+        "cubes": "Küp Buz",
+    }
+    if recipe.visual and recipe.visual.ice in ice_map:
+        add(ice_map[recipe.visual.ice])
+
+    if recipe.visual and recipe.visual.rim == "salt":
+        add("Tuz Kenar (Rim)")
+    elif recipe.visual and recipe.visual.rim == "sugar":
+        add("Şeker Kenar (Rim)")
+
+    blob = f"{recipe.method} {recipe.instructions} {recipe.adaptation_note}".lower()
+    if "double strain" in blob or "çift süz" in blob:
+        add("Çift Süzgeç")
+    if "dry shake" in blob or "buzsuz çalkala" in blob:
+        add("Dry Shake")
+    if "patlat" in blob or "slap" in blob:
+        add("Nane Patlat")
+    if "muddle" in blob or "ezin" in blob or "ezerek" in blob or "önce ez" in blob:
+        add("Ezme (Muddle)")
+    if "roll" in blob:
+        add("Rolling")
+    if "layer" in blob or "katman" in blob:
+        add("Katmanlı")
+
+    return result[:4]
+
+
 def _evaluate_recipe_ctx(
     recipe: Recipe,
     by_key: dict[str, list[InventoryItem]],
@@ -303,6 +348,7 @@ def _evaluate_recipe_ctx(
         "avoid_warnings": avoid_warnings,
         "estimated_abv": estimated_abv,
         "brand_summary": brand_summary[:5],
+        "techniques": _derive_techniques(recipe),
     }
 
 

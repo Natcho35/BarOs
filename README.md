@@ -10,7 +10,7 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.7.0-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.8.0-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -56,22 +56,22 @@
 | Özellik | Detay |
 | :--- | :--- |
 | **5 Tam Sayfa Görünüm** | Kokteyller, Barım, Rehber, Alışveriş ve Siparişler masaüstü üst çubuğu ile mobil alt gezinmeden tam sayfa açılır; AI Barmen sağ çekmece olarak çalışır. |
-| **233 Ürünlük Katalog** | Votka (24), Cin (23), Tekila, Rom, Viski, Likör & Aperatif, ayrı Kırmızı / Beyaz / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı (24), Bira, Diğer, İçecekler ve Diğer Malzemeler. Herkese boş (0 / Bitti) başlar. |
-| **102 Kokteyl & Mocktail** | 14 Türk & Anadolu imza, 12 alkolsüz (%0 ABV) mocktail ve klasikler; seyreltme duyarlı otomatik ABV hesabı, 5 eksenli SVG tat radarı, 1x–6x porsiyon çarpanı ve ekranı açık tutan Barmen Modu (Hazırladım +1 sayacıyla). |
-| **233/233 Tadım Kartları** | Barım'da herhangi bir içki adına tıklayarak *"Tadı Neye Benzer?"* açıklaması, aroma etiketleri, 4 eksenli karakter çubukları, servis ipucu ve o içkiyle yapılan kokteylleri görüntüleyin. |
-| **İkame & Kaçınma Kuralları** | Profil penceresinden yönetilen düzenlenebilir ikameler (Lime → Limon, Cranberry / Nar → Vişne Suyu) ve tarifleri gizlemeden uyaran kaçınma rozetleri. |
-| **Filtreleme, A→Z & Editör** | Tek Filtreler penceresinde çoklu Tat, Alkol Düzeyi, Tür (Klasik / İmza / Deneysel) ve Baz Alkol seçimi; varsayılan Türkçe alfabetik (A → Z) sıralama; varsayılan ml (ve cl) ölçüsü ve canlı ABV önizlemeli özel tarif editörü. |
+| **246 Ürünlük Katalog** | Votka (aromalılar ayrı anahtarlarla), Cin (düz / pembe / narenciye ayrımıyla), Tekila, Rom, Viski, Likör & Aperatif, ayrı Kırmızı / Beyaz / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı, Bira, Diğer, İçecekler ve Diğer Malzemeler. Herkese boş (0 / Bitti) başlar. |
+| **112 Kokteyl & Mocktail** | Türk & Anadolu imzaları, 12 alkolsüz (%0 ABV) mocktail, klasik Martini/Gibson/Abbey ailesi ve modern tarifler; seyreltme duyarlı ABV, 5 eksenli SVG tat radarı, 1x–6x porsiyon çarpanı, buz/teknik etiketleri, kardeş tarifler, Varyasyon Oluştur ve Barmen Modu. |
+| **246/246 Tadım & Şişe Notları** | Barım'da herhangi bir içki adına tıklayarak *"Tadı Neye Benzer?"* kartını görün, kişisel şişe notu ve **Tekrar Al / Tekrar Alma** etiketi ekleyin (AI Barmen bağlamına da dahil edilir). |
+| **İkame & Kaçınma Kuralları** | Profil penceresinden yönetilen düzenlenebilir ikameler (Lime → Limon, Cranberry / Nar → Vişne Suyu), kaçınma rozetleri, tek anahtarlı **Kaçınılanları Gizle** filtresi ve düzenlenmiş temel tarifleri (`recipe_overrides`) yedekleyen JSON aktarımı. |
+| **Filtreleme, Görünüm & Ölçü** | Çoklu Tat, Alkol Düzeyi, Tür ve Baz Alkol filtreleri; varsayılan Türkçe alfabetik (A → Z) sıralama; **ml / cl / Oran (`br`)** ölçü ve ev ölçüsü ipuçları; **Kart / Liste** görünüm geçişi ve canlı ABV önizlemeli özel tarif editörü. |
 | **İstatistik & Favoriler** | Profil ekranında KPI özeti, tıklanabilir En Çok Hazırlananlar (Top 5) çubuk grafiği, En Çok Kullanılan Baz İçkiler (veya stoktaki içki dağılımı) ve 4–5★ favori tarifler şeridi. |
 
 ### Rehber, Misafir Menüsü & AI Barmen
 | Özellik | Detay |
 | :--- | :--- |
-| **8 Sekmeli Rehber** | Cin & Tonik (22 eşleşme + tonik türleri), Şaraplar (Kırmızı → Beyaz → Pembe → Köpüklü, Türkiye öncelikli), Anadolu & Türk Miksolojisi, İçki Kütüphanesi (8 aile), Tat & Oranlar, Ev Yapımı (DIY), Alışveriş Önerileri ve Parti Hesaplayıcı. |
+| **8 Sekmeli Rehber** | Cin & Tonik, Şaraplar (Kırmızı → Beyaz → Pembe → Köpüklü, Türkiye öncelikli), Anadolu & Türk Miksolojisi, İçki Kütüphanesi (8 aile), Tat & Oranlar (Buz & Kenar/Rim rehberi dahil), Ev Yapımı DIY (Sweet & Sour, Agave, Çilek Cini, Mavi Kelebek Çayı), Alışveriş Önerileri ve Parti Hesaplayıcı. |
 | **Tam Sayfa Alışveriş Listesi** | Eksik malzemelerden, tadım kartlarından, BarOS Önerileri akordeonundan veya Barım / Alışveriş ekranlarından **Diptekileri Ekle** ile tek tıkla ekleme; marka duyarlı **Alındı → Barıma Ekle** ile tam eşleşen şişeyi doğrudan stoğa aktarma. |
-| **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, 6 tema (Speakeasy, dokulu Kağıt / Vintage, Ege / Deniz, Yaz / Narenciye, Kış / Şömine, Minimal), 5 hazır + özel kaydedilebilir menü şablonu, Yazdır / PDF çıktısı ve harici API gerektirmeyen SVG QR kod. |
+| **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, **anlık TR / EN dil geçişi**, 6 tema, 5 hazır + özel kaydedilebilir menü şablonu, Yazdır / PDF çıktısı ve harici API gerektirmeyen SVG QR kod. |
 | **Canlı Sipariş Kuyruğu** | En fazla 20 aktif sipariş limiti, IP bazlı hız koruması, Bekliyor → Hazırlanıyor → Hazırlandı akışı ve misafirler için gizlilik dostu canlı Siparişlerim takibi. |
-| **Dinamik Gemini AI Barmen** | `google-genai` SDK ile canlı model seçici, envanter, azalan (Dipte) şişe ve tadım notu bağlamı, hızlı barmen çipleri ve tek tıkla **Tariflerime Ekle**. API anahtarı boşsa güvenli modda çalışır. |
-| **Görseller & Temalar** | 12 özel SVG bardak çizimi (Coupe, Highball, Rocks, Margarita, Flüt, Şarap, Hurricane, Rakı, Bira, Bakır Kupa, Shot, Tiki), isteğe bağlı WebP fotoğraf yükleme ve Otomatik / Koyu / Açık tema desteği. |
+| **Gemini AI Barmen & Vision** | `google-genai` SDK ile canlı model seçici, envanter/Dipte/şişe notu bağlamı, **Defterden Tarif Çıkar** ve **Bar Menüsü Analiz Et** fotoğraf tarama, çoklu tarif önizleme ve tek tıkla **Tariflerime Ekle**. API anahtarı boşsa güvenli modda çalışır. |
+| **Görseller & Temalar** | 12 özel SVG bardak çizimi (zeytin ve çilek garnitürleri dahil), isteğe bağlı WebP fotoğraf yükleme ve Otomatik / Koyu / Açık tema desteği. |
 
 ---
 

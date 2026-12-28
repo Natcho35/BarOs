@@ -108,7 +108,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             recipes = store.get_recipes()
             profile = store.get_profile()
 
-            self.assertEqual(len(recipes), 102)
+            self.assertEqual(len(recipes), 112)
             styles_present = {r.style for r in recipes}
             self.assertEqual(styles_present, {"Klasik", "İmza", "Deneysel"})
             all_tags = {t for r in recipes for t in r.tags}
@@ -127,8 +127,8 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             for new_glass in ("raki", "beer", "mug", "shot", "tiki"):
                 self.assertIn(new_glass, glasses_present)
 
-            # v1.5.0: fresh seed catalog starts ALL 233 items out of stock (0 / Bitti)
-            self.assertEqual(len(inventory), 233)
+            # v1.8.0: fresh seed catalog starts ALL 246 items out of stock (0 / Bitti)
+            self.assertEqual(len(inventory), 246)
             for item in inventory:
                 self.assertEqual(item.status, "Bitti")
                 if item.track_mode == "count":
@@ -306,7 +306,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             self.assertGreaterEqual(len(tb.get("effects", [])), 5)
             self.assertGreaterEqual(len(tb.get("templates", [])), 5)
             self.assertGreaterEqual(len(tb.get("troubleshooting", [])), 4)
-            self.assertEqual(len(tb.get("techniques", [])), 6)
+            self.assertGreaterEqual(len(tb.get("techniques", [])), 8)
             an = k.get("anatolian_mixology", {})
             self.assertTrue(an.get("philosophy"))
             self.assertEqual(len(an.get("flavor_pillars", [])), 6)
@@ -640,7 +640,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             migrated = store.get_recipes()
             by_id = {r.id: r for r in migrated}
 
-            self.assertEqual(len(migrated), 103)  # 102 seed + 1 custom AI recipe
+            self.assertEqual(len(migrated), 113)  # 112 seed + 1 custom AI recipe
             self.assertEqual(by_id["cosmopolitan"].style, "Klasik")
             self.assertEqual(by_id["cosmopolitan"].rating, 5)
             self.assertEqual(by_id["cosmopolitan"].tasting_note, "Kişisel not korunmalı")
@@ -2265,6 +2265,276 @@ class TestLiveServerIntegration(unittest.TestCase):
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)
+
+    def test_v180_vision_flavored_ratios_bottle_notes_and_github_files(self) -> None:
+        import base64
+        from unittest.mock import patch
+        from app.ai_bartender import _extract_reply_and_recipes
+        from app.storage import migrate_inventory_list
+
+        # 1. Verify GitHub community/automation files exist and YAML is valid
+        repo_root = BAROS_ROOT.parent
+        for rel in (
+            ".github/dependabot.yml",
+            ".github/release.yml",
+            "CONTRIBUTING.md",
+            "SECURITY.md",
+        ):
+            p = repo_root / rel
+            self.assertTrue(p.is_file(), f"Missing repo file: {p}")
+            text = p.read_text(encoding="utf-8")
+            self.assertTrue(text.strip(), f"Empty repo file: {p}")
+            if p.suffix in {".yml", ".yaml"}:
+                try:
+                    import yaml
+                except ImportError:
+                    pass
+                else:
+                    self.assertIsInstance(yaml.safe_load(text), dict, f"Invalid YAML in {rel}")
+
+        # 2. Flavored spirit separation & legacy rekey migration
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            inv = store.get_inventory()
+            recs = store.get_recipes()
+            prof = store.get_profile()
+
+            # Stock plain cin + mixers (NOT pembe_cin)
+            for it in inv:
+                if it.ingredient_key in ("cin", "carkifelek_likoru", "lime_suyu", "limon_suyu", "seker_surubu", "cilek", "taze_nane", "cilekli_soda", "pembe_tonik", "damla_sakizi_likoru", "visne_suyu", "sweet_and_sour"):
+                    it.status = "Dolu"
+                    if it.track_mode == "count":
+                        it.quantity = 4
+            ev_plain = {r["id"]: r for r in evaluate_all_recipes(recs, inv, prof)}
+            for pid in ("pink-suzy", "pink-daiquiri", "gin-pink", "ege-pembe-mastika"):
+                self.assertFalse(ev_plain[pid]["can_make"], f"{pid} should require pembe_cin, not plain cin")
+            self.assertIn("Çift Süzgeç", ev_plain["pink-daiquiri"]["techniques"])
+            self.assertIn("Çileği Önce Ez", ev_plain["pink-daiquiri"]["techniques"])
+
+            # Now stock pembe_cin -> all 4 become makeable
+            for it in inv:
+                if it.ingredient_key == "pembe_cin":
+                    it.status = "Dolu"
+                    break
+            ev_pink = {r["id"]: r for r in evaluate_all_recipes(recs, inv, prof)}
+            for pid in ("pink-suzy", "pink-daiquiri", "gin-pink", "ege-pembe-mastika"):
+                self.assertTrue(ev_pink[pid]["can_make"], f"{pid} should be makeable with pembe_cin")
+
+            # Verify legacy migration rekeys flavored bottles while preserving status
+            legacy = [
+                {"id": "inv-gin-beefeater-pink", "ingredient_key": "cin", "name": "Çilek Aromalı Cin", "brand": "Beefeater Pink", "category": "Cin", "track_mode": "level", "status": "Yarım", "abv": 37.5},
+                {"id": "inv-vodka-absolut-pears", "ingredient_key": "votka", "name": "Armut Aromalı Votka", "brand": "Absolut Pears", "category": "Votka", "track_mode": "level", "status": "Dolu", "abv": 40.0},
+            ]
+            seed_inv = json.loads((SEED_DIR / "inventory.json").read_text(encoding="utf-8"))
+            migrated_raw, changed = migrate_inventory_list(legacy, seed_inv, append_missing=False)
+            self.assertTrue(changed)
+            m_by_id = {x["id"]: x for x in migrated_raw}
+            self.assertEqual(m_by_id["inv-gin-beefeater-pink"]["ingredient_key"], "pembe_cin")
+            self.assertEqual(m_by_id["inv-gin-beefeater-pink"]["status"], "Yarım")
+            self.assertEqual(m_by_id["inv-vodka-absolut-pears"]["ingredient_key"], "armutlu_votka")
+            self.assertEqual(m_by_id["inv-vodka-absolut-pears"]["status"], "Dolu")
+
+        # 3. Multimodal vision chat (mocked SDK) + multi-recipe JSON array parser + keyless safe mode + corrupt image
+        raw_multi = (
+            "İki tarif çıkardım:\n```json\n"
+            '{"recipes": ['
+            '{"name": "Tarif Bir", "category": "Cin", "method": "Shake", "glass": "Coupe", "ingredients": [{"ingredient_key": "cin", "name": "Cin", "amount_cl": 5, "default_abv": 40}]},'
+            '{"name": "Tarif İki", "category": "Votka", "method": "Build", "glass": "Highball", "ingredients": [{"ingredient_key": "votka", "name": "Votka", "amount_cl": 4, "default_abv": 40}]}'
+            "]}\n```"
+        )
+        rep, first, all_r = _extract_reply_and_recipes(raw_multi)
+        self.assertIn("İki tarif", rep)
+        self.assertEqual(first["name"], "Tarif Bir")
+        self.assertEqual([r["name"] for r in all_r], ["Tarif Bir", "Tarif İki"])
+
+        buf = io.BytesIO()
+        Image.new("RGB", (120, 80), (200, 140, 50)).save(buf, format="PNG")
+        valid_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            # Keyless safe mode with image should not crash
+            keyless_settings = Settings(
+                is_ha_mode=False,
+                data_dir=Path(tmp),
+                seed_dir=SEED_DIR,
+                static_dir=STATIC_DIR,
+                uploads_dir=Path(tmp) / "uploads",
+                options_path=Path(tmp) / "nonexistent.json",
+                gemini_api_key="",
+                gemini_model="gemini-3.5-flash-lite",
+                guest_menu_base_url="",
+                allow_direct_admin=True,
+                trusted_ingress_ips=frozenset({"127.0.0.1"}),
+            )
+            kr = chat_with_bartender(
+                BartenderChatRequest(message="", image_base64=valid_b64, image_mime_type="image/png"),
+                keyless_settings,
+                store,
+            )
+            self.assertFalse(kr["configured"])
+            self.assertEqual(kr["suggested_recipes"], [])
+
+            # Mocked genai.Client verifies image payload & bottle note prompt injection
+            inv_items = store.get_inventory()
+            for it in inv_items:
+                if it.id == "inv-gin-bombay":
+                    it.status = "Dolu"
+                    it.rebuy_flag = "rebuy"
+                    it.personal_note = "Tonikle efsane"
+                    break
+            store.save_inventory(inv_items)
+            prompt = build_system_prompt(store.get_inventory(), store.get_recipes(), store.get_profile(), store.get_knowledge())
+            self.assertIn("[★ Tekrar Al]", prompt)
+            self.assertIn("Tonikle efsane", prompt)
+
+            captured = {}
+
+            class FakeInteraction:
+                output_text = raw_multi
+
+            class FakeClient:
+                def __init__(self, **kw):
+                    pass
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *a):
+                    return False
+
+                class _Interactions:
+                    @staticmethod
+                    def create(**kw):
+                        captured.update(kw)
+                        return FakeInteraction()
+
+                interactions = _Interactions()
+
+            class FakeGenai:
+                Client = FakeClient
+
+            live_settings = Settings(
+                is_ha_mode=False,
+                data_dir=Path(tmp),
+                seed_dir=SEED_DIR,
+                static_dir=STATIC_DIR,
+                uploads_dir=Path(tmp) / "uploads",
+                options_path=Path(tmp) / "nonexistent.json",
+                gemini_api_key="fake-key",
+                gemini_model="gemini-3.5-flash-lite",
+                guest_menu_base_url="",
+                allow_direct_admin=True,
+                trusted_ingress_ips=frozenset({"127.0.0.1"}),
+            )
+            with patch("app.ai_bartender._try_import_genai", return_value=FakeGenai):
+                # Corrupt image fails gracefully
+                bad = chat_with_bartender(
+                    BartenderChatRequest(message="", image_base64="not-valid-base64!!!"),
+                    live_settings,
+                    store,
+                )
+                self.assertIn("Görsel okunamadı", bad["reply"])
+
+                # Valid vision call sends multimodal array and returns 2 recipes
+                ok = chat_with_bartender(
+                    BartenderChatRequest(message="Defteri oku", image_base64=valid_b64, image_mime_type="image/png"),
+                    live_settings,
+                    store,
+                )
+                self.assertIsInstance(captured["input"], list)
+                self.assertEqual(captured["input"][0]["type"], "text")
+                self.assertEqual(captured["input"][1]["type"], "image")
+                self.assertEqual(captured["input"][1]["mime_type"], "image/jpeg")
+                self.assertEqual(len(ok["suggested_recipes"]), 2)
+                self.assertEqual(ok["suggested_recipe"]["name"], "Tarif Bir")
+
+        # 4. Live API: bottle notes PATCH, edited seed recipe export/import (recipe_overrides), and /reset
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+            proc1, base1 = self._spawn({"BAROS_OPTIONS_PATH": str(Path(tmp1) / "missing.json"), "BAROS_DATA_DIR": tmp1, "ALLOW_DIRECT_ADMIN": "true"})
+            try:
+                # Update bottle note + rebuy_flag
+                c_inv, _, inv_raw = _http_req(
+                    f"{base1}/api/inventory/inv-gin-bombay",
+                    method="PATCH",
+                    data=json.dumps({"status": "Dolu", "personal_note": "Harika denge", "rebuy_flag": "rebuy"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_inv, 200)
+                upd_inv = json.loads(inv_raw.decode("utf-8"))
+                self.assertEqual(upd_inv["rebuy_flag"], "rebuy")
+                self.assertEqual(upd_inv["personal_note"], "Harika denge")
+
+                # Edit seed recipe (abbey) + add note/rating/made
+                _, _, abbey_raw = _http_req(f"{base1}/api/recipes")
+                abbey = next(r for r in json.loads(abbey_raw.decode("utf-8"))["recipes"] if r["id"] == "abbey")
+                abbey_mod = {
+                    "name": "Abbey",
+                    "category": abbey["category"],
+                    "style": abbey["style"],
+                    "method": abbey["method"],
+                    "glass": abbey["glass"],
+                    "description": "Kişiselleştirilmiş Abbey",
+                    "instructions": abbey["instructions"],
+                    "adaptation_note": "Az portakal suyu",
+                    "ice_note": abbey["ice_note"],
+                    "garnish": abbey["garnish"],
+                    "story": abbey["story"],
+                    "pairing": abbey["pairing"],
+                    "tags": abbey["tags"],
+                    "techniques": ["Büyük Küp"],
+                    "taste": abbey["taste"],
+                    "ingredients": [{"ingredient_key": "cin", "name": "Cin", "amount_cl": 5.5, "top_up_cl": 0, "display_amount": "5.5 cl", "default_abv": 40, "optional": False}],
+                    "visual": abbey["visual"],
+                }
+                c_put, _, put_raw = _http_req(f"{base1}/api/recipes/abbey", method="PUT", data=json.dumps(abbey_mod).encode("utf-8"), headers={"Content-Type": "application/json"})
+                self.assertEqual(c_put, 200)
+                self.assertEqual(json.loads(put_raw.decode("utf-8"))["source"], "edited")
+                _http_req(f"{base1}/api/recipes/abbey/notes", method="PATCH", data=json.dumps({"rating": 5, "tasting_note": "Müthiş"}).encode("utf-8"), headers={"Content-Type": "application/json"})
+                _http_req(f"{base1}/api/recipes/abbey/made", method="POST")
+
+                # Export includes recipe_overrides with abbey
+                c_exp, _, exp_raw = _http_req(f"{base1}/api/profile/export")
+                self.assertEqual(c_exp, 200)
+                bundle = json.loads(exp_raw.decode("utf-8"))
+                self.assertEqual([r["id"] for r in bundle["recipe_overrides"]], ["abbey"])
+
+                # Reset restores seed 4.5 cl while preserving rating/note/made_count
+                c_rst, _, rst_raw = _http_req(f"{base1}/api/recipes/abbey/reset", method="POST")
+                self.assertEqual(c_rst, 200)
+                restored = json.loads(rst_raw.decode("utf-8"))
+                self.assertEqual(restored["source"], "seed")
+                self.assertEqual(restored["ingredients"][0]["amount_cl"], 4.5)
+                self.assertEqual(restored["rating"], 5)
+                self.assertEqual(restored["tasting_note"], "Müthiş")
+                self.assertEqual(restored["made_count"], 1)
+
+                # Empty AI chat rejected with 400
+                c_ai, _, _ = _http_req(f"{base1}/api/ai/chat", method="POST", data=b'{"message":""}', headers={"Content-Type": "application/json"})
+                self.assertEqual(c_ai, 400)
+            finally:
+                proc1.terminate()
+                proc1.wait(timeout=5)
+
+            # Import bundle into fresh server -> recipe_overrides and bottle notes survive!
+            proc2, base2 = self._spawn({"BAROS_OPTIONS_PATH": str(Path(tmp2) / "missing.json"), "BAROS_DATA_DIR": tmp2, "ALLOW_DIRECT_ADMIN": "true"})
+            try:
+                c_imp, _, imp_raw = _http_req(f"{base2}/api/profile/import", method="POST", data=exp_raw, headers={"Content-Type": "application/json"})
+                self.assertEqual(c_imp, 200)
+                self.assertEqual(json.loads(imp_raw.decode("utf-8"))["recipe_overrides_count"], 1)
+                _, _, recs2_raw = _http_req(f"{base2}/api/recipes")
+                abbey2 = next(r for r in json.loads(recs2_raw.decode("utf-8"))["recipes"] if r["id"] == "abbey")
+                self.assertEqual(abbey2["source"], "edited")
+                self.assertEqual(abbey2["ingredients"][0]["amount_cl"], 5.5)
+                _, _, inv2_raw = _http_req(f"{base2}/api/inventory")
+                bombay2 = next(i for i in json.loads(inv2_raw.decode("utf-8")) if i["id"] == "inv-gin-bombay")
+                self.assertEqual(bombay2["rebuy_flag"], "rebuy")
+                self.assertEqual(bombay2["personal_note"], "Harika denge")
+            finally:
+                proc2.terminate()
+                proc2.wait(timeout=5)
 
 
 if __name__ == "__main__":

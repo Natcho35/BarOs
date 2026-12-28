@@ -1,0 +1,23 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot
+  categories:
+    - title: "Yeni Özellikler"
+      labels:
+        - enhancement
+        - feature
+    - title: "Hata Düzeltmeleri"
+      labels:
+        - bug
+        - fix
+    - title: "Dokümantasyon & Altyapı"
+      labels:
+        - documentation
+        - dependencies
+        - ci
+    - title: "Diğer Değişiklikler"
+      labels:
+        - "*"

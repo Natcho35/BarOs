@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import base64
 import hashlib
+import io
 import json
 import logging
 import re
@@ -29,8 +31,9 @@ _VALID_RIMS = frozenset({"none", "salt", "sugar"})
 _VALID_GARNISHES = frozenset({
     "none", "lemon_wheel", "lime_wedge", "mint", "cherry", "orange_slice",
     "grapefruit", "cucumber", "rosemary", "celery", "jalapeno", "coffee_beans", "pineapple",
+    "olive", "strawberry",
 })
-_FENCED_JSON_RE = re.compile(r"```(?:json)?\s*(\{.*?)\s*```", re.DOTALL | re.IGNORECASE)
+_FENCED_JSON_RE = re.compile(r"```(?:json)?\s*([\{\[].*?)\s*```", re.DOTALL | re.IGNORECASE)
 _TR_TRANS = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
 _VALID_STYLES = {"klasik": "Klasik", "imza": "İmza", "deneysel": "Deneysel"}
 
@@ -219,18 +222,24 @@ def build_system_prompt(
             continue
         low = is_item_low(item)
         label = item_display_label(item)
+        rebuy_tag = ""
+        if item.rebuy_flag == "rebuy":
+            rebuy_tag = " [★ Tekrar Al]"
+        elif item.rebuy_flag == "avoid":
+            rebuy_tag = " [✗ Tekrar Alma]"
+        pnote_tag = f" (Kişisel not: {item.personal_note.strip()})" if item.personal_note.strip() else ""
         if item.track_mode == "count":
             tag = f"{item.quantity} {item.unit}"
             if low:
                 tag += " [⚠ DİPTE]"
                 low_lines.append(f"{label} ({item.quantity} {item.unit})")
-            mixer_lines.append(f"- {label} (`{item.ingredient_key}`): {tag}")
+            mixer_lines.append(f"- {label} (`{item.ingredient_key}`): {tag}{rebuy_tag}{pnote_tag}")
         else:
             tag = f"{item.status}, %{item.abv:g} ABV"
             if low:
                 tag += " [⚠ DİPTE — eritmek için öncelik ver]"
                 low_lines.append(f"{label} (Dipte)")
-            spirit_lines.append(f"- {label} (`{item.ingredient_key}`): {tag}")
+            spirit_lines.append(f"- {label} (`{item.ingredient_key}`): {tag}{rebuy_tag}{pnote_tag}")
 
     sub_lines = [
         f"- {r.from_name} → {r.to_name} ({r.note or r.label})"
@@ -299,13 +308,15 @@ def build_system_prompt(
     sections.append(
         "\n### YANIT KURALLARI\n"
         "- Kısa, samimi ve uygulanabilir bir Türkçe barmen yanıtı ver (2–5 kısa cümle, ölçüleri `ml` veya `cl` ile açık yaz).\n"
-        "- Yalnızca yeni veya uyarlanmış bir kokteyl tarifi öneriyorsan, yanıtın EN SONUNA tek bir ```json ... ``` kod bloğu ekle.\n"
-        "- JSON alanları: `name`, `category`, `style` (Klasik|İmza|Deneysel), `method`, `glass`, `description`, `instructions`, `adaptation_note`, "
-        "`tags` (dizi), `taste` (`tatli`, `eksi`, `aci`, `sertlik`, `ferahlik`: 1-5 tam sayı), "
-        "`ingredients` (dizi: `ingredient_key`, `name`, `amount_cl`, `top_up_cl`, `display_amount`, `default_abv`), "
+        "- Kullanıcı el yazısı defter veya tarif fotoğrafı gönderirse okunabilen tüm tarifleri çıkarıp tek bir ```json ... ``` bloğunda `{\"recipes\": [...]}` biçiminde ver (tek tarifse doğrudan tek nesne olabilir). Okunamayan yeri tahmin etme, metinde açıkça belirt.\n"
+        "- Kullanıcı bir bar menüsü fotoğrafı gönderirse kaçınılan malzemeleri (vermut, campari vb.) eleyerek profile en uygun 2–3 kokteyli öner; isterse evdeki şişelere uyarlanmış tek bir JSON tarifi ekle.\n"
+        "- Yalnızca yeni/uyarlanmış veya fotoğraftan çıkarılmış kokteyl tarifi varsa, yanıtın EN SONUNA tek bir ```json ... ``` kod bloğu ekle.\n"
+        "- JSON tarif alanları: `name`, `category`, `style` (Klasik|İmza|Deneysel), `method`, `glass`, `description`, `instructions`, `adaptation_note`, "
+        "`tags` (dizi), `techniques` (dizi), `taste` (`tatli`, `eksi`, `aci`, `sertlik`, `ferahlik`: 1-5 tam sayı), "
+        "`ingredients` (dizi: `ingredient_key`, `name`, `amount_cl`, `top_up_cl`, `display_amount`, `default_abv`, `optional`), "
         "`visual` (`glass`: coupe|highball|rocks|margarita|flute|wine|hurricane|raki|beer|mug|shot|tiki, `colors`: [\"#HEX\",\"#HEX\"], "
         "`layered`: bool, `ice`: none|cubes|big_cube|crushed, `foam`: bool, `rim`: none|salt|sugar, "
-        "`garnish`: none|lemon_wheel|lime_wedge|mint|cherry|orange_slice|grapefruit|cucumber|rosemary|celery|jalapeno|coffee_beans|pineapple).\n"
+        "`garnish`: none|lemon_wheel|lime_wedge|mint|cherry|orange_slice|grapefruit|cucumber|rosemary|celery|jalapeno|coffee_beans|pineapple|olive|strawberry).\n"
         "- Salt sohbet veya bilgi sorusunda JSON bloğu EKLEME."
     )
     return "\n".join(sections)
@@ -393,6 +404,11 @@ def _normalize_recipe_dict(raw: dict[str, Any]) -> dict[str, Any] | None:
         if isinstance(raw.get("tags"), list)
         else []
     )
+    techniques = (
+        [str(t).strip()[:40] for t in raw["techniques"] if str(t).strip()][:4]
+        if isinstance(raw.get("techniques"), list)
+        else []
+    )
     raw_style = str(raw.get("style") or "").strip().translate(_TR_TRANS).lower()
     norm_style = _VALID_STYLES.get(raw_style, "Deneysel")
 
@@ -406,6 +422,7 @@ def _normalize_recipe_dict(raw: dict[str, Any]) -> dict[str, Any] | None:
         "instructions": str(raw.get("instructions") or "").strip()[:1200],
         "adaptation_note": str(raw.get("adaptation_note") or "").strip()[:600],
         "tags": tags,
+        "techniques": techniques,
         "taste": taste,
         "ingredients": norm_ings,
         "visual": {
@@ -425,44 +442,100 @@ def _normalize_recipe_dict(raw: dict[str, Any]) -> dict[str, Any] | None:
         return None
 
 
-def _extract_reply_and_recipe(raw_text: str) -> tuple[str, dict[str, Any] | None]:
+def _prepare_vision_image(image_base64: str, mime_type: str | None = None) -> tuple[str, str]:
+    raw = (image_base64 or "").strip()
+    if not raw:
+        raise ValueError("Boş görsel verisi.")
+    if raw.startswith("data:") and "," in raw:
+        raw = raw.split(",", 1)[1]
+    try:
+        raw_bytes = base64.b64decode(raw, validate=True)
+    except Exception as exc:
+        raise ValueError("Görsel base64 verisi geçersiz.") from exc
+    if not raw_bytes or len(raw_bytes) > 8 * 1024 * 1024:
+        raise ValueError("Görsel boyutu en fazla 8 MB olabilir.")
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.mode in ("RGBA", "LA", "P"):
+                bg = Image.new("RGB", img.size, (255, 255, 255))
+                converted = img.convert("RGBA")
+                bg.paste(converted, mask=converted.split()[-1])
+                img = bg
+            else:
+                img = img.convert("RGB")
+            img.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+            out = io.BytesIO()
+            img.save(out, format="JPEG", quality=85, optimize=True)
+            encoded = base64.b64encode(out.getvalue()).decode("ascii")
+            return encoded, "image/jpeg"
+    except Exception as exc:
+        raise ValueError("Geçersiz veya bozuk görsel dosyası.") from exc
+
+
+def _normalize_recipe_collection(parsed: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    if isinstance(parsed, list):
+        candidates = parsed
+    elif isinstance(parsed, dict):
+        if isinstance(parsed.get("recipes"), list):
+            candidates = parsed["recipes"]
+        elif isinstance(parsed.get("suggested_recipes"), list):
+            candidates = parsed["suggested_recipes"]
+        elif isinstance(parsed.get("suggested_recipe"), dict):
+            candidates = [parsed["suggested_recipe"]]
+        else:
+            candidates = [parsed]
+    else:
+        return out
+    for cand in candidates:
+        norm = _normalize_recipe_dict(cand)
+        if norm is not None:
+            out.append(norm)
+        if len(out) >= 6:
+            break
+    return out
+
+
+def _extract_reply_and_recipes(raw_text: str) -> tuple[str, dict[str, Any] | None, list[dict[str, Any]]]:
     text = (raw_text or "").strip()
     if not text:
-        return "", None
+        return "", None, []
 
-    # Handle raw JSON wrapper if model replies directly in legacy JSON format
     if text.startswith("{") and text.endswith("}"):
         try:
             obj = json.loads(text)
             if isinstance(obj, dict) and "reply" in obj:
                 reply_txt = str(obj.get("reply") or "").strip()
-                raw_rec = obj.get("suggested_recipe")
-                rec = _normalize_recipe_dict(raw_rec) if isinstance(raw_rec, dict) else None
-                return reply_txt, rec
+                recs = _normalize_recipe_collection(obj)
+                return reply_txt, (recs[0] if recs else None), recs
         except json.JSONDecodeError:
             pass
 
     matches = list(_FENCED_JSON_RE.finditer(text))
     if not matches:
-        return text, None
+        return text, None, []
 
     last_match = matches[-1]
     clean_reply = (text[: last_match.start()] + text[last_match.end() :]).strip()
-    recipe: dict[str, Any] | None = None
+    recs: list[dict[str, Any]] = []
     try:
         parsed = json.loads(last_match.group(1))
-        if isinstance(parsed, dict):
-            if isinstance(parsed.get("suggested_recipe"), dict):
-                recipe = _normalize_recipe_dict(parsed["suggested_recipe"])
-            else:
-                recipe = _normalize_recipe_dict(parsed)
+        recs = _normalize_recipe_collection(parsed)
     except json.JSONDecodeError:
-        recipe = None
+        recs = []
 
-    return clean_reply or text, recipe
+    return clean_reply or text, (recs[0] if recs else None), recs
 
 
-def _format_ai_error(exc: Exception | None, model_name: str) -> str:
+def _extract_reply_and_recipe(raw_text: str) -> tuple[str, dict[str, Any] | None]:
+    reply, first, _ = _extract_reply_and_recipes(raw_text)
+    return reply, first
+
+
+def _format_ai_error(exc: Exception | None, model_name: str, timeout_s: int = 20) -> str:
     if exc is None:
         return "Gemini'den yanıt alınamadı. Lütfen tekrar deneyin."
     msg_low = str(exc).lower()
@@ -483,7 +556,7 @@ def _format_ai_error(exc: Exception | None, model_name: str) -> str:
         )
     if "timeout" in msg_low or "timed out" in msg_low or "deadline" in msg_low:
         return (
-            f"Gemini ({model_name}) 20 saniye içinde yanıt vermedi. "
+            f"Gemini ({model_name}) {timeout_s} saniye içinde yanıt vermedi. "
             "Tekrar deneyin veya daha hızlı olan `Gemini 3.5 Flash-Lite` modelini seçin."
         )
     return (
@@ -508,6 +581,10 @@ def chat_with_bartender(
 
     system_prompt = build_system_prompt(inventory, recipes, profile, knowledge, active_recipe)
     selected_model = (req.model or settings.gemini_model or DEFAULT_GEMINI_MODEL).strip()
+    has_image = bool(req.image_base64 and req.image_base64.strip())
+    effective_message = (req.message or "").strip() or (
+        "Bu fotoğrafı analiz et." if has_image else ""
+    )
 
     if not settings.gemini_api_key:
         where = (
@@ -524,6 +601,7 @@ def chat_with_bartender(
                 "Anahtar eklendiğinde üstteki model seçici güncel modelleri canlı olarak listeleyecektir."
             ),
             "suggested_recipe": None,
+            "suggested_recipes": [],
             "system_prompt_preview": system_prompt[:300],
         }
 
@@ -538,7 +616,21 @@ def chat_with_bartender(
                 "başlatarak AI Barmen'i kullanabilirsiniz."
             ),
             "suggested_recipe": None,
+            "suggested_recipes": [],
         }
+
+    vision_tuple: tuple[str, str] | None = None
+    if has_image:
+        try:
+            vision_tuple = _prepare_vision_image(req.image_base64 or "", req.image_mime_type)
+        except ValueError as img_err:
+            return {
+                "configured": True,
+                "model": selected_model,
+                "reply": f"Görsel okunamadı: {img_err}",
+                "suggested_recipe": None,
+                "suggested_recipes": [],
+            }
 
     convo_lines: list[str] = []
     for item in req.history[-8:]:
@@ -547,8 +639,21 @@ def chat_with_bartender(
             continue
         speaker = "Kullanıcı" if item.role == "user" else "Barmen"
         convo_lines.append(f"{speaker}: {clean_text}")
-    convo_lines.append(f"Kullanıcı: {req.message.strip()}")
-    user_input = "\n".join(convo_lines)
+    convo_lines.append(f"Kullanıcı: {effective_message}")
+    user_text = "\n".join(convo_lines)
+    if vision_tuple is not None:
+        user_input: Any = [
+            {"type": "text", "text": user_text},
+            {
+                "type": "image",
+                "data": vision_tuple[0],
+                "mime_type": vision_tuple[1],
+            },
+        ]
+        timeout_s = 35
+    else:
+        user_input = user_text
+        timeout_s = 20
 
     candidates = [selected_model]
     if selected_model != DEFAULT_GEMINI_MODEL:
@@ -561,7 +666,7 @@ def chat_with_bartender(
     auth_failed = False
     with genai.Client(
         api_key=settings.gemini_api_key,
-        http_options={"timeout": 20_000, "retry_options": {"attempts": 1}},
+        http_options={"timeout": timeout_s * 1000, "retry_options": {"attempts": 1}},
     ) as client:
         for model_name in candidates:
             if auth_failed:
@@ -572,7 +677,7 @@ def chat_with_bartender(
                 "input": user_input,
                 "store": False,
                 "automatic_continuation": False,
-                "timeout": 20.0,
+                "timeout": float(timeout_s),
             }
             level = _preferred_thinking_level(model_name)
             attempt_configs: list[dict[str, Any] | None] = (
@@ -587,23 +692,25 @@ def chat_with_bartender(
                         kwargs["generation_config"] = gen_cfg
                     interaction = client.interactions.create(**kwargs)
                     raw_text = interaction.output_text or ""
-                    reply_text, suggested_recipe = _extract_reply_and_recipe(raw_text)
+                    reply_text, suggested_recipe, suggested_recipes = _extract_reply_and_recipes(raw_text)
                     latency_ms = int((time.monotonic() - started) * 1000)
                     fallback_from = selected_model if model_name != selected_model else None
                     if fallback_from:
                         logger.info(
-                            "AI reply ok via fallback=%s (from=%s) latency_ms=%d has_recipe=%s",
+                            "AI reply ok via fallback=%s (from=%s) latency_ms=%d recipes=%d vision=%s",
                             model_name,
                             fallback_from,
                             latency_ms,
-                            suggested_recipe is not None,
+                            len(suggested_recipes),
+                            has_image,
                         )
                     else:
                         logger.info(
-                            "AI reply ok model=%s latency_ms=%d has_recipe=%s",
+                            "AI reply ok model=%s latency_ms=%d recipes=%d vision=%s",
                             model_name,
                             latency_ms,
-                            suggested_recipe is not None,
+                            len(suggested_recipes),
+                            has_image,
                         )
                     return {
                         "configured": True,
@@ -611,6 +718,7 @@ def chat_with_bartender(
                         "fallback_from": fallback_from,
                         "reply": reply_text,
                         "suggested_recipe": suggested_recipe,
+                        "suggested_recipes": suggested_recipes,
                         "latency_ms": latency_ms,
                     }
                 except Exception as exc:
@@ -639,7 +747,8 @@ def chat_with_bartender(
         "configured": True,
         "model": selected_model,
         "fallback_from": None,
-        "reply": _format_ai_error(last_err, selected_model),
+        "reply": _format_ai_error(last_err, selected_model, timeout_s=timeout_s),
         "suggested_recipe": None,
+        "suggested_recipes": [],
         "latency_ms": latency_ms,
     }

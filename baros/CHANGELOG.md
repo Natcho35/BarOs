@@ -2,6 +2,18 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.8.0] - 2026-12-28
+
+### Eklenenler
+- **Gemini Vision (Fotoğraftan Tarif & Menü Tarama):** AI Barmen çekmecesine fotoğraf ekleme, istemci/sunucu sıkıştırma ve `Defterden Tarif Çıkar` / `Bar Menüsü Analiz Et` hızlı aksiyonları eklendi. Birden fazla tarifi tek seferde `recipes` dizisi olarak çıkarıp ayrı ayrı kaydetmeyi destekler.
+- **Oran (`br`) & Ev Ölçüleri:** Ölçü seçiciye `ml | cl | Oran` geçişi ve pratik ev ölçüsü ipuçları (`≈ 1 tatlı kaşığı`, `≈ 1 yemek kaşığı`, `≈ 1 limon`, `≈ 2 dash`) eklendi.
+- **Aromalı İçki Ayrımı & Yeni Katalog (246 ürün / 112 tarif):** Pembe/narenciye cin ve aromalı votkalar ayrı anahtarlara ayrıldı (`pembe_cin`, `narenciye_cin`, `armutlu_votka` vb.). 13 yeni ürün (`Gordon's Premium Pink`, `Safari`, `Pembe Tonik`, `Çilekli Soda`, `Limonata`, `Sweet & Sour Mix`, `Mavi Kelebek Çayı`, `Taze Çilek`, `Kırmızı Meyveler`, `Yeşil Zeytin`, `Arpacık Soğan Turşusu`, `Pudra Şekeri`, `Esmer Şeker`) ve 10 yeni tarif (`Abbey`, `Gin Martini`, `50:50 Martini`, `Gibson Martini`, `Artillery`, `Pink Daiquiri`, `Gin Pink`, `Ege Pembe (Mastika & Vişne)`, `Böğürtlen & Ananas Rom`, `Tarçınlı Safari Sour`) eklendi.
+- **Buz & Teknik Etiketleri, Kardeş Tarifler & Kompakt Liste:** Tarif kartlarında buz/rim/mikro-teknik etiketleri, tarif detayında **Varyasyon Oluştur**, **AI ile Uyarla**, **Orijinale Dön** (`POST /api/recipes/{id}/reset`), tıklanabilir **Kardeş & Benzer Tarifler** ve üst barda **Kart / Liste** görünüm anahtarı eklendi.
+- **Şişe Notları & Profil İyileştirmeleri:** Her şişeye kişisel tadım notu ve **Tekrar Al / Tekrar Alma** etiketi eklendi (AI Barmen bağlamına dahildir). `Profil → Veri Aktarımı` JSON yedeğine düzenlenmiş temel tarifler (`recipe_overrides`) eklendi. Filtrelere **Kaçınılanları Gizle** anahtarı eklendi.
+- **Misafir Menüsü Çoklu Dil (TR / EN):** `/menu` üst barına anlık `TR / EN` dil geçişi eklendi.
+- **Rehber Genişletmesi:** Düşük şekerli *Sweet & Sour Mix*, *Agave Şurubu*, *Mavi Kelebek Çayı İnfüzyonu*, *Buz Tipleri Rehberi*, *Kadeh Kenarı (Rim) & Garnitür Rehberi*, *Nane Patlatma (Slap)* ve *Kabuk Yağı Sıkma (Express)* kartları eklendi.
+- **Açık Kaynak & GitHub:** `.github/dependabot.yml`, `.github/release.yml`, `CONTRIBUTING.md` ve `SECURITY.md` eklendi.
+
 ## [1.7.0] - 2026-12-28
 
 ### Eklenenler

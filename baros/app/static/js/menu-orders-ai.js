@@ -377,35 +377,175 @@
     var sendBtn = document.getElementById("btnAiSend");
     var input = document.getElementById("aiChatInput");
     var modelSel = document.getElementById("aiModelSelect");
+    var photoBtn = document.getElementById("btnAiAttachImage");
     if (sendBtn) {
       sendBtn.disabled = state.aiBusy;
       sendBtn.textContent = state.aiBusy ? "..." : "Gönder";
     }
     if (input) input.disabled = state.aiBusy;
     if (modelSel) modelSel.disabled = state.aiBusy;
-    document.querySelectorAll("[data-ai-chip]").forEach(function (btn) {
+    if (photoBtn) photoBtn.disabled = state.aiBusy;
+    document.querySelectorAll("[data-ai-chip], [data-ai-vision-mode]").forEach(function (btn) {
       btn.disabled = state.aiBusy;
     });
+  }
+
+  function clearAiImage() {
+    state.aiImageData = null;
+    state.aiImageMime = null;
+    state.aiImagePreviewUrl = null;
+    state.aiImageName = "";
+    renderAiImagePreview();
+  }
+
+  function renderAiImagePreview() {
+    var box = document.getElementById("aiImagePreview");
+    if (!box) return;
+    if (!state.aiImageData || !state.aiImagePreviewUrl) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML =
+      '<img class="ai-preview-thumb" src="' + esc(state.aiImagePreviewUrl) + '" alt="Ekli fotoğraf">' +
+      '<div class="ai-preview-meta">' +
+        '<strong>' + esc(state.aiImageName || "Seçili fotoğraf") + "</strong>" +
+        '<span class="inv-meta">Analiz için hazır · mesaj ekleyip Gönder\'e basın</span>' +
+      "</div>" +
+      '<button id="btnClearAiImage" class="btn btn-sm btn-icon" type="button" aria-label="Fotoğrafı kaldır">✕</button>';
+    var rm = document.getElementById("btnClearAiImage");
+    if (rm) rm.addEventListener("click", clearAiImage);
+  }
+
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("Görsel okunamadı.")); };
+      reader.onload = function (ev) {
+        var dataUrl = String((ev.target && ev.target.result) || "");
+        var img = new Image();
+        img.onerror = function () {
+          var parts = dataUrl.split(",");
+          if (parts.length === 2) {
+            resolve({ base64: parts[1], mimeType: file.type || "image/jpeg", previewUrl: dataUrl });
+          } else {
+            reject(new Error("Görsel işlenemedi."));
+          }
+        };
+        img.onload = function () {
+          var maxDim = 1400;
+          var w = img.naturalWidth || img.width || 1000;
+          var h = img.naturalHeight || img.height || 1000;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          var outUrl = canvas.toDataURL("image/jpeg", 0.85);
+          var base64 = outUrl.split(",")[1] || "";
+          resolve({ base64: base64, mimeType: "image/jpeg", previewUrl: outUrl });
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function handleAiImageSelected(file) {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      showToast("Fotoğraf en fazla 10 MB olabilir.");
+      return;
+    }
+    compressImageFile(file).then(function (res) {
+      state.aiImageData = res.base64;
+      state.aiImageMime = res.mimeType;
+      state.aiImagePreviewUrl = res.previewUrl;
+      state.aiImageName = file.name || "fotoğraf.jpg";
+      renderAiImagePreview();
+      if (state.aiPendingVisionPrompt) {
+        var inp = document.getElementById("aiChatInput");
+        if (inp && !inp.value.trim()) {
+          inp.value = state.aiPendingVisionPrompt;
+        }
+        state.aiPendingVisionPrompt = "";
+      }
+      var inputEl = document.getElementById("aiChatInput");
+      if (inputEl) inputEl.focus();
+    }).catch(function (e) {
+      showToast((e && e.message) || "Görsel eklenemedi.");
+    });
+  }
+
+  function triggerAiVisionMode(mode) {
+    var promptText = mode === "menu"
+      ? "Bu bar menüsünü analiz et: kaçındığım malzemeleri ele, bana en uygun 2-3 kokteyli öner ve birini evdeki şişelerime uyarlayıp JSON tarif olarak ver."
+      : "Bu el yazısı tarif sayfasındaki okunabilen tüm kokteylleri çıkar, ölçüleri ml/cl olarak yaz ve hepsini JSON recipes dizisi olarak ekle.";
+    var inputEl = document.getElementById("aiChatInput");
+    if (inputEl) inputEl.value = promptText;
+    if (state.aiImageData) {
+      sendAiMessage(promptText);
+    } else {
+      state.aiPendingVisionPrompt = promptText;
+      var fileInput = document.getElementById("aiImageInput");
+      if (fileInput) fileInput.click();
+    }
+  }
+
+  function openAiForRecipeAdaptation(recipe) {
+    if (!recipe) return;
+    state.activeRecipeId = recipe.id;
+    document.getElementById("aiDrawerOverlay").classList.remove("hidden");
+    updateOverlayScrollLock();
+    loadAiModels();
+    renderAiMessages();
+    var inp = document.getElementById("aiChatInput");
+    if (inp) {
+      inp.value = recipe.name + " tarifini elimdeki şişelere ve düşük şeker tercihime göre uyarla; alternatif önerip JSON tarif olarak ver.";
+      inp.focus();
+    }
   }
 
   function renderAiMessages() {
     var body = document.getElementById("aiChatBody");
     state.pendingAiRecipes = [];
     if (!state.aiHistory.length && !state.aiBusy) {
-      body.innerHTML = '<div class="empty-state">Stok durumunuza, dipte kalan şişelere ve tadım notlarınıza göre kokteyl sorun.</div>';
+      body.innerHTML = '<div class="empty-state">Stok durumunuza, dipte kalan şişelere ve tadım notlarınıza göre kokteyl sorun. Defter veya bar menüsü fotoğrafı ekleyip tek tıkla analiz edebilirsiniz.</div>';
       return;
     }
     var html = state.aiHistory.map(function (msg, idx) {
-      var recHtml = "";
-      if (msg.suggested_recipe && msg.suggested_recipe.name) {
-        var rIdx = state.pendingAiRecipes.push(msg.suggested_recipe) - 1;
-        recHtml =
-          '<div class="ai-recipe-card">' +
-            "<strong>" + esc(msg.suggested_recipe.name) + "</strong>" +
-            '<div class="inv-meta">' + esc(msg.suggested_recipe.description || "") + "</div>" +
-            '<button class="btn btn-primary btn-sm" style="margin-top:8px;" type="button" data-save-ai-recipe="' + rIdx + '">+ Tariflerime Ekle</button>' +
-          "</div>";
+      var recipesList = [];
+      if (Array.isArray(msg.suggested_recipes) && msg.suggested_recipes.length) {
+        recipesList = msg.suggested_recipes;
+      } else if (msg.suggested_recipe && msg.suggested_recipe.name) {
+        recipesList = [msg.suggested_recipe];
       }
+      var recHtml = recipesList.map(function (rec) {
+        if (!rec || !rec.name) return "";
+        var rIdx = state.pendingAiRecipes.push(rec) - 1;
+        return (
+          '<div class="ai-recipe-card">' +
+            "<strong>" + esc(rec.name) + "</strong>" +
+            '<div class="inv-meta">' + esc(rec.description || "") + "</div>" +
+            '<button class="btn btn-primary btn-sm" style="margin-top:8px;" type="button" data-save-ai-recipe="' + rIdx + '">+ Tariflerime Ekle</button>' +
+          "</div>"
+        );
+      }).join("");
+      var imgHtml = msg.image_preview
+        ? '<div class="chat-msg-thumb-wrap"><img class="chat-msg-thumb" src="' + esc(msg.image_preview) + '" alt="Gönderilen fotoğraf"></div>'
+        : "";
       var retryHtml = "";
       if (msg.isError && msg.retryText) {
         retryHtml =
@@ -417,7 +557,7 @@
         ? '<div class="inv-meta" style="margin-top:6px;">' + esc(msg.meta) + "</div>"
         : "";
       var cls = "chat-msg " + esc(msg.role) + (msg.isError ? " error" : "");
-      return '<div class="' + cls + '">' + formatAiText(msg.text) + recHtml + retryHtml + metaHtml + "</div>";
+      return '<div class="' + cls + '">' + imgHtml + formatAiText(msg.text) + recHtml + retryHtml + metaHtml + "</div>";
     }).join("");
 
     if (state.aiBusy) {
@@ -431,15 +571,20 @@
         var idx = Number(btn.getAttribute("data-save-ai-recipe"));
         var rec = state.pendingAiRecipes[idx];
         if (!rec) return;
+        btn.disabled = true;
         rec.source = "ai";
         apiFetch("./api/recipes", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(rec)
         }).then(function () {
+          btn.textContent = "✓ Eklendi";
           showToast(rec.name + " tariflerinize eklendi!");
           return App.loadBootstrap();
-        }).catch(function (e) { showToast(e.message); });
+        }).catch(function (e) {
+          btn.disabled = false;
+          showToast(e.message);
+        });
       });
     });
 
@@ -465,30 +610,50 @@
 
   function sendAiMessage(text) {
     if (state.aiBusy) return;
+    var hasImage = Boolean(state.aiImageData);
     var msg = String(text || "").trim();
-    if (!msg) return;
+    if (!msg && !hasImage) return;
+    if (!msg && hasImage) msg = "Bu fotoğrafı analiz et.";
+
+    var imgPayload = hasImage ? {
+      base64: state.aiImageData,
+      mimeType: state.aiImageMime || "image/jpeg",
+      previewUrl: state.aiImagePreviewUrl
+    } : null;
 
     var priorHistory = state.aiHistory
       .filter(function (h) { return !h.isError && h.text; })
       .slice(-8)
       .map(function (h) { return { role: h.role, text: h.text }; });
 
-    state.aiHistory.push({ role: "user", text: msg });
+    state.aiHistory.push({
+      role: "user",
+      text: msg,
+      image_preview: imgPayload ? imgPayload.previewUrl : null
+    });
+    if (hasImage) clearAiImage();
     setAiBusy(true);
     renderAiMessages();
 
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 55000) : null;
+    var timeoutMs = imgPayload ? 70000 : 55000;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
+
+    var reqBody = {
+      message: msg,
+      model: document.getElementById("aiModelSelect").value || null,
+      active_recipe_id: state.activeRecipeId,
+      history: priorHistory
+    };
+    if (imgPayload) {
+      reqBody.image_base64 = imgPayload.base64;
+      reqBody.image_mime_type = imgPayload.mimeType;
+    }
 
     var fetchOpts = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: msg,
-        model: document.getElementById("aiModelSelect").value || null,
-        active_recipe_id: state.activeRecipeId,
-        history: priorHistory
-      })
+      body: JSON.stringify(reqBody)
     };
     if (controller) fetchOpts.signal = controller.signal;
 
@@ -503,11 +668,15 @@
         }
         metaStr = modelLabel + " · " + (res.latency_ms / 1000).toFixed(1) + " sn";
       }
+      var listRecs = Array.isArray(res.suggested_recipes) && res.suggested_recipes.length
+        ? res.suggested_recipes
+        : (res.suggested_recipe ? [res.suggested_recipe] : []);
       state.aiHistory.push({
         role: "model",
         text: res.reply || "",
         meta: metaStr,
-        suggested_recipe: res.suggested_recipe || null
+        suggested_recipe: res.suggested_recipe || null,
+        suggested_recipes: listRecs
       });
       renderAiMessages();
     }).catch(function (e) {
@@ -521,7 +690,8 @@
         isError: true,
         retryText: msg,
         text: errText,
-        suggested_recipe: null
+        suggested_recipe: null,
+        suggested_recipes: []
       });
       renderAiMessages();
     });
@@ -534,6 +704,10 @@
   App.renderOrdersPage = renderOrdersPage;
   App.loadAiModels = loadAiModels;
   App.setAiBusy = setAiBusy;
+  App.clearAiImage = clearAiImage;
+  App.handleAiImageSelected = handleAiImageSelected;
+  App.triggerAiVisionMode = triggerAiVisionMode;
+  App.openAiForRecipeAdaptation = openAiForRecipeAdaptation;
   App.renderAiMessages = renderAiMessages;
   App.sendAiMessage = sendAiMessage;
 })(window.BarOS = window.BarOS || {});

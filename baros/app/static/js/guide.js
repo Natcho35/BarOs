@@ -280,6 +280,27 @@
         );
       }).join("");
 
+      var iceCards = (tb.ice_guide || []).map(function (ic) {
+        return (
+          '<div class="guide-card">' +
+            '<span class="guide-card-title">' + esc(ic.name) + "</span>" +
+            '<span class="guide-card-effect">' + esc(ic.dilution || "") + "</span>" +
+            '<div class="inv-meta"><strong>İdeal:</strong> ' + esc(ic.best_for || "") + "</div>" +
+            "<p>" + esc(ic.tip || "") + "</p>" +
+          "</div>"
+        );
+      }).join("");
+      var rimCards = (tb.rim_guide || []).map(function (rm) {
+        return (
+          '<div class="guide-card">' +
+            '<span class="guide-card-title">' + esc(rm.name) + "</span>" +
+            '<span class="guide-card-effect">' + esc(rm.ingredients || "") + "</span>" +
+            '<div class="inv-meta"><strong>İdeal:</strong> ' + esc(rm.best_for || "") + "</div>" +
+            "<p>" + esc(rm.tip || "") + "</p>" +
+          "</div>"
+        );
+      }).join("");
+
       bodyHtml =
         (tb.golden_ratio ? '<div class="ratio-hero">' + esc(tb.golden_ratio) + "</div>" : "") +
         '<h3 class="guide-section-title">Şeker, Limon &amp; Şurup Oranı Tadı Nasıl Etkiler?</h3>' +
@@ -288,8 +309,20 @@
         '<div class="guide-grid">' + templatesHtml + "</div>" +
         '<h3 class="guide-section-title">Tadı Bozuldu, Nasıl Düzeltirim?</h3>' +
         '<div class="table-scroll" style="margin-bottom:14px;"><table class="knowledge-table responsive-cards"><thead><tr><th>Durum</th><th>Hızlı Çözüm</th></tr></thead><tbody>' + troubleRows + "</tbody></table></div>" +
-        (techCards
+        (iceCards
           ? '<details class="inv-accordion" open>' +
+              '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Buz Tipleri Rehberi</span><span class="pill">' + (tb.ice_guide || []).length + " tip</span></summary>" +
+              '<div class="inv-accordion-body"><div class="guide-grid" style="margin-bottom:0;">' + iceCards + "</div></div>" +
+            "</details>"
+          : "") +
+        (rimCards
+          ? '<details class="inv-accordion" open>' +
+              '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Kadeh Kenarı (Rim) &amp; Garnitür Rehberi</span><span class="pill">' + (tb.rim_guide || []).length + " teknik</span></summary>" +
+              '<div class="inv-accordion-body"><div class="guide-grid" style="margin-bottom:0;">' + rimCards + "</div></div>" +
+            "</details>"
+          : "") +
+        (techCards
+          ? '<details class="inv-accordion">' +
               '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Barmen Teknikleri &amp; Buz Bilimi</span><span class="pill">' + (tb.techniques || []).length + " teknik</span></summary>" +
               '<div class="inv-accordion-body"><div class="guide-grid" style="margin-bottom:0;">' + techCards + "</div></div>" +
             "</details>"

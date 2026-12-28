@@ -14,20 +14,24 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" type="image/png" href="./static/icon.png?v=1.7.0">
-  <link rel="apple-touch-icon" href="./static/icon.png?v=1.7.0">
-  <link rel="stylesheet" href="./static/style.css?v=1.7.0">
+  <link rel="icon" type="image/png" href="./static/icon.png?v=1.8.0">
+  <link rel="apple-touch-icon" href="./static/icon.png?v=1.8.0">
+  <link rel="stylesheet" href="./static/style.css?v=1.8.0">
 </head>
 <body>
   <div class="menu-shell">
     <div class="menu-topbar">
       <div style="display:flex;align-items:center;gap:8px;">
         <span class="brand-mark" aria-hidden="true" style="width:30px;height:30px;">
-          <img class="brand-mark-img" src="./static/icon.png?v=1.7.0" alt="" width="30" height="30">
+          <img class="brand-mark-img" src="./static/icon.png?v=1.8.0" alt="" width="30" height="30">
         </span>
-        <span style="font-family:var(--serif);font-weight:700;font-size:1.05rem;">BarOS Menü</span>
+        <span id="menuBrandLabel" style="font-family:var(--serif);font-weight:700;font-size:1.05rem;">BarOS Menü</span>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+        <div id="menuLangSwitch" class="unit-switch menu-lang-switch" role="group" aria-label="Dil / Language">
+          <button type="button" data-menu-lang="tr" class="active">TR</button>
+          <button type="button" data-menu-lang="en">EN</button>
+        </div>
         <button id="btnPrintMenu" class="btn btn-sm" type="button" title="Menüyü yazdır veya PDF kaydet">Yazdır / PDF</button>
         <select id="menuThemeSelect" class="theme-select" aria-label="Tema seçimi">
           <option value="auto">Otomatik</option>
@@ -40,7 +44,7 @@
     <div id="menuFrame" class="menu-frame" data-menu-theme="speakeasy">
       <div class="menu-inner-border">
         <header class="menu-header">
-          <div class="menu-kicker">Kokteyl Seçkisi</div>
+          <div id="menuKicker" class="menu-kicker">Kokteyl Seçkisi</div>
           <h1 id="guestMenuTitle" class="menu-title">Bu Akşamın Menüsü</h1>
           <p id="guestMenuSubtitle" class="menu-subtitle">Yükleniyor...</p>
           <div class="menu-ornament" aria-hidden="true"></div>
@@ -51,7 +55,7 @@
         <div id="guestFilterBar" class="guest-filter-bar" hidden role="group" aria-label="Menü filtresi"></div>
         <div id="guestMenuList" class="menu-list"></div>
 
-        <footer class="menu-footer">
+        <footer id="menuFooterText" class="menu-footer">
           Taze sıkılmış narenciye ve seçili şişelerle hazırlanır · Keyifli akşamlar
         </footer>
       </div>
@@ -71,11 +75,11 @@
       <form id="orderForm" class="modal-body">
         <input id="orderRecipeId" type="hidden">
         <label class="field" style="margin-bottom:10px;">
-          <span>Adınız</span>
+          <span id="orderGuestNameLabel">Adınız</span>
           <input id="orderGuestName" type="text" required maxlength="40" placeholder="Örn: Deniz">
         </label>
         <label class="field" style="margin-bottom:14px;">
-          <span>Kısa not (opsiyonel)</span>
+          <span id="orderNoteLabel">Kısa not (opsiyonel)</span>
           <input id="orderNote" type="text" maxlength="120" placeholder="Örn: Az buz, ekstra limon...">
         </label>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
@@ -88,7 +92,7 @@
 
   <div id="menuToast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./static/illustrations.js?v=1.7.0"></script>
-  <script src="./static/menu.js?v=1.7.0"></script>
+  <script src="./static/illustrations.js?v=1.8.0"></script>
+  <script src="./static/menu.js?v=1.8.0"></script>
 </body>
 </html>

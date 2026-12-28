@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 
 StockStatus = Literal["Dolu", "Yarım", "Dipte", "Bitti"]
 TrackMode = Literal["level", "count"]
+RebuyFlag = Literal["none", "rebuy", "avoid"]
 OrderStatus = Literal["pending", "preparing", "done", "cancelled"]
 RecipeStyle = Literal["Klasik", "İmza", "Deneysel"]
 MenuThemeStyle = Literal[
@@ -37,6 +38,8 @@ GarnishType = Literal[
     "jalapeno",
     "coffee_beans",
     "pineapple",
+    "olive",
+    "strawberry",
 ]
 
 
@@ -53,6 +56,8 @@ class InventoryItem(BaseModel):
     low_threshold: int = Field(default=1, ge=0, le=999)
     abv: float = Field(default=0.0, ge=0.0, le=100.0)
     notes: str = Field(default="", max_length=300)
+    personal_note: str = Field(default="", max_length=300)
+    rebuy_flag: RebuyFlag = "none"
 
     @field_validator("ingredient_key")
     @classmethod
@@ -72,6 +77,8 @@ class InventoryCreate(BaseModel):
     low_threshold: int = Field(default=1, ge=0, le=999)
     abv: float = Field(default=0.0, ge=0.0, le=100.0)
     notes: str = Field(default="", max_length=300)
+    personal_note: str = Field(default="", max_length=300)
+    rebuy_flag: RebuyFlag = "none"
 
     @field_validator("ingredient_key")
     @classmethod
@@ -91,6 +98,8 @@ class InventoryUpdate(BaseModel):
     low_threshold: Optional[int] = Field(default=None, ge=0, le=999)
     abv: Optional[float] = Field(default=None, ge=0.0, le=100.0)
     notes: Optional[str] = Field(default=None, max_length=300)
+    personal_note: Optional[str] = Field(default=None, max_length=300)
+    rebuy_flag: Optional[RebuyFlag] = None
 
 
 class RecipeIngredient(BaseModel):
@@ -142,6 +151,7 @@ class Recipe(BaseModel):
     story: str = Field(default="", max_length=320)
     pairing: str = Field(default="", max_length=160)
     tags: list[str] = Field(default_factory=list)
+    techniques: list[str] = Field(default_factory=list)
     taste: TasteProfile = Field(default_factory=TasteProfile)
     ingredients: list[RecipeIngredient] = Field(min_length=1)
     visual: RecipeVisual = Field(default_factory=RecipeVisual)
@@ -166,6 +176,7 @@ class RecipeCreate(BaseModel):
     story: str = Field(default="", max_length=320)
     pairing: str = Field(default="", max_length=160)
     tags: list[str] = Field(default_factory=list)
+    techniques: list[str] = Field(default_factory=list)
     taste: TasteProfile = Field(default_factory=TasteProfile)
     ingredients: list[RecipeIngredient] = Field(min_length=1)
     visual: RecipeVisual = Field(default_factory=RecipeVisual)
@@ -186,6 +197,7 @@ class RecipeUpdate(BaseModel):
     story: str = Field(default="", max_length=320)
     pairing: str = Field(default="", max_length=160)
     tags: list[str] = Field(default_factory=list)
+    techniques: list[str] = Field(default_factory=list)
     taste: TasteProfile = Field(default_factory=TasteProfile)
     ingredients: list[RecipeIngredient] = Field(min_length=1)
     visual: RecipeVisual = Field(default_factory=RecipeVisual)
@@ -266,10 +278,12 @@ class ChatHistoryItem(BaseModel):
 
 
 class BartenderChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=1500)
+    message: str = Field(default="", max_length=1500)
     model: Optional[str] = Field(default=None, max_length=100)
     active_recipe_id: Optional[str] = Field(default=None, max_length=80)
     history: list[ChatHistoryItem] = Field(default_factory=list)
+    image_base64: Optional[str] = Field(default=None, max_length=11_000_000)
+    image_mime_type: Optional[str] = Field(default=None, max_length=40)
 
 
 class BartenderStructuredRecipe(BaseModel):
@@ -286,6 +300,7 @@ class BartenderStructuredRecipe(BaseModel):
     story: str = ""
     pairing: str = ""
     tags: list[str] = Field(default_factory=list)
+    techniques: list[str] = Field(default_factory=list)
     taste: TasteProfile = Field(default_factory=TasteProfile)
     ingredients: list[RecipeIngredient] = Field(default_factory=list)
     visual: RecipeVisual = Field(default_factory=RecipeVisual)
@@ -338,6 +353,7 @@ class ProfileExportBundle(BaseModel):
     profile: ProfileSettings
     inventory: list[InventoryItem]
     custom_recipes: list[Recipe] = Field(default_factory=list)
+    recipe_overrides: list[Recipe] = Field(default_factory=list)
     recipe_notes: dict[str, RecipeNoteUpdate] = Field(default_factory=dict)
     made_counts: dict[str, int] = Field(default_factory=dict)
     menu: Optional[MenuConfig] = None

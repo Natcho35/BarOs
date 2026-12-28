@@ -611,6 +611,68 @@
         "name": "Buz & Kadeh Soğutma Bilimi",
         "when": "Tüm servisler",
         "detail": "Büyük ve yoğun buz küpleri yavaş erir, az sulandırır. Kadehi 5 dk buzlukta veya buzlu suyla önceden soğutmak kokteylin son yuduma kadar diri kalmasını sağlar."
+      },
+      {
+        "name": "Nane Patlatma (Slap)",
+        "when": "Mojito, Spritz ve taze otlu garnitürlerde",
+        "detail": "Taze nane veya fesleğeni ezmek yerine iki avuç arasında tek kez hafifçe şaklatın. Böylece yaprak yırtılıp acılaşmadan uçucu kokular açığa çıkar."
+      },
+      {
+        "name": "Kabuk Yağı Sıkma (Express)",
+        "when": "Martini, Abbey, Negroni, Whiskey Sour bitişlerinde",
+        "detail": "Portakal veya limon kabuğunu dış yüzeyi kadehe bakacak şekilde bükerek yüzeydeki aromatik yağları kokteylin üstüne püskürtün; sonra kenarından geçirip bırakın."
+      }
+    ],
+    "ice_guide": [
+      {
+        "name": "Büyük Küp Buz (King Cube)",
+        "dilution": "Çok Düşük · Yavaş Erime",
+        "best_for": "Negroni, Old Fashioned, viski/rom sour ve rocks servisleri",
+        "tip": "Yüzey alanı küçük olduğu için içkiyi sulandırmadan uzun süre soğuk tutar."
+      },
+      {
+        "name": "Standart Küp Buz",
+        "dilution": "Orta · Dengeli Soğutma",
+        "best_for": "Cin Tonik, Spritz, Highball, Paloma, çalkalama (shake)",
+        "tip": "Yarım erimiş veya ıslak buz yerine dondurucudan yeni çıkmış sert buz kullanın."
+      },
+      {
+        "name": "Kırık Buz (Crushed Ice)",
+        "dilution": "Yüksek · Anında Ferahlık",
+        "best_for": "Mojito, Caipirinha, Julep, tiki & tropikal kokteyller",
+        "tip": "Temiz mutfak bezine sarılı buza merdaneyle vurarak evde kolayca kırık buz hazırlayabilirsiniz."
+      },
+      {
+        "name": "Buzsuz (Up / Chilled Glass)",
+        "dilution": "Sıfır · Saf Kıvam",
+        "best_for": "Martini, Gibson, Abbey, Daiquiri, Margarita, Cosmopolitan",
+        "tip": "Kadehi servisten 10 dakika önce dondurucuda veya buzlu suyla bekletmek kritik fark yaratır."
+      }
+    ],
+    "rim_guide": [
+      {
+        "name": "Tuz Kenar (Salted Rim)",
+        "ingredients": "İri deniz tuzu veya flaky salt",
+        "best_for": "Margarita, Paloma, Bloody Mary",
+        "tip": "Tuz algılanan ekşiliği yumuşatır ve narenciye aromasını öne çıkarır."
+      },
+      {
+        "name": "Pudra / Toz Şeker Kenar",
+        "ingredients": "Pudra şekeri veya ince toz şeker",
+        "best_for": "Gin Fizz, Lemon Drop, tatlı ekşi coupe kokteylleri",
+        "tip": "Limon dilimiyle yalnızca kadehin dış dudak temas bölgesini nemlendirin; içki içine dökülmesin."
+      },
+      {
+        "name": "Sumak & Pul Biber / İsot",
+        "ingredients": "1 yk sumak + 1 çk deniz tuzu + çimdik pul biber/isot",
+        "best_for": "Anadolu Şalgam Mule, Adana Mary, Sumaklı Greyfurt Paloma",
+        "tip": "Baharatlı ekşi profillerde ilk yuduma karakterli bir Anadolu imzası katar."
+      },
+      {
+        "name": "Yarım Kenar (Half-Rim) Kuralı",
+        "ingredients": "Herhangi bir kenar kaplama",
+        "best_for": "Misafir menüsündeki tüm tuzlu/şekerli kenarlı içkiler",
+        "tip": "Kenarın sadece yarısını kaplamak misafire tuzlu/sade yudum seçme özgürlüğü sunar."
       }
     ]
   },
@@ -723,6 +785,36 @@
         ],
         "shelf_life": "Tuz karışımı kapalı kavanozda ~6 ay",
         "tip": "Yarım kenar (half-rim) misafirin tuzsuz yudum seçeneğini de korur."
+      },
+      {
+        "title": "Düşük Şekerli Sweet & Sour Mix",
+        "ratio": "2 ölçü taze limon : 1 ölçü şeker şurubu (1:1) : 1 ölçü su (veya lime karışımı)",
+        "ingredients": [
+          "100 ml taze limon suyu",
+          "50 ml 1:1 şeker veya bal şurubu",
+          "50 ml soğuk içme suyu (opsiyonel 25 ml lime suyu)"
+        ],
+        "steps": [
+          "Taze limon suyunu ince süzgeçten geçirip posasını ayırın.",
+          "Şurup ve soğuk suyla karıştırıp cam şişeye alın.",
+          "Kullanmadan önce çalkalayın; hazır şişelerden çok daha temiz ve düşük şekerlidir."
+        ],
+        "shelf_life": "Buzdolabında 5–7 gün",
+        "tip": "Tatlılık tercihine göre şurubu 1:1 bal şurubuyla değiştirebilirsiniz."
+      },
+      {
+        "title": "Agave Şurubu (Kokteyl Kıvamı 2:1)",
+        "ratio": "2 ölçü agave nektarı : 1 ölçü sıcak su",
+        "ingredients": [
+          "100 ml doğal agave nektarı",
+          "50 ml sıcak içme suyu"
+        ],
+        "steps": [
+          "Koyu agave nektarını sıcak suyla homojen akışkan hale gelene kadar karıştırın.",
+          "Soğuyunca cam şişeye alıp etiketleyin."
+        ],
+        "shelf_life": "Buzdolabında ~2–3 ay",
+        "tip": "Soğuk tekila kokteyllerinde (Tommy's Margarita) donmadan pürüzsüz çözünür."
       }
     ],
     "infusions": {
@@ -805,6 +897,12 @@
           "ratio": "500 ml London Dry Cin + 5–6 taze adaçayı yaprağı + 2 şerit beyazsız limon kabuğu",
           "duration": "12–24 saat (karanlıkta)",
           "note": "İlk 12. saatte tadına bakın; adaçayı baskınlaşınca hemen süzün. Hibiskus sour ve Akdeniz G&T için harikadır."
+        },
+        {
+          "name": "Mavi Kelebek Çayı (Butterfly Pea) İnfüzyonu",
+          "ratio": "500 ml London Dry Cin veya Votka + 8–10 kurutulmuş mavi kelebek çiçeği",
+          "duration": "2–4 saat (oda sıcaklığında)",
+          "note": "Koyu kobalt rengi alınca süzün; limon veya tonik eklendiğinde pH değişimiyle göz alıcı mor-pembe renge döner."
         }
       ]
     },
@@ -2751,6 +2849,38 @@
           "Yumuşaklık": 4
         },
         "serve_tip": "Ege/Akdeniz cin kokteyllerinde, tonikle veya limonla buz üzerinde servis edin."
+      },
+      "gordon's premium pink": {
+        "taste_desc": "Ardıç gövdesi üzerine doğal çilek, ahududu ve frenk üzümü notaları işlenmiş ferah pembe cin.",
+        "aroma_notes": [
+          "Çilek",
+          "Ahududu",
+          "Frenk Üzümü"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Light veya pembe tonik ve taze çilek dilimiyle soğuk servis edin."
+      },
+      "safari": {
+        "taste_desc": "Mango, papaya, çarkıfelek ve narenciye karışımlı güneşli Hollanda tropikal likörü.",
+        "aroma_notes": [
+          "Mango",
+          "Çarkıfelek",
+          "Papaya"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 4,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Viski sour, ananaslı veya yeşil çaylı tariflerde tatlılık dengesine dikkat ederek kullanın."
       }
     },
     "by_key": {
@@ -4572,6 +4702,325 @@
           "Aromatiklik": 2
         },
         "serve_tip": "White Russian'da buzların üzerine kaşık sırtından dökerek katman oluşturabilirsiniz."
+      },
+      "pembe_cin": {
+        "taste_desc": "Klasik ardıç temeli üzerine çilek, ahududu, ravent veya pembe greyfurt gibi kırmızı meyve aromaları eklenmiş ferah cin stili.",
+        "aroma_notes": [
+          "Çilek",
+          "Kırmızı Meyveler",
+          "Hafif Ardıç"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Pembe veya light tonikle, kırmızı meyvelerle soğuk copa bardağında servis edin."
+      },
+      "narenciye_cin": {
+        "taste_desc": "Limon, kan portakalı, Sevilla portakalı veya yuzu kabuklarıyla öne çıkan parlak ve ferah narenciyeli cin.",
+        "aroma_notes": [
+          "Narenciye Kabuğu",
+          "Limon / Portakal",
+          "Ardıç"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Akdeniz tonik ve taze biberiye veya narenciye dilimiyle mükemmel dengelenir."
+      },
+      "armutlu_votka": {
+        "taste_desc": "Taze, sulu yeşil armut notaları taşıyan yumuşak içimli aromalı votka.",
+        "aroma_notes": [
+          "Armut",
+          "Temiz Tahıl",
+          "Hafif Çiçeksi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Limon suyu, ginger ale veya zencefilli sodalarla ferah highball verir."
+      },
+      "ahududulu_votka": {
+        "taste_desc": "Olgun ahududu ve kırmızı orman meyvesi notalı, kokteyllere meyvemsi derinlik katan votka.",
+        "aroma_notes": [
+          "Ahududu",
+          "Kırmızı Meyve",
+          "Canlı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Limonata, soda veya ananas suyuyla kolay içimli yaz kokteyllerine yakışır."
+      },
+      "narenciye_votka": {
+        "taste_desc": "Limon, lime, mandalina veya greyfurt kabuğu esanslı, şekersiz ferahlık veren votka.",
+        "aroma_notes": [
+          "Narenciye",
+          "Canlı",
+          "Temiz"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 1,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Cosmopolitan, Votka Soda veya Lemon Drop tarzı ekşi-ferah içkilere idealdir."
+      },
+      "vanilyali_votka": {
+        "taste_desc": "Kremamsı vanilya ve hafif karamel dokunuşlu, tatlı ve kahveli kokteyller için aromalı votka.",
+        "aroma_notes": [
+          "Vanilya",
+          "Tatlı Baharat",
+          "Yumuşak"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Espresso Martini ve Çarkıfelek / Pornstar tarzı tariflerde aroma katmanı oluşturur."
+      },
+      "meyveli_votka": {
+        "taste_desc": "Şeftali, karpuz veya ananas karakterli, yazlık ve tropikal meyve bazlı votka.",
+        "aroma_notes": [
+          "Tropikal Meyve",
+          "Tatlı",
+          "Ferah"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Buzlu soda, buzlu çay veya narenciye sularıyla hızlı yaz içkileri verir."
+      },
+      "biberli_votka": {
+        "taste_desc": "Karabiber ve acı biber notalarıyla baharatlı, keskin ve iştah açıcı votka.",
+        "aroma_notes": [
+          "Karabiber",
+          "Acı Biber",
+          "Baharatlı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 1,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 2
+        },
+        "serve_tip": "Bloody Mary, Adana Mary ve domates/şalgam bazlı içkilerde imza dokunuş yaratır."
+      },
+      "safari": {
+        "taste_desc": "Mango, papaya, çarkıfelek ve misket limonu harmanlı, tatlı ve güneşli tropikal likör.",
+        "aroma_notes": [
+          "Mango",
+          "Çarkıfelek",
+          "Papaya"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 4,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Yeşil çay, ananas, limon veya bourbon sour tariflerinde şeker şurubunu azaltarak kullanın."
+      },
+      "pembe_tonik": {
+        "taste_desc": "Klasik kinin burukluğuna kiraz çiçeği ve kırmızı meyve aroması katan hafif meyvemsi tonik.",
+        "aroma_notes": [
+          "Kiraz Çiçeği",
+          "Kırmızı Meyve",
+          "Hafif Kinin"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Asidite": 2,
+          "Gazlılık": 4,
+          "Ferahlık": 5
+        },
+        "serve_tip": "Pembe ve meyveli cinleri ezmeden, buzlu copa bardağında soğuk kullanın."
+      },
+      "cilekli_soda": {
+        "taste_desc": "Çilek aromalı, gazlı ve ferahlatıcı; yazlık spritz ve pembe cin uzatmalarında kullanışlı mikser.",
+        "aroma_notes": [
+          "Çilek",
+          "Gazlı",
+          "Meyvemsi"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Asidite": 2,
+          "Gazlılık": 4,
+          "Ferahlık": 5
+        },
+        "serve_tip": "Yarım ölçü sade sodayla incelterek daha düşük şekerli bir denge elde edebilirsiniz."
+      },
+      "limonata": {
+        "taste_desc": "Tatlı-ekşi dengeli klasik limon içeceği; gazsız ve yumuşak asitli bir gövde verir.",
+        "aroma_notes": [
+          "Limon",
+          "Tatlı-Ekşi",
+          "Ferah"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Asidite": 4,
+          "Aromatiklik": 3,
+          "Ferahlık": 5
+        },
+        "serve_tip": "Ev yapımı az şekerli limonata, Blue Lagoon gibi tariflerde yapay tadı tamamen ortadan kaldırır."
+      },
+      "sweet_and_sour": {
+        "taste_desc": "Eşit oranda limon/lime asiditesi ve şeker şurubunun önceden dengelenmiş pratik sour bazı.",
+        "aroma_notes": [
+          "Limon",
+          "Dengeli Tatlı",
+          "Canlı"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Asidite": 4,
+          "Aromatiklik": 2,
+          "Ferahlık": 4
+        },
+        "serve_tip": "Hazır yerine taze sıkılmış limon + 1:1 şeker şurubu kullanmak her zaman daha temiz sonuç verir."
+      },
+      "kelebek_cayi": {
+        "taste_desc": "Nötr, hafif topraksı-bitkisel tada sahip; asitle (limon) kobalt maviden mor-pembeye dönen çiçek.",
+        "aroma_notes": [
+          "Hafif Bitkisel",
+          "Renk Değişimi",
+          "Doğal"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Asidite": 1,
+          "Aromatiklik": 2,
+          "Ferahlık": 4
+        },
+        "serve_tip": "Cin veya votkada 2–4 saat infüze edip servis anında limon suyu sıkarak görsel şov yaratın."
+      },
+      "cilek": {
+        "taste_desc": "Tatlı, sulu ve aromatik kırmızı meyve; ezildiğinde kokteyllere doğal renk ve koku kazandırır.",
+        "aroma_notes": [
+          "Taze Çilek",
+          "Tatlı",
+          "Ferah"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 3,
+          "Asidite": 2,
+          "Aromatiklik": 4,
+          "Ferahlık": 5
+        },
+        "serve_tip": "Naneyle birlikte yapacaksanız önce çileği tek başına ezin, sonra naneyi nazikçe ekleyin."
+      },
+      "kirmizi_meyveler": {
+        "taste_desc": "Böğürtlen, ahududu ve yaban mersini gibi hafif ekşi-tatlı kırmızı orman meyveleri.",
+        "aroma_notes": [
+          "Böğürtlen",
+          "Ahududu",
+          "Taze"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Asidite": 3,
+          "Aromatiklik": 4,
+          "Ferahlık": 4
+        },
+        "serve_tip": "Ezerek püre rengi alabilir veya Gin Pink üzerinde bütün garnitür olarak kullanabilirsiniz."
+      },
+      "yesil_zeytin": {
+        "taste_desc": "Tuzlu, umami ve hafif yağlı karakteriyle sert kuru cin kokteyllerine keskin denge katar.",
+        "aroma_notes": [
+          "Tuzlu",
+          "Salamura",
+          "Umami"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Asidite": 2,
+          "Aromatiklik": 3,
+          "Ferahlık": 2
+        },
+        "serve_tip": "Gin Martini'de tek veya üçlü (çift sayı yerine) kokteyl kürdanıyla servis etmek gelenekseldir."
+      },
+      "sogan_tursusu": {
+        "taste_desc": "Ekşi, hafif tuzlu ve aromatik; Gibson Martini'ye belirgin tuzlu-keskin imza tadı verir.",
+        "aroma_notes": [
+          "Ekşi",
+          "Salamura",
+          "Keskin"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Asidite": 4,
+          "Aromatiklik": 3,
+          "Ferahlık": 2
+        },
+        "serve_tip": "İyice süzülmüş 2–3 arpacık soğanı soğuk kadehin içinde bekletin."
+      },
+      "pudra_sekeri": {
+        "taste_desc": "Çok ince öğütüldüğü için soğuk narenciye sularında ve kadeh kenarında hızla çözünen şeker.",
+        "aroma_notes": [
+          "Temiz Tatlılık",
+          "Hızlı Çözünme"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 5,
+          "Asidite": 1,
+          "Aromatiklik": 1,
+          "Ferahlık": 1
+        },
+        "serve_tip": "Gin Fizz'de limonla nemlendirilmiş kadeh kenarına ince şerit halinde sürebilirsiniz."
+      },
+      "esmer_seker": {
+        "taste_desc": "Hafif melas, karamel ve toffee aromalı rafine edilmemiş şeker.",
+        "aroma_notes": [
+          "Karamel",
+          "Melas",
+          "Sıcak Tatlılık"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 5,
+          "Asidite": 1,
+          "Aromatiklik": 3,
+          "Ferahlık": 1
+        },
+        "serve_tip": "Rom ve viski kokteyllerinde 2:1 yoğun şurup yapıldığında daha derin bir gövde verir."
       }
     }
   }

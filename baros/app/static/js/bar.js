@@ -29,6 +29,10 @@
     if (hasDistinctBrand) metaParts.push(esc(name));
     if (item.track_mode !== "count") metaParts.push("%" + esc(item.abv) + " ABV");
     if (item.notes) metaParts.push(esc(item.notes));
+    var rebuyBadge = "";
+    if (item.rebuy_flag === "rebuy") rebuyBadge = ' <span class="pill pill-ok" style="padding:1px 6px;font-size:0.68rem;">★ Tekrar Al</span>';
+    else if (item.rebuy_flag === "avoid") rebuyBadge = ' <span class="pill pill-danger" style="padding:1px 6px;font-size:0.68rem;">✗ Tekrar Alma</span>';
+    if (item.personal_note) metaParts.push("<em>Not: " + esc(item.personal_note.slice(0, 60)) + (item.personal_note.length > 60 ? "…" : "") + "</em>");
     var inList = isInShoppingList(item.ingredient_key, title);
 
     if (item.track_mode === "count") {
@@ -44,7 +48,7 @@
         '<div class="inv-row ' + cls + '">' +
           '<div class="inv-row-top">' +
             '<div style="min-width:0;">' +
-              '<div class="inv-brand"><button type="button" class="inv-brand-btn" data-drink-detail="' + esc(item.id) + '" title="Tadım profilini gör">' + esc(title) + "</button></div>" +
+              '<div class="inv-brand"><button type="button" class="inv-brand-btn" data-drink-detail="' + esc(item.id) + '" title="Tadım profilini gör">' + esc(title) + "</button>" + rebuyBadge + "</div>" +
               (metaParts.length ? '<div class="inv-meta">' + metaParts.join(" · ") + "</div>" : "") +
             "</div>" +
             '<div style="display:flex;gap:5px;flex-shrink:0;align-items:center;">' +
@@ -75,7 +79,7 @@
       '<div class="inv-row ' + sCls + '">' +
         '<div class="inv-row-top">' +
           '<div style="min-width:0;">' +
-            '<div class="inv-brand"><button type="button" class="inv-brand-btn" data-drink-detail="' + esc(item.id) + '" title="Tadım profilini gör">' + esc(title) + "</button></div>" +
+            '<div class="inv-brand"><button type="button" class="inv-brand-btn" data-drink-detail="' + esc(item.id) + '" title="Tadım profilini gör">' + esc(title) + "</button>" + rebuyBadge + "</div>" +
             (metaParts.length ? '<div class="inv-meta">' + metaParts.join(" · ") + "</div>" : "") +
           "</div>" +
           '<div style="display:flex;gap:5px;flex-shrink:0;align-items:center;">' +
@@ -185,6 +189,27 @@
       ? '<button type="button" id="btnDrinkDetailShop" class="btn btn-sm btn-primary"' + (inList ? " disabled" : "") + ">" + (inList ? "✓ Alışveriş Listesinde" : "+ Alışveriş Listesine Ekle") + "</button>"
       : "";
 
+    var currentRebuy = item.rebuy_flag || "none";
+    var rebuySegHtml = [
+      { v: "none", lbl: "Belirsiz" },
+      { v: "rebuy", lbl: "★ Tekrar Al" },
+      { v: "avoid", lbl: "✗ Tekrar Alma" }
+    ].map(function (opt) {
+      return '<button type="button" data-rebuy-val="' + opt.v + '" class="' + (currentRebuy === opt.v ? "active" : "") + '">' + esc(opt.lbl) + "</button>";
+    }).join("");
+
+    var personalNoteFormHtml =
+      '<form id="formBottlePersonalNote" class="bottle-personal-box">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '<span class="filter-section-title" style="margin:0;">Kişisel Şişe Notu</span>' +
+          '<div class="rebuy-seg" id="rebuySeg">' + rebuySegHtml + "</div>" +
+        "</div>" +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<input id="bottlePersonalNoteInput" class="search-input" style="padding-left:10px;flex:1 1 180px;" type="text" maxlength="300" placeholder="Örn: Tonikle harika, bir daha al..." value="' + esc(item.personal_note || "") + '">' +
+          '<button type="submit" class="btn btn-primary btn-sm">Kaydet</button>' +
+        "</div>" +
+      "</form>";
+
     var body = document.getElementById("drinkDetailBody");
     body.innerHTML =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
@@ -196,8 +221,40 @@
       (notesHtml ? '<div class="drink-notes-row">' + notesHtml + "</div>" : "") +
       barsHtml +
       (prof.serve_tip ? '<div class="ratio-hero" style="margin-bottom:10px;"><strong>Servis İpucu:</strong> ' + esc(prof.serve_tip) + "</div>" : "") +
-      (item.notes ? '<div class="inv-meta" style="margin-bottom:8px;"><strong>Not:</strong> ' + esc(item.notes) + "</div>" : "") +
+      (item.notes ? '<div class="inv-meta" style="margin-bottom:8px;"><strong>Katalog Notu:</strong> ' + esc(item.notes) + "</div>" : "") +
+      personalNoteFormHtml +
       relatedHtml;
+
+    var selectedRebuy = currentRebuy;
+    body.querySelectorAll("[data-rebuy-val]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectedRebuy = btn.getAttribute("data-rebuy-val") || "none";
+        body.querySelectorAll("[data-rebuy-val]").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+      });
+    });
+
+    var noteForm = document.getElementById("formBottlePersonalNote");
+    if (noteForm) {
+      noteForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var noteText = document.getElementById("bottlePersonalNoteInput").value.trim();
+        apiFetch("./api/inventory/" + encodeURIComponent(item.id), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ personal_note: noteText, rebuy_flag: selectedRebuy })
+        }).then(function () {
+          showToast("Şişe notu kaydedildi");
+          return App.loadBootstrap();
+        }).then(function () {
+          var fresh = (state.bootstrap.inventory || []).find(function (x) { return x.id === item.id; });
+          if (fresh && !document.getElementById("drinkDetailOverlay").classList.contains("hidden")) {
+            openDrinkDetailModal(fresh);
+          }
+        }).catch(function (e) { showToast(e.message); });
+      });
+    }
 
     var shopBtn = document.getElementById("btnDrinkDetailShop");
     if (shopBtn) {
@@ -408,10 +465,11 @@
           '<label class="field"><span>ABV (%)</span><input name="abv" type="number" step="0.5" min="0" max="100" value="40"></label>' +
           '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">Şişe Ekle</button></div>' +
           '<datalist id="barosSpiritKeys">' +
-            '<option value="votka"><option value="cin"><option value="tekila"><option value="mezcal">' +
+            '<option value="votka"><option value="armutlu_votka"><option value="ahududulu_votka"><option value="narenciye_votka"><option value="vanilyali_votka">' +
+            '<option value="cin"><option value="pembe_cin"><option value="narenciye_cin"><option value="tekila"><option value="mezcal">' +
             '<option value="beyaz_rom"><option value="koyu_rom"><option value="altin_rom"><option value="baharatli_rom">' +
             '<option value="viski"><option value="bourbon"><option value="rye_viski"><option value="iskoc_viski">' +
-            '<option value="cointreau"><option value="aperol"><option value="campari"><option value="kahlua">' +
+            '<option value="cointreau"><option value="aperol"><option value="campari"><option value="kahlua"><option value="safari">' +
             '<option value="amaretto"><option value="murver_cicegi_likoru"><option value="kirmizi_sarap"><option value="beyaz_sarap">' +
             '<option value="roze_sarap"><option value="prosecco"><option value="raki"><option value="bira">' +
             '<option value="bugday_bira"><option value="ipa"><option value="guinness"><option value="konyak">' +

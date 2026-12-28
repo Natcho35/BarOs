@@ -11,11 +11,19 @@ from typing import Any
 
 from .models import GuestOrder, InventoryItem, MenuConfig, MenuPreset, ProfileSettings, Recipe, ShoppingItem
 
-INVENTORY_MIGRATION_VERSION = "1.5.0"
+INVENTORY_MIGRATION_VERSION = "1.8.0"
 
 KEY_TO_CATEGORY: dict[str, str] = {
     "votka": "Votka",
+    "armutlu_votka": "Votka",
+    "ahududulu_votka": "Votka",
+    "narenciye_votka": "Votka",
+    "vanilyali_votka": "Votka",
+    "meyveli_votka": "Votka",
+    "biberli_votka": "Votka",
     "cin": "Cin",
+    "pembe_cin": "Cin",
+    "narenciye_cin": "Cin",
     "tekila": "Tekila",
     "mezcal": "Tekila",
     "koyu_rom": "Rom",
@@ -37,6 +45,7 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "carkifelek_likoru": "Likör & Aperatif",
     "limoncello": "Likör & Aperatif",
     "seftali_likoru": "Likör & Aperatif",
+    "safari": "Likör & Aperatif",
     "kahlua": "Likör & Aperatif",
     "baileys": "Likör & Aperatif",
     "amaretto": "Likör & Aperatif",
@@ -84,6 +93,7 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "domates_suyu": "Meyve Suyu",
     "mandalina_suyu": "Meyve Suyu",
     "salgam_suyu": "Meyve Suyu",
+    "limonata": "Meyve Suyu",
     "gazoz": "Gazoz",
     "sade_gazoz": "Gazoz",
     "frambuazli_gazoz": "Gazoz",
@@ -91,7 +101,9 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "mandalinali_gazoz": "Gazoz",
     "ginger_ale": "Gazoz",
     "greyfurt_sodasi": "Gazoz",
+    "cilekli_soda": "Gazoz",
     "tonik": "Tonik",
+    "pembe_tonik": "Tonik",
     "maden_suyu": "Maden Suyu",
     "soda": "Soda",
     "kola": "Kola & Enerji",
@@ -103,11 +115,13 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "nar_surubu": "Şurup",
     "visne_surubu": "Şurup",
     "vanilya_surubu": "Şurup",
+    "sweet_and_sour": "Şurup",
     "espresso": "Kahve & Çay",
     "turk_kahvesi": "Kahve & Çay",
     "bergamot_cayi": "Kahve & Çay",
     "hibiskus": "Kahve & Çay",
     "soguk_yesil_cay": "Kahve & Çay",
+    "kelebek_cayi": "Kahve & Çay",
     "buz": "Su / Buz",
     "su": "Su / Buz",
     "limon_suyu": "Meyve",
@@ -119,10 +133,14 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "lime_suyu": "Meyve",
     "yesil_erik": "Meyve",
     "kavun": "Meyve",
+    "cilek": "Meyve",
+    "kirmizi_meyveler": "Meyve",
     "kereviz_sapi": "Sebze",
     "salatalik": "Sebze",
     "jalapeno": "Sebze",
     "taze_zencefil": "Sebze",
+    "yesil_zeytin": "Sebze",
+    "sogan_tursusu": "Sebze",
     "taze_nane": "Ot",
     "taze_feslegen": "Ot",
     "taze_reyhan": "Ot",
@@ -136,6 +154,8 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "sumak": "Baharat",
     "pul_biber": "Baharat",
     "kakule_karanfil": "Baharat",
+    "pudra_sekeri": "Baharat",
+    "esmer_seker": "Baharat",
     "worcestershire_sos": "Sos & Süt Ürünleri",
     "tabasco": "Sos & Süt Ürünleri",
     "vegan_kopuk": "Sos & Süt Ürünleri",
@@ -143,6 +163,34 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "yumurta_aki": "Sos & Süt Ürünleri",
     "sut": "Sos & Süt Ürünleri",
     "krema": "Sos & Süt Ürünleri",
+}
+
+_ITEM_ID_REKEY: dict[str, str] = {
+    "inv-gin-beefeater-pink": "pembe_cin",
+    "inv-gin-malfy-rosa": "pembe_cin",
+    "inv-gin-bramble": "pembe_cin",
+    "inv-gin-whitley-rhubarb": "pembe_cin",
+    "inv-gin-malfy-limone": "narenciye_cin",
+    "inv-gin-malfy-arancia": "narenciye_cin",
+    "inv-gin-bombay-citron": "narenciye_cin",
+    "inv-gin-beefeater-orange": "narenciye_cin",
+    "inv-gin-tanqueray-sevilla": "narenciye_cin",
+    "inv-gin-tanqueray-rangpur": "narenciye_cin",
+    "inv-gin-ukiyo-yuzu": "narenciye_cin",
+    "inv-vodka-absolut-pears": "armutlu_votka",
+    "inv-vodka-grey-goose-poire": "armutlu_votka",
+    "inv-vodka-absolut-raspberri": "ahududulu_votka",
+    "inv-vodka-ciroc-redberry": "ahududulu_votka",
+    "inv-vodka-absolut-citron": "narenciye_votka",
+    "inv-vodka-absolut-lime": "narenciye_votka",
+    "inv-vodka-absolut-mandrin": "narenciye_votka",
+    "inv-vodka-absolut-grapefruit": "narenciye_votka",
+    "inv-vodka-grey-goose-orange": "narenciye_votka",
+    "inv-vodka-absolut-vanilia": "vanilyali_votka",
+    "inv-vodka-absolut-apeach": "meyveli_votka",
+    "inv-vodka-absolut-watermelon": "meyveli_votka",
+    "inv-vodka-ciroc-pineapple": "meyveli_votka",
+    "inv-vodka-absolut-peppar": "biberli_votka",
 }
 
 _LEGACY_CATEGORIES = {"Taze & Mikser", "Tekila & Rom", "Diğer", "Bira & Diğer", "Köpüklü & Şarap"}
@@ -184,6 +232,12 @@ def _clean_inventory_item_dict(raw_item: dict[str, Any]) -> tuple[dict[str, Any]
         changed = True
 
     item_id = str(item.get("id") or "")
+    if item_id in _ITEM_ID_REKEY:
+        new_key = _ITEM_ID_REKEY[item_id]
+        if key != new_key:
+            key = new_key
+            item["ingredient_key"] = new_key
+            changed = True
     name = str(item.get("name") or "").strip()
     brand = str(item.get("brand") or "").strip()
     cat = str(item.get("category") or "Diğer").strip()
@@ -488,6 +542,18 @@ class DataStore:
                             rec["visual"]["glass"] = new_glass
                             rec["glass"] = seed_match.get("glass", rec.get("glass", ""))
                             changed = True
+                    if rid == "pink-suzy":
+                        ing_keys = {
+                            str(i.get("ingredient_key") or "").lower()
+                            for i in (rec.get("ingredients") or [])
+                            if isinstance(i, dict)
+                        }
+                        if "cin" in ing_keys and "pembe_cin" not in ing_keys:
+                            rec["ingredients"] = list(seed_match.get("ingredients") or [])
+                            rec["visual"] = dict(seed_vis)
+                            rec["garnish"] = seed_match.get("garnish", rec.get("garnish", ""))
+                            rec["adaptation_note"] = seed_match.get("adaptation_note", rec.get("adaptation_note", ""))
+                            changed = True
 
         for seed_rec in seed_raw:
             if not isinstance(seed_rec, dict):
@@ -500,6 +566,18 @@ class DataStore:
 
         if changed:
             self._write_json_atomic(target, existing_raw)
+
+    def get_seed_recipe(self, recipe_id: str) -> Recipe | None:
+        seed = self.seed_dir / "recipes.json"
+        if not seed.is_file():
+            return None
+        seed_raw = self._read_json(seed, [])
+        if not isinstance(seed_raw, list):
+            return None
+        for rec in seed_raw:
+            if isinstance(rec, dict) and rec.get("id") == recipe_id:
+                return Recipe.model_validate(rec)
+        return None
 
     @staticmethod
     def _read_json(path: Path, default: Any) -> Any:
