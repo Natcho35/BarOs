@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/banner.png" alt="BarOS — Home Assistant Home Bar, Taste Radar, AI Bartender & Guest Menu" width="100%" />
+<img src="./docs/banner-en.png" alt="BarOS — Home Assistant Home Bar, Taste Radar, AI Bartender & Guest Menu" width="100%" />
 
 <p align="center">
   <a href="./README.md">🇹🇷 Türkçe</a> · 🇬🇧 <strong>English</strong>

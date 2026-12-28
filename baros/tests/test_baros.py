@@ -1986,6 +1986,7 @@ class TestLiveServerIntegration(unittest.TestCase):
             BAROS_ROOT / "logo.png": (500, 200),
             STATIC_DIR / "icon.png": (192, 192),
             BAROS_ROOT.parent / "docs" / "banner.png": (1280, 640),
+            BAROS_ROOT.parent / "docs" / "banner-en.png": (1280, 640),
         }
         for asset_path, expected_size in expected_assets.items():
             self.assertTrue(asset_path.is_file(), f"Missing brand asset: {asset_path}")
@@ -1995,6 +1996,9 @@ class TestLiveServerIntegration(unittest.TestCase):
         for html_name in ("index.html", "menu.html"):
             html_text = (STATIC_DIR / html_name).read_text(encoding="utf-8")
             self.assertIn("./static/icon.png", html_text, f"{html_name} missing ./static/icon.png")
+
+        readme_en = (BAROS_ROOT.parent / "README.en.md").read_text(encoding="utf-8")
+        self.assertIn("./docs/banner-en.png", readme_en, "README.en.md missing ./docs/banner-en.png")
 
     def test_v160_license_menu_presets_and_modular_js(self) -> None:
         # 1. MIT LICENSE exists and uses handle (no personal info)
