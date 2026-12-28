@@ -19,3 +19,5 @@ Home Assistant için **kişisel ev barı envanteri, 5 eksenli tat radarı, içki
 3. İlk açılışta **1 Dakikada Bar Kur** veya üst bardaki **Profil → Veri Aktarımı** ile kendi şişelerinizi ekleyin.
 
 Detaylı ayarlar ve güvenlik notları için **Dokümantasyon (`DOCS.md`)** sekmesine göz atın.
+
+> *Bu eklenti, yapay zeka destekli kodlama asistanı **Antigravity (Google DeepMind / Gemini)** yardımıyla hazırlanmıştır.*

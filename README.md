@@ -15,18 +15,14 @@
 
 <br />
 
-<a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FNatcho35%2FBarOs" target="_blank" rel="noreferrer">
-  <img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Depoyu Home Assistant'a Ekle" />
-</a>
-&nbsp;&nbsp;
-<a href="https://my.home-assistant.io/redirect/supervisor_app/?app=bd95e6ec_baros" target="_blank" rel="noreferrer">
-  <img src="https://my.home-assistant.io/badges/supervisor_app.svg" alt="BarOS Eklentisini Home Assistant'ta Aç" />
-</a>
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FNatcho35%2FBarOs" target="_blank" rel="noreferrer"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Depoyu Home Assistant'a Ekle" /></a>
+  <a href="https://my.home-assistant.io/redirect/supervisor_app/?app=bd95e6ec_baros" target="_blank" rel="noreferrer"><img src="https://my.home-assistant.io/badges/supervisor_app.svg" alt="BarOS Eklentisini Home Assistant'ta Aç" /></a>
+</p>
 
-<sub>
-  <strong>Tek tıkla depo ekleme notu:</strong> Bazı Home Assistant sürümlerinde yönlendirme pencereyi açıp URL alanını boş bırakabilir. Öyle olursa aşağıdaki adresi elle yapıştırın:<br />
-  <code>https://github.com/Natcho35/BarOs</code>
-</sub>
+<p align="center">
+  <sub><strong>Tek tıkla depo ekleme notu:</strong> Bazı Home Assistant sürümlerinde yönlendirme pencereyi açıp URL alanını boş bırakabilir. Öyle olursa aşağıdaki adresi elle yapıştırın:<br /><code>https://github.com/Natcho35/BarOs</code></sub>
+</p>
 
 </div>
 
@@ -152,6 +148,7 @@ python3 -m unittest discover -s baros/tests -v
 
 ---
 
-<div align="center">
+<p align="center">
+  <sub><strong>Geliştirme Notu:</strong> Bu proje, yapay zeka destekli kodlama asistanı <strong>Antigravity (Google DeepMind / Gemini)</strong> yardımıyla hazırlanmıştır.</sub><br />
   <sub>Değişiklik geçmişi için <a href="./baros/CHANGELOG.md">CHANGELOG.md</a> · Detaylı eklenti dokümantasyonu için <a href="./baros/DOCS.md">DOCS.md</a> · Lisans: <a href="./LICENSE">MIT</a> · Hata bildirimi için <a href="https://github.com/Natcho35/BarOs/issues">GitHub Issues</a></sub>
-</div>
+</p>
