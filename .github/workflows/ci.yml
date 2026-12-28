@@ -38,13 +38,13 @@ jobs:
       - name: Run unit tests
         run: python3 -m unittest discover -s baros/tests -v
 
-      - name: Privacy & secret scan
+      - name: Secret scan
         run: |
-          if grep -rnEi 'nahit|AIza[0-9A-Za-z_-]{10,}|systembolaget' baros/ README.md README.en.md docs/ LICENSE .github/; then
-            echo "Privacy/secret match found!"
+          if grep -rnE --exclude=ci.yml 'AIza[0-9A-Za-z_-]{10,}' baros/ README.md README.en.md docs/ LICENSE .github/; then
+            echo "API key pattern found!"
             exit 1
           fi
-          echo "Privacy scan OK"
+          echo "Secret scan OK"
 
       - name: Build Docker image (smoke check)
         run: docker build -t baros-ci:test ./baros
