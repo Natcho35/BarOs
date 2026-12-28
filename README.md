@@ -30,11 +30,11 @@
 
 ## Ekran Görüntüleri
 
-| Kokteyller (Koyu Speakeasy) | İçki Tadım Kartı (`Absolut Elyx`) |
+| Kokteyller (Koyu Speakeasy) | İçki Tadım Kartı (Absolut Elyx) |
 | :---: | :---: |
 | <img src="./docs/screenshots/desktop-cocktails.png" alt="BarOS Kokteyller Ekranı" width="100%" /> | <img src="./docs/screenshots/desktop-tasting-card.png" alt="BarOS İçki Tadım Kartı" width="100%" /> |
 
-| Şaraplar Rehberi (Kırmızı → Köpüklü) | Misafir Menüsü (`Kağıt / Vintage` Tema) |
+| Şaraplar Rehberi (Kırmızı → Köpüklü) | Misafir Menüsü (Kağıt / Vintage Tema) |
 | :---: | :---: |
 | <img src="./docs/screenshots/desktop-wine-guide.png" alt="BarOS Şaraplar Rehberi" width="100%" /> | <img src="./docs/screenshots/guest-menu-paper.png" alt="BarOS Misafir Menüsü Kağıt Teması" width="100%" /> |
 
@@ -50,22 +50,22 @@
 ### Envanter, Tarifler & Tat Analizi
 | Özellik | Detay |
 | :--- | :--- |
-| **5 Tam Sayfa Görünüm** | *Kokteyller · Barım · Rehber · Alışveriş · Siparişler* masaüstü üst çubuğu ve mobil alt gezinme ile tam sayfa açılır; `AI Barmen` sağ çekmece olarak çalışır. |
-| **233 Ürünlük Katalog** | `Votka (24)`, `Cin (23)`, `Tekila`, `Rom`, `Viski`, `Likör & Aperatif`, ayrı **Şarap (Kırmızı / Beyaz / Pembe)**, `Köpüklü & Vermut`, `Bitterler`, `Rakı (24)`, `Bira`, `Diğer`, `İçecekler` ve `Diğer Malzemeler`. Herkese **boş (`0` / `Bitti`)** başlar. |
-| **102 Kokteyl & Mocktail** | 14 Türk & Anadolu imza + 12 alkolsüz (`%0 ABV`) mocktail + klasikler; otomatik seyreltme duyarlı ABV hesabı, 5 eksenli inline SVG tat radarı, `1x–6x` porsiyon çarpanı ve `Barmen Modu` (`Wake Lock` + `Hazırladım +1`). |
-| **233/233 Tadım Kartları** | Barım'da herhangi bir içki adına tıklayarak *"Tadı Neye Benzer?"*, aroma etiketleri, 4 eksenli karakter çubukları, servis ipucu ve o içkiyle yapılan kokteylleri görüntüleyin. |
-| **İkame & Kaçınma Kuralları** | `Lime → Limon`, `Cranberry / Nar → Vişne Suyu` gibi düzenlenebilir ikameler ve tarifleri gizlemeden uyaran kaçınma rozetleri (`Profil` içinde). |
-| **Filtreleme, A→Z & Editör** | Tek `Filtreler` penceresinde çoklu Tat, Alkol Düzeyi, Tür (`Klasik / İmza / Deneysel`) ve Baz Alkol seçimi; Türkçe alfabetik (`A → Z`) varsayılan sıralama; varsayılan `ml` (ve `cl`) ve canlı ABV önizlemeli özel tarif editörü. |
+| **5 Tam Sayfa Görünüm** | Kokteyller, Barım, Rehber, Alışveriş ve Siparişler masaüstü üst çubuğu ile mobil alt gezinmeden tam sayfa açılır; AI Barmen sağ çekmece olarak çalışır. |
+| **233 Ürünlük Katalog** | Votka (24), Cin (23), Tekila, Rom, Viski, Likör & Aperatif, ayrı Kırmızı / Beyaz / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı (24), Bira, Diğer, İçecekler ve Diğer Malzemeler. Herkese boş (0 / Bitti) başlar. |
+| **102 Kokteyl & Mocktail** | 14 Türk & Anadolu imza, 12 alkolsüz (%0 ABV) mocktail ve klasikler; seyreltme duyarlı otomatik ABV hesabı, 5 eksenli SVG tat radarı, 1x–6x porsiyon çarpanı ve ekranı açık tutan Barmen Modu (Hazırladım +1 sayacıyla). |
+| **233/233 Tadım Kartları** | Barım'da herhangi bir içki adına tıklayarak *"Tadı Neye Benzer?"* açıklaması, aroma etiketleri, 4 eksenli karakter çubukları, servis ipucu ve o içkiyle yapılan kokteylleri görüntüleyin. |
+| **İkame & Kaçınma Kuralları** | Profil penceresinden yönetilen düzenlenebilir ikameler (Lime → Limon, Cranberry / Nar → Vişne Suyu) ve tarifleri gizlemeden uyaran kaçınma rozetleri. |
+| **Filtreleme, A→Z & Editör** | Tek Filtreler penceresinde çoklu Tat, Alkol Düzeyi, Tür (Klasik / İmza / Deneysel) ve Baz Alkol seçimi; varsayılan Türkçe alfabetik (A → Z) sıralama; varsayılan ml (ve cl) ölçüsü ve canlı ABV önizlemeli özel tarif editörü. |
 
 ### Rehber, Misafir Menüsü & AI Barmen
 | Özellik | Detay |
 | :--- | :--- |
-| **8 Sekmeli Rehber** | *Cin & Tonik* (22 eşleşme + tonik türleri), **Şaraplar** (*1. Kırmızı → 2. Beyaz → 3. Pembe → 4. Köpüklü*, Türkiye öncelikli), *Anadolu & Türk Miksolojisi*, *İçki Kütüphanesi* (8 aile), *Tat & Oranlar*, *Ev Yapımı (DIY)*, *Alışveriş Önerileri* ve *Parti Hesaplayıcı*. |
-| **Tam Sayfa Alışveriş Listesi** | Eksik malzemelerden, tadım kartlarından veya `BarOS Önerileri` akordeonundan ekleme; marka duyarlı **"Alındı → Barıma Ekle"** ile doğrudan doğru şişeyi stoğa aktarma. |
-| **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, **6 tema** (`Speakeasy`, dokulu `Kağıt / Vintage`, `Ege / Deniz`, `Yaz / Narenciye`, `Kış / Şömine`, `Minimal`), **5 hazır + özel kaydedilebilir menü şablonu**, `Yazdır / PDF` çıktısı ve harici API gerektirmeyen inline SVG QR kod. |
-| **Canlı Sipariş Kuyruğu** | Aktif **20** sipariş limiti, IP bazlı hız sınırı (`SlidingWindowRateLimiter`), `Bekliyor → Hazırlanıyor → Hazırlandı` akışı ve gizlilik dostu canlı `Siparişlerim` takibi. |
-| **Dinamik Gemini AI Barmen** | `google-genai` SDK, canlı model seçici (`./api/models`), envanter / `Dipte` / tadım notu bağlamı, hızlı çipler ve tek tıkla **"Tariflerime Ekle"**. API anahtarı boşsa güvenli modda çalışır. |
-| **Görseller & Temalar** | 12 inline SVG bardak tipi (`coupe`, `highball`, `rocks`, `margarita`, `flute`, `wine`, `hurricane`, `raki`, `beer`, `mug`, `shot`, `tiki`), isteğe bağlı WebP fotoğraf yükleme ve `Otomatik / Koyu / Açık` ana arayüz teması. |
+| **8 Sekmeli Rehber** | Cin & Tonik (22 eşleşme + tonik türleri), Şaraplar (Kırmızı → Beyaz → Pembe → Köpüklü, Türkiye öncelikli), Anadolu & Türk Miksolojisi, İçki Kütüphanesi (8 aile), Tat & Oranlar, Ev Yapımı (DIY), Alışveriş Önerileri ve Parti Hesaplayıcı. |
+| **Tam Sayfa Alışveriş Listesi** | Eksik malzemelerden, tadım kartlarından veya BarOS Önerileri akordeonundan tek tıkla ekleme; marka duyarlı **Alındı → Barıma Ekle** ile tam eşleşen şişeyi doğrudan stoğa aktarma. |
+| **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, 6 tema (Speakeasy, dokulu Kağıt / Vintage, Ege / Deniz, Yaz / Narenciye, Kış / Şömine, Minimal), 5 hazır + özel kaydedilebilir menü şablonu, Yazdır / PDF çıktısı ve harici API gerektirmeyen SVG QR kod. |
+| **Canlı Sipariş Kuyruğu** | En fazla 20 aktif sipariş limiti, IP bazlı hız koruması, Bekliyor → Hazırlanıyor → Hazırlandı akışı ve misafirler için gizlilik dostu canlı Siparişlerim takibi. |
+| **Dinamik Gemini AI Barmen** | `google-genai` SDK ile canlı model seçici, envanter, azalan (Dipte) şişe ve tadım notu bağlamı, hızlı barmen çipleri ve tek tıkla **Tariflerime Ekle**. API anahtarı boşsa güvenli modda çalışır. |
+| **Görseller & Temalar** | 12 özel SVG bardak çizimi (Coupe, Highball, Rocks, Margarita, Flüt, Şarap, Hurricane, Rakı, Bira, Bakır Kupa, Shot, Tiki), isteğe bağlı WebP fotoğraf yükleme ve Otomatik / Koyu / Açık tema desteği. |
 
 ---
 
@@ -120,7 +120,7 @@ flowchart LR
 Public depo herkes için genel ve **boş (`0` / `Bitti`)** bir katalogla gelir; kişisel şişe listeleri, markalar veya tadım notları repoda tutulmaz.
 
 - İlk açılışta **1 Dakikada Bar Kur** sihirbazıyla temel şişe ve mikserlerinizi seçebilirsiniz.
-- Üst bardaki **Profil → Veri Aktarımı** üzerinden tüm envanter, kural, özel tarif, puan, not, hazırlama sayacı ve menü ayarlarınızı JSON olarak dışa/içe aktarabilirsiniz.
+- Üst bardaki **Profil → Veri Aktarımı** üzerinden tüm envanter, kural, özel tarif, puan, not, hazırlama sayacı, özel menü şablonlarınızı ve menü ayarlarınızı JSON olarak dışa/içe aktarabilirsiniz.
 - İçe aktarımda özel tarif `image_url` alanları güvenlik için yalnızca `./api/uploads/*.webp` biçiminde kabul edilir.
 
 </details>
