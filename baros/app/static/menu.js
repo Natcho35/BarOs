@@ -106,11 +106,34 @@
         "Rakı": "Rakı",
         "Bira": "Beer",
         "Köpüklü": "Sparkling",
+        "Prosecco": "Sparkling",
+        "Şarap": "Wine",
+        "Şarap (Kırmızı)": "Red Wine",
+        "Şarap (Beyaz)": "White Wine",
+        "Şarap (Pembe / Roze)": "Rosé Wine",
+        "Karışık": "Multi-Spirit",
         "Likör & Aperatif": "Liqueur & Aperitif",
         "Alkolsüz": "Zero-Proof",
         "Yüksek Alkollü": "High-Proof",
         "Diğer": "Other",
         "Özel": "Custom"
+      },
+      brandMap: {
+        "Türk Kahvesi": "Turkish Coffee",
+        "Vişne Suyu": "Sour Cherry Juice",
+        "Limon": "Fresh Lemon",
+        "Taze Limon": "Fresh Lemon",
+        "Portakal Suyu": "Orange Juice",
+        "Ananas Suyu": "Pineapple Juice",
+        "Greyfurt Suyu": "Grapefruit Juice",
+        "Sade Soda": "Soda Water",
+        "Tonik": "Tonic Water",
+        "Taze Nane": "Fresh Mint",
+        "Buz": "Ice",
+        "Kola": "Cola",
+        "Şeker Şurubu (1:1)": "Simple Syrup",
+        "Bal Şurubu (1:1)": "Honey Syrup",
+        "Agave Şurubu": "Agave Syrup"
       },
       styleMap: {
         "Klasik": "Classic",
@@ -128,6 +151,25 @@
         "Anadolu": "Anatolian"
       }
     }
+  };
+
+  var BUILT_IN_TITLE_EN = {
+    "Bu Akşamın Menüsü": "Tonight's Menu",
+    "Yaz Balkonu Seçkisi": "Summer Terrace Selection",
+    "Anadolu & Ege Seçkisi": "Anatolian & Aegean Selection",
+    "Klasikler": "Classics",
+    "Speakeasy Klasikleri": "Classics",
+    "Kış Akşamı Menüsü": "Winter Evening Menu",
+    "Alkolsüz Kokteyl Menüsü": "Zero-Proof Cocktail Menu"
+  };
+
+  var BUILT_IN_SUBTITLE_EN = {
+    "Ev Barı Özel Kokteyl Seçkisi": "Curated Home Bar Cocktail Selection",
+    "Ferah, narenciyeli ve hafif yaz akşamı kokteylleri": "Crisp, citrus-forward & light summer evening cocktails",
+    "Rakı, mastika, satsuma ve Ege dokunuşlu imza kokteyller": "Signature cocktails with rakı, mastiha, satsuma & Aegean botanicals",
+    "Zamansız klasikler ve dengeli akşam kokteylleri": "Timeless classics and spirit-forward evening cocktails",
+    "Baharatlı, kahveli ve sıcak karakterli seçki": "Spiced, coffee-forward & warming cocktail selection",
+    "%0 ABV · Doğal narenciye, taze otlar ve botanik dokunuşlar": "0% ABV · Fresh citrus, garden herbs & botanical notes"
   };
 
   function detectInitialLang() {
@@ -157,6 +199,11 @@
 
   function trCat(val) {
     var d = t().catMap;
+    return (d && d[val]) || val;
+  }
+
+  function trBrand(val) {
+    var d = t().brandMap;
     return (d && d[val]) || val;
   }
 
@@ -444,13 +491,14 @@
     var dict = t();
     var num = (idx + 1 < 10 ? "0" : "") + (idx + 1);
     var brands = Array.isArray(item.brand_summary) && item.brand_summary.length
-      ? item.brand_summary.map(esc).join(" · ")
+      ? item.brand_summary.map(function (b) { return esc(trBrand(b)); }).join(" · ")
       : "";
     var tags = (item.tags || []).slice(0, 3).map(function (tg) {
       return '<span class="pill">' + esc(trTag(tg)) + "</span>";
     }).join("");
     var warnings = (item.avoid_warnings || []).map(function (w) {
-      return '<span class="pill pill-danger">⚠ ' + esc(w.label) + " (" + esc(w.ingredient_name) + ")</span>";
+      var lbl = (state.lang === "en" && w.label === "Ev sahibi sevmiyor") ? "Host avoids" : w.label;
+      return '<span class="pill pill-danger">⚠ ' + esc(lbl) + " (" + esc(w.ingredient_name) + ")</span>";
     }).join("");
     var abvVal = Number(item.estimated_abv || 0);
     var abvLabel = abvVal === 0 ? dict.zeroProof : "~" + abvVal.toFixed(abvVal % 1 === 0 ? 0 : 1) + "% ABV";
@@ -561,10 +609,14 @@
       frame.setAttribute("data-menu-theme", themeStyle);
     }
 
-    var titleText = data.title || I18N.tr.defaultTitle;
-    if (state.lang === "en" && titleText === I18N.tr.defaultTitle) titleText = I18N.en.defaultTitle;
-    var subText = data.subtitle || "";
-    if (state.lang === "en" && subText === I18N.tr.defaultSubtitle) subText = I18N.en.defaultSubtitle;
+    var rawTitle = (data.title || "").trim() || I18N.tr.defaultTitle;
+    var rawSub = (data.subtitle || "").trim();
+    var titleText = rawTitle;
+    var subText = rawSub;
+    if (state.lang === "en") {
+      titleText = (data.title_en || "").trim() || BUILT_IN_TITLE_EN[rawTitle] || rawTitle || I18N.en.defaultTitle;
+      subText = (data.subtitle_en || "").trim() || BUILT_IN_SUBTITLE_EN[rawSub] || rawSub;
+    }
     document.getElementById("guestMenuTitle").textContent = titleText;
     document.getElementById("guestMenuSubtitle").textContent = subText;
 

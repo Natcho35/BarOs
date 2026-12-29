@@ -294,6 +294,8 @@ class ProfileSettings(BaseModel):
 class MenuConfig(BaseModel):
     title: str = Field(default="Bu Akşamın Menüsü", max_length=100)
     subtitle: str = Field(default="Ev Barı Özel Kokteyl Seçkisi", max_length=160)
+    title_en: str = Field(default="", max_length=100)
+    subtitle_en: str = Field(default="", max_length=160)
     ordering_enabled: bool = True
     custom_guest_url: str = Field(default="", max_length=250)
     recipe_ids: list[str] = Field(default_factory=list)
@@ -414,6 +416,8 @@ class MenuPreset(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     title: str = Field(default="Bu Akşamın Menüsü", max_length=100)
     subtitle: str = Field(default="", max_length=160)
+    title_en: str = Field(default="", max_length=100)
+    subtitle_en: str = Field(default="", max_length=160)
     theme_style: MenuThemeStyle = "speakeasy"
     recipe_ids: list[str] = Field(default_factory=list)
     built_in: bool = False
@@ -424,5 +428,7 @@ class MenuPresetCreate(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     title: str = Field(default="Bu Akşamın Menüsü", max_length=100)
     subtitle: str = Field(default="", max_length=160)
+    title_en: str = Field(default="", max_length=100)
+    subtitle_en: str = Field(default="", max_length=160)
     theme_style: MenuThemeStyle = "speakeasy"
     recipe_ids: list[str] = Field(default_factory=list)

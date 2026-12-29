@@ -33,7 +33,7 @@
     var rawTheme = String(m.theme_style || "speakeasy").toLowerCase();
     var themeStyle = rawTheme === "mediterranean" ? "coastal" : rawTheme;
     var themeOptions = [
-      { id: "speakeasy", label: "Speakeasy Klasik (Altın Çerçeve)" },
+      { id: "speakeasy", label: "Klasik (Altın Çerçeve)" },
       { id: "paper", label: "Kağıt / Vintage Menü (Dokulu)" },
       { id: "coastal", label: "Ege / Deniz (Mavi & Kum)" },
       { id: "summer", label: "Yaz / Narenciye (Mercan & Adaçayı)" },
@@ -43,7 +43,7 @@
     if (!themeOptions.some(function (t) { return t.id === themeStyle; })) themeStyle = "speakeasy";
 
     var themeShort = {
-      speakeasy: "Speakeasy",
+      speakeasy: "Klasik",
       paper: "Kağıt",
       coastal: "Ege",
       summer: "Yaz",
@@ -71,9 +71,9 @@
 
     body.innerHTML =
       '<div class="menu-presets-box">' +
-        '<div class="menu-presets-head">' +
-          '<strong>Menü Şablonları</strong>' +
-          '<span class="inv-meta">Tek tıkla başlık, tema ve kokteyl seçkisini uygula</span>' +
+        '<div class="menu-presets-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+          '<div><strong>Menü Şablonları</strong> <span class="inv-meta">Tek tıkla başlık, tema ve kokteyl seçkisini uygula</span></div>' +
+          '<button id="btnClearMenuPreset" class="btn btn-sm" type="button">Şablonu Temizle</button>' +
         "</div>" +
         '<div class="menu-preset-chips">' +
           (presetsHtml || '<span class="inv-meta">Henüz kayıtlı şablon yok.</span>') +
@@ -83,6 +83,8 @@
         '<form id="formGuestMenu" style="display:flex;flex-direction:column;gap:10px;">' +
           '<label class="field"><span>Menü Başlığı</span><input id="menuTitleInput" type="text" maxlength="100" value="' + esc(m.title || "Bu Akşamın Menüsü") + '"></label>' +
           '<label class="field"><span>Alt Başlık</span><input id="menuSubtitleInput" type="text" maxlength="160" value="' + esc(m.subtitle || "") + '"></label>' +
+          '<label class="field"><span>İngilizce Başlık (opsiyonel)</span><input id="menuTitleEnInput" type="text" maxlength="100" placeholder="Otomatik veya özel EN başlık" value="' + esc(m.title_en || "") + '"></label>' +
+          '<label class="field"><span>İngilizce Alt Başlık (opsiyonel)</span><input id="menuSubtitleEnInput" type="text" maxlength="160" placeholder="Otomatik veya özel EN alt başlık" value="' + esc(m.subtitle_en || "") + '"></label>' +
           '<label class="field"><span>Menü Teması</span>' +
             '<select id="menuThemeStyleSelect">' +
               themeOptions.map(function (opt) {
@@ -96,7 +98,7 @@
             "<span>Misafir siparişlerini aç (maks. " + state.bootstrap.max_active_orders + " aktif)</span>" +
           "</label>" +
           '<div>' +
-            '<div class="inv-meta" style="margin-bottom:4px;">Menüde görünecek kokteyller (A → Z, öneri: 4–6 adet)</div>' +
+            '<div class="inv-meta" style="margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;"><span>Menüde görünecek kokteyller (A → Z, öneri: 4–6 adet)</span><strong id="menuSelectedCount">Seçili: ' + selected.length + "</strong></div>" +
             '<div class="picker-search-wrap"><input id="menuPickerSearch" class="search-input" type="search" placeholder="Kokteyl ara..." value="' + esc(state.menuPickerSearch || "") + '"></div>' +
             '<div class="menu-picker-list">' + pickerHtml + "</div>" +
           "</div>" +
@@ -116,6 +118,44 @@
           '<button id="btnRefreshQr" class="btn btn-sm" type="button">QR Kodunu Güncelle</button>' +
         "</div>" +
       "</div>";
+
+    var updateSelCount = function () {
+      var cntEl = document.getElementById("menuSelectedCount");
+      if (cntEl) cntEl.textContent = "Seçili: " + body.querySelectorAll("[data-menu-rid]:checked").length;
+    };
+    body.querySelectorAll("[data-menu-rid]").forEach(function (cb) {
+      cb.addEventListener("change", updateSelCount);
+    });
+
+    var clearPresetBtn = document.getElementById("btnClearMenuPreset");
+    if (clearPresetBtn) {
+      clearPresetBtn.addEventListener("click", function () {
+        clearPresetBtn.disabled = true;
+        apiFetch("./api/menu", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: "Bu Akşamın Menüsü",
+            subtitle: "Ev Barı Özel Kokteyl Seçkisi",
+            title_en: "",
+            subtitle_en: "",
+            theme_style: "speakeasy",
+            custom_guest_url: m.custom_guest_url || "",
+            ordering_enabled: m.ordering_enabled !== false,
+            recipe_ids: []
+          })
+        }).then(function (res) {
+          state.bootstrap.menu = res.menu;
+          state.bootstrap.guest_menu_url = res.guest_menu_url;
+          state.bootstrap.qr_svg = res.qr_svg;
+          showToast("Şablon ve menü seçimi temizlendi");
+          openMenuModal();
+        }).catch(function (e) {
+          clearPresetBtn.disabled = false;
+          showToast(e.message);
+        });
+      });
+    }
 
     body.querySelectorAll("[data-preset-apply]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -173,6 +213,8 @@
             name: presetName,
             title: document.getElementById("menuTitleInput").value.trim() || presetName,
             subtitle: document.getElementById("menuSubtitleInput").value.trim(),
+            title_en: document.getElementById("menuTitleEnInput").value.trim(),
+            subtitle_en: document.getElementById("menuSubtitleEnInput").value.trim(),
             theme_style: document.getElementById("menuThemeStyleSelect").value || "speakeasy",
             recipe_ids: checkedIds
           })
@@ -235,6 +277,8 @@
         body: JSON.stringify({
           title: document.getElementById("menuTitleInput").value.trim() || "Bu Akşamın Menüsü",
           subtitle: document.getElementById("menuSubtitleInput").value.trim(),
+          title_en: document.getElementById("menuTitleEnInput").value.trim(),
+          subtitle_en: document.getElementById("menuSubtitleEnInput").value.trim(),
           theme_style: document.getElementById("menuThemeStyleSelect").value || "speakeasy",
           custom_guest_url: document.getElementById("menuUrlInput").value.trim(),
           ordering_enabled: document.getElementById("menuOrderingToggle").checked,

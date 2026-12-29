@@ -55,6 +55,8 @@ BUILT_IN_MENU_PRESETS: tuple[MenuPreset, ...] = (
         name="Yaz Balkonu",
         title="Yaz Balkonu Seçkisi",
         subtitle="Ferah, narenciyeli ve hafif yaz akşamı kokteylleri",
+        title_en="Summer Terrace Selection",
+        subtitle_en="Crisp, citrus-forward & light summer evening cocktails",
         theme_style="summer",
         recipe_ids=[
             "aperol-spritz",
@@ -71,6 +73,8 @@ BUILT_IN_MENU_PRESETS: tuple[MenuPreset, ...] = (
         name="Rakı & Anadolu Sofrası",
         title="Anadolu & Ege Seçkisi",
         subtitle="Rakı, mastika, satsuma ve Ege dokunuşlu imza kokteyller",
+        title_en="Anatolian & Aegean Selection",
+        subtitle_en="Signature cocktails with rakı, mastiha, satsuma & Aegean botanicals",
         theme_style="coastal",
         recipe_ids=[
             "aslan-bahcesi",
@@ -84,9 +88,11 @@ BUILT_IN_MENU_PRESETS: tuple[MenuPreset, ...] = (
     ),
     MenuPreset(
         id="preset-speakeasy-klasik",
-        name="Speakeasy Klasikleri",
-        title="Speakeasy Klasikleri",
+        name="Klasikler",
+        title="Klasikler",
         subtitle="Zamansız klasikler ve dengeli akşam kokteylleri",
+        title_en="Classics",
+        subtitle_en="Timeless classics and spirit-forward evening cocktails",
         theme_style="speakeasy",
         recipe_ids=[
             "cosmopolitan",
@@ -103,6 +109,8 @@ BUILT_IN_MENU_PRESETS: tuple[MenuPreset, ...] = (
         name="Kış & Şömine",
         title="Kış Akşamı Menüsü",
         subtitle="Baharatlı, kahveli ve sıcak karakterli seçki",
+        title_en="Winter Evening Menu",
+        subtitle_en="Spiced, coffee-forward & warming cocktail selection",
         theme_style="winter",
         recipe_ids=[
             "paradise-hell",
@@ -119,6 +127,8 @@ BUILT_IN_MENU_PRESETS: tuple[MenuPreset, ...] = (
         name="Alkolsüz Seçki",
         title="Alkolsüz Kokteyl Menüsü",
         subtitle="%0 ABV · Doğal narenciye, taze otlar ve botanik dokunuşlar",
+        title_en="Zero-Proof Cocktail Menu",
+        subtitle_en="0% ABV · Fresh citrus, garden herbs & botanical notes",
         theme_style="paper",
         recipe_ids=[
             "reyhan-limon-spritz",
@@ -231,7 +241,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.9.1", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.9.2", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -262,7 +272,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.9.1",
+            "version": "1.9.2",
         }
 
     @app.get("/")
@@ -347,6 +357,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "title": menu.title,
             "subtitle": menu.subtitle,
+            "title_en": menu.title_en,
+            "subtitle_en": menu.subtitle_en,
             "theme_style": menu.theme_style,
             "ordering_enabled": menu.ordering_enabled,
             "active_order_count": active_count,
@@ -1201,6 +1213,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 name=clean_name,
                 title=_clean_text(payload.title, 100) or clean_name,
                 subtitle=_clean_text(payload.subtitle, 160),
+                title_en=_clean_text(payload.title_en, 100),
+                subtitle_en=_clean_text(payload.subtitle_en, 160),
                 theme_style=payload.theme_style,
                 recipe_ids=dedup_ids,
                 built_in=False,
@@ -1225,6 +1239,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 update={
                     "title": target.title or target.name,
                     "subtitle": target.subtitle,
+                    "title_en": target.title_en,
+                    "subtitle_en": target.subtitle_en,
                     "theme_style": target.theme_style,
                     "recipe_ids": target.recipe_ids,
                 }

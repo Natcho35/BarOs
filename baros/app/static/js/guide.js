@@ -470,19 +470,25 @@
       selectedRecs.forEach(function (rec) {
         (rec.ingredients || []).forEach(function (ing) {
           if (ing.optional) return;
-          var key = String(ing.ingredient_key || ing.name || "").toLowerCase();
+          var isSub = Boolean(ing.used_substitution || ing.substitution_configured);
+          var key = String(ing.effective_key || ing.ingredient_key || ing.name || "").toLowerCase();
+          var effName = (isSub && (ing.effective_name || ing.substitution_target))
+            ? (ing.effective_name || ing.substitution_target)
+            : (ing.name || key);
           if (!key) return;
           if (!aggMap[key]) {
             aggMap[key] = {
-              key: ing.ingredient_key || key,
-              name: ing.name || key,
+              key: key,
+              name: effName,
               totalMl: 0,
               countUses: 0,
               hasAbv: Number(ing.default_abv || 0) > 0,
-              inStock: Boolean(ing.in_stock)
+              inStock: Boolean(ing.in_stock),
+              isSubstituted: isSub
             };
           } else {
             aggMap[key].inStock = aggMap[key].inStock && Boolean(ing.in_stock);
+            aggMap[key].isSubstituted = aggMap[key].isSubstituted || isSub;
           }
           var volCl = Number(ing.amount_cl || 0) + Number(ing.top_up_cl || 0);
           if (volCl > 0) aggMap[key].totalMl += volCl * 10 * perRecipe;

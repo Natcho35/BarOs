@@ -2,6 +2,18 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.9.2] - 2026-12-29
+
+### Düzeltmeler & İyileştirmeler
+- **İkame Motoru & Gösterim Düzeltmeleri (Cosmopolitan ve diğer tüm tarifler):**
+  - Aktif ikame kuralı (`kizilcik_suyu → visne_suyu`, `lime_suyu → limon_suyu`, `nar_suyu → visne_suyu` vb.) artık hedef malzeme henüz stokta olmasa bile kartlarda (`Kart` ve `Liste` görünümleri), tarif detayında ve `Eksik Malzemeli` sekmesinde görünür ve eksik listesinde doğrudan ikame hedefini (`Vişne Suyu`) ister/gruplar.
+  - Türkçe ve aksanlı anahtar yazımlarına tolerans (`_norm_key`) ve `Profil & Ayarlar` ikame/kaçınma formlarına otomatik tamamlanan `<datalist>` eklendi.
+  - Kullanıcının açıkça tanımladığı ikame kuralları yerleşik eşdeğerlere (`BUILT_IN_EQUIVALENTS`) göre önceliklendirildi; `nar_suyu` kuralı `nar_surubu` eşdeğerini de kapsar.
+  - Tarif detayında ve **Barmen Modu**'nda ikameli malzeme adı (`Vişne Suyu`), orijinal notu (`orijinal: Kızılcık Suyu`), ikame açıklaması ve doğru alışveriş hedefi gösterilir. **Parti Hesaplayıcı** artık etkin ikame anahtarını/adını toplar.
+  - Kokteyl araması ikame hedef ve rozet metinlerini de tarar (ör. `"vişne"` araması `Cosmopolitan`'ı bulur).
+- **İngilizce Misafir Menüsü (`/menu` `EN`) Başlık & Etiket Çevirileri:** 5 hazır şablonun tamamı ve varsayılan menü için `title_en` / `subtitle_en` çevirileri eklendi (`Alkolsüz Kokteyl Menüsü → Zero-Proof Cocktail Menu` vb.); özel menüler için isteğe bağlı EN başlık/alt başlık alanları sunuldu. Kategori (`Prosecco`, `Şarap` türleri, `Karışık`), jenerik malzeme (`Türk Kahvesi → Turkish Coffee` vb.) ve `"Ev sahibi sevmiyor" → "Host avoids"` çevirileri tamamlandı.
+- **Menü Şablonları — `Klasikler` & `Şablonu Temizle`:** *Speakeasy Klasikleri* şablonu ve *Speakeasy* tema etiketi geriye dönük uyumluluk korunarak **`Klasikler`** / **`Klasik (Altın Çerçeve)`** olarak sadeleştirildi. Misafir Menüsü Yönetim penceresine **`Şablonu Temizle`** butonu ve canlı `Seçili: N` sayacı eklendi.
+
 ## [1.9.1] - 2026-12-29
 
 ### Eklenenler

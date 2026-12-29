@@ -1495,7 +1495,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.1")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.2")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -3024,6 +3024,182 @@ class TestLiveServerIntegration(unittest.TestCase):
         p_shop = idx_html.index("Alışveriş önerisi iste")
         p_vis = idx_html.index("Defterden Tarif Çıkar")
         self.assertTrue(p_pre < p_food < p_post < p_low < p_shop < p_vis)
+
+    def test_v192_substitutions_unstocked_turkish_keys_en_menu_and_clear_preset(self) -> None:
+        from app.main import BUILT_IN_MENU_PRESETS
+        from app.models import ProfileSettings, SubstitutionRule
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            recs = store.get_recipes()
+            inv = store.get_inventory()
+
+            # 1. Cosmopolitan with kizilcik_suyu -> visne_suyu enabled and visne_suyu OUT OF STOCK
+            for it in inv:
+                if it.ingredient_key in ("votka", "cointreau", "lime_suyu"):
+                    it.status = "Dolu"
+                    if it.track_mode == "count":
+                        it.quantity = 3
+            prof = ProfileSettings(
+                substitutions=[
+                    SubstitutionRule(
+                        id="sub-cran-cherry",
+                        from_key="kizilcik_suyu",
+                        from_name="Kızılcık Suyu",
+                        to_key="visne_suyu",
+                        to_name="Vişne Suyu",
+                        label="İkame: Vişne Suyu",
+                        note="Vişne daha tatlı olduğundan gerekirse limonu 0.5 cl artırın.",
+                        enabled=True,
+                    )
+                ]
+            )
+            ev = evaluate_all_recipes(recs, inv, prof)
+            cosmo = next(r for r in ev if r["id"] == "cosmopolitan")
+            self.assertFalse(cosmo["can_make"])
+            self.assertTrue(
+                any(s["badge_label"] == "İkame: Vişne Suyu" and s["in_stock"] is False for s in cosmo["substitutions_used"]),
+                f"Expected unstocked substitution badge on cosmopolitan: {cosmo['substitutions_used']}",
+            )
+            self.assertEqual(cosmo["missing_ingredients"][0]["key"], "visne_suyu")
+            self.assertEqual(cosmo["missing_ingredients"][0]["name"], "Vişne Suyu")
+            self.assertEqual(cosmo["missing_ingredients"][0]["original_key"], "kizilcik_suyu")
+            cran_ing = next(i for i in cosmo["ingredients"] if i["ingredient_key"] == "kizilcik_suyu")
+            self.assertTrue(cran_ing["substitution_configured"])
+            self.assertEqual(cran_ing["effective_key"], "visne_suyu")
+            self.assertEqual(cran_ing["effective_name"], "Vişne Suyu")
+            self.assertTrue(bool(cran_ing["substitution_note"]))
+            one_groups = {g["ingredient_key"]: g for g in analyze_one_missing(ev)}
+            self.assertIn("visne_suyu", one_groups)
+            self.assertIn("cosmopolitan", {r["id"] for r in one_groups["visne_suyu"]["recipes"]})
+
+            # 2. Turkish / non-ASCII substitution rule matches Cosmopolitan when visne_suyu is stocked
+            inv_stocked = store.get_inventory()
+            for it in inv_stocked:
+                if it.ingredient_key in ("votka", "cointreau", "lime_suyu", "visne_suyu"):
+                    it.status = "Dolu"
+                    if it.track_mode == "count":
+                        it.quantity = 2
+            prof_tr = ProfileSettings(
+                substitutions=[
+                    SubstitutionRule(
+                        id="sub-tr-keys",
+                        from_key="Kızılcık Suyu",
+                        from_name="Kızılcık Suyu",
+                        to_key="Vişne Suyu",
+                        to_name="Vişne Suyu",
+                        label="İkame: Vişne Suyu",
+                        enabled=True,
+                    )
+                ]
+            )
+            cosmo_tr = next(r for r in evaluate_all_recipes(recs, inv_stocked, prof_tr) if r["id"] == "cosmopolitan")
+            self.assertTrue(cosmo_tr["can_make"])
+            cran_tr = next(i for i in cosmo_tr["ingredients"] if i["ingredient_key"] == "kizilcik_suyu")
+            self.assertTrue(cran_tr["used_substitution"])
+            self.assertEqual(cran_tr["substitution_label"], "İkame: Vişne Suyu")
+
+            # 3. Explicit user substitution takes priority over BUILT_IN_EQUIVALENTS
+            inv_prio = store.get_inventory()
+            for it in inv_prio:
+                if it.ingredient_key in ("beyaz_rom", "lime_suyu", "bal_surubu", "agave_surubu"):
+                    it.status = "Dolu"
+                    if it.track_mode == "count":
+                        it.quantity = 2
+            prof_prio = ProfileSettings(
+                substitutions=[
+                    SubstitutionRule(
+                        id="sub-sugar-honey",
+                        from_key="seker_surubu",
+                        from_name="Şeker Şurubu",
+                        to_key="bal_surubu",
+                        to_name="Bal Şurubu",
+                        label="İkame: Bal Şurubu",
+                        enabled=True,
+                    )
+                ]
+            )
+            daiq = next(r for r in evaluate_all_recipes(recs, inv_prio, prof_prio) if r["id"] == "classic-white-daiquiri")
+            self.assertTrue(daiq["can_make"])
+            sugar_ing = next(i for i in daiq["ingredients"] if i["ingredient_key"] == "seker_surubu")
+            self.assertTrue(sugar_ing["used_substitution"])
+            self.assertEqual(sugar_ing["effective_key"], "bal_surubu")
+            self.assertEqual(sugar_ing["substitution_label"], "İkame: Bal Şurubu")
+
+        # 4. Built-in preset rename (no Speakeasy) + EN titles/subtitles
+        for p in BUILT_IN_MENU_PRESETS:
+            self.assertNotIn("speakeasy", p.name.lower())
+            self.assertNotIn("speakeasy", p.title.lower())
+            self.assertTrue(p.title_en.strip(), f"Missing title_en on {p.id}")
+            self.assertTrue(p.subtitle_en.strip(), f"Missing subtitle_en on {p.id}")
+        klasik = next(p for p in BUILT_IN_MENU_PRESETS if p.id == "preset-speakeasy-klasik")
+        self.assertEqual(klasik.name, "Klasikler")
+        self.assertEqual(klasik.title, "Klasikler")
+        self.assertEqual(klasik.title_en, "Classics")
+
+        # 5. Live server: apply Zero-Proof preset -> GET /api/menu returns EN fields -> clear preset works
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, base = self._spawn({
+                "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                "BAROS_DATA_DIR": tmp,
+                "ALLOW_DIRECT_ADMIN": "true",
+            })
+            try:
+                code, _, raw = _http_req(f"{base}/api/menu/presets/preset-alkolsuz-secki/apply", method="POST")
+                self.assertEqual(code, 200)
+                m_code, _, m_raw = _http_req(f"{base}/api/menu")
+                self.assertEqual(m_code, 200)
+                m_data = json.loads(m_raw.decode("utf-8"))
+                self.assertEqual(m_data["title"], "Alkolsüz Kokteyl Menüsü")
+                self.assertEqual(m_data["title_en"], "Zero-Proof Cocktail Menu")
+                self.assertEqual(m_data["subtitle_en"], "0% ABV · Fresh citrus, garden herbs & botanical notes")
+
+                c_code, _, c_raw = _http_req(
+                    f"{base}/api/menu",
+                    method="PUT",
+                    data=json.dumps({
+                        "title": "Bu Akşamın Menüsü",
+                        "subtitle": "Ev Barı Özel Kokteyl Seçkisi",
+                        "title_en": "",
+                        "subtitle_en": "",
+                        "theme_style": "speakeasy",
+                        "ordering_enabled": True,
+                        "custom_guest_url": "",
+                        "recipe_ids": [],
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_code, 200)
+                self.assertEqual(json.loads(c_raw.decode("utf-8"))["menu"]["recipe_ids"], [])
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+        # 6. Frontend verification markers
+        recipes_js = (STATIC_DIR / "js" / "recipes.js").read_text(encoding="utf-8")
+        self.assertIn("i.substitution_target", recipes_js)
+        self.assertIn("(ikame)", recipes_js)
+        list_row_fn = recipes_js[recipes_js.index("function renderRecipeListRowHtml"):recipes_js.index("function renderRecipeCollectionHtml")]
+        self.assertIn("substitutions_used", list_row_fn)
+
+        modal_js = (STATIC_DIR / "js" / "recipe-modal.js").read_text(encoding="utf-8")
+        self.assertIn("substitution_note", modal_js)
+        self.assertIn("effective_key", modal_js)
+
+        guide_js = (STATIC_DIR / "js" / "guide.js").read_text(encoding="utf-8")
+        self.assertIn("ing.effective_key", guide_js)
+
+        menu_js = (STATIC_DIR / "menu.js").read_text(encoding="utf-8")
+        for tok in ("BUILT_IN_TITLE_EN", "BUILT_IN_SUBTITLE_EN", "Alkolsüz Kokteyl Menüsü", "trBrand", "Host avoids"):
+            self.assertIn(tok, menu_js)
+
+        mo_js = (STATIC_DIR / "js" / "menu-orders-ai.js").read_text(encoding="utf-8")
+        self.assertIn("btnClearMenuPreset", mo_js)
+        self.assertIn("Şablonu Temizle", mo_js)
+        self.assertIn("Klasik (Altın Çerçeve)", mo_js)
+        self.assertNotIn("Speakeasy Klasik", mo_js)
+        self.assertNotIn('"Speakeasy"', mo_js)
 
 
 if __name__ == "__main__":

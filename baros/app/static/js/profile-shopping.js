@@ -258,14 +258,32 @@
         );
       })() +
 
+      (function () {
+        var keyMap = {};
+        invAll.forEach(function (it) {
+          var k = String(it.ingredient_key || "").trim().toLowerCase();
+          if (k && !keyMap[k]) keyMap[k] = it.name || k;
+        });
+        recsAll.forEach(function (r) {
+          (r.ingredients || []).forEach(function (ing) {
+            var k = String(ing.ingredient_key || "").trim().toLowerCase();
+            if (k && !keyMap[k]) keyMap[k] = ing.name || k;
+          });
+        });
+        var opts = Object.keys(keyMap).sort(compareTr).map(function (k) {
+          return '<option value="' + esc(k) + '">' + esc(keyMap[k]) + "</option>";
+        }).join("");
+        return '<datalist id="barosKeyOptions">' + opts + "</datalist>";
+      })() +
+
       '<div class="panel" style="margin-bottom:14px;">' +
         '<div class="panel-head"><div><h3 class="panel-title">Aktif İkame Kuralları</h3><p class="panel-sub">Eksik malzeme yerine elinizdeki alternatifi otomatik eşleştirir.</p></div></div>' +
         '<div class="rule-list">' + subsHtml + "</div>" +
         subPresetsHtml +
         '<form id="formAddSub" class="form-grid">' +
-          '<label class="field"><span>Kaynak Anahtar</span><input name="from_key" required placeholder="lime_suyu"></label>' +
+          '<label class="field"><span>Kaynak Anahtar</span><input name="from_key" list="barosKeyOptions" required placeholder="lime_suyu"></label>' +
           '<label class="field"><span>Kaynak Adı</span><input name="from_name" required placeholder="Lime Suyu"></label>' +
-          '<label class="field"><span>Hedef Anahtar</span><input name="to_key" required placeholder="limon_suyu"></label>' +
+          '<label class="field"><span>Hedef Anahtar</span><input name="to_key" list="barosKeyOptions" required placeholder="limon_suyu"></label>' +
           '<label class="field"><span>Hedef Adı</span><input name="to_name" required placeholder="Limon"></label>' +
           '<label class="field"><span>Rozet Etiketi</span><input name="label" required placeholder="İkame: Limon"></label>' +
           '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">+ Kural Ekle</button></div>' +
@@ -277,7 +295,7 @@
         '<div class="rule-list">' + avoidHtml + "</div>" +
         avoidPresetsHtml +
         '<form id="formAddAvoid" class="form-grid">' +
-          '<label class="field"><span>Malzeme Anahtarı</span><input name="ingredient_key" required placeholder="campari"></label>' +
+          '<label class="field"><span>Malzeme Anahtarı</span><input name="ingredient_key" list="barosKeyOptions" required placeholder="campari"></label>' +
           '<label class="field"><span>Uyarı Etiketi</span><input name="label" required placeholder="Ev sahibi sevmiyor"></label>' +
           '<label class="field"><span>Sebep (opsiyonel)</span><input name="reason" placeholder="Yoğun bitter tadı tercih edilmiyor"></label>' +
           '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">+ Uyarı Ekle</button></div>' +
@@ -351,15 +369,22 @@
       });
     });
 
+    var normKey = function (raw) {
+      return normalizeSearchText(String(raw || "")).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    };
+
     document.getElementById("formAddSub").addEventListener("submit", function (ev) {
       ev.preventDefault();
       var fd = new FormData(ev.target);
+      var fromKey = normKey(fd.get("from_key"));
+      var toKey = normKey(fd.get("to_key"));
+      if (!fromKey || !toKey) return;
       var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
       p.substitutions.push({
         id: "sub-" + Date.now(),
-        from_key: String(fd.get("from_key")).trim().toLowerCase(),
+        from_key: fromKey,
         from_name: String(fd.get("from_name")).trim(),
-        to_key: String(fd.get("to_key")).trim().toLowerCase(),
+        to_key: toKey,
         to_name: String(fd.get("to_name")).trim(),
         label: String(fd.get("label")).trim(),
         note: "",
@@ -380,11 +405,13 @@
     document.getElementById("formAddAvoid").addEventListener("submit", function (ev) {
       ev.preventDefault();
       var fd = new FormData(ev.target);
+      var ingKey = normKey(fd.get("ingredient_key"));
+      if (!ingKey) return;
       var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
       p.avoid_rules = p.avoid_rules || [];
       p.avoid_rules.push({
         id: "avoid-" + Date.now(),
-        ingredient_key: String(fd.get("ingredient_key")).trim().toLowerCase(),
+        ingredient_key: ingKey,
         label: String(fd.get("label")).trim(),
         reason: String(fd.get("reason") || "").trim()
       });

@@ -181,14 +181,22 @@
           : "";
         var noteBits = [];
         if (topBrand) noteBits.push(esc(topBrand));
-        if (ing.used_substitution && ing.substitution_label) noteBits.push(esc(ing.substitution_label));
+        var isSub = Boolean(ing.used_substitution || ing.substitution_configured);
+        if (isSub) {
+          noteBits.push("Orijinal: " + esc(ing.name));
+          if (ing.substitution_label) noteBits.push(esc(ing.substitution_label));
+          if (ing.substitution_note) noteBits.push(esc(ing.substitution_note));
+        }
         if (!ing.in_stock && !ing.optional) noteBits.push('<span style="color:var(--danger);">Stokta yok</span>');
         var hhHint = App.getHouseholdHint ? App.getHouseholdHint(ing.amount_cl, state.multiplier) : "";
+        var prepName = (isSub && (ing.effective_name || ing.substitution_target))
+          ? (ing.effective_name || ing.substitution_target)
+          : ing.name;
         return (
           '<label class="prep-ing-item ' + (checked ? "checked" : "") + '" data-prep-idx="' + idx + '">' +
             '<input type="checkbox" ' + (checked ? "checked" : "") + ">" +
             '<div class="prep-ing-main">' +
-              '<div class="prep-ing-name">' + esc(ing.name) + "</div>" +
+              '<div class="prep-ing-name">' + esc(prepName) + "</div>" +
               (noteBits.length ? '<div class="inv-meta">' + noteBits.join(" · ") + "</div>" : "") +
               (state.unit === "br" && hhHint ? '<div class="inv-meta">' + esc(hhHint) + "</div>" : "") +
             "</div>" +
@@ -270,6 +278,12 @@
     });
 
     var ingRows = (r.ingredients || []).map(function (ing) {
+      var isSub = Boolean(ing.used_substitution || ing.substitution_configured);
+      var effKey = ing.effective_key || ing.ingredient_key;
+      var effName = (isSub && (ing.effective_name || ing.substitution_target))
+        ? (ing.effective_name || ing.substitution_target)
+        : ing.name;
+
       var brandChips = "";
       if (ing.available_brands && ing.available_brands.length) {
         brandChips = '<div class="brand-chips">' +
@@ -282,29 +296,33 @@
           }).join("") +
         "</div>";
       } else if (!ing.in_stock && !ing.optional) {
-        var inList = isInShoppingList(ing.ingredient_key, ing.name);
+        var inList = isInShoppingList(effKey, effName);
         brandChips =
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
             '<span class="inv-meta" style="color:var(--danger);">Stokta yok</span>' +
-            '<button type="button" class="btn btn-sm ' + (inList ? "" : "btn-primary") + '" data-modal-shop-key="' + esc(ing.ingredient_key) + '" data-modal-shop-name="' + esc(ing.name) + '" ' + (inList ? "disabled" : "") + ">" +
+            '<button type="button" class="btn btn-sm ' + (inList ? "" : "btn-primary") + '" data-modal-shop-key="' + esc(effKey) + '" data-modal-shop-name="' + esc(effName) + '" ' + (inList ? "disabled" : "") + ">" +
               (inList ? "✓ Listede" : "+ Listeye Ekle") +
             "</button>" +
           "</div>";
       }
 
-      var subInfo = ing.used_substitution
-        ? ' <span class="pill pill-sub" style="padding:1px 6px;">' + esc(ing.substitution_label) + "</span>"
+      var subInfo = isSub
+        ? ' <span class="inv-meta">(orijinal: ' + esc(ing.name) + ')</span> <span class="pill pill-sub" style="padding:1px 6px;">' + esc(ing.substitution_label) + "</span>"
+        : "";
+      var subNoteHtml = (isSub && ing.substitution_note)
+        ? '<div class="inv-meta">' + esc(ing.substitution_note) + "</div>"
         : "";
       var hhHint = state.unit === "br" && App.getHouseholdHint ? App.getHouseholdHint(ing.amount_cl, state.multiplier) : "";
 
       return (
         '<div class="ing-row ' + (!ing.in_stock && !ing.optional ? "missing" : "") + '">' +
           '<div class="ing-main">' +
-            '<span><strong>' + esc(ing.name) + "</strong>" + subInfo +
+            '<span><strong>' + esc(effName) + "</strong>" + subInfo +
               (hhHint ? ' <span class="inv-meta">(' + esc(hhHint) + ")</span>" : "") +
             "</span>" +
             '<span class="ing-amount">' + esc(formatIngredientAmount(ing, state.multiplier, state.unit, r.ingredients)) + "</span>" +
           "</div>" +
+          subNoteHtml +
           brandChips +
         "</div>"
       );

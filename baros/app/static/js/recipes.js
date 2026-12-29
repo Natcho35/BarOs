@@ -105,6 +105,8 @@
       ];
       (recipe.ingredients || []).forEach(function (i) {
         hay.push(i.name || "");
+        if (i.substitution_target) hay.push(i.substitution_target);
+        if (i.substitution_label) hay.push(i.substitution_label);
         (i.available_brands || []).forEach(function (b) {
           hay.push(b.brand || "");
           hay.push(b.name || "");
@@ -408,6 +410,9 @@
       else badges.push('<span class="pill pill-missing-count">' + (r.missing_ingredients || []).length + " eksik</span>");
     }
     if (r.has_low_stock) badges.push('<span class="pill pill-warn">Dipte</span>');
+    (r.substitutions_used || []).slice(0, 2).forEach(function (s) {
+      badges.push('<span class="pill pill-sub">' + esc(s.badge_label) + "</span>");
+    });
     (r.avoid_warnings || []).slice(0, 1).forEach(function (w) {
       badges.push('<span class="pill pill-danger">⚠ ' + esc(w.ingredient_name) + "</span>");
     });
@@ -1007,9 +1012,13 @@
           var missing = r.missing_ingredients || [];
           var pillsHtml = missing.map(function (m) {
             var inList = isInShoppingList(m.key, m.name);
+            var tipAttr = m.substitution_label
+              ? ' title="' + esc("Orijinal: " + (m.original_name || m.name) + " (" + m.substitution_label + ")") + '"'
+              : "";
+            var subTag = m.substitution_label ? " (ikame)" : "";
             return (
-              '<button type="button" class="missing-ing-btn ' + (inList ? "in-list" : "") + '" data-add-shop-key="' + esc(m.key) + '" data-add-shop-name="' + esc(m.name) + '" ' + (inList ? "disabled" : "") + ">" +
-                (inList ? "✓ " : "+ ") + esc(m.name) +
+              '<button type="button" class="missing-ing-btn ' + (inList ? "in-list" : "") + '"' + tipAttr + ' data-add-shop-key="' + esc(m.key) + '" data-add-shop-name="' + esc(m.name) + '" ' + (inList ? "disabled" : "") + ">" +
+                (inList ? "✓ " : "+ ") + esc(m.name + subTag) +
               "</button>"
             );
           }).join("");
