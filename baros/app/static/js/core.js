@@ -50,6 +50,7 @@
     guideGtQuery: "",
     openAccordions: {},
     openWineCountries: { "Türkiye": true },
+    openWineSubsections: { "tr-local-grapes": true, "pair-mezeler": true, "pair-kebaplar": true },
     multiplier: 1,
     activeRecipeId: null,
     lastCocktailTab: "makeable",

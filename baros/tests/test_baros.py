@@ -1495,7 +1495,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.3")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.4")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -3475,9 +3475,75 @@ class TestLiveServerIntegration(unittest.TestCase):
             # 8. Filter UI markers for Şarap
             idx_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
             self.assertIn('data-spirit-filter="sarap"', idx_html)
-            self.assertIn("?v=1.9.3", idx_html)
+            self.assertRegex(idx_html, r"\?v=1\.9\.\d+")
             recipes_js = (STATIC_DIR / "js" / "recipes.js").read_text(encoding="utf-8")
             self.assertIn('sf === "sarap"', recipes_js)
+
+    def test_v194_turkish_wine_guide_expansion(self) -> None:
+        kn = json.loads((SEED_DIR / "knowledge.json").read_text(encoding="utf-8"))
+        wg = kn["wine_guide"]
+        countries = wg["countries"]
+        self.assertEqual(countries[0]["country"], "Türkiye")
+        tr_regions = countries[0]["regions"]
+        self.assertEqual(len(tr_regions), 5)
+
+        reg_by_id = {r["id"]: r for r in tr_regions}
+        self.assertEqual(set(reg_by_id.keys()), {"dogu", "ic-anadolu", "ege", "marmara", "akdeniz"})
+        self.assertIn("Elmalı", reg_by_id["akdeniz"]["region"])
+        self.assertIn("Acıkara", reg_by_id["akdeniz"]["grapes"])
+        self.assertIn("Barburi", reg_by_id["akdeniz"]["grapes"])
+        for g in ("Mazrona", "Kerküş", "Horozkarası", "Karaoğlan"):
+            self.assertIn(g, reg_by_id["dogu"]["grapes"])
+        for g in ("Bornova Misketi", "Urla Karası", "Gaydura"):
+            self.assertIn(g, reg_by_id["ege"]["grapes"])
+        for g in ("Yapıncak", "Papazkarası"):
+            self.assertIn(g, reg_by_id["marmara"]["grapes"])
+        for g in ("Kalecik Karası", "Emir", "Narince"):
+            self.assertIn(g, reg_by_id["ic-anadolu"]["grapes"])
+
+        tg = wg["turkey_guide"]
+        self.assertEqual(len(tg["local_grapes_table"]), 8)
+        for row in tg["local_grapes_table"]:
+            for field in ("grape", "style", "body", "aromas", "pairing"):
+                self.assertTrue(row.get(field), f"Missing {field} in local grape {row}")
+
+        self.assertEqual(len(tg["international_grapes"]), 7)
+        intl_names = [it["grape"] for it in tg["international_grapes"]]
+        for expected in ("Syrah (Şiraz)", "Cabernet Franc", "Pinot Noir", "Viognier"):
+            self.assertIn(expected, intl_names)
+
+        self.assertEqual(len(tg["blends_table"]), 7)
+        blend_names = [b["blend"] for b in tg["blends_table"]]
+        for expected in (
+            "Öküzgözü + Boğazkere",
+            "Narince + Chardonnay",
+            "Urla Karası + Nero d'Avola / Sangiovese",
+        ):
+            self.assertIn(expected, blend_names)
+
+        self.assertEqual(len(tg["pairing_principles"]), 3)
+        self.assertEqual(len(tg["pairing_categories"]), 5)
+        self.assertEqual(sum(len(c["items"]) for c in tg["pairing_categories"]), 16)
+
+        self.assertEqual(len(tg["serve_temps"]), 5)
+        temps = [s["temp"] for s in tg["serve_temps"]]
+        self.assertIn("~7–10 °C", temps)
+        self.assertIn("~16–18 °C", temps)
+        self.assertTrue(tg["closing_note"].strip())
+
+        guide_js = (STATIC_DIR / "js" / "guide.js").read_text(encoding="utf-8")
+        self.assertIn("buildTurkeyWineMapSvg", guide_js)
+        self.assertIn("wine-tr-map-svg", guide_js)
+        self.assertIn("Servis Sıcaklığı Kılavuzu", guide_js)
+        self.assertNotIn("Öncelikli", guide_js)
+
+        for fn in ("index.html", "menu.html"):
+            self.assertIn("?v=1.9.4", (STATIC_DIR / fn).read_text(encoding="utf-8"))
+
+        for fn in ("inventory.json", "recipes.json", "knowledge.json", "profile.json"):
+            raw = (SEED_DIR / fn).read_text(encoding="utf-8").lower()
+            self.assertNotIn("systembolaget", raw)
+            self.assertNotIn("nahit", raw)
 
 
 if __name__ == "__main__":

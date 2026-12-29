@@ -2,6 +2,17 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.9.4] - 2026-12-29
+
+### Eklenenler
+- **Genişletilmiş Türkiye Şarapları Rehberi (*"Anadolu'dan Kadehe"*):** `Rehber → Şaraplar → Türkiye` bölümü 5 ana bağ kuşağına (yeni **Akdeniz**: Antalya Elmalı · Isparta · Hatay — *Acıkara, Barburi, Patkara* dahil), genişletilmiş yerel üzümler (*Mazrona/Mazruna, Kerküş, Şire, Horozkarası, Karaoğlan, Urla Karası, Foça Karası, Gaydura, Yapıncak* vb.) ve zengin teruar notlarına yükseltildi.
+- **Özgün Inline SVG 5 Bölge Türkiye Şarap Haritası:** Açık/koyu tema uyumlu, harici varlık veya telifli görsel içermeyen etkileşimli şematik bölge haritası ve renkli hızlı geçiş etiketleri eklendi (haritaya veya etikete dokununca ilgili bölge kartı vurgulanır).
+- **Yerel Üzümler, Uluslararası Çeşitler & Kupajlar:**
+  - *Başlıca Yerel Üzümler: Hızlı Bakış* (8 üzümlü mobil kart uyumlu tablo + üretici/rakım notu)
+  - *Uluslararası Üzümlerin Anadolu Yorumu* (7 çeşit: Syrah/Şiraz, Cabernet Sauvignon & Merlot, Cabernet Franc, Pinot Noir, Chardonnay, Sauvignon Blanc, Viognier)
+  - *Köprü Kuranlar: Yerel ve Karma Kupajlar* (7 kupajlık mantık ve tadım profili tablosu)
+- **Türk Mutfağıyla Şarap Eşleştirme Rehberi & Servis Sıcaklığı Kılavuzu:** 3 temel ilke kartı, 5 açılır-kapanır mutfak kategorisi (*Mezeler & Zeytinyağlılar, Kebaplar/Güveçler & Izgara Etler, Hamur İşleri & Sokak Lezzetleri, Deniz Ürünleri & Balık, Peynirler & Tatlılar* — toplam 16 eşleşme) ve 5 satırlık servis sıcaklığı kılavuzu eklendi.
+
 ## [1.9.3] - 2026-12-29
 
 ### Eklenenler

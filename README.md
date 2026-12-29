@@ -10,7 +10,7 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.9.3-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.9.4-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -66,7 +66,7 @@
 ### Rehber, Misafir Menüsü & AI Barmen
 | Özellik | Detay |
 | :--- | :--- |
-| **8 Sekmeli Rehber** | Cin & Tonik, Şaraplar (Kırmızı → Beyaz → Pembe → Köpüklü, Türkiye ilk sırada), Anadolu & Türk Miksolojisi, İçki Kütüphanesi (8 aile), Tat & Oranlar (Buz & Kenar/Rim rehberi dahil), Ev Yapımı DIY (Sweet & Sour, Agave, Çilek Cini, Mavi Kelebek Çayı), Alışveriş Önerileri ve Parti Hesaplayıcı. |
+| **8 Sekmeli Rehber** | Cin & Tonik, Şaraplar (*"Anadolu'dan Kadehe"*: 5 bağ kuşağı, şematik inline SVG harita, yerel üzümler, uluslararası çeşitler, kupajlar, 5 kategorili Türk mutfağı eşleşmeleri, servis sıcaklığı & Sangria rehberi), Anadolu & Türk Miksolojisi, İçki Kütüphanesi (8 aile), Tat & Oranlar (Buz & Kenar/Rim rehberi dahil), Ev Yapımı DIY (Sweet & Sour, Agave, Çilek Cini, Mavi Kelebek Çayı), Alışveriş Önerileri ve Parti Hesaplayıcı. |
 | **Tam Sayfa Alışveriş Listesi** | Eksik malzemelerden, tadım kartlarından, güncellenebilir BarOS Önerileri akordeonundan veya **Diptekileri Ekle** ile tek tıkla ekleme; marka duyarlı **Alındı → Barıma Ekle** ile tam eşleşen şişeyi doğrudan stoğa aktarma. |
 | **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, **anlık TR / EN dil geçişi**, 6 tema, 5 hazır + özel kaydedilebilir menü şablonu, Yazdır / PDF çıktısı ve harici API gerektirmeyen SVG QR kod. |
 | **Canlı Sipariş Kuyruğu** | En fazla 20 aktif sipariş limiti, IP bazlı hız koruması, Bekliyor → Hazırlanıyor → Hazırlandı akışı ve misafirler için gizlilik dostu canlı Siparişlerim takibi. |

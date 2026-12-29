@@ -85,6 +85,8 @@
         '<div id="guideGtResults"></div>';
     } else if (state.guideTab === "wine") {
       var wg = k.wine_guide || {};
+      var tg = wg.turkey_guide || null;
+      var openSubs = state.openWineSubsections || {};
       var typeOrder = ["red", "white", "rose", "sparkling"];
       var sortedTypes = (wg.types || []).slice().sort(function (a, b) {
         var ia = typeOrder.indexOf(a.id);
@@ -93,6 +95,53 @@
         if (ib === -1) ib = 99;
         return ia - ib;
       });
+
+      var buildTurkeyWineMapSvg = function () {
+        var mapItems = [
+          { id: "marmara", label: "Marmara & Trakya", color: "#3B6FA0" },
+          { id: "ege", label: "Ege", color: "#4B8B55" },
+          { id: "ic-anadolu", label: "İç Anadolu & Kapadokya", color: "#AD8E34" },
+          { id: "akdeniz", label: "Akdeniz", color: "#C47B2B" },
+          { id: "dogu", label: "Doğu & Güneydoğu Anadolu", color: "#9B3F50" }
+        ];
+        var legendHtml = mapItems.map(function (it) {
+          return (
+            '<button type="button" class="wine-map-pill" data-map-jump="' + esc(it.id) + '">' +
+              '<span class="wine-region-dot" style="background:' + esc(it.color) + ';"></span>' +
+              esc(it.label) +
+            "</button>"
+          );
+        }).join("");
+        return (
+          '<div class="wine-tr-map-wrap">' +
+            '<svg class="wine-tr-map-svg" viewBox="0 0 640 270" role="img" aria-label="Türkiye 5 Şarap Bölgesi Haritası">' +
+              '<path class="wine-map-neutral" d="M 186,46 L 236,34 L 318,22 L 366,46 L 458,52 L 540,34 L 544,68 L 444,82 L 382,70 L 294,68 L 194,78 Z" />' +
+              '<text class="wine-map-sea" x="325" y="48" text-anchor="middle">Karadeniz Bölgesi</text>' +
+              '<path class="wine-map-region" data-map-region="marmara" fill="#3B6FA0" d="M 34,36 L 96,24 L 146,44 L 186,46 L 194,96 L 154,108 L 106,104 L 68,104 L 58,82 L 38,70 Z" />' +
+              '<ellipse class="wine-map-water" cx="120" cy="84" rx="22" ry="7" />' +
+              '<circle class="wine-map-region" data-map-region="marmara" fill="#3B6FA0" cx="54" cy="102" r="3.5" />' +
+              '<path class="wine-map-region" data-map-region="ege" fill="#4B8B55" d="M 68,104 L 106,104 L 154,108 L 194,96 L 198,154 L 186,188 L 152,202 L 112,216 L 84,186 L 66,146 Z" />' +
+              '<path class="wine-map-region" data-map-region="ic-anadolu" fill="#AD8E34" d="M 194,78 L 294,68 L 382,70 L 444,82 L 430,136 L 408,180 L 344,186 L 244,182 L 186,188 L 198,154 L 194,96 Z" />' +
+              '<path class="wine-map-region" data-map-region="akdeniz" fill="#C47B2B" d="M 152,202 L 186,188 L 244,182 L 344,186 L 408,180 L 416,214 L 402,256 L 388,244 L 394,216 L 344,218 L 288,236 L 226,210 L 182,226 L 112,216 Z" />' +
+              '<path class="wine-map-region" data-map-region="dogu" fill="#9B3F50" d="M 444,82 L 544,68 L 540,34 L 588,44 L 616,96 L 604,196 L 516,210 L 416,214 L 408,180 L 430,136 Z" />' +
+              '<ellipse class="wine-map-water" cx="574" cy="144" rx="14" ry="8" />' +
+              '<text class="wine-map-label" x="112" y="52" text-anchor="middle">Marmara</text>' +
+              '<text class="wine-map-sub" x="112" y="64" text-anchor="middle">&amp; Trakya</text>' +
+              '<text class="wine-map-label" x="132" y="148" text-anchor="middle">Ege</text>' +
+              '<text class="wine-map-sub" x="132" y="161" text-anchor="middle">İzmir · Denizli</text>' +
+              '<text class="wine-map-label" x="310" y="124" text-anchor="middle">İç Anadolu</text>' +
+              '<text class="wine-map-sub" x="310" y="137" text-anchor="middle">Kapadokya · Tokat</text>' +
+              '<text class="wine-map-label" x="290" y="202" text-anchor="middle">Akdeniz</text>' +
+              '<text class="wine-map-sub" x="290" y="214" text-anchor="middle">Elmalı · Hatay</text>' +
+              '<text class="wine-map-label" x="504" y="122" text-anchor="middle">Doğu &amp;</text>' +
+              '<text class="wine-map-label" x="504" y="134" text-anchor="middle">Güneydoğu</text>' +
+              '<text class="wine-map-sub" x="504" y="147" text-anchor="middle">Elazığ · Mardin</text>' +
+            "</svg>" +
+            '<div class="wine-tr-map-legend">' + legendHtml + "</div>" +
+            '<p class="wine-note-muted wine-map-caption">Şematik bölge haritası — ilgili bölge kartına gitmek için haritaya veya etiketlere dokunun.</p>' +
+          "</div>"
+        );
+      };
 
       var typeCardsHtml = sortedTypes.map(function (wt) {
         return (
@@ -122,19 +171,105 @@
 
       var countriesHtml = orderedCountries.map(function (c, idx) {
         var cname = String(c.country || "");
+        var isTr = cname.toLowerCase().indexOf("türkiye") !== -1;
         var isOpen = Object.prototype.hasOwnProperty.call(state.openWineCountries, cname)
           ? Boolean(state.openWineCountries[cname])
           : idx === 0;
         var regions = (c.regions || []).map(function (rg) {
+          var rgIdAttr = rg.id ? ' id="wine-region-' + esc(rg.id) + '"' : "";
+          var rgAccentStyle = rg.accent ? ' style="--region-accent:' + esc(rg.accent) + ';"' : "";
+          var rgDot = rg.accent ? '<span class="wine-region-dot" style="background:' + esc(rg.accent) + ';"></span>' : "";
           return (
-            '<div class="wine-region-card">' +
-              '<div style="font-weight:700;font-size:0.9rem;color:var(--text);">' + esc(rg.region) + "</div>" +
+            '<div class="wine-region-card"' + rgIdAttr + rgAccentStyle + ">" +
+              '<div class="wine-region-head">' + rgDot + "<span>" + esc(rg.region) + "</span></div>" +
               (rg.climate ? '<div class="inv-meta"><strong>İklim / Teruar:</strong> ' + esc(rg.climate) + "</div>" : "") +
               '<div class="inv-meta"><strong>Üzümler:</strong> ' + esc(rg.grapes || "") + "</div>" +
               '<p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-soft);line-height:1.42;">' + esc(rg.style_notes || "") + "</p>" +
             "</div>"
           );
         }).join("");
+
+        var trExtraHtml = "";
+        if (isTr && tg) {
+          var localRows = (tg.local_grapes_table || []).map(function (row) {
+            return (
+              "<tr>" +
+                "<td><strong>" + esc(row.grape) + "</strong></td>" +
+                '<td data-label="Stil">' + esc(row.style) + "</td>" +
+                '<td data-label="Gövde / Yapı">' + esc(row.body) + "</td>" +
+                '<td data-label="Öne Çıkan Aromalar">' + esc(row.aromas) + "</td>" +
+                '<td data-label="Önerilen Eşleşme">' + esc(row.pairing) + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+          var intlCards = (tg.international_grapes || []).map(function (it) {
+            return (
+              '<div class="guide-card">' +
+                '<span class="guide-card-title">' + esc(it.grape) + "</span>" +
+                "<p>" + esc(it.notes) + "</p>" +
+              "</div>"
+            );
+          }).join("");
+          var blendRows = (tg.blends_table || []).map(function (bl) {
+            return (
+              "<tr>" +
+                "<td><strong>" + esc(bl.blend) + "</strong></td>" +
+                '<td data-label="Birleşimin Mantığı">' + esc(bl.logic) + "</td>" +
+                '<td data-label="Tipik Tadım Profili">' + esc(bl.profile) + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+          var openLocal = Object.prototype.hasOwnProperty.call(openSubs, "tr-local-grapes") ? Boolean(openSubs["tr-local-grapes"]) : true;
+          var openIntl = Object.prototype.hasOwnProperty.call(openSubs, "tr-international") ? Boolean(openSubs["tr-international"]) : false;
+          var openBlends = Object.prototype.hasOwnProperty.call(openSubs, "tr-blends") ? Boolean(openSubs["tr-blends"]) : false;
+
+          if (localRows) {
+            trExtraHtml +=
+              '<details class="inv-accordion wine-sub-acc" data-wine-sub="tr-local-grapes"' + (openLocal ? " open" : "") + ">" +
+                '<summary class="inv-accordion-head">' +
+                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Başlıca Yerel Üzümler: Hızlı Bakış</span>' +
+                  '<span class="inv-accordion-meta"><span class="pill">' + (tg.local_grapes_table || []).length + " üzüm</span></span>" +
+                "</summary>" +
+                '<div class="inv-accordion-body">' +
+                  (tg.local_grapes_note ? '<p class="wine-note-muted">' + esc(tg.local_grapes_note) + "</p>" : "") +
+                  '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Üzüm</th><th>Stil</th><th>Gövde / Yapı</th><th>Öne Çıkan Aromalar</th><th>Önerilen Eşleşme</th></tr></thead><tbody>' + localRows + "</tbody></table></div>" +
+                "</div>" +
+              "</details>";
+          }
+          if (intlCards) {
+            trExtraHtml +=
+              '<details class="inv-accordion wine-sub-acc" data-wine-sub="tr-international"' + (openIntl ? " open" : "") + ">" +
+                '<summary class="inv-accordion-head">' +
+                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Uluslararası Üzümlerin Anadolu Yorumu</span>' +
+                  '<span class="inv-accordion-meta"><span class="pill">' + (tg.international_grapes || []).length + " çeşit</span></span>" +
+                "</summary>" +
+                '<div class="inv-accordion-body">' +
+                  (tg.international_intro ? '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);line-height:1.48;">' + esc(tg.international_intro) + "</p>" : "") +
+                  '<div class="guide-grid">' + intlCards + "</div>" +
+                "</div>" +
+              "</details>";
+          }
+          if (blendRows) {
+            trExtraHtml +=
+              '<details class="inv-accordion wine-sub-acc" data-wine-sub="tr-blends"' + (openBlends ? " open" : "") + ">" +
+                '<summary class="inv-accordion-head">' +
+                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Köprü Kuranlar: Yerel ve Karma Kupajlar</span>' +
+                  '<span class="inv-accordion-meta"><span class="pill">' + (tg.blends_table || []).length + " kupaj</span></span>" +
+                "</summary>" +
+                '<div class="inv-accordion-body">' +
+                  (tg.blends_intro ? '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);line-height:1.48;">' + esc(tg.blends_intro) + "</p>" : "") +
+                  '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Kupaj</th><th>Birleşimin Mantığı</th><th>Tipik Tadım Profili</th></tr></thead><tbody>' + blendRows + "</tbody></table></div>" +
+                "</div>" +
+              "</details>";
+          }
+        }
+
+        var trHeaderIntro = isTr && tg
+          ? '<div class="ratio-hero wine-tr-hero"><strong>' + esc(tg.title || "Anadolu'dan Kadehe: Türkiye Şarapları Rehberi") + "</strong>" +
+            (c.intro ? "<p>" + esc(c.intro) + "</p>" : "") +
+            "</div>" +
+            buildTurkeyWineMapSvg()
+          : (c.intro ? '<p style="margin:0 0 10px;font-size:0.85rem;color:var(--text-soft);line-height:1.48;">' + esc(c.intro) + "</p>" : "");
 
         return (
           '<details class="inv-accordion wine-country-acc" data-wine-country="' + esc(cname) + '"' + (isOpen ? " open" : "") + ">" +
@@ -143,12 +278,88 @@
               '<span class="inv-accordion-meta"><span class="pill">' + (c.regions || []).length + " bölge</span></span>" +
             "</summary>" +
             '<div class="inv-accordion-body">' +
-              (c.intro ? '<p style="margin:0 0 10px;font-size:0.85rem;color:var(--text-soft);line-height:1.48;">' + esc(c.intro) + "</p>" : "") +
+              trHeaderIntro +
               '<div class="wine-region-grid">' + regions + "</div>" +
+              trExtraHtml +
             "</div>" +
           "</details>"
         );
       }).join("");
+
+      var pairingsSectionHtml = "";
+      if (tg && (tg.pairing_categories || []).length) {
+        var principlesHtml = (tg.pairing_principles || []).map(function (pr, pidx) {
+          return (
+            '<div class="guide-card wine-principle-card">' +
+              '<div class="guide-card-head" style="justify-content:flex-start;">' +
+                '<span class="wine-principle-num">' + (pidx + 1) + "</span>" +
+                '<span class="guide-card-title">' + esc(pr.title) + "</span>" +
+              "</div>" +
+              "<p>" + esc(pr.detail) + "</p>" +
+            "</div>"
+          );
+        }).join("");
+
+        var catAccHtml = (tg.pairing_categories || []).map(function (cat, cidx) {
+          var subKey = "pair-" + (cat.id || cidx);
+          var isCatOpen = Object.prototype.hasOwnProperty.call(openSubs, subKey) ? Boolean(openSubs[subKey]) : cidx < 2;
+          var rows = (cat.items || []).map(function (it) {
+            return (
+              "<tr>" +
+                "<td><strong>" + esc(it.dish) + "</strong></td>" +
+                '<td data-label="Önerilen Şarap &amp; Uyum">' + esc(it.wines) + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+          return (
+            '<details class="inv-accordion wine-sub-acc" data-wine-sub="' + esc(subKey) + '"' + (isCatOpen ? " open" : "") + ">" +
+              '<summary class="inv-accordion-head">' +
+                '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(cat.category) + "</span>" +
+                '<span class="inv-accordion-meta"><span class="pill">' + (cat.items || []).length + " eşleşme</span></span>" +
+              "</summary>" +
+              '<div class="inv-accordion-body">' +
+                '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Yemek / Sofralık</th><th>Önerilen Şarap &amp; Uyum</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+              "</div>" +
+            "</details>"
+          );
+        }).join("");
+
+        var tempRows = (tg.serve_temps || []).map(function (st) {
+          return (
+            "<tr>" +
+              "<td><strong>" + esc(st.style) + "</strong></td>" +
+              '<td data-label="Önerilen Sıcaklık"><span class="pill wine-temp-pill">' + esc(st.temp) + "</span></td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        pairingsSectionHtml =
+          '<h3 class="guide-section-title" style="margin-top:16px;">Türk Mutfağıyla Şarap Eşleştirme Rehberi</h3>' +
+          (tg.pairing_intro ? '<p style="margin:0 0 10px;font-size:0.85rem;color:var(--text-soft);line-height:1.48;">' + esc(tg.pairing_intro) + "</p>" : "") +
+          (principlesHtml ? '<div class="wine-principles-grid">' + principlesHtml + "</div>" : "") +
+          catAccHtml +
+          (tempRows
+            ? '<h3 class="guide-section-title" style="margin-top:16px;">Servis Sıcaklığı Kılavuzu</h3>' +
+              (tg.serve_temp_intro ? '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);line-height:1.48;">' + esc(tg.serve_temp_intro) + "</p>" : "") +
+              '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Şarap Stili</th><th>Önerilen Sıcaklık</th></tr></thead><tbody>' + tempRows + "</tbody></table></div>"
+            : "") +
+          (tg.closing_note ? '<div class="ratio-hero" style="margin-top:12px;">' + esc(tg.closing_note) + "</div>" : "");
+      } else {
+        var pairingRows = (wg.turkish_pairings || []).map(function (p) {
+          return (
+            "<tr>" +
+              "<td><strong>" + esc(p.wine) + "</strong></td>" +
+              '<td data-label="Yemek / Meze">' + esc(p.dish) + "</td>" +
+              '<td data-label="Neden Uyumlu?">' + esc(p.why) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+        if (pairingRows) {
+          pairingsSectionHtml =
+            '<h3 class="guide-section-title" style="margin-top:16px;">Türk Mutfağı &amp; Şarap Eşleşmeleri</h3>' +
+            '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Şarap / Üzüm</th><th>Yemek / Meze</th><th>Neden Uyumlu?</th></tr></thead><tbody>' + pairingRows + "</tbody></table></div>";
+        }
+      }
 
       var sg = wg.sangria || null;
       var sangriaHtml = "";
@@ -173,16 +384,6 @@
           (sgTips ? '<ul class="guide-step-list">' + sgTips + "</ul>" : "");
       }
 
-      var pairingRows = (wg.turkish_pairings || []).map(function (p) {
-        return (
-          "<tr>" +
-            "<td><strong>" + esc(p.wine) + "</strong></td>" +
-            '<td data-label="Yemek / Meze">' + esc(p.dish) + "</td>" +
-            '<td data-label="Neden Uyumlu?">' + esc(p.why) + "</td>" +
-          "</tr>"
-        );
-      }).join("");
-
       var glossaryCards = (wg.glossary || []).map(function (g) {
         return (
           '<div class="guide-card">' +
@@ -197,11 +398,8 @@
         '<div class="wine-type-grid">' + typeCardsHtml + "</div>" +
         '<h3 class="guide-section-title">Ülkeler, Bölgeler &amp; Yerel Üzümler</h3>' +
         countriesHtml +
+        pairingsSectionHtml +
         sangriaHtml +
-        (pairingRows
-          ? '<h3 class="guide-section-title" style="margin-top:16px;">Türk Mutfağı &amp; Şarap Eşleşmeleri</h3>' +
-            '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Şarap / Üzüm</th><th>Yemek / Meze</th><th>Neden Uyumlu?</th></tr></thead><tbody>' + pairingRows + "</tbody></table></div>"
-          : "") +
         (glossaryCards
           ? '<h3 class="guide-section-title" style="margin-top:16px;">Kısa Şarap Sözlüğü</h3>' +
             '<div class="wine-glossary-grid">' + glossaryCards + "</div>"
@@ -607,6 +805,38 @@
     body.querySelectorAll("details[data-wine-country]").forEach(function (det) {
       det.addEventListener("toggle", function () {
         state.openWineCountries[det.getAttribute("data-wine-country")] = det.open;
+      });
+    });
+
+    body.querySelectorAll("details[data-wine-sub]").forEach(function (det) {
+      det.addEventListener("toggle", function () {
+        if (!state.openWineSubsections) state.openWineSubsections = {};
+        state.openWineSubsections[det.getAttribute("data-wine-sub")] = det.open;
+      });
+    });
+
+    var jumpToWineRegion = function (rid) {
+      if (!rid) return;
+      var card = document.getElementById("wine-region-" + rid);
+      if (!card) return;
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.remove("wine-region-highlight");
+      void card.offsetWidth;
+      card.classList.add("wine-region-highlight");
+      window.setTimeout(function () {
+        card.classList.remove("wine-region-highlight");
+      }, 1200);
+    };
+
+    body.querySelectorAll("[data-map-region]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        jumpToWineRegion(el.getAttribute("data-map-region"));
+      });
+    });
+
+    body.querySelectorAll("[data-map-jump]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        jumpToWineRegion(btn.getAttribute("data-map-jump"));
       });
     });
 

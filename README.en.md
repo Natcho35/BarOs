@@ -10,7 +10,7 @@
 
 **A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
 
-![Version](https://img.shields.io/badge/version-1.9.3-D99B26?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.9.4-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -68,7 +68,7 @@
 ### Guide, Guest Menu & AI Bartender
 | Feature | Details |
 | :--- | :--- |
-| **8-Tab Guide** | Gin & Tonic pairing matrix, Wines (Red → White → Rosé → Sparkling, starting with Turkey), Anatolian Mixology, Spirits Library (8 families), Taste & Ratios (with Ice & Rim guides), DIY Syrups/Infusions (Sweet & Sour, Agave, Strawberry Gin, Butterfly Pea Tea), Shopping Suggestions, and Party Calculator. |
+| **8-Tab Guide** | Gin & Tonic pairing matrix, Wines (5 Turkish wine regions with interactive inline SVG map, native grapes, international varietals, blends, 5-category Turkish cuisine pairings, serving temps & Sangria guide), Anatolian Mixology, Spirits Library (8 families), Taste & Ratios (with Ice & Rim guides), DIY Syrups/Infusions (Sweet & Sour, Agave, Strawberry Gin, Butterfly Pea Tea), Shopping Suggestions, and Party Calculator. |
 | **Smart Shopping List** | One-click add from missing ingredients, tasting cards, updatable suggestions, or **all low-stock items at once** (from My Bar or Shopping); brand-aware **Bought → Add to Bar** restocking. |
 | **Guest Menu (`/menu`)** | Restaurant-style sectioned layout, **instant TR / EN language switcher**, 6 themes, **5 built-in + custom saved menu presets**, Print / PDF support, and offline inline SVG QR code. |
 | **Live Order Queue** | Capped at 20 active orders, IP rate-limiting, Pending → Preparing → Ready workflow, and privacy-friendly live order tracking for guests. |

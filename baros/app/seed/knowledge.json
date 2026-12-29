@@ -1241,31 +1241,47 @@
     "countries": [
       {
         "country": "Türkiye",
-        "intro": "Anadolu, binlerce yıllık bağcılık mirası ve 800'ü aşkın yerel üzüm çeşidiyle dünyanın en eski şarap coğrafyalarından biridir. Yüksek rakım ve gece-gündüz sıcaklık farkı üzümlere canlı asidite kazandırır.",
+        "intro": "Anadolu, binlerce yıllık bağcılık mirası ve yaklaşık 800 ila 1.200 yerel üzüm çeşidiyle dünyanın en eski şarap coğrafyalarından biridir. Bu geniş genetik zenginliğin bugün yaklaşık 30–40 çeşidi ticari şarapçılıkta aktif olarak işlenir. Anadolu'yu pek çok sıcak iklim bağ bölgesinden ayıran temel özellik, yüksek rakımlı platoların sağladığı gece-gündüz sıcaklık farkı ve bu farkın üzümlerde koruduğu canlı asiditedir.",
         "regions": [
           {
-            "region": "Doğu & Güneydoğu Anadolu (Elazığ · Diyarbakır)",
-            "climate": "Sert karasal, yüksek rakım (Elazığ) ve sıcak kıraç topraklar (Diyarbakır)",
-            "grapes": "Öküzgözü, Boğazkere",
-            "style_notes": "Öküzgözü sulu, yüksek asitli ve kırmızı meyveli; Boğazkere koyu, güçlü tanenli ve baharatlıdır. İkisinin kupajı Türk şarapçılığının en ikonik dengesidir."
+            "id": "dogu",
+            "accent": "#9B3F50",
+            "region": "Doğu & Güneydoğu Anadolu (Elazığ · Diyarbakır · Mardin · Kilis)",
+            "climate": "Sert karasal ve yüksek rakımlı bağlar (Elazığ); sıcak, taşlı ve kıraç topraklar (Diyarbakır, Mardin, Kilis).",
+            "grapes": "Öküzgözü, Boğazkere, Mazrona (Mazruna), Kerküş, Şire, Horozkarası, Karaoğlan",
+            "style_notes": "Öküzgözü sulu, yüksek asitli ve kırmızı meyveli; Boğazkere ise koyu renkli, güçlü tanenli ve baharatlıdır. İkisinin kupajı Türk şarapçılığının en ikonik dengelerinden biridir. Mardin ve Midyat hattındaki köklü Süryani geleneği, Mazrona ve Kerküş gibi kadim çeşitlerle aromatik ve meyvemsi beyaz ile kırmızılar sunar; Gaziantep/Kilis çevresinin Horozkarası ve Malatya/Arapgir kökenli Karaoğlan ise koyu ve karakteristik profilleriyle dikkat çeker."
           },
           {
-            "region": "İç Anadolu & Kapadokya (Kalecik · Nevşehir · Tokat)",
-            "climate": "Volkanik tüf topraklar, karasal iklim, serin geceler",
+            "id": "ic-anadolu",
+            "accent": "#AD8E34",
+            "region": "İç Anadolu & Kapadokya (Kalecik · Nevşehir · Tokat · Kırıkkale)",
+            "climate": "Volkanik tüf topraklar, karasal iklim ve belirgin gece serinliği; Tokat geçiş kuşağında Karadeniz etkisinden de beslenir.",
             "grapes": "Kalecik Karası, Emir, Narince, Hasandede",
-            "style_notes": "Kalecik Karası ipeksi ve çilek/kiraz aromalı kırmızı; Emir gevrek, tuzlu-mineral beyaz; Tokat Narince ise zarif çiçeksi ve meşe fıçıya çok yakışan beyazlar verir."
+            "style_notes": "Kalecik Karası ipeksi tanenli, çilek ve kiraz aromalı zarif kırmızılar üretir. Kapadokya'nın Emir'i gevrek, yüksek asitli ve tuzlu-mineral beyazların yanı sıra canlı köpüklüler verir. Tokat Narince ise beyaz çiçek ve narenciye notalarıyla meşe fıçıya en uyumlu yerel beyazlardan biridir."
           },
           {
-            "region": "Ege (Denizli Çal · Urla · Manisa · İzmir)",
-            "climate": "Akdeniz iklimi, deniz meltemleri, uzun güneşlenme",
-            "grapes": "Çalkarası, Sultaniye, Bornova Misketi, Urla Karası, Foça Karası",
-            "style_notes": "Çalkarası Türkiye'nin en sevilen sek rozelerini üretir. Sultaniye ferah beyaz ve köpüklülere, Bornova Misketi ise aromatik çiçeksi beyazlara hayat verir."
+            "id": "ege",
+            "accent": "#4B8B55",
+            "region": "Ege (Denizli Çal & Güney · Urla · Manisa · İzmir)",
+            "climate": "Kıyılarda deniz meltemli Akdeniz iklimi (Urla, İzmir); iç kesimlerde yaklaşık 800–900 metre rakımlı serin platolar (Denizli Çal ve Güney).",
+            "grapes": "Çalkarası, Sultaniye, Bornova Misketi, Urla Karası, Foça Karası, Gaydura",
+            "style_notes": "Çalkarası, Türkiye'nin en çok tercih edilen ferah ve canlı sek rozelerine hayat verir. Sultaniye hafif ve günlük beyazlarla köpüklülerde, Bornova Misketi ise parfümlü ve çiçeksi sek, dömi-sek veya tatlı beyazlarda öne çıkar. Urla Karası baharatlı ve dengeli yapısıyla kıyı Ege'nin imza kırmızısıdır."
           },
           {
-            "region": "Marmara & Trakya (Tekirdağ · Gelibolu · Bozcaada · Avşa)",
-            "climate": "Ilıman geçiş iklimi, rüzgârlı yarımadalar ve ada bağları",
-            "grapes": "Papazkarası, Karalahna, Karasakız (Kuntra), Vasilaki, Adakarası",
-            "style_notes": "Trakya kırmızıları baharatlı ve zarif; Bozcaada Vasilaki mineral beyaz, Karasakız ise yumuşak içimli ve kolay eşleşen adalı kırmızılar sunar."
+            "id": "marmara",
+            "accent": "#3B6FA0",
+            "region": "Marmara & Trakya (Tekirdağ · Kırklareli · Gelibolu · Bozcaada · Avşa)",
+            "climate": "Ilıman geçiş iklimi, rüzgârlı yarımadalar, Istranca etekleri ve deniz etkili ada bağları.",
+            "grapes": "Papazkarası, Karalahna, Karasakız (Kuntra), Vasilaki, Yapıncak, Adakarası",
+            "style_notes": "Trakya'nın Papazkarası ve Karalahna üzümleri baharatlı, yüksek asitli ve zarif kırmızılar üretir; yeniden canlanan Yapıncak ise ferah, beyaz meyveli beyazlar verir. Bozcaada'da Vasilaki mineral beyazlar, Karasakız ise yumuşak içimli ve yemekle kolay eşleşen adalı kırmızılar sunar."
+          },
+          {
+            "id": "akdeniz",
+            "accent": "#C47B2B",
+            "region": "Akdeniz (Antalya Elmalı · Isparta · Hatay)",
+            "climate": "Kıyıda sıcak Akdeniz iklimi; iç kesimde 1.000–1.100 metre rakımlı, serin geceli yayla bağları (Elmalı).",
+            "grapes": "Acıkara, Barburi, Patkara (ve yüksek rakımda güçlü performans gösteren uluslararası çeşitler)",
+            "style_notes": "Elmalı yaylası, yüksek rakım sayesinde yoğun ama diri asitli kırmızıların ve yeniden keşfedilen Acıkara'nın önemli merkezlerinden biridir. Hatay'ın yerel Barburi üzümü ise koyu meyveli, yumuşak ve karakteristik kırmızılar verir."
           }
         ]
       },
@@ -1471,6 +1487,272 @@
         "Düşük şeker dengesi için olgun meyve ve sek şarap kullanın; tatlılık gerekirse az miktarda şeker şurubu (1:1) veya bal şurubu ekleyin.",
         "Misafir sofrasında sürahi hazırlarken BarOS tarif detayındaki 4x / 6x porsiyon çarpanını kullanabilirsiniz."
       ]
+    },
+    "turkey_guide": {
+      "title": "Anadolu'dan Kadehe: Türkiye Şarapları Rehberi",
+      "local_grapes_note": "Aşağıdaki profiller üretici stiline, bağ rakımına ve meşe fıçı kullanımına göre değişkenlik gösterebilir.",
+      "local_grapes_table": [
+        {
+          "grape": "Öküzgözü",
+          "style": "Kırmızı",
+          "body": "Orta gövde, yüksek asit",
+          "aromas": "Vişne, nar, ahududu",
+          "pairing": "Izgara köfte, domates soslu yemekler"
+        },
+        {
+          "grape": "Boğazkere",
+          "style": "Kırmızı",
+          "body": "Tam gövde, yüksek tanen",
+          "aromas": "Böğürtlen, karabiber, karanfil",
+          "pairing": "Kuzu tandır, dinlendirilmiş etler"
+        },
+        {
+          "grape": "Kalecik Karası",
+          "style": "Kırmızı",
+          "body": "Hafif–orta, ipeksi tanen",
+          "aromas": "Çilek, kiraz, pamuk şeker",
+          "pairing": "Somon, ördek, mantarlı yemekler"
+        },
+        {
+          "grape": "Papazkarası",
+          "style": "Kırmızı",
+          "body": "Orta gövde, canlı asit",
+          "aromas": "Kırmızı erik, beyaz biber",
+          "pairing": "Kuzu şiş, hafif baharatlı mezeler"
+        },
+        {
+          "grape": "Çalkarası",
+          "style": "Roze / Kırmızı",
+          "body": "Hafif, gevrek asit",
+          "aromas": "Çilek, greyfurt, nar",
+          "pairing": "Zeytinyağlılar, deniz ürünleri, salatalar"
+        },
+        {
+          "grape": "Narince",
+          "style": "Beyaz",
+          "body": "Orta–dolgun, fıçıya uygun",
+          "aromas": "Beyaz şeftali, ıhlamur, narenciye",
+          "pairing": "Tereyağlı balıklar, tavuk, keçi peyniri"
+        },
+        {
+          "grape": "Emir",
+          "style": "Beyaz",
+          "body": "Hafif–orta, keskin asit",
+          "aromas": "Yeşil elma, limon, ıslak taş",
+          "pairing": "Midye, kalamar, taze otlu mezeler"
+        },
+        {
+          "grape": "Bornova Misketi",
+          "style": "Beyaz",
+          "body": "Aromatik, orta asit",
+          "aromas": "Gül, portakal çiçeği, liçi",
+          "pairing": "Baharatlı mezeler, şerbetli/meyveli tatlılar"
+        }
+      ],
+      "international_intro": "Yerel çeşitlerin yanında uluslararası üzümler de Türkiye'nin farklı mikroklimalarında belirgin üslup farkları sergiler. Kıyı Ege ve Trakya genellikle daha olgun ve yuvarlak profiller verirken; Denizli platosu, Kapadokya ve Elmalı gibi yüksek rakımlı bölgeler diri asiditeli ve daha zarif yorumlar ortaya çıkarır.",
+      "international_grapes": [
+        {
+          "grape": "Syrah (Şiraz)",
+          "notes": "Türkiye'nin uluslararası çeşitler arasındaki en yaygın ve başarılı kabul gören temsilcilerinden biridir. Denizli Çal/Güney ve Urla'da yoğun siyah meyveli, karabiberli ve dolgun; Trakya'da ise daha baharatlı ve serin iklim karakterli örnekler verir."
+        },
+        {
+          "grape": "Cabernet Sauvignon & Merlot",
+          "notes": "Özellikle Trakya (Kırklareli, Tekirdağ, Gelibolu) ve Urla'da klasik Bordo ekolüne yakın, güçlü yapılı ve yıllanmaya elverişli örnekler üretilir; Elmalı yaylası bu ikiliye yüksek rakım ferahlığı katar."
+        },
+        {
+          "grape": "Cabernet Franc",
+          "notes": "Son yılların öne çıkan kırmızı çeşitlerindendir. Urla, Trakya ve Elmalı'da yeşil biber notalarını dengede tutan, çiçeksi ve kolay içimli tek bağ şarapları sunar."
+        },
+        {
+          "grape": "Pinot Noir",
+          "notes": "Sıcak iklimde yetiştirilmesi güç olan bu hassas üzüm, Kırklareli (Istranca etekleri), Kapadokya ve Elmalı'nın serin mikroklimasında kırmızı meyveli ve ince yapılı örneklere dönüşür."
+        },
+        {
+          "grape": "Chardonnay",
+          "notes": "Kapadokya'nın volkanik topraklarında fıçısız ve keskin mineral; Denizli, Trakya ve Elmalı'da ise meşe fıçıyla olgunlaştırılmış kremamsı ve dolgun stiller verir."
+        },
+        {
+          "grape": "Sauvignon Blanc",
+          "notes": "Denizli ve Trakya'da canlı asitli, greyfurt, misket limonu ve taze ot aromalı ferah örneklerle dikkat çeker."
+        },
+        {
+          "grape": "Viognier",
+          "notes": "Ege ve Trakya'nın güneşli bağlarında kayısı, şeftali ve beyaz çiçek aromalarıyla dolgun ama dengeli beyazlar üretir."
+        }
+      ],
+      "blends_intro": "Türkiye'de kupaj (harman), Anadolu üzümlerinin canlı asidite ve baharat karakterini uluslararası çeşitlerin gövde ve yapısal gücüyle buluşturma yaklaşımıdır. Yerel ikili Öküzgözü + Boğazkere bu geleneğin temel taşını oluştururken, yerel ve uluslararası çeşitlerin kurduğu başlıca kupajlar modern Türk şarapçılığının dünya sahnesindeki vitrinini oluşturur.",
+      "blends_table": [
+        {
+          "blend": "Öküzgözü + Boğazkere",
+          "logic": "Öküzgözü'nün canlı asidi ve meyvesi, Boğazkere'nin sert tanen ve baharatını dengeler.",
+          "profile": "Vişne, böğürtlen, baharat; canlı ama güçlü yerel klasik."
+        },
+        {
+          "blend": "Syrah + Boğazkere",
+          "logic": "Syrah'nın dolgun siyah meyvesi ve yumuşaklığı, Boğazkere'nin köşeli tanenlerini yuvarlar.",
+          "profile": "Koyu renkli, karabiberli, isli, güçlü ama dengeli bitişli."
+        },
+        {
+          "blend": "Cabernet Sauvignon / Merlot + Öküzgözü",
+          "logic": "Bordo üzümlerinin gövde ve yapısına Öküzgözü'nün kırmızı meyvesi ve canlı asidi eklenir.",
+          "profile": "Dengeli, meyvemsi, yemekle kolay eşleşen modern kırmızı."
+        },
+        {
+          "blend": "Cabernet Sauvignon + Boğazkere",
+          "logic": "İki yüksek tanenli üzümün yıllanma potansiyeli yüksek, yoğun birleşimi.",
+          "profile": "Böğürtlen, sedir, tütün ve baharat notalı; uzun ömürlü."
+        },
+        {
+          "blend": "Narince + Chardonnay",
+          "logic": "Fıçıya en uyumlu yerel beyaz ile uluslararası fıçı standardının buluşması.",
+          "profile": "Beyaz şeftali, vanilya, narenciye; dolgun ama diri asitli."
+        },
+        {
+          "blend": "Emir + Sauvignon Blanc / Sultaniye",
+          "logic": "Emir'in keskin mineralitesi, Sauvignon Blanc'ın aroması veya Sultaniye'nin ferahlığıyla birleşir.",
+          "profile": "Gevrek, narenciye ağırlıklı, tuzlu-mineral ve çok ferah."
+        },
+        {
+          "blend": "Urla Karası + Nero d'Avola / Sangiovese",
+          "logic": "Ege'nin Akdeniz iklimine uyumlu yerel ve İtalyan çeşitlerin harmanı.",
+          "profile": "Kırmızı erik, kekik, hafif baharat; canlı ve enerjik."
+        }
+      ],
+      "pairing_intro": "Yoğurt, sarımsak, zeytinyağı, sumak, nar ekşisi ve acı biberin aynı sofrada buluşması, Türk mutfağını şarap eşleştirmesi açısından hem zengin hem de özen gerektiren bir mutfak haline getirir. Üç temel ilke sofradaki dengeleri kurmayı kolaylaştırır:",
+      "pairing_principles": [
+        {
+          "title": "Asiditeyi eşitleyin veya bir adım önde tutun",
+          "detail": "Domates soslu, limonlu, nar ekşili ve yoğurtlu yemeklerde şarabın asiditesi yemeğin asiditesini taşıyabilmelidir (Öküzgözü, Emir, Çalkarası, Papazkarası)."
+        },
+        {
+          "title": "Acı ile yüksek alkol ve sert taneni yan yana getirmeyin",
+          "detail": "Adana kebap, çiğ köfte veya bol isotlu tabaklarda yüksek alkollü ve yoğun fıçılı kırmızılar acıyı yakıcı hale getirebilir; meyvemsi orta gövdeli kırmızılar, canlı rozeler veya aromatik beyazlar genellikle daha iyi sonuç verir."
+        },
+        {
+          "title": "Bölgesel uyumdan yararlanın",
+          "detail": "Ege otları ve zeytinyağlıları Ege beyazlarıyla; Güneydoğu'nun yağlı ve baharatlı etleri Doğu ve Güneydoğu kırmızılarının tanen ve asidiyle doğal olarak örtüşür."
+        }
+      ],
+      "pairing_categories": [
+        {
+          "id": "mezeler",
+          "category": "Mezeler & Zeytinyağlılar",
+          "items": [
+            {
+              "dish": "Enginar, bakla, deniz börülcesi, fava",
+              "wines": "Bitkisel dokuyu ve limonlu zeytinyağını ferahlatan yüksek asitli, mineral beyazlar — Emir, Sauvignon Blanc, Vasilaki."
+            },
+            {
+              "dish": "Cacık, haydari, atom, köz patlıcan",
+              "wines": "Yoğurdun asidini ve sarımsağı dengeleyen fıçısız Narince, Yapıncak veya gevrek Çalkarası Roze."
+            },
+            {
+              "dish": "Şakşuka, acılı ezme, muhammara",
+              "wines": "Domates, ceviz ve baharat yapısını yumuşakça saran hafif soğutulmuş Kalecik Karası veya gövdeli Çalkarası Roze."
+            }
+          ]
+        },
+        {
+          "id": "kebaplar",
+          "category": "Kebaplar, Güveçler & Izgara Etler",
+          "items": [
+            {
+              "dish": "Adana / Urfa Kebap",
+              "wines": "Kuyruk yağını kesen ve baharatla çatışmayan Öküzgözü, Öküzgözü–Boğazkere veya aşırı yüksek alkollü olmayan baharatlı Syrah."
+            },
+            {
+              "dish": "Kuzu Tandır, Etli Güveç, Dinlendirilmiş Antrikot",
+              "wines": "Yemeğin yağı ve kolajeninin taneni yumuşattığı ikililer — Boğazkere, Cabernet Sauvignon–Boğazkere, Syrah–Boğazkere veya fıçılı Urla Karası."
+            },
+            {
+              "dish": "İskender Kebap",
+              "wines": "Tereyağı, domates sosu ve yoğurt üçlüsünü taşıyabilen yüksek asitli Öküzgözü veya Papazkarası."
+            },
+            {
+              "dish": "Izgara Köfte & Kuzu Şiş",
+              "wines": "Esnek, orta gövdeli kırmızılar — Kalecik Karası, Karasakız, Merlot, Papazkarası."
+            }
+          ]
+        },
+        {
+          "id": "hamur",
+          "category": "Hamur İşleri & Sokak Lezzetleri",
+          "items": [
+            {
+              "dish": "Lahmacun & Kıymalı Pide",
+              "wines": "İnce hamur, limon ve maydanozla uyumlu Çalkarası Roze, Öküzgözü veya hafif serinletilmiş Kalecik Karası."
+            },
+            {
+              "dish": "Mantı",
+              "wines": "Yoğurt ve sarımsaklı salçalı sosun ikili asiditesine uyum sağlayan Narince, Çalkarası Roze veya düşük tanenli Kalecik Karası."
+            },
+            {
+              "dish": "Çiğ Köfte (İsotlu & Nar Ekşili)",
+              "wines": "Acıyı yumuşatan ve nar ekşisini dengeleyen sek/dömi-sek Bornova Misketi ya da soğuk Çalkarası Roze."
+            }
+          ]
+        },
+        {
+          "id": "deniz",
+          "category": "Deniz Ürünleri & Balık",
+          "items": [
+            {
+              "dish": "Midye dolma, kalamar tava, ahtapot ızgara",
+              "wines": "Kızartma yağını ve limonu dengeleyen Emir (veya Emir köpüklüsü), Sultaniye, Sauvignon Blanc."
+            },
+            {
+              "dish": "Levrek, çipura, tereyağlı karides güveç",
+              "wines": "Zarif ve orta gövdeli hafif fıçılı Narince, Chardonnay veya Viognier."
+            },
+            {
+              "dish": "Lüfer, palamut, somon (yağlı balıklar)",
+              "wines": "Yağlı dokuyu kesen fıçılı Narince–Chardonnay ya da hafif soğutulmuş Kalecik Karası / Pinot Noir."
+            }
+          ]
+        },
+        {
+          "id": "peynir-tatli",
+          "category": "Peynirler & Tatlılar",
+          "items": [
+            {
+              "dish": "Ezine beyaz peynir & keçi peyniri",
+              "wines": "Sauvignon Blanc, Emir veya Narince."
+            },
+            {
+              "dish": "Erzincan/İzmir Tulum & Kars Gravyeri",
+              "wines": "Tuzlu ve yoğun aromalı sert peynirler için Viognier, fıçılı Narince–Chardonnay veya orta gövdeli Öküzgözü–Boğazkere."
+            },
+            {
+              "dish": "Baklava, künefe, ayva/kabak tatlısı",
+              "wines": "Şerbet yoğunluğuna direnebilen yüksek asitli, geç hasat Bornova Misketi veya tatlı Narince stilleri."
+            }
+          ]
+        }
+      ],
+      "serve_temp_intro": "Doğru servis sıcaklığı, özellikle baharatlı ve mezeli Türk sofralarında şarabın dengesini belirgin biçimde iyileştirir; aşağıdaki aralıklar tipik başlangıç noktalarıdır:",
+      "serve_temps": [
+        {
+          "style": "Köpüklü ve keskin asitli beyazlar (Emir, Sultaniye, Sauvignon Blanc)",
+          "temp": "~7–10 °C"
+        },
+        {
+          "style": "Roze, aromatik ve hafif fıçılı beyazlar (Çalkarası Roze, Narince, Bornova Misketi, Viognier)",
+          "temp": "~9–12 °C"
+        },
+        {
+          "style": "Dolgun fıçılı beyazlar ve hafif soğutulan kırmızı eşleşmeleri (balıkla Kalecik Karası / Pinot Noir)",
+          "temp": "~11–13 °C"
+        },
+        {
+          "style": "Canlı asitli, orta gövdeli yerel kırmızılar (Öküzgözü, Kalecik Karası, Papazkarası, Karasakız)",
+          "temp": "~14–16 °C"
+        },
+        {
+          "style": "Tam gövdeli, yüksek tanenli kırmızılar ve kupajlar (Boğazkere, Syrah, Cabernet Sauvignon)",
+          "temp": "~16–18 °C"
+        }
+      ],
+      "closing_note": "Yüksek rakımlı bağlardan çıkan canlı asitli yerel üzümler, uluslararası çeşitlerle kurulan akılcı kupajlar ve zengin Anadolu sofrasının birleşimi, Türkiye şarapçılığını yalnızca eski bir tarih olarak değil, bugün de keşfetmeye açık dinamik bir gastronomi deneyimi olarak öne çıkarır."
     }
   },
   "tasting_profiles": {

@@ -3620,6 +3620,214 @@ html[data-theme="light"] .menu-frame[data-menu-theme="paper"] .menu-entry {
   gap: 8px;
 }
 
+/* v1.9.4 — Expanded Turkish Wine Guide & Inline SVG Map */
+.wine-tr-hero strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.04rem;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.wine-tr-hero p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+
+.wine-tr-map-wrap {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  background-image: radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 72%);
+  padding: 12px 12px 10px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.wine-tr-map-svg {
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.wine-map-neutral {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+
+.wine-map-water {
+  fill: var(--bg-accent);
+  stroke: var(--border);
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+
+.wine-map-sea {
+  fill: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.wine-map-region {
+  cursor: pointer;
+  stroke: var(--surface);
+  stroke-width: 1.6;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.wine-map-region:hover {
+  filter: brightness(1.12);
+}
+
+.wine-map-label {
+  fill: #ffffff;
+  font-weight: 700;
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: rgba(15, 17, 21, 0.65);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.wine-map-sub {
+  fill: rgba(255, 255, 255, 0.94);
+  font-size: 8.5px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgba(15, 17, 21, 0.65);
+  stroke-width: 2.2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.wine-tr-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.wine-map-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.wine-map-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wine-note-muted {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.wine-map-caption {
+  text-align: center;
+  margin: 8px 0 0;
+}
+
+.wine-region-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.wine-region-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.wine-region-head .wine-region-dot {
+  margin-top: 4px;
+}
+
+.wine-region-card[style*="--region-accent"] {
+  border-left: 3px solid var(--region-accent);
+}
+
+.wine-region-highlight {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.wine-sub-acc {
+  margin-top: 10px;
+  margin-bottom: 0;
+  box-shadow: none;
+}
+
+.wine-sub-acc .inv-accordion-head {
+  padding: 10px 12px;
+}
+
+.wine-sub-acc .inv-accordion-body {
+  padding: 10px 11px;
+}
+
+.wine-principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+
+.wine-principle-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.wine-temp-pill {
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .wine-principles-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .primary-nav {
     display: none !important;
@@ -3629,8 +3837,16 @@ html[data-theme="light"] .menu-frame[data-menu-theme="paper"] .menu-entry {
   .drink-bars-grid,
   .wine-type-grid,
   .wine-region-grid,
-  .wine-glossary-grid {
+  .wine-glossary-grid,
+  .wine-principles-grid {
     grid-template-columns: 1fr;
+  }
+  .wine-tr-map-wrap {
+    padding: 8px 6px;
+  }
+  .wine-map-pill {
+    font-size: 0.72rem;
+    padding: 4px 8px;
   }
   .hide-on-mobile {
     display: none !important;
