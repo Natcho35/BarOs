@@ -9,6 +9,7 @@
   var formatIngredientAmount = App.formatIngredientAmount;
   var formatNumber = App.formatNumber;
   var isInShoppingList = App.isInShoppingList;
+  var isRecipeHidden = App.isRecipeHidden;
   var showToast = App.showToast;
   var state = App.state;
   var updateOverlayScrollLock = App.updateOverlayScrollLock;
@@ -111,7 +112,7 @@
       return grp.some(function (tok) { return tName.indexOf(tok) !== -1; });
     });
 
-    return all.filter(function (r) { return r.id !== target.id; }).map(function (r) {
+    return all.filter(function (r) { return r.id !== target.id && !isRecipeHidden(r.id); }).map(function (r) {
       var score = 0;
       var rName = String(r.name || "").toLowerCase();
       tFamilies.forEach(function (grp) {
@@ -131,6 +132,31 @@
     }).sort(function (a, b) {
       return b.score - a.score;
     }).slice(0, 4).map(function (x) { return x.recipe; });
+  }
+
+  function findTasteSimilarRecipes(target, excludeIds) {
+    var all = (state.bootstrap && state.bootstrap.recipes) || [];
+    var excl = {};
+    excl[target.id] = true;
+    (excludeIds || []).forEach(function (id) { excl[id] = true; });
+    var tTaste = target.taste || {};
+    var axes = ["tatli", "eksi", "aci", "sertlik", "ferahlik"];
+    var maxDist = Math.sqrt(80);
+    return all.filter(function (r) {
+      return !excl[r.id] && !isRecipeHidden(r.id);
+    }).map(function (r) {
+      var rTaste = r.taste || {};
+      var sumSq = axes.reduce(function (acc, ax) {
+        var d = Number(tTaste[ax] || 3) - Number(rTaste[ax] || 3);
+        return acc + d * d;
+      }, 0);
+      var dist = Math.sqrt(sumSq);
+      var simPct = Math.max(50, Math.round((1 - dist / maxDist) * 100));
+      var rankDist = dist - (r.category !== target.category ? 0.35 : 0);
+      return { recipe: r, simPct: simPct, rankDist: rankDist };
+    }).sort(function (a, b) {
+      return a.rankDist - b.rankDist;
+    }).slice(0, 4);
   }
 
   function renderRecipeModal(r) {
@@ -294,6 +320,8 @@
     if (r.pairing) metaItems.push('<div class="recipe-meta-item"><span class="recipe-meta-label">Eşleştirme</span><span class="recipe-meta-val">' + esc(r.pairing) + "</span></div>");
 
     var relatedRecipes = findRelatedRecipes(r);
+    var relatedIds = relatedRecipes.map(function (rr) { return rr.id; });
+    var similarRecipes = findTasteSimilarRecipes(r, relatedIds);
     var relatedHtml = relatedRecipes.length
       ? '<div class="related-recipes-box">' +
           '<div class="recipe-meta-label" style="margin-bottom:6px;">Kardeş &amp; Benzer Tarifler</div>' +
@@ -306,8 +334,23 @@
           "</div>" +
         "</div>"
       : "";
+    var similarHtml = similarRecipes.length
+      ? '<div class="related-recipes-box similar-recipes-box">' +
+          '<div class="recipe-meta-label" style="margin-bottom:6px;">Bunu Sevdiysen (Tat Benzerliği)</div>' +
+          '<div class="related-recipes-row">' +
+            similarRecipes.map(function (entry) {
+              var sr = entry.recipe;
+              return '<button type="button" class="related-recipe-chip similar-recipe-chip" data-related-recipe="' + esc(sr.id) + '">' +
+                esc(sr.name) +
+                ' <span class="pill pill-sim">%' + entry.simPct + " benzer</span>" +
+                ' <span class="inv-meta">' + esc(sr.category) + " · " + esc(formatAbv(sr.estimated_abv)) + (sr.can_make ? " ✓" : "") + "</span>" +
+              "</button>";
+            }).join("") +
+          "</div>" +
+        "</div>"
+      : "";
 
-    var extraActions = [];
+    var extraActions = ['<button id="btnHideRecipe" class="btn btn-sm" type="button">Tarifi Gizle</button>'];
     if (r.source === "edited") {
       extraActions.push('<button id="btnResetSeedRecipe" class="btn btn-sm" type="button">Orijinale Dön</button>');
     }
@@ -364,6 +407,7 @@
       "</div>" +
 
       relatedHtml +
+      similarHtml +
 
       '<form id="formRecipeNote" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
@@ -416,6 +460,17 @@
         App.openAiForRecipeAdaptation(r);
       }
     });
+
+    var hideRecBtn = document.getElementById("btnHideRecipe");
+    if (hideRecBtn) {
+      hideRecBtn.addEventListener("click", function () {
+        releaseWakeLock();
+        document.getElementById("recipeModalOverlay").classList.add("hidden");
+        state.activeRecipeId = null;
+        updateOverlayScrollLock();
+        if (App.hideRecipe) App.hideRecipe(r.id);
+      });
+    }
 
     var resetBtn = document.getElementById("btnResetSeedRecipe");
     if (resetBtn) {

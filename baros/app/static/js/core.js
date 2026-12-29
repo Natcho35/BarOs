@@ -19,6 +19,11 @@
     savedHideAvoid = localStorage.getItem("baros_hide_avoid") === "1";
   } catch (e) {}
 
+  var savedLowSugar = false;
+  try {
+    savedLowSugar = localStorage.getItem("baros_low_sugar") === "1";
+  } catch (e) {}
+
   var state = {
     page: "cocktails",
     tab: "makeable",
@@ -26,6 +31,9 @@
     unit: savedUnit,
     viewMode: savedViewMode,
     hideAvoid: savedHideAvoid,
+    lowSugar: savedLowSugar,
+    showStockedSuggestions: false,
+    hiddenModalTab: "recipes",
     search: "",
     tasteFilters: [],
     abvLevels: [],
@@ -63,6 +71,8 @@
     aiImageName: "",
     aiPendingVisionPrompt: "",
     pendingAiRecipes: [],
+    pendingAiShopping: [],
+    pendingAiStockUpdates: [],
     orders: [],
     shopping: [],
     knowledgeCache: null,
@@ -209,7 +219,8 @@
     "drinkDetailOverlay",
     "recipeEditorOverlay",
     "menuModalOverlay",
-    "aiDrawerOverlay"
+    "aiDrawerOverlay",
+    "hiddenItemsOverlay"
   ];
 
   function compareTr(a, b) {
@@ -513,6 +524,106 @@
       .catch(function (e) { showToast(e.message); });
   }
 
+  var REFINED_SWEET_KEYS = [
+    "seker_surubu", "vanilya_surubu", "nar_surubu", "visne_surubu",
+    "carkifelek_surubu", "pudra_sekeri", "esmer_seker", "kola",
+    "gazoz", "sade_gazoz", "frambuazli_gazoz", "portakalli_gazoz",
+    "mandalinali_gazoz", "cilekli_soda", "enerji_icecegi", "sweet_and_sour"
+  ];
+
+  function isRecipeLowSugar(recipe) {
+    if (!recipe) return false;
+    var sweetScore = Number((recipe.taste && recipe.taste.tatli) || 3);
+    if (sweetScore > 2) return false;
+    var ings = recipe.ingredients || [];
+    return !ings.some(function (ing) {
+      if (ing.optional) return false;
+      return REFINED_SWEET_KEYS.indexOf(String(ing.ingredient_key || "").trim().toLowerCase()) !== -1;
+    });
+  }
+
+  function normalizeSuggestionKey(key, name) {
+    var k = String(key || "").trim().toLowerCase();
+    if (k) return k;
+    var n = String(name || "").trim().toLowerCase();
+    return n ? ("name:" + n) : "";
+  }
+
+  function isRecipeHidden(id) {
+    var ids = (state.bootstrap && state.bootstrap.profile && state.bootstrap.profile.hidden_recipe_ids) || [];
+    return Boolean(id) && ids.indexOf(String(id)) !== -1;
+  }
+
+  function isInventoryHidden(id) {
+    var ids = (state.bootstrap && state.bootstrap.profile && state.bootstrap.profile.hidden_inventory_ids) || [];
+    return Boolean(id) && ids.indexOf(String(id)) !== -1;
+  }
+
+  function isSuggestionHidden(sugKey) {
+    var keys = (state.bootstrap && state.bootstrap.profile && state.bootstrap.profile.hidden_suggestion_keys) || [];
+    var k = String(sugKey || "").trim().toLowerCase();
+    return Boolean(k) && keys.indexOf(k) !== -1;
+  }
+
+  function isIngredientAdequatelyStocked(key, name) {
+    var inv = (state.bootstrap && state.bootstrap.inventory) || [];
+    var k = String(key || "").trim().toLowerCase();
+    var n = String(name || "").trim().toLowerCase();
+    return inv.some(function (it) {
+      if (isInventoryHidden(it.id)) return false;
+      var ik = String(it.ingredient_key || "").trim().toLowerCase();
+      var matched = false;
+      if (k && ik === k) {
+        matched = true;
+      } else if (!k && n) {
+        var b = String(it.brand || "").trim().toLowerCase();
+        var nm = String(it.name || "").trim().toLowerCase();
+        if ((b && (b === n || n.indexOf(b) !== -1 || b.indexOf(n) !== -1)) ||
+            (nm && (nm === n || n.indexOf(nm) !== -1 || nm.indexOf(n) !== -1))) {
+          matched = true;
+        }
+      }
+      if (!matched) return false;
+      if (it.track_mode === "count") {
+        var q = Number(it.quantity || 0);
+        var thr = Number(it.low_threshold != null ? it.low_threshold : 1);
+        return q > thr;
+      }
+      return it.status === "Dolu" || it.status === "Yarım";
+    });
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return fallbackCopyText(text);
+      });
+    }
+    return fallbackCopyText(text);
+  }
+
+  function fallbackCopyText(text) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) resolve();
+        else reject(new Error("Panoya kopyalanamadı."));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
   App.state = state;
   App.QUICK_SETUP_GROUPS = QUICK_SETUP_GROUPS;
   App.BAR_SECTIONS = BAR_SECTIONS;
@@ -545,5 +656,13 @@
   App.addToShoppingList = addToShoppingList;
   App.updateShoppingBadge = updateShoppingBadge;
   App.syncUnitUi = syncUnitUi;
+  App.REFINED_SWEET_KEYS = REFINED_SWEET_KEYS;
+  App.isRecipeLowSugar = isRecipeLowSugar;
+  App.normalizeSuggestionKey = normalizeSuggestionKey;
+  App.isRecipeHidden = isRecipeHidden;
+  App.isInventoryHidden = isInventoryHidden;
+  App.isSuggestionHidden = isSuggestionHidden;
+  App.isIngredientAdequatelyStocked = isIngredientAdequatelyStocked;
+  App.copyTextToClipboard = copyTextToClipboard;
   App.initTheme = initTheme;
 })(window.BarOS = window.BarOS || {});

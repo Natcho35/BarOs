@@ -212,6 +212,7 @@ def build_system_prompt(
     profile: ProfileSettings,
     knowledge: dict[str, Any],
     active_recipe: Recipe | None = None,
+    include_catalog_hint: bool = False,
 ) -> str:
     spirit_lines: list[str] = []
     mixer_lines: list[str] = []
@@ -305,11 +306,28 @@ def build_system_prompt(
         sections.append("\n### CİN–TONİK & İÇKİ EŞLEŞTİRME REHBERİ")
         sections.append("\n".join(gt_lines))
 
+    if include_catalog_hint:
+        cat_lines: list[str] = []
+        for it in inventory:
+            if it.track_mode == "count":
+                continue
+            disp = item_display_label(it)
+            cat_lines.append(
+                f"- {it.id} | {disp} | {it.ingredient_key} | {it.category} | {it.abv:g}%"
+            )
+            if len(cat_lines) >= 180:
+                break
+        if cat_lines:
+            sections.append("\n### BAROS ŞİŞE KATALOG REFERANSI (RAF TARAMA İÇİN)")
+            sections.append("\n".join(cat_lines))
+
     sections.append(
         "\n### YANIT KURALLARI\n"
         "- Kısa, samimi ve uygulanabilir bir Türkçe barmen yanıtı ver (2–5 kısa cümle, ölçüleri `ml` veya `cl` ile açık yaz).\n"
         "- Kullanıcı el yazısı defter veya tarif fotoğrafı gönderirse okunabilen tüm tarifleri çıkarıp tek bir ```json ... ``` bloğunda `{\"recipes\": [...]}` biçiminde ver (tek tarifse doğrudan tek nesne olabilir). Okunamayan yeri tahmin etme, metinde açıkça belirt.\n"
         "- Kullanıcı bir bar menüsü fotoğrafı gönderirse kaçınılan malzemeleri (vermut, campari vb.) eleyerek profile en uygun 2–3 kokteyli öner; isterse evdeki şişelere uyarlanmış tek bir JSON tarifi ekle.\n"
+        "- Kullanıcı alışveriş önerisi (`alışveriş önerisi`) isterse mevcut eksikleri, dipte kalanları ve favori/tekrar al tercihlerini değerlendirip yanıtın EN SONUNA tek bir ```json ... ``` bloğunda `{\"shopping_suggestions\": [{\"name\": \"...\", \"ingredient_key\": \"...\", \"category\": \"...\", \"reason\": \"...\"}]}` biçiminde en fazla 6 öneri ekle.\n"
+        "- Kullanıcı bar rafı veya şişe fotoğrafı gönderip stok taraması isterse yalnızca fotoğrafta net görünen şişeleri katalog referansındaki `inventory_id` ile eşleştir (katalogda yoksa `inventory_id: null` yaz), doluluk seviyesini (`Dolu` | `Yarım` | `Dipte`) tahmin et ve yanıtın EN SONUNA tek bir ```json ... ``` bloğunda `{\"stock_updates\": [{\"inventory_id\": \"inv-...\", \"name\": \"...\", \"brand\": \"...\", \"ingredient_key\": \"...\", \"category\": \"...\", \"abv\": 40, \"status\": \"Yarım\", \"note\": \"...\"}]}` biçiminde en fazla 15 kayıt ekle. Göremediğin şişeleri asla tahmin etme.\n"
         "- Yalnızca yeni/uyarlanmış veya fotoğraftan çıkarılmış kokteyl tarifi varsa, yanıtın EN SONUNA tek bir ```json ... ``` kod bloğu ekle.\n"
         "- JSON tarif alanları: `name`, `category`, `style` (Klasik|İmza|Deneysel), `method`, `glass`, `description`, `instructions`, `adaptation_note`, "
         "`tags` (dizi), `techniques` (dizi), `taste` (`tatli`, `eksi`, `aci`, `sertlik`, `ferahlik`: 1-5 tam sayı), "
@@ -486,6 +504,8 @@ def _normalize_recipe_collection(parsed: Any) -> list[dict[str, Any]]:
             candidates = parsed["suggested_recipes"]
         elif isinstance(parsed.get("suggested_recipe"), dict):
             candidates = [parsed["suggested_recipe"]]
+        elif "shopping_suggestions" in parsed or "stock_updates" in parsed:
+            return out
         else:
             candidates = [parsed]
     else:
@@ -499,10 +519,171 @@ def _normalize_recipe_collection(parsed: Any) -> list[dict[str, Any]]:
     return out
 
 
-def _extract_reply_and_recipes(raw_text: str) -> tuple[str, dict[str, Any] | None, list[dict[str, Any]]]:
+def _normalize_shopping_suggestions(parsed: Any) -> list[dict[str, Any]]:
+    if not isinstance(parsed, dict):
+        return []
+    raw_list = parsed.get("shopping_suggestions")
+    if not isinstance(raw_list, list):
+        return []
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for entry in raw_list:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip()[:120]
+        if not name:
+            continue
+        raw_key = str(entry.get("ingredient_key") or "").strip()
+        key = _slugify_key(raw_key) if raw_key else _slugify_key(name)
+        dedup = name.lower()
+        if dedup in seen:
+            continue
+        seen.add(dedup)
+        out.append(
+            {
+                "name": name,
+                "ingredient_key": key,
+                "category": str(entry.get("category") or "").strip()[:50],
+                "reason": str(entry.get("reason") or "").strip()[:240],
+            }
+        )
+        if len(out) >= 6:
+            break
+    return out
+
+
+_VALID_STOCK_STATUSES = {
+    "dolu": "Dolu",
+    "full": "Dolu",
+    "yarım": "Yarım",
+    "yarim": "Yarım",
+    "half": "Yarım",
+    "dipte": "Dipte",
+    "low": "Dipte",
+    "az": "Dipte",
+}
+_STOCK_NO_SUBSTR_KEYS = frozenset({
+    "alkolsuz_cin", "pembe_cin", "narenciye_cin",
+    "roze_sarap", "prosecco", "cava", "kopuklu_sarap",
+    "armutlu_votka", "ahududulu_votka", "narenciye_votka",
+    "vanilyali_votka", "meyveli_votka", "biberli_votka",
+})
+
+
+def _normalize_stock_updates(
+    parsed: Any,
+    inventory: list[InventoryItem] | None = None,
+) -> list[dict[str, Any]]:
+    if not isinstance(parsed, dict):
+        return []
+    raw_list = parsed.get("stock_updates")
+    if not isinstance(raw_list, list):
+        return []
+    inv_list = inventory or []
+    by_id = {it.id: it for it in inv_list}
+    by_exact: dict[str, InventoryItem] = {}
+    for it in inv_list:
+        for cand in (it.brand, it.name, item_display_label(it)):
+            c = str(cand or "").strip().lower()
+            if c and c not in by_exact:
+                by_exact[c] = it
+
+    out: list[dict[str, Any]] = []
+    seen_match: set[str] = set()
+    for entry in raw_list:
+        if not isinstance(entry, dict):
+            continue
+        raw_inv_id = str(entry.get("inventory_id") or "").strip()
+        raw_name = str(entry.get("name") or "").strip()[:100]
+        raw_brand = str(entry.get("brand") or "").strip()[:100]
+        if not raw_inv_id and not raw_name and not raw_brand:
+            continue
+        raw_key = str(entry.get("ingredient_key") or "").strip()
+        ing_key = _slugify_key(raw_key) if raw_key else _slugify_key(raw_name or raw_brand)
+        raw_status = str(entry.get("status") or "").strip().lower()
+        status = _VALID_STOCK_STATUSES.get(raw_status, "Dolu")
+        raw_abv = _safe_float(entry.get("abv"), 40.0)
+        raw_cat = str(entry.get("category") or "Diğer").strip()[:50] or "Diğer"
+
+        matched: InventoryItem | None = None
+        if raw_inv_id and raw_inv_id in by_id:
+            matched = by_id[raw_inv_id]
+        else:
+            for cand in (raw_brand, raw_name):
+                c = cand.strip().lower()
+                if c and c in by_exact:
+                    matched = by_exact[c]
+                    break
+        if matched is None and ing_key not in _STOCK_NO_SUBSTR_KEYS and raw_abv > 0:
+            probe_vals = [x.lower() for x in (raw_brand, raw_name) if len(x.strip()) >= 4]
+            if probe_vals:
+                hits: list[InventoryItem] = []
+                for it in inv_list:
+                    if it.track_mode == "count" or it.ingredient_key in _STOCK_NO_SUBSTR_KEYS:
+                        continue
+                    it_tokens = [
+                        str(x or "").strip().lower()
+                        for x in (it.brand, it.name)
+                        if len(str(x or "").strip()) >= 4
+                    ]
+                    if any(
+                        (tok in p or p in tok)
+                        for tok in it_tokens
+                        for p in probe_vals
+                    ):
+                        hits.append(it)
+                if len(hits) == 1:
+                    matched = hits[0]
+
+        dedup_key = matched.id if matched else f"new:{(raw_brand or raw_name).lower()}"
+        if dedup_key in seen_match:
+            continue
+        seen_match.add(dedup_key)
+
+        if matched is not None:
+            out.append(
+                {
+                    "inventory_id": matched.id,
+                    "name": matched.name,
+                    "brand": matched.brand or raw_brand,
+                    "ingredient_key": matched.ingredient_key,
+                    "category": matched.category,
+                    "abv": matched.abv,
+                    "track_mode": matched.track_mode,
+                    "status": status,
+                    "current_status": matched.status if matched.track_mode == "level" else f"{matched.quantity} {matched.unit}",
+                    "is_new": False,
+                    "note": str(entry.get("note") or "").strip()[:160],
+                }
+            )
+        else:
+            out.append(
+                {
+                    "inventory_id": None,
+                    "name": raw_name or raw_brand,
+                    "brand": raw_brand,
+                    "ingredient_key": ing_key,
+                    "category": raw_cat,
+                    "abv": raw_abv,
+                    "track_mode": "level",
+                    "status": status,
+                    "current_status": None,
+                    "is_new": True,
+                    "note": str(entry.get("note") or "").strip()[:160],
+                }
+            )
+        if len(out) >= 15:
+            break
+    return out
+
+
+def _extract_reply_and_payloads(
+    raw_text: str,
+    inventory: list[InventoryItem] | None = None,
+) -> tuple[str, dict[str, Any] | None, list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     text = (raw_text or "").strip()
     if not text:
-        return "", None, []
+        return "", None, [], [], []
 
     if text.startswith("{") and text.endswith("}"):
         try:
@@ -510,24 +691,35 @@ def _extract_reply_and_recipes(raw_text: str) -> tuple[str, dict[str, Any] | Non
             if isinstance(obj, dict) and "reply" in obj:
                 reply_txt = str(obj.get("reply") or "").strip()
                 recs = _normalize_recipe_collection(obj)
-                return reply_txt, (recs[0] if recs else None), recs
+                shops = _normalize_shopping_suggestions(obj)
+                stocks = _normalize_stock_updates(obj, inventory)
+                return reply_txt, (recs[0] if recs else None), recs, shops, stocks
         except json.JSONDecodeError:
             pass
 
     matches = list(_FENCED_JSON_RE.finditer(text))
     if not matches:
-        return text, None, []
+        return text, None, [], [], []
 
     last_match = matches[-1]
     clean_reply = (text[: last_match.start()] + text[last_match.end() :]).strip()
     recs: list[dict[str, Any]] = []
+    shops: list[dict[str, Any]] = []
+    stocks: list[dict[str, Any]] = []
     try:
         parsed = json.loads(last_match.group(1))
         recs = _normalize_recipe_collection(parsed)
+        shops = _normalize_shopping_suggestions(parsed)
+        stocks = _normalize_stock_updates(parsed, inventory)
     except json.JSONDecodeError:
-        recs = []
+        pass
 
-    return clean_reply or text, (recs[0] if recs else None), recs
+    return clean_reply or text, (recs[0] if recs else None), recs, shops, stocks
+
+
+def _extract_reply_and_recipes(raw_text: str) -> tuple[str, dict[str, Any] | None, list[dict[str, Any]]]:
+    reply, first, all_recs, _, _ = _extract_reply_and_payloads(raw_text)
+    return reply, first, all_recs
 
 
 def _extract_reply_and_recipe(raw_text: str) -> tuple[str, dict[str, Any] | None]:
@@ -579,9 +771,16 @@ def chat_with_bartender(
         None,
     )
 
-    system_prompt = build_system_prompt(inventory, recipes, profile, knowledge, active_recipe)
-    selected_model = (req.model or settings.gemini_model or DEFAULT_GEMINI_MODEL).strip()
     has_image = bool(req.image_base64 and req.image_base64.strip())
+    system_prompt = build_system_prompt(
+        inventory,
+        recipes,
+        profile,
+        knowledge,
+        active_recipe,
+        include_catalog_hint=has_image,
+    )
+    selected_model = (req.model or settings.gemini_model or DEFAULT_GEMINI_MODEL).strip()
     effective_message = (req.message or "").strip() or (
         "Bu fotoğrafı analiz et." if has_image else ""
     )
@@ -602,6 +801,8 @@ def chat_with_bartender(
             ),
             "suggested_recipe": None,
             "suggested_recipes": [],
+            "suggested_shopping": [],
+            "suggested_stock_updates": [],
             "system_prompt_preview": system_prompt[:300],
         }
 
@@ -617,6 +818,8 @@ def chat_with_bartender(
             ),
             "suggested_recipe": None,
             "suggested_recipes": [],
+            "suggested_shopping": [],
+            "suggested_stock_updates": [],
         }
 
     vision_tuple: tuple[str, str] | None = None
@@ -630,6 +833,8 @@ def chat_with_bartender(
                 "reply": f"Görsel okunamadı: {img_err}",
                 "suggested_recipe": None,
                 "suggested_recipes": [],
+                "suggested_shopping": [],
+                "suggested_stock_updates": [],
             }
 
     convo_lines: list[str] = []
@@ -692,24 +897,34 @@ def chat_with_bartender(
                         kwargs["generation_config"] = gen_cfg
                     interaction = client.interactions.create(**kwargs)
                     raw_text = interaction.output_text or ""
-                    reply_text, suggested_recipe, suggested_recipes = _extract_reply_and_recipes(raw_text)
+                    (
+                        reply_text,
+                        suggested_recipe,
+                        suggested_recipes,
+                        suggested_shopping,
+                        suggested_stock_updates,
+                    ) = _extract_reply_and_payloads(raw_text, inventory=inventory)
                     latency_ms = int((time.monotonic() - started) * 1000)
                     fallback_from = selected_model if model_name != selected_model else None
                     if fallback_from:
                         logger.info(
-                            "AI reply ok via fallback=%s (from=%s) latency_ms=%d recipes=%d vision=%s",
+                            "AI reply ok via fallback=%s (from=%s) latency_ms=%d recipes=%d shopping=%d stock=%d vision=%s",
                             model_name,
                             fallback_from,
                             latency_ms,
                             len(suggested_recipes),
+                            len(suggested_shopping),
+                            len(suggested_stock_updates),
                             has_image,
                         )
                     else:
                         logger.info(
-                            "AI reply ok model=%s latency_ms=%d recipes=%d vision=%s",
+                            "AI reply ok model=%s latency_ms=%d recipes=%d shopping=%d stock=%d vision=%s",
                             model_name,
                             latency_ms,
                             len(suggested_recipes),
+                            len(suggested_shopping),
+                            len(suggested_stock_updates),
                             has_image,
                         )
                     return {
@@ -719,6 +934,8 @@ def chat_with_bartender(
                         "reply": reply_text,
                         "suggested_recipe": suggested_recipe,
                         "suggested_recipes": suggested_recipes,
+                        "suggested_shopping": suggested_shopping,
+                        "suggested_stock_updates": suggested_stock_updates,
                         "latency_ms": latency_ms,
                     }
                 except Exception as exc:
@@ -750,5 +967,7 @@ def chat_with_bartender(
         "reply": _format_ai_error(last_err, selected_model, timeout_s=timeout_s),
         "suggested_recipe": None,
         "suggested_recipes": [],
+        "suggested_shopping": [],
+        "suggested_stock_updates": [],
         "latency_ms": latency_ms,
     }

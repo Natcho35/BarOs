@@ -13,6 +13,7 @@
   var getItemSection = App.getItemSection;
   var getLowStockItems = App.getLowStockItems;
   var isInShoppingList = App.isInShoppingList;
+  var isInventoryHidden = App.isInventoryHidden;
   var isItemStocked = App.isItemStocked;
   var itemDisplayTitle = App.itemDisplayTitle;
   var showToast = App.showToast;
@@ -53,6 +54,7 @@
             "</div>" +
             '<div style="display:flex;gap:5px;flex-shrink:0;align-items:center;">' +
               shopBtn +
+              '<button class="btn btn-sm" type="button" data-hide-inv="' + esc(item.id) + '" title="Barım\'dan gizle">Gizle</button>' +
               '<button class="btn btn-sm btn-danger" type="button" data-del-inv="' + esc(item.id) + '" title="Sil">Sil</button>' +
             "</div>" +
           "</div>" +
@@ -84,6 +86,7 @@
           "</div>" +
           '<div style="display:flex;gap:5px;flex-shrink:0;align-items:center;">' +
             sShopBtn +
+            '<button class="btn btn-sm" type="button" data-hide-inv="' + esc(item.id) + '" title="Barım\'dan gizle">Gizle</button>' +
             '<button class="btn btn-sm btn-danger" type="button" data-del-inv="' + esc(item.id) + '" title="Sil">Sil</button>' +
           "</div>" +
         "</div>" +
@@ -199,6 +202,7 @@
         "</div>"
       : '<div class="inv-meta" style="margin-top:10px;">Henüz bu anahtarla eşleşen kokteyl tarifi bulunmuyor.</div>';
 
+    var hideBtnHtml = '<button type="button" id="btnHideDrinkDetail" class="btn btn-sm">Barım\'dan Gizle</button>';
     var shopBtnHtml = (!stocked || item.status === "Dipte" || (item.track_mode === "count" && Number(item.quantity || 0) <= (item.low_threshold || 1)))
       ? '<button type="button" id="btnDrinkDetailShop" class="btn btn-sm btn-primary"' + (inList ? " disabled" : "") + ">" + (inList ? "✓ Alışveriş Listesinde" : "+ Alışveriş Listesine Ekle") + "</button>"
       : "";
@@ -228,7 +232,7 @@
     body.innerHTML =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
         stockBadge +
-        shopBtnHtml +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + shopBtnHtml + hideBtnHtml + "</div>" +
       "</div>" +
       '<div class="filter-section-title" style="margin-bottom:6px;">Tadı Neye Benzer?</div>' +
       '<div class="drink-taste-box">' + esc(prof.taste_desc || "") + "</div>" +
@@ -267,6 +271,15 @@
             openDrinkDetailModal(fresh);
           }
         }).catch(function (e) { showToast(e.message); });
+      });
+    }
+
+    var hideDetailBtn = document.getElementById("btnHideDrinkDetail");
+    if (hideDetailBtn) {
+      hideDetailBtn.addEventListener("click", function () {
+        document.getElementById("drinkDetailOverlay").classList.add("hidden");
+        updateOverlayScrollLock();
+        if (App.hideInventoryItem) App.hideInventoryItem(item.id);
       });
     }
 
@@ -353,7 +366,7 @@
   function renderBarAccordions(container, accState) {
     var wrap = document.getElementById("barAccordionWrap");
     if (!wrap || !state.bootstrap) return;
-    var inv = state.bootstrap.inventory || [];
+    var inv = (state.bootstrap.inventory || []).filter(function (it) { return !isInventoryHidden(it.id); });
     var secItems = inv.filter(function (it) { return getItemSection(it) === state.barSection; });
     var activeSec = BAR_SECTIONS[state.barSection] || BAR_SECTIONS.spirits;
     var built = buildBarAccordionsHtml(secItems, activeSec);
@@ -417,6 +430,12 @@
       });
     });
 
+    wrap.querySelectorAll("[data-hide-inv]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (App.hideInventoryItem) App.hideInventoryItem(btn.getAttribute("data-hide-inv"));
+      });
+    });
+
     wrap.querySelectorAll("[data-del-inv]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-del-inv");
@@ -439,7 +458,9 @@
 
   function renderBarTab() {
     var container = document.getElementById("tabBar");
-    var inv = state.bootstrap.inventory || [];
+    var rawInv = state.bootstrap.inventory || [];
+    var hiddenInvCount = rawInv.filter(function (it) { return isInventoryHidden(it.id); }).length;
+    var inv = rawInv.filter(function (it) { return !isInventoryHidden(it.id); });
     var stockedTotal = inv.filter(isItemStocked).length;
     document.getElementById("countInventory").textContent = stockedTotal + "/" + inv.length;
 
@@ -525,6 +546,8 @@
         '<input id="barSearchInput" class="search-input" type="search" placeholder="Envanterde ara..." value="' + esc(state.barSearch) + '">' +
         '<button id="btnBarStockedOnly" class="chip ' + (state.barStockedOnly ? "active" : "") + '" type="button" aria-pressed="' + (state.barStockedOnly ? "true" : "false") + '">Sadece Stoktakiler</button>' +
         '<button id="btnBarStockedFirst" class="chip ' + (state.barStockedFirst ? "active" : "") + '" type="button" aria-pressed="' + (state.barStockedFirst ? "true" : "false") + '">Stoktakiler Üstte</button>' +
+        '<button id="btnBarShelfScan" class="btn btn-sm btn-shelf-scan" type="button">📷 Raftan Stok Tara</button>' +
+        (hiddenInvCount > 0 ? '<button id="btnBarHiddenItems" class="btn btn-sm" type="button">Gizlenenler (' + hiddenInvCount + ")</button>" : "") +
         lowBtnHtml +
         '<button id="btnToggleAllAccordions" class="btn btn-sm" type="button">' + (allOpen ? "Tümünü Kapat" : "Tümünü Aç") + "</button>" +
       "</div>" +
@@ -572,6 +595,20 @@
         stockFirstToggle.classList.toggle("active", state.barStockedFirst);
         stockFirstToggle.setAttribute("aria-pressed", state.barStockedFirst ? "true" : "false");
         renderBarAccordions(container, accState);
+      });
+    }
+
+    var shelfScanBtn = document.getElementById("btnBarShelfScan");
+    if (shelfScanBtn) {
+      shelfScanBtn.addEventListener("click", function () {
+        if (App.openAiForShelfScan) App.openAiForShelfScan();
+      });
+    }
+
+    var barHiddenBtn = document.getElementById("btnBarHiddenItems");
+    if (barHiddenBtn) {
+      barHiddenBtn.addEventListener("click", function () {
+        if (App.openHiddenItemsModal) App.openHiddenItemsModal("inventory");
       });
     }
 

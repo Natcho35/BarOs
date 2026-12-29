@@ -2,6 +2,17 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.9.0] - 2026-12-29
+
+### Eklenenler
+- **Akıllı & Güncellenebilir Alışveriş Önerileri:** `Alışveriş → BarOS Önerileri` artık stoktaki (`Dolu`/`Yarım` veya yeterli adetli) ürünleri otomatik gizler (`Stoktakileri Göster` anahtarıyla tekrar görülebilir), `↻ Güncelle` butonu sunar ve 3 dinamik grupta (*En Çok Tarif Açan Eksikler*, *Dipte & Tekrar Alınacaklar*, *BarOS Seçkisi & Özel Öneriler*) listelenir. Kullanıcı kendi özel önerilerini ekleyip silebilir.
+- **Birleşik Gizleme & Seçimli Geri Getirme:** Kokteyller, Barım ürünleri ve Alışveriş önerileri tek tıkla gizlenebilir (`hidden_recipe_ids`, `hidden_inventory_ids`, `hidden_suggestion_keys`; JSON yedeğe dahildir). **Gizlenenler** penceresinde 3 sekme, arama, çoklu onay kutusu ve **Seçilenleri Geri Getir** / **Tümünü Geri Getir** desteği bulunur.
+- **Alışveriş Listesini Paylaş / Kopyala:** Bekleyen ürünleri kategoriye göre gruplanmış sade metin olarak tek tıkla panoya kopyalayan `Listeyi Kopyala` butonu eklendi (HA Ingress iframe uyumlu).
+- **Düşük Şeker / Şekersiz Filtresi:** Filtre paneline düşük şekerli (`tatli <= 2`) ve ilave şurup/tatlı gazoz içermeyen tarifleri süzen `Düşük Şeker / Şekersiz` anahtarı eklendi.
+- **Tat Radarı Benzerliği (`Bunu Sevdiysen`):** Tarif detay modalında 5 eksenli Öklid mesafesine göre farklı baz alkollerden de en yakın 4 tarif `%XX benzer` etiketiyle önerilir.
+- **AI Barmen Alışveriş Önerisi:** Tek tıkla `Alışveriş önerisi iste` çipi, eksikler ve `Dipte` stoklara göre JSON `shopping_suggestions` kartları ve `+ Alışverişe Ekle` butonları üretir.
+- **Gemini Vision — Raftan Stok Tara:** `Barım` ve AI Barmen çekmecesindeki `Raftan Stok Tara` akışı, katalog referansıyla fotoğraftaki şişeleri eşleştirip düzenlenebilir `Dolu | Yarım | Dipte` seçicisiyle tek tek veya `Tümünü Uygula` ile kaydeder.
+
 ## [1.8.1] - 2026-12-29
 
 ### Düzeltmeler & İyileştirmeler

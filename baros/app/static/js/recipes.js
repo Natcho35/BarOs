@@ -14,6 +14,8 @@
   var formatAbv = App.formatAbv;
   var isInShoppingList = App.isInShoppingList;
   var isItemStocked = App.isItemStocked;
+  var isRecipeHidden = App.isRecipeHidden;
+  var isRecipeLowSugar = App.isRecipeLowSugar;
   var showToast = App.showToast;
   var state = App.state;
 
@@ -57,7 +59,13 @@
   }
 
   function matchesFilters(recipe) {
+    if (isRecipeHidden(recipe.id)) {
+      return false;
+    }
     if (state.hideAvoid && (recipe.avoid_warnings || []).length > 0) {
+      return false;
+    }
+    if (state.lowSugar && !isRecipeLowSugar(recipe)) {
       return false;
     }
     if (state.abvLevels.length > 0) {
@@ -155,6 +163,7 @@
       state.styleFilters.length +
       state.spiritFilters.length +
       (state.hideAvoid ? 1 : 0) +
+      (state.lowSugar ? 1 : 0) +
       (state.search ? 1 : 0)
     ) > 0;
   }
@@ -187,12 +196,26 @@
       hideAvoidBtn.setAttribute("aria-pressed", state.hideAvoid ? "true" : "false");
     }
 
+    var lowSugarBtn = document.getElementById("btnToggleLowSugar");
+    if (lowSugarBtn) {
+      lowSugarBtn.classList.toggle("active", Boolean(state.lowSugar));
+      lowSugarBtn.setAttribute("aria-pressed", state.lowSugar ? "true" : "false");
+    }
+
+    var hiddenRecBtn = document.getElementById("btnShowHiddenRecipes");
+    if (hiddenRecBtn) {
+      var hiddenRecCount = ((state.bootstrap && state.bootstrap.profile && state.bootstrap.profile.hidden_recipe_ids) || []).length;
+      hiddenRecBtn.hidden = hiddenRecCount === 0;
+      hiddenRecBtn.textContent = "Gizlenenler (" + hiddenRecCount + ")";
+    }
+
     var modalFilterCount =
       state.tasteFilters.length +
       state.abvLevels.length +
       state.styleFilters.length +
       state.spiritFilters.length +
-      (state.hideAvoid ? 1 : 0);
+      (state.hideAvoid ? 1 : 0) +
+      (state.lowSugar ? 1 : 0);
     var totalCount = modalFilterCount + (state.search ? 1 : 0);
 
     var badge = document.getElementById("filterCountBadge");
@@ -209,7 +232,7 @@
 
     var applyBtn = document.getElementById("btnApplyFilters");
     if (applyBtn && state.bootstrap) {
-      var pool = state.bootstrap.recipes || [];
+      var pool = (state.bootstrap.recipes || []).filter(function (r) { return !isRecipeHidden(r.id); });
       if (state.tab === "makeable") {
         pool = pool.filter(function (r) { return r.can_make; });
       } else if (state.tab === "missing") {
@@ -241,6 +264,9 @@
     if (state.hideAvoid) {
       pills.push({ group: "hideAvoid", val: "1", label: "Kaçınılanlar gizli" });
     }
+    if (state.lowSugar) {
+      pills.push({ group: "lowSugar", val: "1", label: "Düşük Şeker / Şekersiz" });
+    }
 
     if (!pills.length) {
       box.hidden = true;
@@ -269,6 +295,10 @@
           state.hideAvoid = false;
           try { localStorage.setItem("baros_hide_avoid", "0"); } catch (e) {}
         }
+        else if (g === "lowSugar") {
+          state.lowSugar = false;
+          try { localStorage.setItem("baros_low_sugar", "0"); } catch (e) {}
+        }
         refreshRecipeViews();
       });
     });
@@ -282,6 +312,8 @@
     state.spiritFilters = [];
     state.hideAvoid = false;
     try { localStorage.setItem("baros_hide_avoid", "0"); } catch (e) {}
+    state.lowSugar = false;
+    try { localStorage.setItem("baros_low_sugar", "0"); } catch (e) {}
     state.search = "";
     var si = document.getElementById("searchInput");
     if (si) si.value = "";
@@ -417,7 +449,7 @@
 
   function renderAllTab() {
     var container = document.getElementById("tabAll");
-    var allRecipes = state.bootstrap.recipes || [];
+    var allRecipes = (state.bootstrap.recipes || []).filter(function (r) { return !isRecipeHidden(r.id); });
     var stockedTotal = (state.bootstrap.inventory || []).filter(isItemStocked).length;
     document.getElementById("countAll").textContent = String(allRecipes.length);
     var subAll = document.getElementById("subCountAll");
@@ -459,7 +491,7 @@
 
   function renderMakeableTab() {
     var container = document.getElementById("tabMakeable");
-    var allMakeable = (state.bootstrap.recipes || []).filter(function (r) { return r.can_make; });
+    var allMakeable = (state.bootstrap.recipes || []).filter(function (r) { return !isRecipeHidden(r.id) && r.can_make; });
     var stockedTotal = (state.bootstrap.inventory || []).filter(isItemStocked).length;
     document.getElementById("countMakeable").textContent = String(allMakeable.length);
 
@@ -591,8 +623,11 @@
 
   function renderMissingTab() {
     var container = document.getElementById("tabMissing");
-    var allMissing = (state.bootstrap.recipes || []).filter(function (r) { return !r.can_make; });
-    var oneMissingGroups = state.bootstrap.one_missing || [];
+    var allMissing = (state.bootstrap.recipes || []).filter(function (r) { return !isRecipeHidden(r.id) && !r.can_make; });
+    var oneMissingGroups = (state.bootstrap.one_missing || []).map(function (g) {
+      var recs = (g.recipes || []).filter(function (r) { return !isRecipeHidden(r.id); });
+      return { ingredient_key: g.ingredient_key, ingredient_name: g.ingredient_name, unlock_count: recs.length, recipes: recs };
+    }).filter(function (g) { return g.unlock_count > 0; });
     var oneCount = allMissing.filter(function (r) { return (r.missing_ingredients || []).length === 1; }).length;
     var multiCount = allMissing.filter(function (r) { return (r.missing_ingredients || []).length >= 2; }).length;
     document.getElementById("countMissing").textContent = String(allMissing.length);

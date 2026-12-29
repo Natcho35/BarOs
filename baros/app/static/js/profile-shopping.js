@@ -5,11 +5,19 @@
   var addToShoppingList = App.addToShoppingList;
   var apiFetch = App.apiFetch;
   var compareTr = App.compareTr;
+  var copyTextToClipboard = App.copyTextToClipboard;
   var esc = App.esc;
   var getItemSection = App.getItemSection;
   var getLowStockItems = App.getLowStockItems;
   var isInShoppingList = App.isInShoppingList;
+  var isIngredientAdequatelyStocked = App.isIngredientAdequatelyStocked;
+  var isInventoryHidden = App.isInventoryHidden;
+  var isItemLowStock = App.isItemLowStock;
   var isItemStocked = App.isItemStocked;
+  var isRecipeHidden = App.isRecipeHidden;
+  var isSuggestionHidden = App.isSuggestionHidden;
+  var itemDisplayTitle = App.itemDisplayTitle;
+  var normalizeSuggestionKey = App.normalizeSuggestionKey;
   var showToast = App.showToast;
   var state = App.state;
   var updateOverlayScrollLock = App.updateOverlayScrollLock;
@@ -195,6 +203,28 @@
         "</form>" +
       "</div>" +
 
+      (function () {
+        var hRec = (profile.hidden_recipe_ids || []).length;
+        var hInv = (profile.hidden_inventory_ids || []).length;
+        var hSug = (profile.hidden_suggestion_keys || []).length;
+        var hTot = hRec + hInv + hSug;
+        return (
+          '<div class="panel" style="margin-bottom:14px;">' +
+            '<div class="panel-head" style="margin-bottom:0;">' +
+              '<div>' +
+                '<h3 class="panel-title">Gizlenen Öğeler</h3>' +
+                '<p class="panel-sub">' +
+                  (hTot > 0
+                    ? (hRec + " kokteyl · " + hInv + " bar ürünü · " + hSug + " alışveriş önerisi gizli")
+                    : "Şu an gizlenmiş kokteyl, bar ürünü veya alışveriş önerisi yok.") +
+                "</p>" +
+              "</div>" +
+              '<button id="btnProfileManageHidden" class="btn btn-sm" type="button">Gizlenenleri Yönet / Geri Getir' + (hTot > 0 ? " (" + hTot + ")" : "") + "</button>" +
+            "</div>" +
+          "</div>"
+        );
+      })() +
+
       '<div class="panel" style="margin-bottom:14px;">' +
         '<div class="panel-head"><div><h3 class="panel-title">Aktif İkame Kuralları</h3><p class="panel-sub">Eksik malzeme yerine elinizdeki alternatifi otomatik eşleştirir.</p></div></div>' +
         '<div class="rule-list">' + subsHtml + "</div>" +
@@ -326,6 +356,14 @@
       saveProfile(p, "Uyarı kuralı eklendi");
     });
 
+    var manageHiddenBtn = document.getElementById("btnProfileManageHidden");
+    if (manageHiddenBtn) {
+      manageHiddenBtn.addEventListener("click", function () {
+        document.getElementById("profileModalOverlay").classList.add("hidden");
+        openHiddenItemsModal("recipes");
+      });
+    }
+
     box.querySelectorAll("[data-stat-recipe]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var rid = btn.getAttribute("data-stat-recipe");
@@ -351,17 +389,422 @@
     }).catch(function (e) { showToast(e.message); });
   }
 
+  /* Unified Hide / Restore Helpers & Modal */
+  function hideRecipe(recipeId) {
+    if (!state.bootstrap || !recipeId) return Promise.resolve();
+    var p = JSON.parse(JSON.stringify(state.bootstrap.profile || {}));
+    p.hidden_recipe_ids = Array.isArray(p.hidden_recipe_ids) ? p.hidden_recipe_ids.slice() : [];
+    if (p.hidden_recipe_ids.indexOf(recipeId) === -1) {
+      p.hidden_recipe_ids.push(recipeId);
+    }
+    return saveProfile(p, "Tarif gizlendi. Gizlenenler'den geri getirebilirsiniz.");
+  }
+
+  function hideInventoryItem(itemId) {
+    if (!state.bootstrap || !itemId) return Promise.resolve();
+    var p = JSON.parse(JSON.stringify(state.bootstrap.profile || {}));
+    p.hidden_inventory_ids = Array.isArray(p.hidden_inventory_ids) ? p.hidden_inventory_ids.slice() : [];
+    if (p.hidden_inventory_ids.indexOf(itemId) === -1) {
+      p.hidden_inventory_ids.push(itemId);
+    }
+    return saveProfile(p, "Ürün Barım'dan gizlendi. Gizlenenler'den geri getirebilirsiniz.");
+  }
+
+  function hideSuggestion(sugKey) {
+    var k = String(sugKey || "").trim().toLowerCase();
+    if (!state.bootstrap || !k) return Promise.resolve();
+    var p = JSON.parse(JSON.stringify(state.bootstrap.profile || {}));
+    p.hidden_suggestion_keys = Array.isArray(p.hidden_suggestion_keys) ? p.hidden_suggestion_keys.slice() : [];
+    if (p.hidden_suggestion_keys.indexOf(k) === -1) {
+      p.hidden_suggestion_keys.push(k);
+    }
+    return saveProfile(p, "Öneri gizlendi. Gizlenenler'den geri getirebilirsiniz.");
+  }
+
+  function resolveHiddenSuggestionMeta(sugKey) {
+    var k = String(sugKey || "").trim().toLowerCase();
+    var curated = (state.bootstrap && state.bootstrap.knowledge && state.bootstrap.knowledge.shopping_suggestions) || [];
+    for (var i = 0; i < curated.length; i++) {
+      var c = curated[i];
+      if (c && typeof c === "object") {
+        var ck = normalizeSuggestionKey(c.ingredient_key, c.name);
+        if (ck === k) {
+          return { title: c.name || k, sub: c.category || "BarOS Seçkisi" };
+        }
+      }
+    }
+    var custom = (state.bootstrap && state.bootstrap.profile && state.bootstrap.profile.custom_shopping_suggestions) || [];
+    for (var j = 0; j < custom.length; j++) {
+      var cu = custom[j];
+      if (normalizeSuggestionKey(cu.ingredient_key, cu.name) === k) {
+        return { title: cu.name || k, sub: "Özel Öneri" };
+      }
+    }
+    var oneMiss = (state.bootstrap && state.bootstrap.one_missing) || [];
+    for (var m = 0; m < oneMiss.length; m++) {
+      if (String(oneMiss[m].ingredient_key || "").toLowerCase() === k) {
+        return { title: oneMiss[m].ingredient_name || k, sub: "1 Eksik Analizi" };
+      }
+    }
+    var inv = (state.bootstrap && state.bootstrap.inventory) || [];
+    for (var n = 0; n < inv.length; n++) {
+      if (String(inv[n].ingredient_key || "").toLowerCase() === k) {
+        return { title: itemDisplayTitle(inv[n]), sub: inv[n].category || "Bar Ürünü" };
+      }
+    }
+    var cleanLabel = k.indexOf("name:") === 0 ? k.slice(5) : k.replace(/_/g, " ");
+    return { title: cleanLabel, sub: "Gizlenen Öneri" };
+  }
+
+  function openHiddenItemsModal(tab) {
+    if (tab === "recipes" || tab === "inventory" || tab === "suggestions") {
+      state.hiddenModalTab = tab;
+    } else if (!state.hiddenModalTab) {
+      state.hiddenModalTab = "recipes";
+    }
+    renderHiddenItemsModal("");
+    document.getElementById("hiddenItemsOverlay").classList.remove("hidden");
+    updateOverlayScrollLock();
+  }
+
+  function restoreHiddenIds(tab, idsToRestore) {
+    if (!state.bootstrap || !idsToRestore || !idsToRestore.length) return Promise.resolve();
+    var p = JSON.parse(JSON.stringify(state.bootstrap.profile || {}));
+    var removeSet = {};
+    idsToRestore.forEach(function (id) { removeSet[String(id)] = true; });
+    if (tab === "recipes") {
+      p.hidden_recipe_ids = (p.hidden_recipe_ids || []).filter(function (id) { return !removeSet[String(id)]; });
+    } else if (tab === "inventory") {
+      p.hidden_inventory_ids = (p.hidden_inventory_ids || []).filter(function (id) { return !removeSet[String(id)]; });
+    } else {
+      p.hidden_suggestion_keys = (p.hidden_suggestion_keys || []).filter(function (id) { return !removeSet[String(id)]; });
+    }
+    return saveProfile(p, idsToRestore.length + " öğe geri getirildi").then(function () {
+      if (!document.getElementById("hiddenItemsOverlay").classList.contains("hidden")) {
+        var si = document.getElementById("hiddenSearchInput");
+        renderHiddenItemsModal(si ? si.value : "");
+      }
+    });
+  }
+
+  function renderHiddenItemsModal(queryText) {
+    var body = document.getElementById("hiddenItemsBody");
+    if (!body || !state.bootstrap) return;
+    var prof = state.bootstrap.profile || {};
+    var hRecIds = prof.hidden_recipe_ids || [];
+    var hInvIds = prof.hidden_inventory_ids || [];
+    var hSugKeys = prof.hidden_suggestion_keys || [];
+    var tab = state.hiddenModalTab || "recipes";
+    var q = String(queryText || "").trim().toLowerCase();
+
+    var recipesById = {};
+    (state.bootstrap.recipes || []).forEach(function (r) { recipesById[r.id] = r; });
+    var invById = {};
+    (state.bootstrap.inventory || []).forEach(function (it) { invById[it.id] = it; });
+
+    var entries = [];
+    if (tab === "recipes") {
+      entries = hRecIds.map(function (id) {
+        var r = recipesById[id];
+        return {
+          id: id,
+          title: r ? r.name : id,
+          sub: r ? (r.category + " · " + (r.style || "Klasik")) : "Tarif"
+        };
+      });
+    } else if (tab === "inventory") {
+      entries = hInvIds.map(function (id) {
+        var it = invById[id];
+        return {
+          id: id,
+          title: it ? itemDisplayTitle(it) : id,
+          sub: it ? (it.category + (it.track_mode !== "count" ? " · %" + it.abv + " ABV" : "")) : "Bar Ürünü"
+        };
+      });
+    } else {
+      entries = hSugKeys.map(function (k) {
+        var m = resolveHiddenSuggestionMeta(k);
+        return { id: k, title: m.title, sub: m.sub };
+      });
+    }
+    entries.sort(function (a, b) { return compareTr(a.title, b.title); });
+    var visible = q
+      ? entries.filter(function (e) { return (e.title + " " + e.sub).toLowerCase().indexOf(q) !== -1; })
+      : entries;
+
+    var tabBtns = [
+      { id: "recipes", label: "Kokteyller (" + hRecIds.length + ")" },
+      { id: "inventory", label: "Barım (" + hInvIds.length + ")" },
+      { id: "suggestions", label: "Öneriler (" + hSugKeys.length + ")" }
+    ].map(function (t) {
+      return '<button type="button" class="' + (tab === t.id ? "active" : "") + '" data-hidden-tab="' + t.id + '">' + esc(t.label) + "</button>";
+    }).join("");
+
+    var rowsHtml = visible.length
+      ? visible.map(function (e) {
+          return (
+            '<div class="hidden-item-row">' +
+              '<label class="hidden-item-label">' +
+                '<input type="checkbox" class="hidden-restore-cb" value="' + esc(e.id) + '">' +
+                '<span style="min-width:0;">' +
+                  '<div style="font-weight:650;font-size:0.9rem;">' + esc(e.title) + "</div>" +
+                  '<div class="inv-meta">' + esc(e.sub) + "</div>" +
+                "</span>" +
+              "</label>" +
+              '<button class="btn btn-sm" type="button" data-restore-one="' + esc(e.id) + '">Geri Getir</button>' +
+            "</div>"
+          );
+        }).join("")
+      : '<div class="empty-state" style="padding:18px;">' + (entries.length ? "Aramaya uyan gizli öğe bulunamadı." : "Bu sekmede gizlenmiş öğe yok.") + "</div>";
+
+    body.innerHTML =
+      '<div class="seg-tabs hidden-modal-tabs" role="tablist">' + tabBtns + "</div>" +
+      '<input id="hiddenSearchInput" class="search-input" style="padding-left:12px;margin:10px 0;" type="search" placeholder="Gizlenenler içinde ara..." value="' + esc(queryText || "") + '">' +
+      '<div class="hidden-items-list">' + rowsHtml + "</div>" +
+      '<div class="hidden-modal-foot">' +
+        '<button id="btnRestoreSelected" class="btn btn-primary btn-sm" type="button" disabled>Seçilenleri Geri Getir (0)</button>' +
+        '<button id="btnRestoreAllTab" class="btn btn-sm" type="button"' + (entries.length ? "" : " disabled") + ">Bu Sekmedekilerin Tümünü Geri Getir</button>" +
+      "</div>";
+
+    body.querySelectorAll("[data-hidden-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.hiddenModalTab = btn.getAttribute("data-hidden-tab");
+        renderHiddenItemsModal("");
+      });
+    });
+
+    var searchEl = document.getElementById("hiddenSearchInput");
+    if (searchEl) {
+      searchEl.addEventListener("input", function () {
+        renderHiddenItemsModal(searchEl.value);
+      });
+      if (queryText) {
+        searchEl.focus();
+        try { searchEl.setSelectionRange(searchEl.value.length, searchEl.value.length); } catch (e) {}
+      }
+    }
+
+    var selBtn = document.getElementById("btnRestoreSelected");
+    function updateSelCount() {
+      var checked = body.querySelectorAll(".hidden-restore-cb:checked").length;
+      if (selBtn) {
+        selBtn.disabled = checked === 0;
+        selBtn.textContent = "Seçilenleri Geri Getir (" + checked + ")";
+      }
+    }
+    body.querySelectorAll(".hidden-restore-cb").forEach(function (cb) {
+      cb.addEventListener("change", updateSelCount);
+    });
+
+    if (selBtn) {
+      selBtn.addEventListener("click", function () {
+        var picked = [];
+        body.querySelectorAll(".hidden-restore-cb:checked").forEach(function (cb) {
+          picked.push(cb.value);
+        });
+        restoreHiddenIds(tab, picked);
+      });
+    }
+
+    var allBtn = document.getElementById("btnRestoreAllTab");
+    if (allBtn) {
+      allBtn.addEventListener("click", function () {
+        restoreHiddenIds(tab, entries.map(function (e) { return e.id; }));
+      });
+    }
+
+    body.querySelectorAll("[data-restore-one]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        restoreHiddenIds(tab, [btn.getAttribute("data-restore-one")]);
+      });
+    });
+  }
+
+  /* Copy Shopping List */
+  function getShoppingBroadGroup(cat) {
+    var c = String(cat || "").trim();
+    if (!c) return "Diğer";
+    var spiritCats = ["Votka", "Cin", "Tekila", "Rom", "Viski", "Likör & Aperatif", "Şarap (Kırmızı)", "Şarap (Beyaz)", "Şarap (Pembe / Roze)", "Köpüklü & Vermut", "Bitterler", "Rakı", "Bira"];
+    var bevCats = ["Meyve Suyu", "Gazoz", "Tonik", "Maden Suyu", "Soda", "Kola & Enerji", "Şurup", "Kahve & Çay", "Su / Buz"];
+    var freshCats = ["Meyve", "Sebze", "Ot", "Baharat", "Sos & Süt Ürünleri"];
+    if (spiritCats.indexOf(c) !== -1) return "İçkiler";
+    if (bevCats.indexOf(c) !== -1) return "İçecekler & Mikserler";
+    if (freshCats.indexOf(c) !== -1) return "Taze Malzeme & Diğer";
+    return "Diğer";
+  }
+
+  function copyShoppingList() {
+    var items = (state.shopping || []).filter(function (s) { return !s.checked; });
+    if (!items.length) {
+      showToast("Kopyalanacak bekleyen ürün yok");
+      return;
+    }
+    var groupOrder = ["İçkiler", "İçecekler & Mikserler", "Taze Malzeme & Diğer", "Diğer"];
+    var buckets = {};
+    groupOrder.forEach(function (g) { buckets[g] = []; });
+    items.slice().sort(function (a, b) { return compareTr(a.name, b.name); }).forEach(function (it) {
+      buckets[getShoppingBroadGroup(it.category)].push(it);
+    });
+    var lines = ["BarOS Alışveriş Listesi (" + items.length + " ürün)"];
+    groupOrder.forEach(function (g) {
+      if (!buckets[g].length) return;
+      lines.push("");
+      lines.push(g + ":");
+      buckets[g].forEach(function (it) {
+        lines.push("- " + it.name + (it.note ? " (" + it.note + ")" : ""));
+      });
+    });
+    copyTextToClipboard(lines.join("\n")).then(function () {
+      showToast(items.length + " ürün panoya kopyalandı!");
+    }).catch(function () {
+      showToast("Panoya kopyalama desteklenmiyor.");
+    });
+  }
+
   /* Shopping List Page */
+  function buildSmartSuggestionGroups() {
+    var inv = (state.bootstrap && state.bootstrap.inventory) || [];
+    var prof = (state.bootstrap && state.bootstrap.profile) || {};
+    var oneMissing = (state.bootstrap && state.bootstrap.one_missing) || [];
+    var curated = (state.bootstrap && state.bootstrap.knowledge && state.bootstrap.knowledge.shopping_suggestions) || [];
+    var customList = prof.custom_shopping_suggestions || [];
+    var showStocked = Boolean(state.showStockedSuggestions);
+    var hiddenStockedCount = 0;
+
+    // Group 1: En Çok Tarif Açan Eksikler (computed live excluding hidden recipes)
+    var topMissingRows = [];
+    oneMissing.forEach(function (grp) {
+      var key = String(grp.ingredient_key || "").trim().toLowerCase();
+      var name = String(grp.ingredient_name || key).trim();
+      var sugKey = normalizeSuggestionKey(key, name);
+      if (isSuggestionHidden(sugKey)) return;
+      var activeRecs = (grp.recipes || []).filter(function (r) { return !isRecipeHidden(r.id); });
+      if (!activeRecs.length) return;
+      var stocked = isIngredientAdequatelyStocked(key, name);
+      if (stocked && !showStocked) {
+        hiddenStockedCount += 1;
+        return;
+      }
+      var recNames = activeRecs.slice(0, 3).map(function (r) { return r.name; }).join(", ");
+      topMissingRows.push({
+        name: name,
+        key: key,
+        sugKey: sugKey,
+        cat: "",
+        desc: recNames + (activeRecs.length > 3 ? " +" + (activeRecs.length - 3) + " daha" : ""),
+        badge: "+" + activeRecs.length + " tarif",
+        badgeCls: "pill-ok",
+        stocked: stocked,
+        unlockCount: activeRecs.length,
+        isCustom: false
+      });
+    });
+    topMissingRows.sort(function (a, b) {
+      var d = b.unlockCount - a.unlockCount;
+      return d !== 0 ? d : compareTr(a.name, b.name);
+    });
+    topMissingRows = topMissingRows.slice(0, 8);
+
+    // Group 2: Dipte & Tekrar Alınacaklar
+    var lowAndRebuyRows = [];
+    var seenLow = {};
+    inv.forEach(function (it) {
+      if (isInventoryHidden(it.id)) return;
+      var isLow = isItemLowStock(it);
+      var title = itemDisplayTitle(it);
+      var isRebuyMissing = it.rebuy_flag === "rebuy" && !isIngredientAdequatelyStocked(it.ingredient_key, title);
+      if (!isLow && !isRebuyMissing) return;
+      var sugKey = normalizeSuggestionKey(it.ingredient_key, title);
+      if (isSuggestionHidden(sugKey)) return;
+      var dedup = it.id;
+      if (seenLow[dedup]) return;
+      seenLow[dedup] = true;
+      var badge = it.track_mode === "count" ? "Azaldı" : (isLow ? "Dipte" : "★ Tekrar Al");
+      var badgeCls = isLow ? "pill-warn" : "pill-ok";
+      var desc = it.track_mode === "count"
+        ? (it.quantity + " " + (it.unit || "adet") + " kaldı")
+        : (it.rebuy_flag === "rebuy" && isLow ? "Dipte · ★ Tekrar Al işaretli" : (isLow ? "Şişe dipte" : "Stokta yok · ★ Tekrar Al işaretli"));
+      if (it.personal_note) desc += " · " + it.personal_note.slice(0, 50);
+      lowAndRebuyRows.push({
+        name: title,
+        key: it.ingredient_key || "",
+        sugKey: sugKey,
+        cat: it.category || "",
+        desc: desc,
+        badge: badge,
+        badgeCls: badgeCls,
+        stocked: false,
+        isCustom: false
+      });
+    });
+    lowAndRebuyRows.sort(function (a, b) { return compareTr(a.name, b.name); });
+
+    // Group 3: BarOS Seçkisi (+ Özel Önerilerim)
+    var curatedRows = [];
+    customList.forEach(function (entry) {
+      var name = String(entry.name || "").trim();
+      var key = String(entry.ingredient_key || "").trim().toLowerCase();
+      var sugKey = normalizeSuggestionKey(key, name);
+      if (isSuggestionHidden(sugKey)) return;
+      var stocked = isIngredientAdequatelyStocked(key, name);
+      if (stocked && !showStocked) {
+        hiddenStockedCount += 1;
+        return;
+      }
+      curatedRows.push({
+        customId: entry.id,
+        name: name,
+        key: key,
+        sugKey: sugKey,
+        cat: entry.category || "",
+        desc: entry.reason || "",
+        badge: "Özel",
+        badgeCls: "pill-sub",
+        stocked: stocked,
+        isCustom: true
+      });
+    });
+
+    curated.forEach(function (entry) {
+      var isObj = entry && typeof entry === "object";
+      var name = isObj ? String(entry.name || "").trim() : String(entry).split("—")[0].trim().slice(0, 80);
+      var key = isObj ? String(entry.ingredient_key || "").trim().toLowerCase() : "";
+      var cat = isObj ? String(entry.category || "") : "";
+      var desc = isObj ? (entry.reason || "") : String(entry);
+      var sugKey = normalizeSuggestionKey(key, name);
+      if (isSuggestionHidden(sugKey)) return;
+      var stocked = isIngredientAdequatelyStocked(key, name);
+      if (stocked && !showStocked) {
+        hiddenStockedCount += 1;
+        return;
+      }
+      curatedRows.push({
+        name: name,
+        key: key,
+        sugKey: sugKey,
+        cat: cat,
+        desc: desc,
+        badge: isObj && entry.tier ? entry.tier : "",
+        badgeCls: "",
+        stocked: stocked,
+        isCustom: false
+      });
+    });
+
+    return {
+      groups: [
+        { title: "En Çok Tarif Açan Eksikler", rows: topMissingRows },
+        { title: "Dipte & Tekrar Alınacaklar", rows: lowAndRebuyRows },
+        { title: "BarOS Seçkisi & Özel Öneriler", rows: curatedRows }
+      ],
+      hiddenStockedCount: hiddenStockedCount,
+      hiddenSuggestionsCount: (prof.hidden_suggestion_keys || []).length,
+      totalVisible: topMissingRows.length + lowAndRebuyRows.length + curatedRows.length
+    };
+  }
+
   function renderShoppingPage() {
     updateShoppingBadge();
-    var lowBtn = document.getElementById("btnAddLowStockShopping");
-    if (lowBtn) {
-      var lowCount = getLowStockItems().length;
-      lowBtn.hidden = lowCount === 0;
-      lowBtn.textContent = "Diptekileri Ekle (" + lowCount + ")";
-    }
-    var body = document.getElementById("shoppingPageBody");
-    if (!body) return;
     var items = state.shopping || [];
     var pending = items.filter(function (s) { return !s.checked; }).sort(function (a, b) {
       return compareTr(a.name, b.name);
@@ -369,6 +812,20 @@
     var checked = items.filter(function (s) { return s.checked; }).sort(function (a, b) {
       return compareTr(a.name, b.name);
     });
+
+    var lowBtn = document.getElementById("btnAddLowStockShopping");
+    if (lowBtn) {
+      var lowCount = getLowStockItems().length;
+      lowBtn.hidden = lowCount === 0;
+      lowBtn.textContent = "Diptekileri Ekle (" + lowCount + ")";
+    }
+    var copyBtn = document.getElementById("btnCopyShoppingList");
+    if (copyBtn) {
+      copyBtn.hidden = pending.length === 0;
+    }
+
+    var body = document.getElementById("shoppingPageBody");
+    if (!body) return;
 
     function rowHtml(it) {
       return (
@@ -390,52 +847,73 @@
       );
     }
 
-    var suggestions = ((state.bootstrap && state.bootstrap.knowledge && state.bootstrap.knowledge.shopping_suggestions) || []);
-    var suggestHtml = "";
-    if (suggestions.length) {
-      var byTier = {};
-      var tierOrder = [];
-      suggestions.forEach(function (entry) {
-        var isObj = entry && typeof entry === "object";
-        var tier = isObj && entry.tier ? entry.tier : "Genel Öneriler";
-        if (!byTier[tier]) {
-          byTier[tier] = [];
-          tierOrder.push(tier);
-        }
-        byTier[tier].push({
-          name: isObj ? String(entry.name || "").trim() : String(entry).split("—")[0].trim().slice(0, 80),
-          key: isObj ? String(entry.ingredient_key || "") : "",
-          cat: isObj ? String(entry.category || "") : "",
-          desc: isObj ? (entry.reason || "") : String(entry)
-        });
-      });
-
-      var tierBlocks = tierOrder.map(function (tier) {
-        var rows = byTier[tier].slice().sort(function (a, b) {
-          return compareTr(a.name, b.name);
-        }).map(function (s) {
-          var inList = isInShoppingList(s.key, s.name);
-          return (
-            '<div class="shopping-suggest-row">' +
-              '<span style="min-width:0;flex:1;">' +
-                "<strong>" + esc(s.name) + "</strong>" +
-                (s.desc ? '<div class="inv-meta">' + (s.cat ? esc(s.cat) + " · " : "") + esc(s.desc) + "</div>" : "") +
-              "</span>" +
+    var smart = buildSmartSuggestionGroups();
+    var suggestGroupsHtml = smart.groups.filter(function (g) { return g.rows.length > 0; }).map(function (grp) {
+      var rowsHtml = grp.rows.map(function (s) {
+        var inList = isInShoppingList(s.key, s.name);
+        var badgeHtml = s.badge
+          ? ' <span class="pill ' + esc(s.badgeCls || "") + ' suggest-pill">' + esc(s.badge) + "</span>"
+          : "";
+        var stockedPill = s.stocked
+          ? ' <span class="pill pill-ok suggest-pill">Stokta ✓</span>'
+          : "";
+        var actionBtn = s.isCustom
+          ? '<button class="btn btn-sm btn-danger" type="button" data-del-custom-sug="' + esc(s.customId) + '">Sil</button>'
+          : '<button class="btn btn-sm" type="button" data-hide-sug="' + esc(s.sugKey) + '" title="Bu öneriyi gizle">Gizle</button>';
+        return (
+          '<div class="shopping-suggest-row">' +
+            '<span style="min-width:0;flex:1;">' +
+              "<strong>" + esc(s.name) + "</strong>" + badgeHtml + stockedPill +
+              (s.desc ? '<div class="inv-meta">' + (s.cat ? esc(s.cat) + " · " : "") + esc(s.desc) + "</div>" : "") +
+            "</span>" +
+            '<div class="shopping-suggest-actions">' +
               '<button class="btn btn-sm" type="button" data-shop-quick="' + esc(s.name) + '" data-shop-quick-key="' + esc(s.key) + '" data-shop-quick-cat="' + esc(s.cat) + '" ' + (inList ? "disabled" : "") + ">" +
                 (inList ? "✓ Listede" : "+ Ekle") +
               "</button>" +
-            "</div>"
-          );
-        }).join("");
-        return '<div class="shopping-section-head">' + esc(tier) + "</div>" + rows;
+              actionBtn +
+            "</div>" +
+          "</div>"
+        );
       }).join("");
+      return '<div class="shopping-section-head">' + esc(grp.title) + " (" + grp.rows.length + ")</div>" + rowsHtml;
+    }).join("");
 
-      suggestHtml =
-        '<details class="shopping-suggest-box"' + (!items.length ? " open" : "") + ">" +
-          '<summary>BarOS Önerileri (' + suggestions.length + ") ▸</summary>" +
-          '<div class="shopping-suggest-list">' + tierBlocks + "</div>" +
-        "</details>";
+    if (!suggestGroupsHtml) {
+      suggestGroupsHtml = '<div class="inv-meta" style="padding:10px 4px;">Gösterilecek yeni öneri kalmadı. Stoktaki önerileri görmek için yukarıdaki anahtarı açabilirsiniz.</div>';
     }
+
+    var stockedBtnLabel = state.showStockedSuggestions
+      ? "Stoktakileri Gizle"
+      : ("Stoktakileri Göster" + (smart.hiddenStockedCount > 0 ? " (" + smart.hiddenStockedCount + ")" : ""));
+
+    var hiddenSugBtn = smart.hiddenSuggestionsCount > 0
+      ? '<button id="btnShopHiddenSuggestions" class="btn btn-sm" type="button">Gizlenenler (' + smart.hiddenSuggestionsCount + ")</button>"
+      : "";
+
+    var customFormHtml =
+      '<details class="custom-sug-form-box">' +
+        '<summary>+ Özel Öneri Ekle</summary>' +
+        '<form id="formAddCustomSuggestion" class="form-grid" style="margin-top:8px;">' +
+          '<label class="field"><span>Ürün Adı</span><input name="name" required maxlength="120" placeholder="Örn: Maraschino Likörü"></label>' +
+          '<label class="field"><span>Tür Anahtarı (opsiyonel)</span><input name="ingredient_key" maxlength="60" placeholder="maraschino"></label>' +
+          '<label class="field"><span>Kategori (opsiyonel)</span><input name="category" maxlength="50" placeholder="Likör & Aperatif"></label>' +
+          '<label class="field"><span>Neden / Not (opsiyonel)</span><input name="reason" maxlength="300" placeholder="Last Word için gerekli"></label>' +
+          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary btn-sm" type="submit">Öneriye Kaydet</button></div>' +
+        "</form>" +
+      "</details>";
+
+    var suggestToolbarHtml =
+      '<div class="shopping-suggest-toolbar">' +
+        '<button id="btnRefreshSuggestions" class="btn btn-sm" type="button">↻ Güncelle</button>' +
+        '<button id="btnToggleStockedSuggestions" class="chip ' + (state.showStockedSuggestions ? "active" : "") + '" type="button" aria-pressed="' + (state.showStockedSuggestions ? "true" : "false") + '">' + esc(stockedBtnLabel) + "</button>" +
+        hiddenSugBtn +
+      "</div>";
+
+    var suggestHtml =
+      '<details class="shopping-suggest-box"' + (!items.length ? " open" : "") + ">" +
+        '<summary>BarOS Önerileri (' + smart.totalVisible + ") ▸</summary>" +
+        '<div class="shopping-suggest-list">' + suggestToolbarHtml + customFormHtml + suggestGroupsHtml + "</div>" +
+      "</details>";
 
     var html = "";
     if (!items.length) {
@@ -498,12 +976,77 @@
         );
       });
     });
-  }
 
+    body.querySelectorAll("[data-hide-sug]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        hideSuggestion(btn.getAttribute("data-hide-sug"));
+      });
+    });
+
+    body.querySelectorAll("[data-del-custom-sug]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cid = btn.getAttribute("data-del-custom-sug");
+        var p = JSON.parse(JSON.stringify(state.bootstrap.profile || {}));
+        p.custom_shopping_suggestions = (p.custom_shopping_suggestions || []).filter(function (x) {
+          return x.id !== cid;
+        });
+        saveProfile(p, "Özel öneri silindi");
+      });
+    });
+
+    var refreshBtn = document.getElementById("btnRefreshSuggestions");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", function () {
+        App.loadBootstrap().then(function () {
+          showToast("Öneriler güncellendi");
+        });
+      });
+    }
+
+    var toggleStockBtn = document.getElementById("btnToggleStockedSuggestions");
+    if (toggleStockBtn) {
+      toggleStockBtn.addEventListener("click", function () {
+        state.showStockedSuggestions = !state.showStockedSuggestions;
+        renderShoppingPage();
+      });
+    }
+
+    var hiddenBtn = document.getElementById("btnShopHiddenSuggestions");
+    if (hiddenBtn) {
+      hiddenBtn.addEventListener("click", function () {
+        openHiddenItemsModal("suggestions");
+      });
+    }
+
+    var addSugForm = document.getElementById("formAddCustomSuggestion");
+    if (addSugForm) {
+      addSugForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var fd = new FormData(ev.target);
+        var nm = String(fd.get("name") || "").trim();
+        if (!nm) return;
+        var p = JSON.parse(JSON.stringify(state.bootstrap.profile || {}));
+        p.custom_shopping_suggestions = Array.isArray(p.custom_shopping_suggestions) ? p.custom_shopping_suggestions.slice() : [];
+        p.custom_shopping_suggestions.push({
+          id: "csug-" + Date.now(),
+          name: nm,
+          ingredient_key: String(fd.get("ingredient_key") || "").trim().toLowerCase(),
+          category: String(fd.get("category") || "").trim(),
+          reason: String(fd.get("reason") || "").trim()
+        });
+        saveProfile(p, "Özel öneri eklendi");
+      });
+    }
+  }
 
   App.openProfileModal = openProfileModal;
   App.renderProfileModal = renderProfileModal;
   App.bindProfileEvents = bindProfileEvents;
   App.saveProfile = saveProfile;
+  App.hideRecipe = hideRecipe;
+  App.hideInventoryItem = hideInventoryItem;
+  App.hideSuggestion = hideSuggestion;
+  App.openHiddenItemsModal = openHiddenItemsModal;
+  App.copyShoppingList = copyShoppingList;
   App.renderShoppingPage = renderShoppingPage;
 })(window.BarOS = window.BarOS || {});

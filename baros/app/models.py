@@ -236,11 +236,59 @@ class AvoidRule(BaseModel):
         return v.strip().lower()
 
 
+class CustomShoppingSuggestion(BaseModel):
+    id: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=120)
+    ingredient_key: str = Field(default="", max_length=60)
+    category: str = Field(default="", max_length=50)
+    reason: str = Field(default="", max_length=300)
+
+    @field_validator("ingredient_key")
+    @classmethod
+    def normalize_key(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+def _dedup_clean_ids(values: list[str], *, lower: bool = False, cap: int = 500) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
+    for raw in values:
+        item = str(raw or "").strip()
+        if lower:
+            item = item.lower()
+        if not item or item in seen:
+            continue
+        seen.add(item)
+        out.append(item[:120])
+        if len(out) >= cap:
+            break
+    return out
+
+
 class ProfileSettings(BaseModel):
     owner_name: str = Field(default="Ev Barım", max_length=80)
     preferences_note: str = Field(default="", max_length=600)
     substitutions: list[SubstitutionRule] = Field(default_factory=list)
     avoid_rules: list[AvoidRule] = Field(default_factory=list)
+    hidden_suggestion_keys: list[str] = Field(default_factory=list)
+    custom_shopping_suggestions: list[CustomShoppingSuggestion] = Field(default_factory=list)
+    hidden_recipe_ids: list[str] = Field(default_factory=list)
+    hidden_inventory_ids: list[str] = Field(default_factory=list)
+
+    @field_validator("hidden_suggestion_keys")
+    @classmethod
+    def clean_hidden_suggestions(cls, v: list[str]) -> list[str]:
+        return _dedup_clean_ids(v, lower=True, cap=200)
+
+    @field_validator("hidden_recipe_ids", "hidden_inventory_ids")
+    @classmethod
+    def clean_hidden_entity_ids(cls, v: list[str]) -> list[str]:
+        return _dedup_clean_ids(v, lower=False, cap=500)
+
+    @field_validator("custom_shopping_suggestions")
+    @classmethod
+    def cap_custom_suggestions(cls, v: list[CustomShoppingSuggestion]) -> list[CustomShoppingSuggestion]:
+        return v[:60]
 
 
 class MenuConfig(BaseModel):

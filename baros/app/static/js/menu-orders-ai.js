@@ -492,7 +492,9 @@
   function triggerAiVisionMode(mode) {
     var promptText = mode === "menu"
       ? "Bu bar menüsünü analiz et: kaçındığım malzemeleri ele, bana en uygun 2-3 kokteyli öner ve birini evdeki şişelerime uyarlayıp JSON tarif olarak ver."
-      : "Bu el yazısı tarif sayfasındaki okunabilen tüm kokteylleri çıkar, ölçüleri ml/cl olarak yaz ve hepsini JSON recipes dizisi olarak ekle.";
+      : (mode === "shelf"
+        ? "Bu bar rafı / şişe fotoğrafında net gördüğün şişeleri BarOS katalog referansındaki inventory_id değerleriyle eşleştir, doluluk seviyesini (Dolu | Yarım | Dipte) tahmin et ve JSON stock_updates dizisi olarak ver."
+        : "Bu el yazısı tarif sayfasındaki okunabilen tüm kokteylleri çıkar, ölçüleri ml/cl olarak yaz ve hepsini JSON recipes dizisi olarak ekle.");
     var inputEl = document.getElementById("aiChatInput");
     if (inputEl) inputEl.value = promptText;
     if (state.aiImageData) {
@@ -502,6 +504,14 @@
       var fileInput = document.getElementById("aiImageInput");
       if (fileInput) fileInput.click();
     }
+  }
+
+  function openAiForShelfScan() {
+    document.getElementById("aiDrawerOverlay").classList.remove("hidden");
+    updateOverlayScrollLock();
+    loadAiModels();
+    renderAiMessages();
+    triggerAiVisionMode("shelf");
   }
 
   function openAiForRecipeAdaptation(recipe) {
@@ -518,9 +528,35 @@
     }
   }
 
+  function applySingleStockUpdate(upd) {
+    if (!upd) return Promise.resolve();
+    if (upd.inventory_id && !upd.is_new) {
+      return apiFetch("./api/inventory/" + encodeURIComponent(upd.inventory_id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: upd.status || "Dolu" })
+      });
+    }
+    return apiFetch("./api/inventory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ingredient_key: upd.ingredient_key || "diger",
+        brand: upd.brand || "",
+        name: upd.name || upd.brand || "Yeni Şişe",
+        category: upd.category || "Diğer",
+        track_mode: "level",
+        status: upd.status || "Dolu",
+        abv: Number(upd.abv || 40)
+      })
+    });
+  }
+
   function renderAiMessages() {
     var body = document.getElementById("aiChatBody");
     state.pendingAiRecipes = [];
+    state.pendingAiShopping = [];
+    state.pendingAiStockUpdates = [];
     if (!state.aiHistory.length && !state.aiBusy) {
       body.innerHTML = '<div class="empty-state">Stok durumunuza, dipte kalan şişelere ve tadım notlarınıza göre kokteyl sorun. Defter veya bar menüsü fotoğrafı ekleyip tek tıkla analiz edebilirsiniz.</div>';
       return;
@@ -553,11 +589,70 @@
             '<button class="btn btn-sm" type="button" data-retry-ai="' + idx + '">Tekrar Dene</button>' +
           "</div>";
       }
+      var shopList = Array.isArray(msg.suggested_shopping) ? msg.suggested_shopping : [];
+      var shopHtml = shopList.length
+        ? '<div class="ai-cards-group">' +
+            '<div class="inv-meta" style="font-weight:700;margin-bottom:4px;">Önerilen Alışverişler</div>' +
+            shopList.map(function (sh) {
+              var sIdx = state.pendingAiShopping.push(sh) - 1;
+              var inList = App.isInShoppingList && App.isInShoppingList(sh.ingredient_key || "", sh.name || "");
+              return (
+                '<div class="ai-shop-card">' +
+                  '<div style="min-width:0;flex:1;">' +
+                    "<strong>" + esc(sh.name) + "</strong>" +
+                    (sh.category ? ' <span class="pill" style="font-size:0.68rem;padding:1px 6px;">' + esc(sh.category) + "</span>" : "") +
+                    (sh.reason ? '<div class="inv-meta">' + esc(sh.reason) + "</div>" : "") +
+                  "</div>" +
+                  '<button class="btn btn-primary btn-sm" type="button" data-ai-add-shop="' + sIdx + '" ' + (inList ? "disabled" : "") + ">" +
+                    (inList ? "✓ Listede" : "+ Alışverişe Ekle") +
+                  "</button>" +
+                "</div>"
+              );
+            }).join("") +
+          "</div>"
+        : "";
+      var stockList = Array.isArray(msg.suggested_stock_updates) ? msg.suggested_stock_updates : [];
+      var stockHtml = stockList.length
+        ? (function () {
+            var groupIdxs = [];
+            var rows = stockList.map(function (st) {
+              var stIdx = state.pendingAiStockUpdates.push(st) - 1;
+              groupIdxs.push(stIdx);
+              var label = st.brand && st.brand !== st.name ? (st.brand + " · " + st.name) : (st.name || st.brand);
+              var stateBadge = st.is_new
+                ? '<span class="pill pill-sub" style="font-size:0.66rem;padding:1px 6px;">Yeni şişe</span>'
+                : '<span class="pill" style="font-size:0.66rem;padding:1px 6px;">Mevcut: ' + esc(st.current_status || "-") + "</span>";
+              var segBtns = ["Dolu", "Yarım", "Dipte"].map(function (lv) {
+                return '<button type="button" class="' + ((st.status || "Dolu") === lv ? "active" : "") + '" data-ai-stock-lvl="' + stIdx + '" data-lvl="' + lv + '">' + lv + "</button>";
+              }).join("");
+              return (
+                '<div class="ai-stock-row">' +
+                  '<div class="ai-stock-top">' +
+                    '<div style="min-width:0;flex:1;"><strong>' + esc(label) + "</strong> " + stateBadge +
+                      (st.note ? '<div class="inv-meta">' + esc(st.note) + "</div>" : "") +
+                    "</div>" +
+                    '<button class="btn btn-sm btn-primary" type="button" data-ai-apply-stock="' + stIdx + '">Uygula</button>' +
+                  "</div>" +
+                  '<div class="ai-stock-seg">' + segBtns + "</div>" +
+                "</div>"
+              );
+            }).join("");
+            return (
+              '<div class="ai-cards-group">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;">' +
+                  '<span class="inv-meta" style="font-weight:700;">Raf Taraması Sonuçları (' + stockList.length + ")</span>" +
+                  '<button class="btn btn-sm btn-primary" type="button" data-ai-apply-all-stock="' + groupIdxs.join(",") + '">Tümünü Uygula</button>' +
+                "</div>" +
+                rows +
+              "</div>"
+            );
+          })()
+        : "";
       var metaHtml = msg.meta
         ? '<div class="inv-meta" style="margin-top:6px;">' + esc(msg.meta) + "</div>"
         : "";
       var cls = "chat-msg " + esc(msg.role) + (msg.isError ? " error" : "");
-      return '<div class="' + cls + '">' + imgHtml + formatAiText(msg.text) + recHtml + retryHtml + metaHtml + "</div>";
+      return '<div class="' + cls + '">' + imgHtml + formatAiText(msg.text) + recHtml + shopHtml + stockHtml + retryHtml + metaHtml + "</div>";
     }).join("");
 
     if (state.aiBusy) {
@@ -580,6 +675,73 @@
         }).then(function () {
           btn.textContent = "✓ Eklendi";
           showToast(rec.name + " tariflerinize eklendi!");
+          return App.loadBootstrap();
+        }).catch(function (e) {
+          btn.disabled = false;
+          showToast(e.message);
+        });
+      });
+    });
+
+    body.querySelectorAll("[data-ai-add-shop]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = Number(btn.getAttribute("data-ai-add-shop"));
+        var sh = state.pendingAiShopping[idx];
+        if (!sh) return;
+        btn.disabled = true;
+        App.addToShoppingList(sh.ingredient_key || "", sh.name || "", sh.category || "", sh.reason || "").then(function () {
+          btn.textContent = "✓ Listede";
+        }).catch(function () { btn.disabled = false; });
+      });
+    });
+
+    body.querySelectorAll("[data-ai-stock-lvl]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = Number(btn.getAttribute("data-ai-stock-lvl"));
+        var lv = btn.getAttribute("data-lvl") || "Dolu";
+        var item = state.pendingAiStockUpdates[idx];
+        if (!item) return;
+        item.status = lv;
+        body.querySelectorAll('[data-ai-stock-lvl="' + idx + '"]').forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+      });
+    });
+
+    body.querySelectorAll("[data-ai-apply-stock]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = Number(btn.getAttribute("data-ai-apply-stock"));
+        var item = state.pendingAiStockUpdates[idx];
+        if (!item) return;
+        btn.disabled = true;
+        applySingleStockUpdate(item).then(function () {
+          btn.textContent = "✓ Kaydedildi";
+          showToast((item.brand || item.name) + ": " + item.status);
+          return App.loadBootstrap();
+        }).catch(function (e) {
+          btn.disabled = false;
+          showToast(e.message);
+        });
+      });
+    });
+
+    body.querySelectorAll("[data-ai-apply-all-stock]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var rawIdxs = (btn.getAttribute("data-ai-apply-all-stock") || "").split(",").filter(Boolean).map(Number);
+        if (!rawIdxs.length) return;
+        btn.disabled = true;
+        var chain = Promise.resolve();
+        var applied = 0;
+        rawIdxs.forEach(function (i) {
+          var item = state.pendingAiStockUpdates[i];
+          if (!item) return;
+          chain = chain.then(function () {
+            return applySingleStockUpdate(item).then(function () { applied += 1; });
+          });
+        });
+        chain.then(function () {
+          btn.textContent = "✓ Tümü Uygulandı";
+          showToast(applied + " şişe güncellendi!");
           return App.loadBootstrap();
         }).catch(function (e) {
           btn.disabled = false;
@@ -676,7 +838,9 @@
         text: res.reply || "",
         meta: metaStr,
         suggested_recipe: res.suggested_recipe || null,
-        suggested_recipes: listRecs
+        suggested_recipes: listRecs,
+        suggested_shopping: Array.isArray(res.suggested_shopping) ? res.suggested_shopping : [],
+        suggested_stock_updates: Array.isArray(res.suggested_stock_updates) ? res.suggested_stock_updates : []
       });
       renderAiMessages();
     }).catch(function (e) {
@@ -707,6 +871,7 @@
   App.clearAiImage = clearAiImage;
   App.handleAiImageSelected = handleAiImageSelected;
   App.triggerAiVisionMode = triggerAiVisionMode;
+  App.openAiForShelfScan = openAiForShelfScan;
   App.openAiForRecipeAdaptation = openAiForRecipeAdaptation;
   App.renderAiMessages = renderAiMessages;
   App.sendAiMessage = sendAiMessage;

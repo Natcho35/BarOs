@@ -1458,7 +1458,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.7.0")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.0")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -2659,6 +2659,189 @@ class TestLiveServerIntegration(unittest.TestCase):
             self.assertEqual(r_map["gin-martini"].source, "edited")
             self.assertEqual(r_map["gin-martini"].taste.aci, 4)
             self.assertEqual(r_map["gin-martini"].tags, ["Sert", "Acı/Bitter"])
+
+
+    def test_v190_smart_suggestions_hide_restore_low_sugar_ai_shopping_and_shelf_scan(self) -> None:
+        import base64
+        from unittest.mock import patch
+        from app.ai_bartender import _extract_reply_and_payloads, build_system_prompt, chat_with_bartender
+        from app.models import BartenderChatRequest
+
+        # 1. ProfileSettings hidden lists & custom_shopping_suggestions persist + export/import round-trip
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+            proc1, base1 = self._spawn({
+                "BAROS_OPTIONS_PATH": str(Path(tmp1) / "missing.json"),
+                "BAROS_DATA_DIR": tmp1,
+                "ALLOW_DIRECT_ADMIN": "true",
+            })
+            try:
+                _, _, prof_raw = _http_req(f"{base1}/api/profile")
+                prof = json.loads(prof_raw.decode("utf-8"))
+                prof["hidden_recipe_ids"] = ["negroni", "negroni", "  gin-martini  "]
+                prof["hidden_inventory_ids"] = ["inv-gin-bombay", "inv-gin-bombay"]
+                prof["hidden_suggestion_keys"] = ["Campari", "campari", "name:Özel Test"]
+                prof["custom_shopping_suggestions"] = [
+                    {
+                        "id": "csug-1",
+                        "name": "Maraschino Likörü",
+                        "ingredient_key": "MARASCHINO",
+                        "category": "Likör & Aperatif",
+                        "reason": "Last Word için",
+                    }
+                ]
+                c_put, _, put_raw = _http_req(
+                    f"{base1}/api/profile",
+                    method="PUT",
+                    data=json.dumps(prof).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_put, 200)
+                saved = json.loads(put_raw.decode("utf-8"))
+                self.assertEqual(saved["hidden_recipe_ids"], ["negroni", "gin-martini"])
+                self.assertEqual(saved["hidden_inventory_ids"], ["inv-gin-bombay"])
+                self.assertEqual(saved["hidden_suggestion_keys"], ["campari", "name:özel test"])
+                self.assertEqual(saved["custom_shopping_suggestions"][0]["ingredient_key"], "maraschino")
+
+                c_exp, _, exp_raw = _http_req(f"{base1}/api/profile/export")
+                self.assertEqual(c_exp, 200)
+                exp_bundle = json.loads(exp_raw.decode("utf-8"))
+                self.assertEqual(exp_bundle["profile"]["hidden_recipe_ids"], ["negroni", "gin-martini"])
+            finally:
+                proc1.terminate()
+                proc1.wait(timeout=5)
+
+            proc2, base2 = self._spawn({
+                "BAROS_OPTIONS_PATH": str(Path(tmp2) / "missing.json"),
+                "BAROS_DATA_DIR": tmp2,
+                "ALLOW_DIRECT_ADMIN": "true",
+            })
+            try:
+                c_imp, _, _ = _http_req(
+                    f"{base2}/api/profile/import",
+                    method="POST",
+                    data=exp_raw,
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_imp, 200)
+                _, _, p2_raw = _http_req(f"{base2}/api/profile")
+                p2 = json.loads(p2_raw.decode("utf-8"))
+                self.assertEqual(p2["hidden_recipe_ids"], ["negroni", "gin-martini"])
+                self.assertEqual(p2["hidden_inventory_ids"], ["inv-gin-bombay"])
+                self.assertEqual(p2["hidden_suggestion_keys"], ["campari", "name:özel test"])
+                self.assertEqual(len(p2["custom_shopping_suggestions"]), 1)
+            finally:
+                proc2.terminate()
+                proc2.wait(timeout=5)
+
+        # 2. AI shopping_suggestions & Vision stock_updates extraction + catalog hint + mocked SDK call
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            inv = store.get_inventory()
+            recs = store.get_recipes()
+            prof = store.get_profile()
+            kn = store.get_knowledge()
+
+            prompt_plain = build_system_prompt(inv, recs, prof, kn, include_catalog_hint=False)
+            prompt_vision = build_system_prompt(inv, recs, prof, kn, include_catalog_hint=True)
+            self.assertNotIn("BAROS ŞİŞE KATALOG REFERANSI", prompt_plain)
+            self.assertIn("BAROS ŞİŞE KATALOG REFERANSI", prompt_vision)
+            self.assertIn("inv-gin-bombay", prompt_vision)
+
+            shop_raw = (
+                "İşte alışveriş önerilerin:\n```json\n"
+                '{"shopping_suggestions": ['
+                '{"name": "Angostura Bitters", "ingredient_key": "angostura_bitters", "category": "Bitterler", "reason": "Derinlik katar"},'
+                '{"name": "Ginger Ale", "ingredient_key": "ginger_ale", "category": "Gazoz", "reason": "Highball için"}'
+                "]}\n```"
+            )
+            rep_s, rec_s, recs_s, shops_s, stocks_s = _extract_reply_and_payloads(shop_raw, inventory=inv)
+            self.assertIn("alışveriş", rep_s.lower())
+            self.assertIsNone(rec_s)
+            self.assertEqual(recs_s, [])
+            self.assertEqual(len(shops_s), 2)
+            self.assertEqual(stocks_s, [])
+            self.assertEqual(shops_s[0]["ingredient_key"], "angostura_bitters")
+
+            stock_raw = (
+                "Rafta iki şişe gördüm:\n```json\n"
+                '{"stock_updates": ['
+                '{"inventory_id": "inv-gin-bombay", "name": "London Dry Cin", "brand": "Bombay Sapphire", "ingredient_key": "cin", "category": "Cin", "abv": 40, "status": "Yarım", "note": "Yarı dolu"},'
+                '{"inventory_id": null, "name": "Bilinmeyen Butik Cin", "brand": "Atelier X", "ingredient_key": "cin", "category": "Cin", "abv": 42, "status": "Dipte", "note": "Katalog dışı"}'
+                "]}\n```"
+            )
+            _, rec_st, recs_st, shops_st, stocks_st = _extract_reply_and_payloads(stock_raw, inventory=inv)
+            self.assertIsNone(rec_st)
+            self.assertEqual(recs_st, [])
+            self.assertEqual(shops_st, [])
+            self.assertEqual(len(stocks_st), 2)
+            self.assertFalse(stocks_st[0]["is_new"])
+            self.assertEqual(stocks_st[0]["inventory_id"], "inv-gin-bombay")
+            self.assertEqual(stocks_st[0]["status"], "Yarım")
+            self.assertTrue(stocks_st[1]["is_new"])
+            self.assertIsNone(stocks_st[1]["inventory_id"])
+            self.assertEqual(stocks_st[1]["status"], "Dipte")
+
+            buf = io.BytesIO()
+            Image.new("RGB", (64, 64), (100, 150, 200)).save(buf, format="PNG")
+            valid_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+            captured_sys = {}
+
+            class FakeResp:
+                output_text = stock_raw
+
+            class FakeClient:
+                def __init__(self, **kw):
+                    pass
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+                class _Interactions:
+                    @staticmethod
+                    def create(**kw):
+                        captured_sys["sys"] = kw.get("system_instruction", "")
+                        return FakeResp()
+                interactions = _Interactions()
+
+            class FakeGenai:
+                Client = FakeClient
+
+            settings = Settings(
+                is_ha_mode=False,
+                data_dir=Path(tmp),
+                seed_dir=SEED_DIR,
+                static_dir=STATIC_DIR,
+                uploads_dir=Path(tmp) / "uploads",
+                options_path=Path(tmp) / "nonexistent.json",
+                gemini_api_key="fake-key",
+                gemini_model="gemini-3.5-flash-lite",
+                guest_menu_base_url="",
+                allow_direct_admin=True,
+                trusted_ingress_ips=frozenset({"127.0.0.1"}),
+            )
+            with patch("app.ai_bartender._try_import_genai", return_value=FakeGenai):
+                out = chat_with_bartender(
+                    BartenderChatRequest(message="Rafı tara", image_base64=valid_b64, image_mime_type="image/png"),
+                    settings,
+                    store,
+                )
+            self.assertIn("BAROS ŞİŞE KATALOG REFERANSI", captured_sys["sys"])
+            self.assertEqual(len(out["suggested_stock_updates"]), 2)
+            self.assertEqual(out["suggested_shopping"], [])
+
+        # 3. Frontend hooks & strict relative path check
+        idx_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        for marker in (
+            "btnShowHiddenRecipes",
+            "btnCopyShoppingList",
+            "btnToggleLowSugar",
+            "hiddenItemsOverlay",
+            'data-ai-vision-mode="shelf"',
+            "Alışveriş önerisi iste",
+        ):
+            self.assertIn(marker, idx_html, f"Missing marker in index.html: {marker}")
 
 
 if __name__ == "__main__":

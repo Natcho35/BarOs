@@ -4147,4 +4147,186 @@ html[data-theme="light"] .menu-frame[data-menu-theme="paper"] .menu-entry {
   }
 }
 
+/* v1.9.0 — Smart Shopping Suggestions, Hide/Restore Modal, Taste Similarity & AI Cards */
+.shopping-suggest-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
 
+.shopping-suggest-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.suggest-pill {
+  font-size: 0.68rem;
+  padding: 1px 7px;
+  vertical-align: middle;
+}
+
+.custom-sug-form-box {
+  margin-bottom: 10px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--surface-2);
+}
+
+.custom-sug-form-box summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--accent);
+  list-style: none;
+}
+
+.hidden-modal-tabs {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.hidden-modal-tabs button {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.hidden-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.hidden-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.hidden-item-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.hidden-item-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.hidden-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.similar-recipes-box {
+  margin-top: 8px;
+}
+
+.pill-sim {
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  background: rgba(217, 155, 38, 0.16);
+  color: var(--accent);
+  border-color: rgba(217, 155, 38, 0.35);
+}
+
+.btn-shelf-scan {
+  border-color: rgba(217, 155, 38, 0.45);
+  color: var(--accent);
+}
+
+.ai-cards-group {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-shop-card,
+.ai-stock-row {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 8px 10px;
+}
+
+.ai-shop-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-stock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-stock-seg {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 7px;
+  flex-wrap: wrap;
+}
+
+.ai-stock-seg button {
+  padding: 3px 9px;
+  font-size: 0.74rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.ai-stock-seg button.active {
+  background: var(--accent);
+  color: #0F1115;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .shopping-suggest-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .shopping-suggest-actions {
+    justify-content: flex-start;
+  }
+  .hidden-modal-foot .btn {
+    flex: 1 1 auto;
+  }
+}

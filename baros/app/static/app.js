@@ -17,8 +17,8 @@
   /* Bootstrap, Page & Tab Switch */
   function updateNavCounters() {
     if (!state.bootstrap) return;
-    var allRecipes = state.bootstrap.recipes || [];
-    var inv = state.bootstrap.inventory || [];
+    var allRecipes = (state.bootstrap.recipes || []).filter(function (r) { return !App.isRecipeHidden(r.id); });
+    var inv = (state.bootstrap.inventory || []).filter(function (it) { return !App.isInventoryHidden(it.id); });
     var makeableCount = 0;
     var missingCount = 0;
     allRecipes.forEach(function (r) {
@@ -49,7 +49,7 @@
 
     if (!state.hasInitializedTab) {
       state.hasInitializedTab = true;
-      var makeableCount = (state.bootstrap.recipes || []).filter(function (r) { return r.can_make; }).length;
+      var makeableCount = (state.bootstrap.recipes || []).filter(function (r) { return !App.isRecipeHidden(r.id) && r.can_make; }).length;
       state.tab = makeableCount > 0 ? "makeable" : "all";
     }
 
@@ -239,6 +239,22 @@
       });
     }
 
+    var lowSugarBtn = document.getElementById("btnToggleLowSugar");
+    if (lowSugarBtn) {
+      lowSugarBtn.addEventListener("click", function () {
+        state.lowSugar = !state.lowSugar;
+        try { localStorage.setItem("baros_low_sugar", state.lowSugar ? "1" : "0"); } catch (e) {}
+        App.refreshRecipeViews();
+      });
+    }
+
+    var showHiddenRecBtn = document.getElementById("btnShowHiddenRecipes");
+    if (showHiddenRecBtn) {
+      showHiddenRecBtn.addEventListener("click", function () {
+        App.openHiddenItemsModal("recipes");
+      });
+    }
+
     function syncViewModeUi() {
       document.querySelectorAll("[data-view-mode]").forEach(function (b) {
         b.classList.toggle("active", b.getAttribute("data-view-mode") === state.viewMode);
@@ -281,7 +297,7 @@
     });
 
     document.getElementById("btnRandom").addEventListener("click", function () {
-      var all = (state.bootstrap && state.bootstrap.recipes) || [];
+      var all = ((state.bootstrap && state.bootstrap.recipes) || []).filter(function (r) { return !App.isRecipeHidden(r.id); });
       var list = all.filter(function (r) { return r.can_make && App.matchesFilters(r); });
       if (!list.length) {
         list = all.filter(App.matchesFilters);
@@ -308,6 +324,12 @@
         return loadBootstrap();
       }).catch(function (e) { showToast(e.message); });
     });
+    var copyShopBtn = document.getElementById("btnCopyShoppingList");
+    if (copyShopBtn) {
+      copyShopBtn.addEventListener("click", function () {
+        App.copyShoppingList();
+      });
+    }
     var addLowBtn = document.getElementById("btnAddLowStockShopping");
     if (addLowBtn) {
       addLowBtn.addEventListener("click", function () {
@@ -413,6 +435,7 @@
     closePair("recipeEditorOverlay", "btnCloseRecipeEditor");
     closePair("menuModalOverlay", "btnCloseMenuModal");
     closePair("aiDrawerOverlay", "btnCloseAiDrawer");
+    closePair("hiddenItemsOverlay", "btnCloseHiddenItems");
 
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") {
