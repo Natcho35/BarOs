@@ -2540,6 +2540,126 @@ class TestLiveServerIntegration(unittest.TestCase):
                 proc2.terminate()
                 proc2.wait(timeout=5)
 
+    def test_v181_taste_profiles_audit_and_wine_badge(self) -> None:
+        # 1. "Öncelikli" pill removed from guide.js
+        guide_js = (STATIC_DIR / "js" / "guide.js").read_text(encoding="utf-8")
+        self.assertNotIn("Öncelikli", guide_js)
+
+        # 2. All 246 inventory items resolve accurately without false cross-matches
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            inv = store.get_inventory()
+            recs = store.get_recipes()
+            kn = store.get_knowledge()
+            tp = kn["tasting_profiles"]
+            by_brand = tp["by_brand"]
+            by_key = tp["by_key"]
+
+            def resolve_py(item):
+                b = (item.brand or "").strip().lower()
+                n = (item.name or "").strip().lower()
+                title = b if (b and b != n) else n
+                for c in (b, title, n):
+                    if c and c in by_brand:
+                        return by_brand[c]
+                ik = (item.ingredient_key or "").strip().lower()
+                no_substr = {
+                    "alkolsuz_cin", "pembe_cin", "narenciye_cin",
+                    "roze_sarap", "prosecco", "cava", "kopuklu_sarap",
+                    "armutlu_votka", "ahududulu_votka", "narenciye_votka",
+                    "vanilyali_votka", "meyveli_votka", "biberli_votka",
+                }
+                is_wine = item.category.startswith("Şarap") or item.category.startswith("Köpüklü")
+                if item.track_mode != "count" and float(item.abv or 0) > 0 and ik not in no_substr:
+                    for bk in sorted(by_brand.keys(), key=len, reverse=True):
+                        if len(bk) < 3:
+                            continue
+                        cand = by_brand[bk]
+                        if is_wine != ("Gövde" in (cand.get("bars") or {})):
+                            continue
+                        if any(bk in c for c in (b, title, n) if c):
+                            return cand
+                return by_key[ik]
+
+            self.assertEqual(len(inv), 246)
+            by_id = {it.id: resolve_py(it) for it in inv}
+            self.assertNotIn("43.1", by_id["inv-zero-gin"]["taste_desc"])
+            self.assertEqual(by_id["inv-zero-gin"]["mode"], "mixer")
+            self.assertNotIn("kırmızı üzüm", by_id["inv-wine-rose-kalecik"]["taste_desc"].lower())
+            self.assertEqual(by_id["inv-wine-rose-kalecik"]["mode"], "wine")
+            self.assertIn("köpük", by_id["inv-sparkling-tr"]["taste_desc"].lower())
+            self.assertNotIn("london dry", by_id["inv-gin-beefeater-pink"]["taste_desc"].lower())
+            self.assertLessEqual(by_id["inv-wine-red-pinot-noir"]["bars"]["Tanen"], 2)
+            self.assertIn("yarı tatlı", by_id["inv-wine-white-moscato"]["taste_desc"].lower())
+            self.assertNotIn("blanco", by_id["inv-tequila-don-julio-anejo"]["taste_desc"].lower())
+            self.assertNotIn("blanco", by_key["tekila"]["taste_desc"].lower().replace("blanco taze", ""))
+
+            # 3. Exactly 3 uniform bar schemas across all tasting_profiles (excluding _default)
+            schemas = {
+                tuple(v["bars"].keys())
+                for d in (by_brand, by_key)
+                for k, v in d.items()
+                if k != "_default"
+            }
+            self.assertEqual(
+                schemas,
+                {
+                    ("Sertlik", "Tatlılık", "Aromatiklik", "Yumuşaklık"),
+                    ("Gövde", "Asidite", "Tanen", "Meyvemsilik"),
+                    ("Tatlılık", "Ekşilik", "Ferahlık", "Aromatiklik"),
+                },
+            )
+
+            # 4. All 112 cocktails pass strict taste-vs-tag-vs-ABV invariants
+            from app.models import ProfileSettings
+            ev = evaluate_all_recipes(recs, inv, ProfileSettings())
+            self.assertEqual(len(ev), 112)
+            for r in ev:
+                t = r["taste"]
+                tags = set(r["tags"])
+                abv = r["estimated_abv"]
+                if abv == 0:
+                    self.assertEqual(t["sertlik"], 1, f"{r['id']}: 0% ABV should have sertlik=1")
+                if "Acı/Bitter" in tags:
+                    self.assertGreaterEqual(t["aci"], 3, f"{r['id']}: Acı/Bitter requires aci>=3")
+                if "Tatlı" in tags:
+                    self.assertGreaterEqual(t["tatli"], 3, f"{r['id']}: Tatlı requires tatli>=3")
+                if "Ekşi" in tags:
+                    self.assertGreaterEqual(t["eksi"], 3, f"{r['id']}: Ekşi requires eksi>=3")
+                if t["aci"] >= 4:
+                    self.assertIn("Acı/Bitter", tags, f"{r['id']}: aci>=4 requires Acı/Bitter tag")
+                if abv >= 22:
+                    self.assertGreaterEqual(t["sertlik"], 4, f"{r['id']}: abv>=22 requires sertlik>=4")
+                    self.assertIn("Sert", tags, f"{r['id']}: abv>=22 requires Sert tag")
+
+            # 5. _sync_seed_recipes upgrades stale taste/tags on untouched seed recipes without touching edited overrides
+            stale_recs = []
+            for r in recs:
+                d = r.model_dump()
+                if d["id"] == "bloody-mary":
+                    d["source"] = "seed"
+                    d["taste"] = {"tatli": 1, "eksi": 3, "aci": 2, "sertlik": 3, "ferahlik": 3}
+                    d["tags"] = ["Baharatlı", "Ferah", "Acı/Bitter"]
+                    d["rating"] = 4
+                    d["tasting_note"] = "Kişisel not"
+                elif d["id"] == "gin-martini":
+                    d["source"] = "edited"
+                    d["taste"] = {"tatli": 1, "eksi": 1, "aci": 4, "sertlik": 5, "ferahlik": 2}
+                    d["tags"] = ["Sert", "Acı/Bitter"]
+                stale_recs.append(d)
+            (Path(tmp) / "recipes.json").write_text(json.dumps(stale_recs, ensure_ascii=False), encoding="utf-8")
+            store2 = DataStore(Path(tmp), SEED_DIR)
+            store2.ensure_initialized()
+            r_map = {r.id: r for r in store2.get_recipes()}
+            self.assertEqual(r_map["bloody-mary"].taste.aci, 1)
+            self.assertEqual(r_map["bloody-mary"].tags, ["Baharatlı", "Ekşi", "Ferah"])
+            self.assertEqual(r_map["bloody-mary"].rating, 4)
+            self.assertEqual(r_map["bloody-mary"].tasting_note, "Kişisel not")
+            self.assertEqual(r_map["gin-martini"].source, "edited")
+            self.assertEqual(r_map["gin-martini"].taste.aci, 4)
+            self.assertEqual(r_map["gin-martini"].tags, ["Sert", "Acı/Bitter"])
+
 
 if __name__ == "__main__":
     unittest.main()

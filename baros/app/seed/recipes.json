@@ -462,14 +462,14 @@
     "adaptation_note": "Damak tadına göre 3–4 damla Tabasco, Worcestershire sos, tuz ve taze çekilmiş karabiber ekleyin.",
     "tags": [
       "Baharatlı",
-      "Ferah",
-      "Acı/Bitter"
+      "Ekşi",
+      "Ferah"
     ],
     "taste": {
       "tatli": 1,
       "eksi": 3,
-      "aci": 2,
-      "sertlik": 3,
+      "aci": 1,
+      "sertlik": 2,
       "ferahlik": 3
     },
     "ingredients": [
@@ -1066,8 +1066,7 @@
     "adaptation_note": "Orijinal 3 cl tonik notu yerine 8 cl tonik çok daha dengeli ve ferah sonuç verir.",
     "tags": [
       "Ferah",
-      "Acı/Bitter",
-      "Tatlı"
+      "Acı/Bitter"
     ],
     "taste": {
       "tatli": 2,
@@ -1237,6 +1236,7 @@
     "tags": [
       "Tatlı",
       "Ekşi",
+      "Tropikal",
       "Ferah"
     ],
     "taste": {
@@ -2051,7 +2051,7 @@
     "taste": {
       "tatli": 3,
       "eksi": 3,
-      "aci": 2,
+      "aci": 3,
       "sertlik": 3,
       "ferahlik": 4
     },
@@ -2234,6 +2234,7 @@
     "adaptation_note": "Soğutulmuş taze espresso kullanmak köpük ve aromayı artırır.",
     "tags": [
       "Tatlı",
+      "Tropikal",
       "Baharatlı"
     ],
     "taste": {
@@ -4013,12 +4014,11 @@
     "adaptation_note": "Taze nane ve ince limon tekerleği ile servis edin.",
     "tags": [
       "Ferah",
-      "Tatlı",
-      "Ekşi"
+      "Tatlı"
     ],
     "taste": {
       "tatli": 3,
-      "eksi": 3,
+      "eksi": 2,
       "aci": 1,
       "sertlik": 2,
       "ferahlik": 5
@@ -4090,8 +4090,7 @@
     "adaptation_note": "Rafine şeker yerine bal şurubu veya agave kullanılır.",
     "tags": [
       "Ekşi",
-      "Sert",
-      "Tatlı"
+      "Sert"
     ],
     "taste": {
       "tatli": 2,
@@ -4167,12 +4166,12 @@
     "adaptation_note": "Vermut sevmeyenler için sadece soğutulmuş kaliteli votka + limon kabuğu yağı önerilir.",
     "tags": [
       "Sert",
-      "Acı/Bitter"
+      "Ferah"
     ],
     "taste": {
       "tatli": 1,
       "eksi": 1,
-      "aci": 2,
+      "aci": 1,
       "sertlik": 5,
       "ferahlik": 3
     },
@@ -4301,12 +4300,12 @@
     "instructions": "Bol buzlu uzun bardağa votka, Limoncello ve deniz tuzunu ekleyin, sade soda ile tamamlayıp hafifçe karıştırın.",
     "adaptation_note": "Deniz tuzu Limoncello'nun tatlılığını dengeler ve narenciye aromasını öne çıkarır.",
     "tags": [
-      "Ekşi",
-      "Ferah"
+      "Ferah",
+      "Tatlı"
     ],
     "taste": {
-      "tatli": 2,
-      "eksi": 3,
+      "tatli": 3,
+      "eksi": 2,
       "aci": 1,
       "sertlik": 2,
       "ferahlik": 5
@@ -4730,13 +4729,14 @@
     "tags": [
       "Ferah",
       "Ekşi",
-      "Tatlı"
+      "Tatlı",
+      "Sert"
     ],
     "taste": {
       "tatli": 3,
       "eksi": 3,
       "aci": 1,
-      "sertlik": 3,
+      "sertlik": 4,
       "ferahlik": 5
     },
     "ingredients": [
@@ -5077,14 +5077,14 @@
     "adaptation_note": "İlave şeker içermez; acı-tatlı dengesini Aperol ve taze greyfurt sağlar.",
     "tags": [
       "Acı/Bitter",
-      "Sert",
-      "Ekşi"
+      "Ekşi",
+      "Ferah"
     ],
     "taste": {
       "tatli": 2,
       "eksi": 3,
       "aci": 4,
-      "sertlik": 4,
+      "sertlik": 3,
       "ferahlik": 4
     },
     "ingredients": [
@@ -5695,7 +5695,7 @@
     "tags": [
       "Ferah",
       "Baharatlı",
-      "Ekşi"
+      "Tatlı"
     ],
     "taste": {
       "tatli": 3,
@@ -5772,14 +5772,13 @@
     "adaptation_note": "Daha düşük şeker için şekersiz enerji içeceğiyle deneyin.",
     "tags": [
       "Baharatlı",
-      "Tatlı",
-      "Sert"
+      "Tatlı"
     ],
     "taste": {
       "tatli": 4,
       "eksi": 1,
       "aci": 2,
-      "sertlik": 3,
+      "sertlik": 2,
       "ferahlik": 3
     },
     "ingredients": [
@@ -5845,7 +5844,7 @@
       "tatli": 4,
       "eksi": 1,
       "aci": 2,
-      "sertlik": 3,
+      "sertlik": 2,
       "ferahlik": 2
     },
     "ingredients": [
@@ -6430,6 +6429,7 @@
     "tags": [
       "Anadolu",
       "Baharatlı",
+      "Acı/Bitter",
       "Sert"
     ],
     "taste": {
@@ -6727,13 +6727,13 @@
       "Anadolu",
       "Baharatlı",
       "Ekşi",
-      "Acı/Bitter"
+      "Ferah"
     ],
     "taste": {
       "tatli": 1,
       "eksi": 4,
-      "aci": 3,
-      "sertlik": 3,
+      "aci": 1,
+      "sertlik": 2,
       "ferahlik": 3
     },
     "ingredients": [
@@ -6931,6 +6931,7 @@
     "tags": [
       "Anadolu",
       "Ekşi",
+      "Acı/Bitter",
       "Baharatlı",
       "Ferah"
     ],
@@ -6938,7 +6939,7 @@
       "tatli": 2,
       "eksi": 4,
       "aci": 3,
-      "sertlik": 3,
+      "sertlik": 2,
       "ferahlik": 5
     },
     "ingredients": [
@@ -7257,11 +7258,12 @@
     "tags": [
       "Anadolu",
       "Baharatlı",
+      "Acı/Bitter",
       "Sert",
       "Tatlı"
     ],
     "taste": {
-      "tatli": 2,
+      "tatli": 3,
       "eksi": 1,
       "aci": 4,
       "sertlik": 4,
@@ -8519,7 +8521,6 @@
     "pairing": "Öğleden sonra · Kızartmalar & hafif sandviçler",
     "tags": [
       "Ferah",
-      "Ekşi",
       "Tatlı"
     ],
     "taste": {
@@ -8942,7 +8943,7 @@
       "tatli": 1,
       "eksi": 4,
       "aci": 3,
-      "sertlik": 3,
+      "sertlik": 2,
       "ferahlik": 5
     },
     "ingredients": [
@@ -9192,13 +9193,13 @@
     "pairing": "Yeşil zeytin · Tütsülenmiş badem & istiridye",
     "tags": [
       "Sert",
-      "Acı/Bitter"
+      "Ferah"
     ],
     "techniques": [],
     "taste": {
       "tatli": 1,
       "eksi": 1,
-      "aci": 3,
+      "aci": 2,
       "sertlik": 5,
       "ferahlik": 3
     },
@@ -9276,13 +9277,13 @@
     "tags": [
       "Sert",
       "Ferah",
-      "Acı/Bitter"
+      "Baharatlı"
     ],
     "techniques": [],
     "taste": {
       "tatli": 2,
       "eksi": 1,
-      "aci": 3,
+      "aci": 2,
       "sertlik": 4,
       "ferahlik": 4
     },
@@ -9354,7 +9355,7 @@
     "taste": {
       "tatli": 1,
       "eksi": 2,
-      "aci": 3,
+      "aci": 2,
       "sertlik": 5,
       "ferahlik": 3
     },
@@ -9429,14 +9430,14 @@
     "pairing": "Sert peynirler · Bitter çikolata & kuruyemiş",
     "tags": [
       "Sert",
-      "Acı/Bitter",
-      "Baharatlı"
+      "Baharatlı",
+      "Tatlı"
     ],
     "techniques": [],
     "taste": {
       "tatli": 3,
       "eksi": 1,
-      "aci": 3,
+      "aci": 2,
       "sertlik": 5,
       "ferahlik": 2
     },

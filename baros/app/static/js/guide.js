@@ -138,7 +138,7 @@
         return (
           '<details class="inv-accordion wine-country-acc" data-wine-country="' + esc(cname) + '"' + (isOpen ? " open" : "") + ">" +
             '<summary class="inv-accordion-head">' +
-              '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(cname) + (idx === 0 && trFirst.length ? ' <span class="pill pill-ok">Öncelikli</span>' : "") + "</span>" +
+              '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(cname) + "</span>" +
               '<span class="inv-accordion-meta"><span class="pill">' + (c.regions || []).length + " bölge</span></span>" +
             "</summary>" +
             '<div class="inv-accordion-body">' +

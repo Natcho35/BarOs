@@ -2881,6 +2881,805 @@
           "Yumuşaklık": 4
         },
         "serve_tip": "Viski sour, ananaslı veya yeşil çaylı tariflerde tatlılık dengesine dikkat ederek kullanın."
+      },
+      "tanqueray 0.0 / seedlip": {
+        "taste_desc": "%0.0 alkolsüz botanik spirit; ardıç, narenciye kabuğu ve taze ot aromalarıyla sek ve ferah cin deneyimini alkolsüz sunar.",
+        "aroma_notes": [
+          "Ardıç",
+          "Narenciye Kabuğu",
+          "Alkolsüz (%0)",
+          "Ferah Otlar"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 2,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Bol buz ve kaliteli Indian veya Akdeniz toniğiyle, taze limon/greyfurt kabuğu eşliğinde servis edin."
+      },
+      "kalecik karası roze": {
+        "taste_desc": "Kalecik Karası üzümünün kısa kabuk temasıyla üretilen zarif roze şarabı; taze çilek, ahududu, canlı asidite ve tertemiz ferah bitiş sunar.",
+        "aroma_notes": [
+          "Taze Çilek",
+          "Ahududu",
+          "Canlı Asit",
+          "Ferah"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 2,
+          "Asidite": 4,
+          "Tanen": 1,
+          "Meyvemsilik": 5
+        },
+        "serve_tip": "8–10 °C · İyi soğutulmuş olarak deniz ürünleri, salatalar ve hafif Akdeniz mezeleriyle."
+      },
+      "yerli köpüklü (emir / sultaniye)": {
+        "taste_desc": "Emir ve Sultaniye üzümlerinden yapılan diri asitli, ince kabarcıklı yerli köpüklü şarap; yeşil elma, beyaz şeftali ve narenciye ferahlığı verir.",
+        "aroma_notes": [
+          "Yeşil Elma",
+          "Beyaz Şeftali",
+          "Narenciye",
+          "Canlı Köpük"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 1,
+          "Asidite": 5,
+          "Tanen": 1,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "6–8 °C · İyice soğutup flüt veya lale kadehte aperatif ve spritz tabanı olarak kullanın."
+      },
+      "yeni rakı yeni seri": {
+        "taste_desc": "Yaş ve kuru üzüm sumasının harmanıyla hazırlanan, klasik Yeni Rakı'ya kıyasla daha yumuşak anasonlu ve rahat içimli modern seri.",
+        "aroma_notes": [
+          "Yumuşak Anason",
+          "Yaş & Kuru Üzüm",
+          "Dengeli",
+          "Kolay İçim"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Buzlu soğuk suyla 1:1.5 veya 1:2 oranında, beyaz peynir ve hafif Ege mezeleriyle."
+      },
+      "beefeater pink": {
+        "taste_desc": "Doğal çilek aromasıyla tatlılaştırılmış, ardıç notası geri planda kalan, hafif gövdeli ve meyvemsi pembe cin.",
+        "aroma_notes": [
+          "Tatlı Çilek",
+          "Hafif Ardıç",
+          "Yumuşak",
+          "Meyvemsi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 4,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Şekersiz/kuru tonik veya çilekli soda, taze çilek dilimi ve bol buzla dengeleyin."
+      },
+      "hendrick's neptunia": {
+        "taste_desc": "Kıyı botanikleri ve taze narenciye dokunuşlarıyla şekillenen, hafif tuzlu-ferah deniz esintili ve kuru bitişli özel seri cin.",
+        "aroma_notes": [
+          "Deniz Botanikleri",
+          "Salatalık",
+          "Taze Narenciye",
+          "Kuru Bitiş"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 1,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Salatalık şeridi ve hafif tuzlu/Akdeniz toniğiyle ferah bir Gin & Tonic hazırlayın."
+      },
+      "hendrick's flora adora": {
+        "taste_desc": "Bahçe çiçeklerinden gelen belirgin çiçeksi-parfümsü kokuya sahip, gül ve narenciye çağrışımlı aromatik botanik cin.",
+        "aroma_notes": [
+          "Çiçeksi Buket",
+          "Gül & Lavanta",
+          "Narenciye",
+          "Aromatik"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Yalnızca sade/kuru tonik, limon kabuğu ve taze nane veya salatalıkla aşırı tatlılıktan kaçının."
+      },
+      "grey goose l'orange": {
+        "taste_desc": "Fransız buğday votkası üzerine taze Valencia portakalı kabuk yağıyla hazırlanan, şekersiz, temiz ve pürüzsüz portakal aromalı votka.",
+        "aroma_notes": [
+          "Portakal Kabuğu",
+          "Şekersiz & Temiz",
+          "Yumuşak Buğday",
+          "Narenciye"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 1,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Cosmopolitan ve Sea Breeze uyarlamalarında parlak narenciye katmanı verir."
+      },
+      "grey goose la poire": {
+        "taste_desc": "Olgun Anjou armudunun ince çiçeksi tatlılığını Fransız buğdayının yumuşaklığıyla birleştiren zarif armut aromalı votka.",
+        "aroma_notes": [
+          "Anjou Armudu",
+          "Hafif Çiçek",
+          "İpeksi Buğday",
+          "Temiz Bitiş"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Prosecco, zencefilli gazoz veya taze limonlu sour tariflerinde hafif meyvemsi derinlik katar."
+      },
+      "cîroc red berry": {
+        "taste_desc": "Fransız üzümlerinden damıtılmış ipeksi gövde üzerine ahududu ve yabani çilek aromaları eklenmiş canlı kırmızı meyveli votka.",
+        "aroma_notes": [
+          "Ahududu",
+          "Yabani Çilek",
+          "Üzüm Gövdesi",
+          "Yumuşak"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Soda, taze limon ve birkaç kırmızı meyveyle şeker ilavesiz ferah servis edin."
+      },
+      "cîroc pineapple": {
+        "taste_desc": "Üzüm votkasının yuvarlak dokusunu olgun ananas ve hafif vanilya nüansıyla birleştiren tropikal karakterli aromalı votka.",
+        "aroma_notes": [
+          "Olgun Ananas",
+          "Tropikal",
+          "Hafif Vanilya",
+          "İpeksi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Limonlu gazoz, soda ve taze limon suyu veya çarkıfelek likörüyle yazlık kokteyller için idealdir."
+      },
+      "merlot": {
+        "taste_desc": "Yumuşak tanenli, yuvarlak ve kolay içimli kırmızı şarap; olgun erik, kiraz, hafif çikolata ve meşe notaları öne çıkar.",
+        "aroma_notes": [
+          "Olgun Erik",
+          "Kiraz",
+          "Yumuşak Tanen",
+          "Çikolata"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 4,
+          "Asidite": 3,
+          "Tanen": 3,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "16–18 °C · Izgara köfte, domates soslu makarnalar ve orta sertlikte peynirlerle."
+      },
+      "syrah / shiraz": {
+        "taste_desc": "Dolgun gövdeli, koyu renkli ve baharatlı kırmızı şarap; böğürtlen, karabiber, hafif is ve karanfil aromaları taşır.",
+        "aroma_notes": [
+          "Böğürtlen",
+          "Karabiber",
+          "Baharatlı",
+          "Dolgun Gövde"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 5,
+          "Asidite": 3,
+          "Tanen": 4,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "16–18 °C · Kuzu eti, baharatlı kebaplar ve olgun peynirlerle harika eşleşir."
+      },
+      "pinot noir": {
+        "taste_desc": "İnce gövdeli, zarif ve yüksek asitli kırmızı şarap; taze kiraz, ahududu, toprak ve hafif çiçek nüanslarıyla ipeksi bir yapı sunar.",
+        "aroma_notes": [
+          "Taze Kiraz",
+          "Ahududu",
+          "İpeksi Tanen",
+          "Zarif Toprak"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 2,
+          "Asidite": 4,
+          "Tanen": 2,
+          "Meyvemsilik": 5
+        },
+        "serve_tip": "14–15 °C · Hafif soğutulmuş olarak mantarlı yemekler, somon ve kümes hayvanlarıyla."
+      },
+      "malbec": {
+        "taste_desc": "Koyu mor renkli, dolgun ve yoğun meyvemsi kırmızı şarap; siyah erik, böğürtlen, kakao ve tatlı baharat bitişi verir.",
+        "aroma_notes": [
+          "Siyah Erik",
+          "Böğürtlen",
+          "Kakao",
+          "Yoğun Meyve"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 5,
+          "Asidite": 3,
+          "Tanen": 4,
+          "Meyvemsilik": 5
+        },
+        "serve_tip": "16–18 °C · Dinlendirilmiş dana biftek, tütsülenmiş etler ve ızgara yemeklerle."
+      },
+      "sangiovese (chianti)": {
+        "taste_desc": "Yüksek asiditeli ve diri tanenli klasik İtalyan kırmızısı; vişne, kurutulmuş domates, kekik ve hafif toprak notaları belirgindir.",
+        "aroma_notes": [
+          "Vişne",
+          "Kuru Otlar",
+          "Yüksek Asit",
+          "Diri Tanen"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 3,
+          "Asidite": 5,
+          "Tanen": 4,
+          "Meyvemsilik": 3
+        },
+        "serve_tip": "16 °C · Taş fırın pizza, domates soslu İtalyan makarnaları ve zeytinyağlı şarküteri tabaklarıyla."
+      },
+      "tempranillo (rioja)": {
+        "taste_desc": "Orta-dolgun gövdeli, meşe fıçı karakterli İspanyol kırmızısı; kırmızı erik, deri, vanilya ve sıcak baharat çağrışımları taşır.",
+        "aroma_notes": [
+          "Kırmızı Erik",
+          "Vanilya & Meşe",
+          "Hafif Deri",
+          "Dengeli Tanen"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 4,
+          "Asidite": 3,
+          "Tanen": 4,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "16–18 °C · Tapas, kuzu pirzola ve sert koyun peynirleriyle dengelidir."
+      },
+      "pinot grigio": {
+        "taste_desc": "Hafif gövdeli, çok kuru ve tertemiz bir beyaz şarap; yeşil elma, limon, armut ve hafif badem dokunuşuyla ferahlatıcıdır.",
+        "aroma_notes": [
+          "Yeşil Elma",
+          "Limon",
+          "Hafif Gövde",
+          "Ferah & Kuru"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 1,
+          "Asidite": 4,
+          "Tanen": 1,
+          "Meyvemsilik": 3
+        },
+        "serve_tip": "7–9 °C · İyi soğutulmuş olarak deniz ürünleri, salata ve aperatif başlangıçlarla."
+      },
+      "riesling": {
+        "taste_desc": "Yüksek asiditesi ve keskin aromasıyla öne çıkan beyaz şarap; yeşil elma, misket limonu, beyaz şeftali ve mineral tonlar taşır.",
+        "aroma_notes": [
+          "Misket Limonu",
+          "Beyaz Şeftali",
+          "Mineral",
+          "Yüksek Asit"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 2,
+          "Asidite": 5,
+          "Tanen": 1,
+          "Meyvemsilik": 5
+        },
+        "serve_tip": "8–10 °C · Baharatlı Asya yemekleri, deniz mahsulleri ve ekşi-tatlı soslu mezelerle."
+      },
+      "moscato": {
+        "taste_desc": "Yarı tatlı ve düşük alkollü (%7.5), hafif incili beyaz şarap; olgun şeftali, portakal çiçeği, misket üzümü ve bal kokuludur.",
+        "aroma_notes": [
+          "Yarı Tatlı",
+          "Olgun Şeftali",
+          "Portakal Çiçeği",
+          "Düşük Alkol"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 1,
+          "Asidite": 3,
+          "Tanen": 1,
+          "Meyvemsilik": 5
+        },
+        "serve_tip": "6–8 °C · Meyve tabakları, hafif sütlü tatlılar ve baharatlı atıştırmalıklarla soğuk servis edin."
+      },
+      "provence sek roze": {
+        "taste_desc": "Çok soluk somon renkli, sek ve zarif Güney Fransa tarzı roze; yabani çilek, beyaz şeftali, pembe greyfurt ve mineral bitiş verir.",
+        "aroma_notes": [
+          "Yabani Çilek",
+          "Pembe Greyfurt",
+          "Sek & Mineral",
+          "İnce Gövde"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 1,
+          "Asidite": 4,
+          "Tanen": 1,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "8–9 °C · Yaz akşamlarında deniz ürünleri, zeytinyağlı enginar ve taze keçi peyniriyle."
+      },
+      "blush / yarı sek roze": {
+        "taste_desc": "Hafif tatlımsı (yarı sek), yumuşak asitli ve kolay içimli pembe şarap; taze çilek, karpuz ve kırmızı meyve reçeli çağrışımları taşır.",
+        "aroma_notes": [
+          "Çilek & Karpuz",
+          "Yarı Sek",
+          "Yumuşak Asit",
+          "Kolay İçim"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 2,
+          "Asidite": 3,
+          "Tanen": 1,
+          "Meyvemsilik": 5
+        },
+        "serve_tip": "7–9 °C · İyice soğutulmuş olarak tek başına aperatif veya hafif tatlı-tuzlu atıştırmalıklarla."
+      },
+      "crémant": {
+        "taste_desc": "Şampanya yöntemiyle üretilen kaliteli Fransız köpüklü şarabı; ince kabarcıklar, yeşil elma, narenciye ve hafif brioche/badem notaları sunar.",
+        "aroma_notes": [
+          "İnce Köpük",
+          "Yeşil Elma",
+          "Brioche / Badem",
+          "Canlı Asit"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 2,
+          "Asidite": 5,
+          "Tanen": 1,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "6–8 °C · Fransız 75, aperatif kutlamalar ve deniz ürünleri tabakları için harika bir Şampanya alternatifidir."
+      },
+      "don julio blanco": {
+        "taste_desc": "%100 mavi agaveden damıtılan berrak ve pürüzsüz Blanco tekila; parlak limon/greyfurt narenciyesi, taze pişmiş agave ve hafif biber notaları verir.",
+        "aroma_notes": [
+          "Taze Agave",
+          "Narenciye",
+          "Hafif Biber",
+          "Pürüzsüz"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Saf Margarita, Tommy's Margarita veya ince tuzlu buzsuz sek tadım için idealdir."
+      },
+      "espolòn blanco": {
+        "taste_desc": "Altın standartta, tok ve canlı Highland Blanco tekila; tatlı pişmiş agave, hafif tropikal meyve, beyaz biber ve limon kabuğu dengesi sunar.",
+        "aroma_notes": [
+          "Pişmiş Agave",
+          "Beyaz Biber",
+          "Limon Kabuğu",
+          "Canlı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Paloma, Margarita ve greyfurt sodalı ferah highball tariflerinde karakterini net korur."
+      },
+      "patrón silver": {
+        "taste_desc": "Temiz, hafif ve rafine Blanco tekila; taze meyve, narenciye ve çok hafif biber bitişiyle yumuşak içimli bir profildir.",
+        "aroma_notes": [
+          "Temiz Agave",
+          "Taze Meyve",
+          "Narenciye",
+          "Yumuşak Bitiş"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Hafif botanikli ve narenciye odaklı tekila kokteyllerinde dengeli ve temiz bir taban oluşturur."
+      },
+      "olmeca altos reposado": {
+        "taste_desc": "Meşe fıçıda dinlendirilmiş %100 agave tekila; pişmiş agave ve baharat üzerine yumuşak vanilya, karamel ve hafif odunsu tatlılık ekler.",
+        "aroma_notes": [
+          "Meşe & Vanilya",
+          "Karamel",
+          "Pişmiş Agave",
+          "Hafif Baharat"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Agave şuruplu Tommy's Margarita veya portakal kabuğu eşliğinde buzlu sek tadıma çok uygundur."
+      },
+      "herradura reposado": {
+        "taste_desc": "11 ay Amerikan meşe fıçısında dinlenmiş zengin Reposado tekila; pişmiş agave, tarçın, vanilya, tereyağlı karamel ve hafif narenciye katmanlıdır.",
+        "aroma_notes": [
+          "11 Ay Meşe",
+          "Tarçın & Baharat",
+          "Karamel",
+          "Pişmiş Agave"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Tequila Old Fashioned veya buzlu sade servisle fıçı baharatlarını ön plana çıkarın."
+      },
+      "don julio añejo": {
+        "taste_desc": "18 ay Amerikan beyaz meşesinde yıllandırılmış dolgun Añejo tekila; bal, tereyağlı karamel, bitter çikolata, kavrulmuş badem ve sıcak baharat bitişlidir.",
+        "aroma_notes": [
+          "18 Ay Meşe",
+          "Bitter Çikolata",
+          "Karamel & Bal",
+          "İpeksi Bitiş"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Karıştırmadan, geniş tadım kadehinde oda sıcaklığında veya tek büyük buz küpüyle yudumlayın."
+      },
+      "bombay bramble": {
+        "taste_desc": "Şeker ilavesiz doğal böğürtlen ve ahududu infüzyonlu cin; kuru London Dry ardıç omurgasını meyvenin taze ve hafif ekşi dokusuyla birleştirir.",
+        "aroma_notes": [
+          "Doğal Böğürtlen",
+          "Ahududu",
+          "Şeker İlavesiz",
+          "Ardıç"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Taze limon suyu, soda veya kuru Indian tonikle meyvenin doğal rengi ve kuru dengesi öne çıkar."
+      },
+      "whitley neill rhubarb & ginger": {
+        "taste_desc": "Ekşi ravent ve ısıtan zencefil kökünü klasik ardıçla buluşturan, canlı baharatlı ve düşük şekerli pembe/aromatik cin.",
+        "aroma_notes": [
+          "Ravent",
+          "Sıcak Zencefil",
+          "Ardıç",
+          "Baharatlı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "Zencefilli gazoz (Ginger Ale) veya kaliteli tonik ve taze limon dilimiyle dengelenir."
+      },
+      "ukiyo japanese yuzu": {
+        "taste_desc": "Japon yuzu kabuğunun parlak mandalina-greyfurt-limon karışımı aromasıyla öne çıkan, çok zarif, çiçeksi ve pürüzsüz narenciye cini.",
+        "aroma_notes": [
+          "Japon Yuzu",
+          "Narenciye Kabuğu",
+          "Zarif Ardıç",
+          "İpeksi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 1,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Sade yüksek gazlı tonik, yuzu/limon kabuğu yağı ve büyük şeffaf buz küpüyle parlar."
+      },
+      "kraken black spiced": {
+        "taste_desc": "Koyu renkli, yoğun baharatlı rom; pekmez/melas, vanilya, karanfil, tarçın, kahve ve sıcak zencefil karakteri baskındır.",
+        "aroma_notes": [
+          "Melas & Karamel",
+          "Tarçın & Karanfil",
+          "Vanilya",
+          "Yoğun Baharat"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 4,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "Zencefilli gazoz veya kola ve bol taze limon suyuyla Dark & Stormy tarzı servislerde güçlüdür."
+      },
+      "diplomático reserva exclusiva": {
+        "taste_desc": "Bakır imbikte damıtılıp uzun yıllar dinlendirilmiş kadifemsi koyu rom; portakal kabuğu, şekerleme, vanilya, bitter çikolata ve meşe notalıdır.",
+        "aroma_notes": [
+          "Karamel & Toffee",
+          "Bitter Çikolata",
+          "Portakal Kabuğu",
+          "Kadifemsi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 4,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Tek büyük buz küpüyle sek ya da çok az bitter ve portakal kabuğuyla Rum Old Fashioned olarak."
+      },
+      "havana club 7 años": {
+        "taste_desc": "Klasik Küba tarzı yıllandırılmış koyu rom; kakao, vanilya, sedir, kuru tütün yaprağı ve tropikal meyve ile kuru-dengeli bitiş sunar.",
+        "aroma_notes": [
+          "Kuru Kakao",
+          "Sedir & Tütün",
+          "Vanilya",
+          "Dengeli Kuru"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "El Presidente, Dark Daiquiri veya taze limonlu Cuba Libre'de tatlıya kaçmayan klasik omurga verir."
+      },
+      "jack daniel's no. 7": {
+        "taste_desc": "Akçaağaç kömüründen süzülmüş Tennessee viskisi; belirgin muz/karamel tatlılığı, vanilya, kızarmış meşe ve yumuşak kömür dokunuşu taşır.",
+        "aroma_notes": [
+          "Karamel & Muz",
+          "Vanilya",
+          "Kızarmış Meşe",
+          "Yumuşak"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 4,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Viski Kola, Ginger Ale ve taze limonlu sade highball tariflerinin en tanıdık tabanıdır."
+      },
+      "monkey shoulder": {
+        "taste_desc": "Üç farklı Speyside tek maltının harmanından oluşan issiz, kremsi ve çok dengeli İskoç viskisi; bal, vanilya, portakal kabuğu ve baharatlı meşe verir.",
+        "aroma_notes": [
+          "Bal & Vanilya",
+          "Portakal Kabuğu",
+          "İssiz Malt",
+          "Kremsi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Whiskey Sour, Penicillin veya Ginger Ale ile yüksek uyumlu, kokteyl dostu İskoç viskisidir."
+      },
+      "johnnie walker black label": {
+        "taste_desc": "En az 12 yıl olgunlaşmış ikonik İskoç harman viskisi; kuru meyve, karamel, vanilya ve bitişte zarif hafif is/turba dengesi taşır.",
+        "aroma_notes": [
+          "Hafif İs / Turba",
+          "Kuru Meyve",
+          "Vanilya & Meşe",
+          "12 Yıl"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Buzlu sek, soda ve limon kabuğuyla (Highball) ya da hafif isli bir Rob Roy içinde idealdir."
+      },
+      "beluga noble": {
+        "taste_desc": "Arpa maltı ve uzun dinlendirme süreciyle üretilen dolgun, yumuşak ve temiz votka; hafif tahıl tatlılığı, beyaz biber ve kremsi bitiş sunar.",
+        "aroma_notes": [
+          "Arpa Maltı",
+          "Kremsi Doku",
+          "Hafif Biber",
+          "Temiz Bitiş"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "İyi soğutulmuş sek servis veya az malzemeli klasik Dry Vodka Martini için uygundur."
+      },
+      "tekirdağ trakya serisi": {
+        "taste_desc": "Trakya bağlarının taze yaş üzümünden damıtılmış, hafif meyvemsi kokulu, orta-diri anasonlu ve canlı karakterli rakı.",
+        "aroma_notes": [
+          "Yaş Üzüm",
+          "Canlı Anason",
+          "Trakya",
+          "Dengeli"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Soğuk suyla 1:1.5 oranında, kavun, beyaz peynir ve hafif zeytinyağlı mezelerle."
+      },
+      "efe göbek": {
+        "taste_desc": "Üç kez bakır imbikte damıtım sırasında yalnızca en temiz orta kesimden (göbek) alınan, saf, yumuşak anasonlu ve pürüzsüz rakı.",
+        "aroma_notes": [
+          "Saf Göbek",
+          "Yumuşak Anason",
+          "Taze Üzüm",
+          "Pürüzsüz"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 1,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Klasik rakı sofrası kadar salatalık, dereotu veya yeşil erik içeren modern Ege kokteyllerinde temiz taban verir."
+      },
+      "sarı zeybek yaş üzüm": {
+        "taste_desc": "Taze Ege yaş üzümünden üretilen, ferah üzüm aroması ve yumuşak içimli dengeli anason karakteriyle öne çıkan seri.",
+        "aroma_notes": [
+          "Ege Yaş Üzümü",
+          "Yumuşak Anason",
+          "Ferah",
+          "Kolay İçim"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Bol soğuk su, mevsim otları, ızgara balık ve kalamarla iyi eşleşir."
+      },
+      "saki mor üzüm": {
+        "taste_desc": "Aromatik mor üzüm sumasının meyve zenginliğini zarif anason ve çok pürüzsüz bitişle dengeleyen özel üzüm rakısı.",
+        "aroma_notes": [
+          "Mor Üzüm",
+          "Meyvemsi",
+          "Zarif Anason",
+          "İpeksi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Hafif peynirler, incir/kavun eşlikçileri ve narenciye dokunuşlu rakı kokteyllerinde fark yaratır."
+      },
+      "mercan göbek": {
+        "taste_desc": "Yalnızca göbek kesiminden alınan, keskinliği yumuşatılmış, temiz anason ve hafif çiçeksi üzüm notalı dengeli rakı.",
+        "aroma_notes": [
+          "Göbek Kesimi",
+          "Temiz Anason",
+          "Çiçeksi Üzüm",
+          "Yumuşak"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 1,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "Buzsuz soğuk suyla veya taze limon kabuğu dokunuşuyla ferah şekilde servis edin."
+      },
+      "prototip": {
+        "taste_desc": "Butik ve küçük parti damıtılmış zanaat rakısı; yüksek aromatik yoğunluk, doğal anason tohumu ve belirgin üzüm gövdesine sahiptir.",
+        "aroma_notes": [
+          "Zanaat / Butik",
+          "Yoğun Anason",
+          "Üzüm Gövdesi",
+          "Kuru Bitiş"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 4,
+          "Tatlılık": 1,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "Önce birkaç damla soğuk suyla koklayarak yudumlayın; sade ve güçlü mezelerle iyi gider."
+      },
+      "dry tonic water": {
+        "taste_desc": "Klasik Indian toniğe göre daha az şekerli, daha keskin kinin acılığına ve yüksek gazlılığa sahip kuru tonik.",
+        "aroma_notes": [
+          "Düşük Şeker",
+          "Keskin Kinin",
+          "Yüksek Gaz",
+          "Sek & Ferah"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 1,
+          "Ekşilik": 2,
+          "Ferahlık": 5,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "Aromatik cinler, şekersiz pembe cinler ve düşük şekerli Gin & Tonic için idealdir."
+      },
+      "şeker şurubu (1:2)": {
+        "taste_desc": "İki ölçü şeker ve bir ölçü sudan oluşan yoğun kıvamlı (rich) şurup; 1:1 şuruba göre daha tatlıdır ve kokteyle ipeksi dolgunluk katar.",
+        "aroma_notes": [
+          "Yoğun Tatlılık",
+          "İpeksi Kıvam",
+          "Daha Az Sulandırma",
+          "Uzun Ömürlü"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 5,
+          "Ekşilik": 1,
+          "Ferahlık": 1,
+          "Aromatiklik": 1
+        },
+        "serve_tip": "Old Fashioned, Whiskey Sour ve yüksek alkollü kokteyllerde 1:1 yerine yaklaşık %30 daha az ölçüyle kullanın."
       }
     },
     "by_key": {
@@ -2917,12 +3716,12 @@
         "serve_tip": "Doğru tonik ve garnitür seçimi için Rehber → Cin & Tonik matrisine bakın."
       },
       "tekila": {
-        "taste_desc": "%100 mavi agaveden üretilen kaliteli Blanco tekilalar topraksı, biberli ve bitkisel ferahlık sunar; karamel boyalı mixto'lardan tamamen farklıdır.",
+        "taste_desc": "%100 mavi agaveden üretilen kaliteli tekilalar olgunlaşmaya göre farklı karakter taşır: Blanco taze, biberli ve bitkisel; Reposado hafif meşe, vanilya ve karamel dengeli; Añejo ise daha yumuşak, fıçı baharatlı ve çikolata/bal çağrışımlıdır.",
         "aroma_notes": [
           "Agave",
           "Beyaz Biber",
           "Topraksı",
-          "Narenciye"
+          "Fıçı / Narenciye"
         ],
         "mode": "spirit",
         "bars": {
@@ -3413,9 +4212,9 @@
         ],
         "mode": "mixer",
         "bars": {
-          "Ferahlık": 5,
           "Tatlılık": 1,
-          "Asidite": 2,
+          "Ekşilik": 2,
+          "Ferahlık": 5,
           "Aromatiklik": 4
         },
         "serve_tip": "Tonik, buz ve portakal/limon kabuğuyla hafif akşam eşlikçisi."
@@ -3542,9 +4341,9 @@
         ],
         "mode": "mixer",
         "bars": {
-          "Ferahlık": 5,
           "Tatlılık": 2,
-          "Asidite": 2,
+          "Ekşilik": 2,
+          "Ferahlık": 5,
           "Aromatiklik": 3
         },
         "serve_tip": "Soğuk saklayın ve kadehin kenarından yavaş dökün ki gazı kaçmasın."
@@ -3559,9 +4358,9 @@
         ],
         "mode": "mixer",
         "bars": {
-          "Ferahlık": 4,
           "Tatlılık": 1,
-          "Asidite": 5,
+          "Ekşilik": 5,
+          "Ferahlık": 4,
           "Aromatiklik": 5
         },
         "serve_tip": "Bloody Mary uyarlamalarında ve Anadolu Şalgam Mule'da müthiş sonuç verir."
@@ -3575,9 +4374,9 @@
         ],
         "mode": "mixer",
         "bars": {
-          "Ferahlık": 5,
           "Tatlılık": 1,
-          "Asidite": 5,
+          "Ekşilik": 5,
+          "Ferahlık": 5,
           "Aromatiklik": 4
         },
         "serve_tip": "Her zaman servisten hemen önce taze sıkın."
@@ -3591,9 +4390,9 @@
         ],
         "mode": "mixer",
         "bars": {
-          "Ferahlık": 2,
           "Tatlılık": 5,
-          "Asidite": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 2,
           "Aromatiklik": 1
         },
         "serve_tip": "Düşük şeker tercih ediyorsanız miktarı %25–30 azaltın."
@@ -3607,9 +4406,9 @@
         ],
         "mode": "mixer",
         "bars": {
-          "Ferahlık": 2,
           "Tatlılık": 4,
-          "Asidite": 1,
+          "Ekşilik": 1,
+          "Ferahlık": 2,
           "Aromatiklik": 4
         },
         "serve_tip": "Bee's Knees, Gold Rush ve rakı sour kokteyllerinde harikadır."
@@ -3622,9 +4421,9 @@
         ],
         "mode": "mixer",
         "bars": {
-          "Ferahlık": 3,
           "Tatlılık": 2,
-          "Asidite": 2,
+          "Ekşilik": 2,
+          "Ferahlık": 3,
           "Aromatiklik": 3
         },
         "serve_tip": "Tariflerde önerilen ölçüyü kendi damak tadınıza göre 5 ml adımlarla ayarlayabilirsiniz."
@@ -4042,8 +4841,8 @@
         "bars": {
           "Tatlılık": 5,
           "Ekşilik": 1,
-          "Aromatiklik": 2,
-          "Yumuşaklık": 4
+          "Ferahlık": 3,
+          "Aromatiklik": 2
         },
         "serve_tip": "Tommy's Margarita'da şeker şurubu yerine 1:1 yerine hafif daha az (10–15 ml) kullanın."
       },
@@ -4857,9 +5656,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 3,
-          "Asidite": 2,
-          "Gazlılık": 4,
-          "Ferahlık": 5
+          "Ekşilik": 2,
+          "Ferahlık": 5,
+          "Aromatiklik": 3
         },
         "serve_tip": "Pembe ve meyveli cinleri ezmeden, buzlu copa bardağında soğuk kullanın."
       },
@@ -4873,9 +5672,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 3,
-          "Asidite": 2,
-          "Gazlılık": 4,
-          "Ferahlık": 5
+          "Ekşilik": 2,
+          "Ferahlık": 5,
+          "Aromatiklik": 3
         },
         "serve_tip": "Yarım ölçü sade sodayla incelterek daha düşük şekerli bir denge elde edebilirsiniz."
       },
@@ -4889,9 +5688,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 3,
-          "Asidite": 4,
-          "Aromatiklik": 3,
-          "Ferahlık": 5
+          "Ekşilik": 4,
+          "Ferahlık": 5,
+          "Aromatiklik": 3
         },
         "serve_tip": "Ev yapımı az şekerli limonata, Blue Lagoon gibi tariflerde yapay tadı tamamen ortadan kaldırır."
       },
@@ -4905,9 +5704,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 3,
-          "Asidite": 4,
-          "Aromatiklik": 2,
-          "Ferahlık": 4
+          "Ekşilik": 4,
+          "Ferahlık": 4,
+          "Aromatiklik": 2
         },
         "serve_tip": "Hazır yerine taze sıkılmış limon + 1:1 şeker şurubu kullanmak her zaman daha temiz sonuç verir."
       },
@@ -4921,9 +5720,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 1,
-          "Asidite": 1,
-          "Aromatiklik": 2,
-          "Ferahlık": 4
+          "Ekşilik": 1,
+          "Ferahlık": 4,
+          "Aromatiklik": 2
         },
         "serve_tip": "Cin veya votkada 2–4 saat infüze edip servis anında limon suyu sıkarak görsel şov yaratın."
       },
@@ -4937,9 +5736,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 3,
-          "Asidite": 2,
-          "Aromatiklik": 4,
-          "Ferahlık": 5
+          "Ekşilik": 2,
+          "Ferahlık": 5,
+          "Aromatiklik": 4
         },
         "serve_tip": "Naneyle birlikte yapacaksanız önce çileği tek başına ezin, sonra naneyi nazikçe ekleyin."
       },
@@ -4953,9 +5752,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 2,
-          "Asidite": 3,
-          "Aromatiklik": 4,
-          "Ferahlık": 4
+          "Ekşilik": 3,
+          "Ferahlık": 4,
+          "Aromatiklik": 4
         },
         "serve_tip": "Ezerek püre rengi alabilir veya Gin Pink üzerinde bütün garnitür olarak kullanabilirsiniz."
       },
@@ -4969,9 +5768,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 1,
-          "Asidite": 2,
-          "Aromatiklik": 3,
-          "Ferahlık": 2
+          "Ekşilik": 2,
+          "Ferahlık": 2,
+          "Aromatiklik": 3
         },
         "serve_tip": "Gin Martini'de tek veya üçlü (çift sayı yerine) kokteyl kürdanıyla servis etmek gelenekseldir."
       },
@@ -4985,9 +5784,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 1,
-          "Asidite": 4,
-          "Aromatiklik": 3,
-          "Ferahlık": 2
+          "Ekşilik": 4,
+          "Ferahlık": 2,
+          "Aromatiklik": 3
         },
         "serve_tip": "İyice süzülmüş 2–3 arpacık soğanı soğuk kadehin içinde bekletin."
       },
@@ -5000,9 +5799,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 5,
-          "Asidite": 1,
-          "Aromatiklik": 1,
-          "Ferahlık": 1
+          "Ekşilik": 1,
+          "Ferahlık": 1,
+          "Aromatiklik": 1
         },
         "serve_tip": "Gin Fizz'de limonla nemlendirilmiş kadeh kenarına ince şerit halinde sürebilirsiniz."
       },
@@ -5016,9 +5815,9 @@
         "mode": "mixer",
         "bars": {
           "Tatlılık": 5,
-          "Asidite": 1,
-          "Aromatiklik": 3,
-          "Ferahlık": 1
+          "Ekşilik": 1,
+          "Ferahlık": 1,
+          "Aromatiklik": 3
         },
         "serve_tip": "Rom ve viski kokteyllerinde 2:1 yoğun şurup yapıldığında daha derin bir gövde verir."
       }

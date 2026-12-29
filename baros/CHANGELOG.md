@@ -2,6 +2,14 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.8.1] - 2026-12-29
+
+### Düzeltmeler & İyileştirmeler
+- **Şarap Rehberi Sadeleştirmesi:** `Rehber → Şaraplar` bölümünde Türkiye satırının yanındaki `Öncelikli` etiketi kaldırıldı (Türkiye yine ilk sırada ve varsayılan olarak açık listelenir).
+- **Barım Tat Profili Denetimi (+47 marka/çeşit):** `resolveTastingProfile` alt-metin eşleştirmesi alkolsüz, aromalı ve şarap/köpüklü ürünler için korumalı hâle getirildi (`Tanqueray 0.0 / Seedlip`, `Kalecik Karası Roze`, `Beefeater Pink`, `Yerli Köpüklü`, `Hendrick's` serileri, `Grey Goose` ve `Cîroc` aromalıları gibi 11 çapraz eşleşme düzeltildi). 12 şarap/köpüklü, 6 tekila (Blanco/Reposado/Añejo), 18 içki/rakı/tonik/1:2 şurup için özel tadım kartları eklendi. Tüm alkolsüz/mikser çubuk etiketleri tek tip şemaya (`Tatlılık`, `Ekşilik`, `Ferahlık`, `Aromatiklik`) indirgendi ve `by_key["tekila"]` açıklaması güncellendi.
+- **Kokteyl Tat Profili & Etiket Denetimi (24 tarif):** 112 tarifin 5 eksenli tat skorları, etiketleri ve tahmini ABV değerleri denetlendi; `Bloody Mary`, `Adana Mary`, `Dry Vodka Martini`, `Gin Martini`, `50:50 Martini`, `Gibson Martini`, `Artillery`, `Rakıpresso`, `Türk Kahveli & Kakuleli Martini`, `Blue Lake`, `Tangerine`, `Pink Suzy`, `Pine Colada`, `Irish Whiskey Sour`, `Whiskey Ginger`, `Limonlu Radler`, `Limoncello Spritz`, `Coastal Highball`, `Limoncello Basil Smash`, `The 212`, `Jäger Bomb`, `Irish Car Bomb`, `Sumaklı Greyfurt Paloma` ve `İsli Mezkal Paloma` uyumsuzlukları giderildi.
+- **Seed Senkronizasyonu:** `_sync_seed_recipes()` artık düzenlenmemiş (`source == "seed"`) tariflerin güncellenmiş `taste` ve `tags` alanlarını mevcut kurulumlara otomatik aktarır (`edited` tariflere ve kişisel notlara dokunmaz).
+
 ## [1.8.0] - 2026-12-28
 
 ### Eklenenler

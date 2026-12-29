@@ -107,15 +107,29 @@
       c = candidates[i];
       if (byBrand[c]) return byBrand[c];
     }
-    var brandKeys = Object.keys(byBrand).sort(function (a, b) { return b.length - a.length; });
-    for (i = 0; i < brandKeys.length; i++) {
-      var bk = brandKeys[i];
-      if (bk.length < 3) continue;
-      for (var j = 0; j < candidates.length; j++) {
-        if (candidates[j].indexOf(bk) !== -1) return byBrand[bk];
+    var ik = String(item.ingredient_key || "").trim().toLowerCase();
+    var noSubstrKeys = {
+      alkolsuz_cin: 1, pembe_cin: 1, narenciye_cin: 1,
+      roze_sarap: 1, prosecco: 1, cava: 1, kopuklu_sarap: 1,
+      armutlu_votka: 1, ahududulu_votka: 1, narenciye_votka: 1,
+      vanilyali_votka: 1, meyveli_votka: 1, biberli_votka: 1
+    };
+    var cat = String(item.category || "");
+    var isWineCat = cat.indexOf("Şarap") === 0 || cat.indexOf("Köpüklü") === 0;
+    var allowSubstr = item.track_mode !== "count" && Number(item.abv || 0) > 0 && !noSubstrKeys[ik];
+    if (allowSubstr) {
+      var brandKeys = Object.keys(byBrand).sort(function (a, b) { return b.length - a.length; });
+      for (i = 0; i < brandKeys.length; i++) {
+        var bk = brandKeys[i];
+        if (bk.length < 3) continue;
+        var candProf = byBrand[bk];
+        var candIsWine = Boolean(candProf && candProf.bars && Object.prototype.hasOwnProperty.call(candProf.bars, "Gövde"));
+        if (isWineCat !== candIsWine) continue;
+        for (var j = 0; j < candidates.length; j++) {
+          if (candidates[j].indexOf(bk) !== -1) return candProf;
+        }
       }
     }
-    var ik = String(item.ingredient_key || "").trim().toLowerCase();
     if (ik && byKey[ik]) return byKey[ik];
     return byKey._default || {
       taste_desc: "Bu ürün için özel tadım notu henüz eklenmedi. Kokteyllerde dengeli karakter sunması için küçük ölçüyle tadarak kullanabilirsiniz.",

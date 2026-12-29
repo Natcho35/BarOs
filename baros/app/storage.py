@@ -554,6 +554,14 @@ class DataStore:
                             rec["garnish"] = seed_match.get("garnish", rec.get("garnish", ""))
                             rec["adaptation_note"] = seed_match.get("adaptation_note", rec.get("adaptation_note", ""))
                             changed = True
+                    seed_taste = seed_match.get("taste")
+                    if isinstance(seed_taste, dict) and rec.get("taste") != seed_taste:
+                        rec["taste"] = dict(seed_taste)
+                        changed = True
+                    seed_tags = seed_match.get("tags")
+                    if isinstance(seed_tags, list) and rec.get("tags") != seed_tags:
+                        rec["tags"] = list(seed_tags)
+                        changed = True
 
         for seed_rec in seed_raw:
             if not isinstance(seed_rec, dict):
