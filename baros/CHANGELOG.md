@@ -2,6 +2,24 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.9.3] - 2026-12-29
+
+### Eklenenler
+- **Bornova Misketi (Beyaz Şarap):** `Barım → Şarap (Beyaz)` kataloğuna İzmir/Ege aromatik beyaz üzümü **Bornova Misketi**, özel şarap tadım kartı (`mode: "wine"`), `Rehber → Şaraplar` beyaz üzüm listesi ve Türk mutfağı eşleşme satırı eklendi.
+- **Sangria Tarifleri & Rehberi (`113 → 115` tarif):** Ayrı **`Kırmızı Sangria (Sangria Roja)`** ve **`Beyaz Sangria (Sangria Blanca)`** reçeteleri (`category: "Şarap"`), filtre ve özel tarif editörü **`Şarap`** seçeneği ve `Rehber → Şaraplar` içine kapsamlı **Sangria Rehberi** bölümü eklendi.
+- **Genişletilmiş Bira Kataloğu (`247 → 292` ürün):**
+  - `Carlsberg` ve `Heineken` ile `Weihenstephaner Hefeweissbier` ve `Erdinger Weissbier` ayrı ürünler olarak bölündü.
+  - **Alkolsüz biralar (`%0.0 ABV`, `alkolsuz_bira`):** `Carlsberg 0.0`, `Heineken 0.0`, `Norrlands Guld Alkoholfri` ve `Mariestads Alkoholfri` eklendi (mikser tadım şemasıyla alkollü profillerden yalıtıldı).
+  - **Türk Tuborg Grubu:** `Tuborg Gold`, `Tuborg Filtresiz`, `Tuborg Special`, `Tuborg Ice`, `Tuborg Smooth`, `Carlsberg Luna`, `Frederik` serisi (`IPA`, `Yakima IPA`, `Märzen Lager`, `Wheat IPA`), `1664 Blanc`, `Sol`, `Desperados`, `Grimbergen Blonde`, `Kilkenny`.
+  - **Anadolu Efes Grubu:** `Efes Malt`, `Efes Özel Seri`, `Efes Xtra`, `Efes Glutensiz`, `Belfast`, `Bremen`, `Beck's`, `Miller Genuine Draft`, `Bud`, `Stella Artois`, `Erdinger Weissbier`, `Hoegaarden`, `Leffe Blonde`, `Duvel`, `Amsterdam Navigator`.
+  - **Popüler İsveç Biraları:** `Norrlands Guld Export`, `Mariestads Export`, `Falcon Export`, `Pripps Blå`, `Eriksberg Original`, `Melleruds Utmärkta Pilsner`, `Oppigårds Amarillo`, `Stigbergets Amazing Haze`, `Carnegie Porter`.
+  - Tüm yeni bira ve alkolsüz bira çeşitleri için özel tadım kartları eklendi; `İçki Kütüphanesi → Bira` bölümü alkolsüz bira satırıyla güncellendi.
+
+### Düzeltmeler & Temizlik
+- **`Kırmızı / Beyaz Şarap` Kaldırıldı:** Eski jenerik `sarap` yer tutucu kayıtları (`inv-wine`, `nh-wine`, `"Kırmızı / Beyaz Şarap"`, `"Çeşitli Şaraplar"`) mevcut kurulumlardan migrasyonla temizlenir (kişisel isimli şarap şişeleri korunur).
+- **`Agave / Şeker Şurubu` → `Şeker Şurubu (1:1)`:** Eski birleşik şurup etiketi 11 temel tariften, `Rehber`'den ve `migrate_inventory_list` / `_sync_seed_recipes` migrasyonlarından temizlendi; `mix-sugar-syrup` ile tekilleştirilir ve ayrı `Agave Şurubu` korunur.
+- **Kısa Marka Anahtarı Koruması:** `resolveTastingProfile` alt-metin eşleştirme alt sınırı `3 → 4` karaktere çıkarıldı ve `alkolsuz_bira` `noSubstrKeys` listesine eklendi (böylece `"sol"`/`"bud"` gibi kısa anahtarlar `Absolut` gibi alakasız şişelerle eşleşmez).
+
 ## [1.9.2] - 2026-12-29
 
 ### Düzeltmeler & İyileştirmeler

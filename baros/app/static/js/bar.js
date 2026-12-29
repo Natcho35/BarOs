@@ -113,7 +113,7 @@
     }
     var ik = String(item.ingredient_key || "").trim().toLowerCase();
     var noSubstrKeys = {
-      alkolsuz_cin: 1, pembe_cin: 1, narenciye_cin: 1,
+      alkolsuz_cin: 1, alkolsuz_bira: 1, pembe_cin: 1, narenciye_cin: 1,
       roze_sarap: 1, prosecco: 1, cava: 1, kopuklu_sarap: 1,
       armutlu_votka: 1, ahududulu_votka: 1, narenciye_votka: 1,
       vanilyali_votka: 1, meyveli_votka: 1, biberli_votka: 1
@@ -125,7 +125,7 @@
       var brandKeys = Object.keys(byBrand).sort(function (a, b) { return b.length - a.length; });
       for (i = 0; i < brandKeys.length; i++) {
         var bk = brandKeys[i];
-        if (bk.length < 3) continue;
+        if (bk.length < 4) continue;
         var candProf = byBrand[bk];
         var candIsWine = Boolean(candProf && candProf.bars && Object.prototype.hasOwnProperty.call(candProf.bars, "Gövde"));
         if (isWineCat !== candIsWine) continue;

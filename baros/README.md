@@ -5,10 +5,10 @@ Home Assistant için **kişisel ev barı envanteri, 5 eksenli tat radarı, içki
 ## Öne Çıkan Özellikler
 
 - **5 Tam Sayfa Görünüm:** Kokteyller, Barım, Rehber, Alışveriş ve Siparişler (masaüstü ve 390px mobil HA Companion App uyumlu).
-- **233 Ürünlük Katalog:** Votka, Cin, Tekila, Rom, Viski, Likör & Aperatif, Kırmızı / Beyaz / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı, Bira, İçecekler ve Diğer Malzemeler (0 / Bitti başlangıç, dilediğinizi ekleyin).
-- **102 Kokteyl & Mocktail Tarifi:** Türk & Anadolu imza tarifleri, alkolsüz mocktailler, otomatik seyreltme duyarlı ABV hesabı, 1x–6x porsiyon çarpanı, Barmen Modu ve canlı ABV önizlemeli özel tarif editörü.
+- **292 Ürünlük Katalog:** Votka, Cin, Tekila, Rom, Viski, Likör & Aperatif, Kırmızı / Beyaz (Bornova Misketi dahil) / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı, genişletilmiş Bira (Tuborg, Efes, İsveç & `%0.0` alkolsüz), İçecekler ve Diğer Malzemeler (0 / Bitti başlangıç, dilediğinizi ekleyin).
+- **115 Kokteyl & Mocktail Tarifi:** Türk & Anadolu imza tarifleri, alkolsüz mocktailler, Sangria çeşitleri, otomatik seyreltme duyarlı ABV hesabı, 1x–6x porsiyon çarpanı, Barmen Modu ve canlı ABV önizlemeli özel tarif editörü.
 - **Tıklanabilir Tadım Kartları:** Her içki ve malzeme için *"Tadı Neye Benzer?"*, aroma etiketleri, 4 eksenli karakter çubukları, servis ipucu ve o içkiyle yapılan kokteyller.
-- **8 Sekmeli Rehber:** Cin & Tonik, Şaraplar (Kırmızı → Beyaz → Pembe → Köpüklü, Türkiye öncelikli), Anadolu & Türk Miksolojisi, İçki Kütüphanesi, Tat & Oranlar, Ev Yapımı (DIY), Alışveriş Önerileri ve Parti Hesaplayıcı.
+- **8 Sekmeli Rehber:** Cin & Tonik, Şaraplar (Kırmızı → Beyaz → Pembe → Köpüklü, Sangria rehberi, Türkiye ilk sırada), Anadolu & Türk Miksolojisi, İçki Kütüphanesi, Tat & Oranlar, Ev Yapımı (DIY), Alışveriş Önerileri ve Parti Hesaplayıcı.
 - **Misafir Menüsü (`/menu`):** 6 tema (Klasik, dokulu Kağıt / Vintage, Ege / Deniz, Yaz / Narenciye, Kış / Şömine, Minimal), 5 hazır + özel kaydedilebilir menü şablonu, **Şablonu Temizle**, TR/EN dil geçişi, harici API'siz SVG QR kod, en fazla 20 aktif siparişlik kuyruk ve canlı Siparişlerim takibi.
 - **Dinamik Gemini AI Barmen:** Sağ çekmecede canlı model seçici, envanter / azalan (Dipte) şişe farkındalığı, tadım notu bağlamı ve tek tıkla tarif kaydetme.
 

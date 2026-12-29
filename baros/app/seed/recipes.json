@@ -840,7 +840,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 1.0,
         "top_up_cl": 0,
         "display_amount": "1 cl",
@@ -1014,7 +1014,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 2.0,
         "top_up_cl": 0,
         "display_amount": "2 cl",
@@ -1908,7 +1908,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 1.5,
         "top_up_cl": 0,
         "display_amount": "1.5 cl",
@@ -2102,7 +2102,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 1.0,
         "top_up_cl": 0,
         "display_amount": "1 cl",
@@ -2446,7 +2446,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 2.0,
         "top_up_cl": 0,
         "display_amount": "2 cl",
@@ -2662,7 +2662,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 1.5,
         "top_up_cl": 0,
         "display_amount": "1.5 cl",
@@ -2739,7 +2739,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 1.5,
         "top_up_cl": 0,
         "display_amount": "1.5 cl",
@@ -2817,7 +2817,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 2.0,
         "top_up_cl": 0,
         "display_amount": "2 cl",
@@ -2915,7 +2915,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 1.5,
         "top_up_cl": 0,
         "display_amount": "1.5 cl",
@@ -3396,7 +3396,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 1.5,
         "top_up_cl": 0,
         "display_amount": "1.5 cl",
@@ -4516,7 +4516,7 @@
       },
       {
         "ingredient_key": "seker_surubu",
-        "name": "Şeker / Agave Şurubu",
+        "name": "Şeker Şurubu (1:1)",
         "amount_cl": 1.5,
         "top_up_cl": 0,
         "display_amount": "1.5 cl",
@@ -10050,5 +10050,256 @@
     "image_url": null,
     "source": "seed",
     "made_count": 0
+  },
+  {
+    "id": "sangria-red",
+    "name": "Kırmızı Sangria (Sangria Roja)",
+    "category": "Şarap",
+    "method": "Build",
+    "glass": "Wine",
+    "description": "Kırmızı şarap, taze portakal, Cointreau, limon ve sodanın meyve ile demlenen ferah İspanyol klasiği.",
+    "instructions": "Geniş şarap kadehine veya sürahiye portakal dilimleri ve (isteğe bağlı) tarçın çubuğu ekleyin. Kırmızı şarap, portakal suyu, Cointreau ve limon suyunu döküp iyice soğutun (mümkünse 2–4 saat buzdolabında dinlendirin). Servis anında bol küp buz ve soğuk soda ile tamamlayın.",
+    "adaptation_note": "Düşük şeker için olgun meyve kullanın; klasik tatlılık istenirse az miktar şeker şurubu (1:1) eklenebilir. İsteğe bağlı konyak/brendi gövdeyi zenginleştirir.",
+    "tags": [
+      "Ferah",
+      "Tatlı",
+      "Ekşi",
+      "Baharatlı"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 3,
+      "aci": 2,
+      "sertlik": 2,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "kirmizi_sarap",
+        "name": "Kırmızı Şarap (Orta Gövdeli)",
+        "amount_cl": 12.0,
+        "top_up_cl": 0,
+        "display_amount": "12 cl",
+        "recommended_brands": [
+          "Öküzgözü",
+          "Kalecik Karası",
+          "Tempranillo (Rioja)"
+        ],
+        "default_abv": 13.5,
+        "optional": false
+      },
+      {
+        "ingredient_key": "portakal_suyu",
+        "name": "Portakal Suyu",
+        "amount_cl": 3.0,
+        "top_up_cl": 0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "cointreau",
+        "name": "Cointreau (veya Triple Sec)",
+        "amount_cl": 1.5,
+        "top_up_cl": 0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [
+          "Cointreau"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Taze Limon Suyu",
+        "amount_cl": 1.0,
+        "top_up_cl": 0,
+        "display_amount": "1 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0,
+        "top_up_cl": 4.0,
+        "display_amount": "Üstü (4 cl)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "portakal",
+        "name": "Portakal Dilimi",
+        "amount_cl": 0,
+        "top_up_cl": 0,
+        "display_amount": "2 dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "cubuk_tarcin",
+        "name": "Çubuk Tarçın",
+        "amount_cl": 0,
+        "top_up_cl": 0,
+        "display_amount": "1 küçük parça",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      },
+      {
+        "ingredient_key": "konyak",
+        "name": "Konyak / Brendi",
+        "amount_cl": 1.5,
+        "top_up_cl": 0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 40.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#8B1E32",
+        "#C93B4B"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "orange_slice"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "style": "Klasik",
+    "ice_note": "Bol küp buz (geniş şarap kadehi veya sürahi)",
+    "garnish": "Taze portakal dilimi ve isteğe bağlı çubuk tarçın",
+    "story": "İspanya ve Portekiz'in yüzyıllardır süren paylaşmalık yaz geleneği; adını renginden ('sangre') alır ve az tanenli, meyvemsi kırmızılarla parlar.",
+    "pairing": "Tapas, peynir tabağı, zeytin & ızgara lezzetler"
+  },
+  {
+    "id": "sangria-white",
+    "name": "Beyaz Sangria (Sangria Blanca)",
+    "category": "Şarap",
+    "method": "Build",
+    "glass": "Wine",
+    "description": "Aromatik beyaz şarap, şeftali likörü, elma suyu, taze limon ve sodanın çiçeksi, hafif yaz sangriası.",
+    "instructions": "Geniş şarap kadehine veya sürahiye portakal ve limon dilimleri ekleyin. Soğuk beyaz şarap, şeftali likörü, elma suyu ve limon suyunu döküp nazikçe karıştırın (vaktiniz varsa 1–3 saat soğutun). Servis anında bol küp buz, soda ve taze nane ile tamamlayın.",
+    "adaptation_note": "Bornova Misketi kullanıldığında çiçeksi aroma yükselir; daha kuru bir denge için limon suyunu 0.5 cl artırabilir veya elma suyunu azaltabilirsiniz.",
+    "tags": [
+      "Ferah",
+      "Tatlı",
+      "Ekşi"
+    ],
+    "taste": {
+      "tatli": 3,
+      "eksi": 3,
+      "aci": 1,
+      "sertlik": 2,
+      "ferahlik": 5
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "beyaz_sarap",
+        "name": "Beyaz Şarap (Bornova Misketi / Narince / Sauvignon Blanc)",
+        "amount_cl": 12.0,
+        "top_up_cl": 0,
+        "display_amount": "12 cl",
+        "recommended_brands": [
+          "Bornova Misketi",
+          "Narince",
+          "Sauvignon Blanc"
+        ],
+        "default_abv": 12.5,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seftali_likoru",
+        "name": "Şeftali Likörü",
+        "amount_cl": 2.0,
+        "top_up_cl": 0,
+        "display_amount": "2 cl",
+        "recommended_brands": [],
+        "default_abv": 20.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "elma_suyu",
+        "name": "Elma Suyu",
+        "amount_cl": 3.0,
+        "top_up_cl": 0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Taze Limon Suyu",
+        "amount_cl": 1.5,
+        "top_up_cl": 0,
+        "display_amount": "1.5 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "soda",
+        "name": "Sade Soda",
+        "amount_cl": 0,
+        "top_up_cl": 4.0,
+        "display_amount": "Üstü (4 cl)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "portakal",
+        "name": "Portakal & Limon Dilimi",
+        "amount_cl": 0,
+        "top_up_cl": 0,
+        "display_amount": "2 dilim",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "taze_nane",
+        "name": "Taze Nane",
+        "amount_cl": 0,
+        "top_up_cl": 0,
+        "display_amount": "3–4 yaprak",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "wine",
+      "colors": [
+        "#F2DF8D",
+        "#D6B74E"
+      ],
+      "layered": false,
+      "ice": "cubes",
+      "foam": false,
+      "rim": "none",
+      "garnish": "lemon_wheel"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed",
+    "style": "Klasik",
+    "ice_note": "Bol küp buz (geniş şarap kadehi veya sürahi)",
+    "garnish": "Limon ve portakal dilimi, taze nane dalı",
+    "story": "Klasik kırmızı sangrianın Ege ve Akdeniz sofralarına çok yakışan ferah, çiçeksi ve daha hafif beyaz şarap yorumu.",
+    "pairing": "Deniz ürünleri, Ege mezeleri, keçi peyniri & yaz salataları"
   }
 ]

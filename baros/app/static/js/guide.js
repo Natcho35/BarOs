@@ -150,6 +150,29 @@
         );
       }).join("");
 
+      var sg = wg.sangria || null;
+      var sangriaHtml = "";
+      if (sg) {
+        var sgStyles = (sg.styles || []).map(function (st) {
+          return (
+            '<div class="guide-card">' +
+              '<span class="guide-card-title">' + esc(st.title || "") + "</span>" +
+              '<div class="inv-meta"><strong>Şarap Seçimi:</strong> ' + esc(st.wine_choice || "") + "</div>" +
+              '<div class="inv-meta"><strong>Meyve &amp; Aroma:</strong> ' + esc(st.fruits_and_notes || "") + "</div>" +
+              (st.serve_tip ? '<div class="inv-meta" style="color:var(--accent);margin-top:4px;"><strong>Servis İpucu:</strong> ' + esc(st.serve_tip) + "</div>" : "") +
+            "</div>"
+          );
+        }).join("");
+        var sgTips = (sg.tips || []).map(function (tp) {
+          return "<li>" + esc(tp) + "</li>";
+        }).join("");
+        sangriaHtml =
+          '<h3 class="guide-section-title" style="margin-top:16px;">Sangria Rehberi (Kırmızı &amp; Beyaz Şarap Kokteylleri)</h3>' +
+          (sg.intro ? '<div class="ratio-hero" style="margin-bottom:10px;">' + esc(sg.intro) + "</div>" : "") +
+          (sgStyles ? '<div class="guide-grid">' + sgStyles + "</div>" : "") +
+          (sgTips ? '<ul class="guide-step-list">' + sgTips + "</ul>" : "");
+      }
+
       var pairingRows = (wg.turkish_pairings || []).map(function (p) {
         return (
           "<tr>" +
@@ -174,6 +197,7 @@
         '<div class="wine-type-grid">' + typeCardsHtml + "</div>" +
         '<h3 class="guide-section-title">Ülkeler, Bölgeler &amp; Yerel Üzümler</h3>' +
         countriesHtml +
+        sangriaHtml +
         (pairingRows
           ? '<h3 class="guide-section-title" style="margin-top:16px;">Türk Mutfağı &amp; Şarap Eşleşmeleri</h3>' +
             '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Şarap / Üzüm</th><th>Yemek / Meze</th><th>Neden Uyumlu?</th></tr></thead><tbody>' + pairingRows + "</tbody></table></div>"

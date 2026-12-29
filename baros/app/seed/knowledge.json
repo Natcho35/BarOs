@@ -465,27 +465,33 @@
       "styles": [
         {
           "name": "Pilsner / Lager",
-          "profile": "Temiz, ferah, hafif şerbetçiotu acılığı (%4.5–5.0)",
-          "brands": "Efes Pilsen, Bomonti Filtresiz, Carlsberg, Heineken, Corona Extra",
-          "best_for": "Shandy (limonlu gazozla), Michelada (domates/limon)"
+          "profile": "Temiz, ferah, hafif şerbetçiotu acılığı (%4.0–5.3)",
+          "brands": "Efes Pilsen, Efes Malt, Tuborg Gold, Carlsberg, Heineken, Bomonti Filtresiz, Corona Extra, Norrlands Guld, Mariestads, Falcon",
+          "best_for": "Shandy / Radler (limonlu gazozla), Michelada (domates/limon)"
         },
         {
-          "name": "Buğday Birası (Weissbier)",
-          "profile": "Bulanık, yumuşak, muz ve hafif karanfil aromalı (%5.2–5.5)",
-          "brands": "Weihenstephaner, Erdinger, Franziskaner",
-          "best_for": "Portakal dilimi ile ferah yaz servisi"
+          "name": "Buğday Birası (Weissbier & Witbier)",
+          "profile": "Bulanık, yumuşak; muz, karanfil veya portakal kabuğu ve kişniş notaları (%4.9–5.4)",
+          "brands": "Weihenstephaner Hefeweissbier, Erdinger Weissbier, 1664 Blanc, Hoegaarden",
+          "best_for": "Portakal veya limon dilimi ile ferah yaz servisi"
         },
         {
-          "name": "IPA (India Pale Ale)",
-          "profile": "Yüksek şerbetçiotu; greyfurt, çam ve belirgin acılık (%5.5–7.0)",
-          "brands": "Craft IPA çeşitleri",
-          "best_for": "Acı/bitter sevenler, baharatlı yemek eşlikçisi"
+          "name": "IPA / Pale Ale & Belçika Ale",
+          "profile": "Yüksek şerbetçiotu; greyfurt, tropikal meyve, çam veya baharatlı maya (%5.2–8.5)",
+          "brands": "Frederik IPA, Frederik Yakima IPA, Oppigårds Amarillo, Stigbergets Amazing Haze, Leffe Blonde, Grimbergen Blonde, Duvel",
+          "best_for": "Acı/bitter sevenler, baharatlı yemekler ve peynir eşleşmeleri"
         },
         {
-          "name": "Stout (Koyu Bira)",
-          "profile": "Kavrulmuş malt, kahve, bitter çikolata ve kremsi köpük",
-          "brands": "Guinness Draught",
-          "best_for": "Irish Car Bomb, Black Velvet (köpüklü şarapla)"
+          "name": "Stout / Porter & Kırmızı Ale",
+          "profile": "Kavrulmuş malt, kahve, bitter çikolata, karamel ve kremsi köpük (%4.2–5.5)",
+          "brands": "Guinness Draught, Carnegie Porter, Kilkenny",
+          "best_for": "Irish Car Bomb, Black Velvet (köpüklü şarapla) ve et/barbekü yemekleri"
+        },
+        {
+          "name": "Alkolsüz Bira (%0.0)",
+          "profile": "Alkolden arındırılmış, düşük kalorili malt ve hafif şerbetçiotu ferahlığı (%0.0)",
+          "brands": "Carlsberg 0.0, Heineken 0.0, Norrlands Guld Alkoholfri, Mariestads Alkoholfri",
+          "best_for": "Alkolsüz sofralar, buzlu Radler/Shandy uyarlamaları"
         }
       ],
       "tips": [
@@ -562,7 +568,7 @@
     "troubleshooting": [
       {
         "problem": "Çok ekşi oldu",
-        "fix": "5 ml şeker/agave şurubu veya 1 küçük çimdik tuz ekle."
+        "fix": "5 ml şeker şurubu (1:1) veya agave şurubu ya da 1 küçük çimdik tuz ekle."
       },
       {
         "problem": "Çok tatlı / baygın oldu",
@@ -1203,7 +1209,7 @@
         "glass": "Orta Gövdeli Beyaz Kadehi",
         "body": "Hafif – Orta (Fıçılı Chardonnay daha dolgun)",
         "taste_summary": "Kabuksuz fermente edildiğinden tanensizdir; asidite ve ferahlık ön plandadır. Yeşil elma, armut, limon, şeftali, beyaz çiçek ve mineral notalar verir.",
-        "key_grapes": "Narince, Emir, Sultaniye, Sauvignon Blanc, Chardonnay, Pinot Grigio, Riesling, Moscato",
+        "key_grapes": "Narince, Emir, Sultaniye, Bornova Misketi, Sauvignon Blanc, Chardonnay, Pinot Grigio, Riesling, Moscato",
         "food_pairing": "Izgara balık, karides, tavuk, zeytinyağlı mezeler, keçi peyniri, beyaz peynir ve salatalar",
         "tip": "Aşırı buz gibi (2–4 °C) servis etmek aromaları kilitler; dolaptan çıkarıp 5–10 dk bekletin."
       },
@@ -1402,6 +1408,11 @@
         "wine": "Yerli Köpüklü / Prosecco",
         "dish": "Kalamar Tava, Çıtır Börek, Kars Gravyeri",
         "why": "Köpük ve canlı asidite kızartmaların yağlılığını temizler."
+      },
+      {
+        "wine": "Bornova Misketi",
+        "dish": "Karides, Enginarlı Mezeler, Taze Otlu Salata, Meyve & Peynir",
+        "why": "Portakal çiçeği, gül ve kavun aroması aromatik ve hafif baharatlı eşleşmeleri canlandırır."
       }
     ],
     "glossary": [
@@ -1437,7 +1448,30 @@
         "term": "Dekantasyon",
         "meaning": "Kırmızı şarabı sürahiye (karafa) aktararak tortusundan ayırma ve oksijenle aromasını açma işlemi."
       }
-    ]
+    ],
+    "sangria": {
+      "intro": "İspanya ve Portekiz kökenli sangria, şarabın taze meyveler, narenciye ve hafif likör/baharatlarla soğuk demlenmesiyle hazırlanan klasik sürahi kokteylidir. Kırmızı ve beyaz şarapla iki farklı karakter sunar.",
+      "styles": [
+        {
+          "title": "Kırmızı Sangria (Sangria Roja)",
+          "wine_choice": "Orta gövdeli, düşük-orta tanenli, meyvemsi kırmızılar: Öküzgözü, Kalecik Karası, Tempranillo (Rioja).",
+          "fruits_and_notes": "Portakal, elma, limon dilimi, Cointreau, çubuk tarçın ve isteğe bağlı konyak/brendi.",
+          "serve_tip": "Ağır meşe fıçılı ve çok tanenli kırmızılardan kaçının; buzlu geniş kadehte soda ekleyerek servis edin."
+        },
+        {
+          "title": "Beyaz Sangria (Sangria Blanca)",
+          "wine_choice": "Aromatik, diri asitli sek veya dömisek beyazlar: Bornova Misketi, Narince, Sauvignon Blanc, Pinot Grigio.",
+          "fruits_and_notes": "Şeftali, yeşil elma, limon/portakal dilimi, şeftali likörü ve taze nane yaprakları.",
+          "serve_tip": "Bornova Misketi'nin çiçeksi profili ekstra şeker eklemeden dengeli ve ferah bir yaz sangriası verir."
+        }
+      ],
+      "tips": [
+        "Meyveleri ve likörü şarapla birlikte buzdolabında 2–4 saat dinlendirin (aroma bütünleşsin; 24 saati geçince narenciye kabuğu acılaşabilir).",
+        "Soda veya köpüklü şarabı asla önceden katmayın; gazını korumak için yalnızca servis anında üzerine tamamlayın.",
+        "Düşük şeker dengesi için olgun meyve ve sek şarap kullanın; tatlılık gerekirse az miktarda şeker şurubu (1:1) veya bal şurubu ekleyin.",
+        "Misafir sofrasında sürahi hazırlarken BarOS tarif detayındaki 4x / 6x porsiyon çarpanını kullanabilirsiniz."
+      ]
+    }
   },
   "tasting_profiles": {
     "by_brand": {
@@ -3680,6 +3714,839 @@
           "Aromatiklik": 1
         },
         "serve_tip": "Old Fashioned, Whiskey Sour ve yüksek alkollü kokteyllerde 1:1 yerine yaklaşık %30 daha az ölçüyle kullanın."
+      },
+      "bornova misketi": {
+        "taste_desc": "İzmir ve Ege'nin aromatik beyaz üzümü; gül, portakal çiçeği, kavun, ananas ve taze narenciye aromalarını diri asitle taşır.",
+        "aroma_notes": [
+          "Portakal Çiçeği",
+          "Gül",
+          "Kavun",
+          "Narenciye"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 2,
+          "Asidite": 4,
+          "Tanen": 1,
+          "Meyvemsilik": 5
+        },
+        "serve_tip": "8–10 °C · Tek başına, Ege mezeleriyle veya Beyaz Sangria'da aromatik taban olarak harikadır."
+      },
+      "carlsberg 0.0": {
+        "taste_desc": "Danimarka pilsner karakterini koruyan %0.0 alkolsüz bira; gevrek tahıl, hafif narenciye ve temiz bitiş sunar.",
+        "aroma_notes": [
+          "Gevrek Malt",
+          "Hafif Acılık",
+          "%0.0 Alkol"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 2
+        },
+        "serve_tip": "3–5 °C · Buz gibi servis edin; limonlu Radler için de idealdir."
+      },
+      "heineken 0.0": {
+        "taste_desc": "Çift demleme ve doğal aroma dengesiyle hazırlanan %0.0 alkolsüz lager; yumuşak malt ve hafif meyvemsi ferahlık taşır.",
+        "aroma_notes": [
+          "Yumuşak Malt",
+          "Meyvemsi",
+          "%0.0 Alkol"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 2
+        },
+        "serve_tip": "3–5 °C · Hafif atıştırmalıklar ve yemek sonrası serinletici servis için."
+      },
+      "norrlands guld alkoholfri": {
+        "taste_desc": "İsveç'in en sevilen lagerinin alkolsüz yorumu; temiz tahıl, yumuşak karbonasyon ve hafif acımsı bitiş sunar.",
+        "aroma_notes": [
+          "Temiz Malt",
+          "İsveç",
+          "%0.0 Alkol"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 2
+        },
+        "serve_tip": "3–5 °C · Günlük yemek ve yaz sofraları için hafif eşlikçi."
+      },
+      "mariestads alkoholfri": {
+        "taste_desc": "İsveç export stilini alkolsüz sunan gövdeli lager; ekmeksi malt, hafif bal ve dengeli şerbetçiotu dengesine sahiptir.",
+        "aroma_notes": [
+          "Ekmeksi Malt",
+          "Dengeli",
+          "%0.0 Alkol"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 1,
+          "Ferahlık": 4,
+          "Aromatiklik": 3
+        },
+        "serve_tip": "4–6 °C · Burger, ızgara veya peynir tabaklarının yanında."
+      },
+      "efes pilsen": {
+        "taste_desc": "Türkiye'nin klasik pale pilsner/lageri; açık tahıl maltı, orta şerbetçiotu acılığı ve tanıdık temiz bitiş.",
+        "aroma_notes": [
+          "Arpa Maltı",
+          "Klasik Pilsner",
+          "Temiz Bitiş"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "4–6 °C · Soğuk bardakta sade, limonlu Radler veya Michelada için."
+      },
+      "bomonti filtresiz": {
+        "taste_desc": "Filtre edilmemiş yumuşak malt lager; hafif bulanık doku, yuvarlak maya aroması ve düşük acılık sunar.",
+        "aroma_notes": [
+          "Filtresiz",
+          "Maya Aroması",
+          "Yumuşak"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Tortuyu homojenleştirmek için bardağı doldurmadan hafifçe çevirin."
+      },
+      "carlsberg": {
+        "taste_desc": "Danimarka kökenli dengeli pilsner; gevrek malt, hafif elma/narenciye esintisi ve temiz şerbetçiotu acılığı taşır.",
+        "aroma_notes": [
+          "Gevrek",
+          "Dengeli Acılık",
+          "Pilsner"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Shandy ve taze deniz ürünleri eşlikçisi olarak uyumlu."
+      },
+      "heineken": {
+        "taste_desc": "Hollanda'nın ikonik açık lageri; temiz malt tabanı, hafif meyvemsi maya karakteri ve canlı karbonasyon sunar.",
+        "aroma_notes": [
+          "Temiz Malt",
+          "Hafif Meyvemsi",
+          "Canlı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "3–5 °C · Hafif mezeler, pizza ve serinletici servisler için."
+      },
+      "corona extra": {
+        "taste_desc": "Çok hafif gövdeli Meksika lageri; mısır/tahıl tatlılığı ve son derece ferah, düşük acılıklı içim sunar.",
+        "aroma_notes": [
+          "Hafif Gövde",
+          "Mısır",
+          "Ferah"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 1,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "3–5 °C · Şişe ağzında taze limon/misket limonu dilimiyle."
+      },
+      "weihenstephaner hefeweissbier": {
+        "taste_desc": "Dünyanın en eski bira fabrikasının klasik Bavyera buğday birası; olgun muz, karanfil ve yoğun kremsi köpük sunar.",
+        "aroma_notes": [
+          "Muz",
+          "Karanfil",
+          "Kremsi Köpük"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "6–8 °C · Uzun buğday bardağıyla; tortuyu son yudumda çevirerek ekleyin."
+      },
+      "craft ipa": {
+        "taste_desc": "Yüksek şerbetçiotlu karakterli IPA; greyfurt kabuğu, çam reçinesi ve belirgin aromatik acılık taşır.",
+        "aroma_notes": [
+          "Greyfurt",
+          "Çam Reçinesi",
+          "Acı/Bitter"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 1,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 2
+        },
+        "serve_tip": "7–9 °C · Tulip bardakta baharatlı yemekler veya burgerlerle."
+      },
+      "guinness draught": {
+        "taste_desc": "İrlanda'nın nitrojenli kuru stout klasiği; kavrulmuş arpa, espresso, bitter çikolata ve kadifemsi köpük (%4.2 ABV).",
+        "aroma_notes": [
+          "Kavrulmuş Malt",
+          "Espresso",
+          "Kadife Köpük"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "6–8 °C · Pint bardakta sade, Irish Car Bomb veya Black Velvet için."
+      },
+      "tuborg gold": {
+        "taste_desc": "Türk Tuborg'un %100 malt amiral gemisi; dolgun arpa aroması, gevrek doku ve temiz şerbetçiotu bitişi.",
+        "aroma_notes": [
+          "%100 Malt",
+          "Altın Sarısı",
+          "Gevrek"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "4–6 °C · Soğuk bardakta sade veya ızgara/meze sofralarında."
+      },
+      "tuborg filtresiz": {
+        "taste_desc": "Filtre edilmemiş Türk Tuborg lageri; hafif bulanık görünüm, yumuşak malt tatlılığı ve yuvarlak bitiş.",
+        "aroma_notes": [
+          "Filtresiz",
+          "Yumuşak Malt",
+          "Dengeli"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Klasik pilsnerden daha yumuşak içim arayanlar için."
+      },
+      "tuborg special": {
+        "taste_desc": "Kırmızı etiketli yüksek alkollü (%7.5) lager; belirgin tatlımsı malt, yoğun gövde ve sıcak bitiş sunar.",
+        "aroma_notes": [
+          "Yüksek Alkol",
+          "Tatlı Malt",
+          "Dolgun Gövde"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 2
+        },
+        "serve_tip": "5–7 °C · Yavaş yudumlayarak soğuk servis edin."
+      },
+      "tuborg ice": {
+        "taste_desc": "Soğuk filtrasyonla yumuşatılmış hafif (%4.5) lager; düşük acılık ve ekstra serinletici ferah içim.",
+        "aroma_notes": [
+          "Soğuk Filtrasyon",
+          "Hafif",
+          "Ferah"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 1,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "3–5 °C · Sıcak havalarda buz gibi servis edin."
+      },
+      "tuborg smooth": {
+        "taste_desc": "Yumuşak ve akıcı içimli hafif lager; düşük acılık, sade malt gövdesi ve dengeli karbonasyon.",
+        "aroma_notes": [
+          "Yumuşak",
+          "Düşük Acılık",
+          "Hafif"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "3–5 °C · Hafif atıştırmalıklar ve günlük servisler için."
+      },
+      "carlsberg luna": {
+        "taste_desc": "Filtresiz ve daha aromatik Carlsberg yorumu; çiçeksi/meyvemsi dokunuşlar ve kadifemsi yumuşak bitiş.",
+        "aroma_notes": [
+          "Meyvemsi",
+          "Çiçeksi",
+          "Filtresiz"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Aperatif olarak veya hafif peynirlerle."
+      },
+      "frederik india pale ale": {
+        "taste_desc": "Türk Tuborg'un klasik craft IPA'sı; karamel malt tabanı üzerinde narenciye ve belirgin şerbetçiotu acılığı.",
+        "aroma_notes": [
+          "Karamel Malt",
+          "Narenciye",
+          "Belirgin Acılık"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "7–9 °C · Tulip bardakta baharatlı ve kızarmış yemeklerle."
+      },
+      "frederik yakima ipa": {
+        "taste_desc": "Yakima şerbetçiotlu aromatik IPA (%6.5); tropikal meyve, greyfurt ve çam notalarını yumuşak acılıkla dengeler.",
+        "aroma_notes": [
+          "Tropikal Meyve",
+          "Çam",
+          "Greyfurt"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "7–9 °C · Aromasını hissetmek için çok buz gibi yapmadan servis edin."
+      },
+      "frederik märzen lager": {
+        "taste_desc": "Bakır renkli Alman Märzen stilinde amber lager; kavrulmuş ekmek kabuğu, hafif karamel ve dengeli malt.",
+        "aroma_notes": [
+          "Kavrulmuş Malt",
+          "Karamel",
+          "Amber"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 3,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "6–8 °C · Sosis, burger ve fırınlanmış et yemekleriyle."
+      },
+      "frederik wheat ipa": {
+        "taste_desc": "Buğday maltının yumuşak dokusunu IPA şerbetçiotu narenciyesiyle birleştiren hibrit craft bira.",
+        "aroma_notes": [
+          "Buğday",
+          "Narenciye",
+          "Dengeli Şerbetçiotu"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "6–8 °C · Hem buğday birası hem IPA sevenlere köprü stil."
+      },
+      "1664 blanc": {
+        "taste_desc": "Fransız witbier stili buğday birası; canlı turunçgil, portakal kabuğu, kişniş ve çiçeksi tatlımsı bitiş.",
+        "aroma_notes": [
+          "Portakal Kabuğu",
+          "Kişniş",
+          "Çiçeksi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Çok ferah; deniz ürünleri ve hafif salatalarla."
+      },
+      "sol": {
+        "taste_desc": "Meksika kökenli hafif ve parlak lager; temiz tahıl dokusu, çok düşük acılık ve yazlık ferahlık.",
+        "aroma_notes": [
+          "Hafif",
+          "Parlak Malt",
+          "Ferah"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 1,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "3–5 °C · Limon dilimiyle ve Meksika mutfağı eşliğinde."
+      },
+      "desperados": {
+        "taste_desc": "Tekila aromalı tatlımsı pale lager (%5.9); belirgin limon/narenciye tatlılığı ve canlı gazlı yapı.",
+        "aroma_notes": [
+          "Tekila Aroması",
+          "Limon",
+          "Tatlımsı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 4,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "3–5 °C · Bol soğuk şişeden veya limon dilimiyle."
+      },
+      "grimbergen blonde": {
+        "taste_desc": "Belçika manastır geleneğinde blonde ale (%6.7); olgun sarı meyve, bal, hafif karanfil ve dolgun gövde.",
+        "aroma_notes": [
+          "Sarı Meyve",
+          "Bal",
+          "Belçika Mayası"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "7–9 °C · Geniş kadehte olgun peynirler ve tavuk yemekleriyle."
+      },
+      "kilkenny": {
+        "taste_desc": "İrlanda kırmızı ale (%4.3); yoğun kremsi nitro köpük, karamel malt ve hafif kavrulmuş bitiş.",
+        "aroma_notes": [
+          "Karamel Malt",
+          "Kremsi Köpük",
+          "Kırmızı Ale"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "6–8 °C · Guinness'ten daha hafif ve karamelimsi içim arayanlara."
+      },
+      "efes malt": {
+        "taste_desc": "Anadolu Efes'in %100 malt lageri; standart pilsnerden daha yuvarlak, ekmeksi ve dolgun arpa aromalı.",
+        "aroma_notes": [
+          "%100 Malt",
+          "Yuvarlak Gövde",
+          "Ekmeksi"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Soğuk bardakta klasik eşlikçi."
+      },
+      "efes özel seri": {
+        "taste_desc": "Daha yumuşak ve kolay içimli (%4.5) özel harman malt lager; düşük acılık ve temiz ferahlık.",
+        "aroma_notes": [
+          "Yumuşak",
+          "Düşük Acılık",
+          "Ferah"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Uzun akşam sofralarında hafif bir alternatif."
+      },
+      "efes xtra": {
+        "taste_desc": "Yüksek alkollü (%7.5) güçlü lager; yoğun tatlımsı malt, belirgin alkol sıcaklığı ve dolgun yapı.",
+        "aroma_notes": [
+          "Yüksek Alkol",
+          "Yoğun Malt",
+          "Tatlımsı"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 2
+        },
+        "serve_tip": "5–7 °C · İyice soğutulmuş olarak yudumlayın."
+      },
+      "efes glutensiz": {
+        "taste_desc": "Hafif (%4.0) ve glutensiz lager; temiz tahıl karakteri, çok düşük acılık ve rahat içim.",
+        "aroma_notes": [
+          "Glutensiz",
+          "Hafif",
+          "Temiz"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 1,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "3–5 °C · Hafif mezeler ve yaz akşamları için."
+      },
+      "belfast": {
+        "taste_desc": "Anadolu Efes'in yumuşak köpüklü ve kolay içimli (%5.0) açık lageri; düşük acılık ve temiz bitiş.",
+        "aroma_notes": [
+          "Yumuşak Köpük",
+          "Açık Lager",
+          "Kolay İçim"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Klasik bar eşlikçisi ve burgerlerle."
+      },
+      "bremen": {
+        "taste_desc": "Günlük içime uygun hafif gövdeli (%4.5) klasik lager; sade malt aroması ve temiz serinlik.",
+        "aroma_notes": [
+          "Hafif Gövde",
+          "Sade Malt",
+          "Günlük"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 1,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "3–5 °C · Soğuk olarak Radler veya sade servis."
+      },
+      "beck's": {
+        "taste_desc": "Bremen kökenli klasik Alman pilsneri; kuru, gevrek gövde ve belirgin otsu şerbetçiotu acılığı.",
+        "aroma_notes": [
+          "Kuru Bitiş",
+          "Alman Pilsner",
+          "Şerbetçiotu"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 1,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "4–6 °C · Daha az tatlı ve keskin pilsner sevenler için."
+      },
+      "miller genuine draft": {
+        "taste_desc": "Soğuk filtrasyonlu Amerikan lager (%4.7); son derece pürüzsüz, hafif tatlımsı mısır notalı ve ferah.",
+        "aroma_notes": [
+          "Soğuk Filtrasyon",
+          "Pürüzsüz",
+          "Hafif"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 1,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "3–5 °C · Buz gibi servis edin; limonla iyi gider."
+      },
+      "bud": {
+        "taste_desc": "Kayın ağacı yongasında dinlendirilmiş Amerikan pale lager; hafif pirinç/malt yumuşaklığı ve çok düşük acılık.",
+        "aroma_notes": [
+          "Hafif Lager",
+          "Yumuşak",
+          "Düşük Acılık"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 1,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "3–5 °C · Kızartmalar, kanat ve bar atıştırmalıklarıyla."
+      },
+      "stella artois": {
+        "taste_desc": "Belçika'nın zarif pilsner klasiği; Saaz şerbetçiotu aroması, temiz gövde ve dengeli kuru acılık.",
+        "aroma_notes": [
+          "Saaz Şerbetçiotu",
+          "Kuru Bitiş",
+          "Belçika"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "4–6 °C · Ayaklı kadehte (chalice) peynir veya deniz ürünleriyle."
+      },
+      "erdinger weissbier": {
+        "taste_desc": "Şişede ikinci fermantasyonlu Alman buğday birası (%5.3); olgun muz, karanfil, hafif ekmeksi maya ve bol köpük.",
+        "aroma_notes": [
+          "Muz",
+          "Karanfil",
+          "Buğday"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "6–8 °C · Yüksek buğday bardağıyla; hafif salata ve peynirlerle."
+      },
+      "hoegaarden": {
+        "taste_desc": "500 yıllık Belçika witbier klasiği (%4.9); Curaçao portakal kabuğu, kişniş ve ferah narenciye asiditesi.",
+        "aroma_notes": [
+          "Portakal Kabuğu",
+          "Kişniş",
+          "Bulanık Witbier"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Kalın cam bardakta portakal dilimiyle."
+      },
+      "leffe blonde": {
+        "taste_desc": "Belçika manastır blonde ale (%6.6); bal, vanilya, karanfil ve zengin malt tatlılığıyla dolgun yapı.",
+        "aroma_notes": [
+          "Bal",
+          "Vanilya",
+          "Karanfil"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 3,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "6–8 °C · Tulip kadehte; eskitilmiş peynir ve kremalı yemeklerle."
+      },
+      "duvel": {
+        "taste_desc": "Yüksek alkollü (%8.5) Belçika strong golden ale; baharatlı, armut/narenciye aromalı ve bol karlı köpüklü.",
+        "aroma_notes": [
+          "Yüksek Alkol",
+          "Baharatlı",
+          "Bol Köpük"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "6–8 °C · Geniş kadehe yavaş dökün; maya tortusunu tercihe göre bırakın."
+      },
+      "amsterdam navigator": {
+        "taste_desc": "Hollanda'nın yüksek alkollü (%8.0) strong lageri; yoğun karamelimsi malt tatlılığı ve belirgin sıcaklık.",
+        "aroma_notes": [
+          "Yüksek Alkol",
+          "Strong Lager",
+          "Yoğun Malt"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 3,
+          "Tatlılık": 3,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 2
+        },
+        "serve_tip": "5–7 °C · Çok soğuk servis edilmelidir."
+      },
+      "norrlands guld export": {
+        "taste_desc": "İsveç'in en popüler açık lageri (%5.3); temiz arpa maltı, hafif ekmeksi yapı ve yumuşak acılık.",
+        "aroma_notes": [
+          "Temiz Malt",
+          "İsveç",
+          "Ferah"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Buz gibi; klasik İsveç köftesi ve barbekü yanında."
+      },
+      "mariestads export": {
+        "taste_desc": "İsveç export lager klasiği (%5.3); dengeli malt gövdesi, hafif bal ve belirgin temiz şerbetçiotu acılığı.",
+        "aroma_notes": [
+          "Export Lager",
+          "Dengeli Acılık",
+          "Malt"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "5–7 °C · Etten balığa pek çok yemekle kolay eşleşir."
+      },
+      "falcon export": {
+        "taste_desc": "Köklü İsveç lageri (%5.2); yuvarlak tahıl tadı, hafif narenciye ve rahat içimli klasik profil.",
+        "aroma_notes": [
+          "Yuvarlak Malt",
+          "Hafif Narenciye",
+          "İsveç"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 2,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "4–6 °C · Günlük ferah lager servisleri için."
+      },
+      "pripps blå": {
+        "taste_desc": "İsveç'in hafif yaz lageri (%5.0); yüksek ferahlık, düşük acılık ve çok temiz, sade malt bitişi.",
+        "aroma_notes": [
+          "Hafif",
+          "Düşük Acılık",
+          "Yazlık"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 2,
+          "Aromatiklik": 1,
+          "Yumuşaklık": 5
+        },
+        "serve_tip": "3–5 °C · Sıcak günlerde soğuk bardakta veya Radler tabanı olarak."
+      },
+      "eriksberg original": {
+        "taste_desc": "Belirgin malt karakterli İsveç lageri (%5.3); ekmek kabuğu, hafif karamel ve yumuşak şerbetçiotu dengesi.",
+        "aroma_notes": [
+          "Ekmeksi Malt",
+          "Hafif Karamel",
+          "Yumuşak"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 3,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "5–7 °C · Izgara tavuk, pizza ve peynirlerle uyumlu."
+      },
+      "melleruds utmärkta pilsner": {
+        "taste_desc": "Alman pilsner stilinde İsveç organik pilsneri (%4.5); otsu şerbetçiotu, narenciye ve gevrek kuru bitiş.",
+        "aroma_notes": [
+          "Organik Pilsner",
+          "Otsu",
+          "Gevrek"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 1,
+          "Tatlılık": 1,
+          "Aromatiklik": 3,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "4–6 °C · Deniz ürünleri ve salataların yanında keskin eşlikçi."
+      },
+      "oppigårds amarillo": {
+        "taste_desc": "Ödüllü İsveç craft pale ale / IPA'sı (%5.9); Amarillo şerbetçiotundan yoğun greyfurt, mango ve çam aroması.",
+        "aroma_notes": [
+          "Greyfurt",
+          "Mango",
+          "Amarillo Şerbetçiotu"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 2,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 3
+        },
+        "serve_tip": "7–9 °C · Baharatlı yemekler, taco ve burgerlerle."
+      },
+      "stigbergets amazing haze": {
+        "taste_desc": "Göteborg'un ünlü bulanık NEIPA'sı (%6.5); sulu tropikal meyve (mango, ananas) ve yumuşak, ipeksi acılık.",
+        "aroma_notes": [
+          "NEIPA",
+          "Tropikal Meyve",
+          "Bulanık"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 3,
+          "Aromatiklik": 5,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "6–8 °C · Aromasını açmak için tulip bardakta servis edin."
+      },
+      "carnegie porter": {
+        "taste_desc": "1836'dan beri üretilen İsveç'in tarihi koyu porteri (%5.5); kavrulmuş kahve, bitter çikolata ve kuru meyve.",
+        "aroma_notes": [
+          "Kavrulmuş Kahve",
+          "Bitter Çikolata",
+          "Porter"
+        ],
+        "mode": "spirit",
+        "bars": {
+          "Sertlik": 2,
+          "Tatlılık": 2,
+          "Aromatiklik": 4,
+          "Yumuşaklık": 4
+        },
+        "serve_tip": "8–10 °C · Güveç yemekleri, çikolatalı tatlılar veya olgun peynirlerle."
       }
     },
     "by_key": {
@@ -5836,6 +6703,22 @@
           "Aromatiklik": 3
         },
         "serve_tip": "Rom ve viski kokteyllerinde 2:1 yoğun şurup yapıldığında daha derin bir gövde verir."
+      },
+      "alkolsuz_bira": {
+        "taste_desc": "Alkolden arındırılmış (%0.0) ferah malt içeceği; hafif şerbetçiotu dokunuşu ve temiz içim sunar.",
+        "aroma_notes": [
+          "Arpa Maltı",
+          "%0.0 Alkol",
+          "Ferah"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 2,
+          "Ekşilik": 1,
+          "Ferahlık": 5,
+          "Aromatiklik": 2
+        },
+        "serve_tip": "3–5 °C · Soğuk bardakta sade veya taze limon dilimiyle alkolsüz Radler olarak servis edin."
       }
     }
   }

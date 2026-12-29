@@ -108,7 +108,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             recipes = store.get_recipes()
             profile = store.get_profile()
 
-            self.assertEqual(len(recipes), 113)
+            self.assertEqual(len(recipes), 115)
             styles_present = {r.style for r in recipes}
             self.assertEqual(styles_present, {"Klasik", "İmza", "Deneysel"})
             all_tags = {t for r in recipes for t in r.tags}
@@ -127,8 +127,8 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             for new_glass in ("raki", "beer", "mug", "shot", "tiki"):
                 self.assertIn(new_glass, glasses_present)
 
-            # v1.9.1: fresh seed catalog starts ALL 247 items out of stock (0 / Bitti)
-            self.assertEqual(len(inventory), 247)
+            # v1.9.3: fresh seed catalog starts ALL 292 items out of stock (0 / Bitti)
+            self.assertEqual(len(inventory), 292)
             for item in inventory:
                 self.assertEqual(item.status, "Bitti")
                 if item.track_mode == "count":
@@ -666,7 +666,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             migrated = store.get_recipes()
             by_id = {r.id: r for r in migrated}
 
-            self.assertEqual(len(migrated), 114)  # 113 seed + 1 custom AI recipe
+            self.assertEqual(len(migrated), 116)  # 115 seed + 1 custom AI recipe
             self.assertEqual(by_id["cosmopolitan"].style, "Klasik")
             self.assertEqual(by_id["cosmopolitan"].rating, 5)
             self.assertEqual(by_id["cosmopolitan"].tasting_note, "Kişisel not korunmalı")
@@ -1495,7 +1495,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.2")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.3")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -2602,7 +2602,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                         return by_brand[c]
                 ik = (item.ingredient_key or "").strip().lower()
                 no_substr = {
-                    "alkolsuz_cin", "pembe_cin", "narenciye_cin",
+                    "alkolsuz_cin", "alkolsuz_bira", "pembe_cin", "narenciye_cin",
                     "roze_sarap", "prosecco", "cava", "kopuklu_sarap",
                     "armutlu_votka", "ahududulu_votka", "narenciye_votka",
                     "vanilyali_votka", "meyveli_votka", "biberli_votka",
@@ -2610,7 +2610,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                 is_wine = item.category.startswith("Şarap") or item.category.startswith("Köpüklü")
                 if item.track_mode != "count" and float(item.abv or 0) > 0 and ik not in no_substr:
                     for bk in sorted(by_brand.keys(), key=len, reverse=True):
-                        if len(bk) < 3:
+                        if len(bk) < 4:
                             continue
                         cand = by_brand[bk]
                         if is_wine != ("Gövde" in (cand.get("bars") or {})):
@@ -2619,7 +2619,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                             return cand
                 return by_key[ik]
 
-            self.assertEqual(len(inv), 247)
+            self.assertEqual(len(inv), 292)
             by_id = {it.id: resolve_py(it) for it in inv}
             self.assertNotIn("43.1", by_id["inv-zero-gin"]["taste_desc"])
             self.assertEqual(by_id["inv-zero-gin"]["mode"], "mixer")
@@ -2648,10 +2648,10 @@ class TestLiveServerIntegration(unittest.TestCase):
                 },
             )
 
-            # 4. All 113 cocktails pass strict taste-vs-tag-vs-ABV invariants
+            # 4. All 115 cocktails pass strict taste-vs-tag-vs-ABV invariants
             from app.models import ProfileSettings
             ev = evaluate_all_recipes(recs, inv, ProfileSettings())
-            self.assertEqual(len(ev), 113)
+            self.assertEqual(len(ev), 115)
             for r in ev:
                 t = r["taste"]
                 tags = set(r["tags"])
@@ -2894,9 +2894,9 @@ class TestLiveServerIntegration(unittest.TestCase):
             inv_keys = {i.ingredient_key for i in inv}
             by_id = {r.id: r for r in recs}
 
-            # 1. Zero missing keys and accurate categories across all 113 recipes
-            self.assertEqual(len(recs), 113)
-            self.assertEqual(len(inv), 247)
+            # 1. Zero missing keys and accurate categories across all 115 recipes
+            self.assertEqual(len(recs), 115)
+            self.assertEqual(len(inv), 292)
             for r in recs:
                 for ing in r.ingredients:
                     self.assertIn(
@@ -3200,6 +3200,284 @@ class TestLiveServerIntegration(unittest.TestCase):
         self.assertIn("Klasik (Altın Çerçeve)", mo_js)
         self.assertNotIn("Speakeasy Klasik", mo_js)
         self.assertNotIn('"Speakeasy"', mo_js)
+
+    def test_v193_bornova_misketi_sangria_cleanup_and_beer_expansion(self) -> None:
+        from app.models import ProfileSettings
+        from app.storage import KEY_TO_CATEGORY, migrate_inventory_list
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            inv = store.get_inventory()
+            recs = store.get_recipes()
+            kn = store.get_knowledge()
+            tp = kn["tasting_profiles"]
+            by_brand = tp["by_brand"]
+            by_key = tp["by_key"]
+
+            def resolve_py(item):
+                b = (item.brand or "").strip().lower()
+                n = (item.name or "").strip().lower()
+                title = b if (b and b != n) else n
+                for c in (b, title, n):
+                    if c and c in by_brand:
+                        return by_brand[c]
+                ik = (item.ingredient_key or "").strip().lower()
+                no_substr = {
+                    "alkolsuz_cin", "alkolsuz_bira", "pembe_cin", "narenciye_cin",
+                    "roze_sarap", "prosecco", "cava", "kopuklu_sarap",
+                    "armutlu_votka", "ahududulu_votka", "narenciye_votka",
+                    "vanilyali_votka", "meyveli_votka", "biberli_votka",
+                }
+                is_wine = item.category.startswith("Şarap") or item.category.startswith("Köpüklü")
+                if item.track_mode != "count" and float(item.abv or 0) > 0 and ik not in no_substr:
+                    for bk in sorted(by_brand.keys(), key=len, reverse=True):
+                        if len(bk) < 4:
+                            continue
+                        cand = by_brand[bk]
+                        if is_wine != ("Gövde" in (cand.get("bars") or {})):
+                            continue
+                        if any(bk in c for c in (b, title, n) if c):
+                            return cand
+                return by_key[ik]
+
+            inv_by_id = {i.id: i for i in inv}
+            rec_by_id = {r.id: r for r in recs}
+
+            # 1. Bornova Misketi white wine + wine tasting card + wine guide entries
+            bm = inv_by_id["inv-wine-white-bornova-misketi"]
+            self.assertEqual(bm.category, "Şarap (Beyaz)")
+            self.assertEqual(bm.ingredient_key, "beyaz_sarap")
+            self.assertEqual(bm.status, "Bitti")
+            bm_prof = resolve_py(bm)
+            self.assertEqual(bm_prof["mode"], "wine")
+            self.assertIn("bornova misketi", by_brand)
+            self.assertIn("portakal çiçeği", bm_prof["taste_desc"].lower())
+
+            wg = kn["wine_guide"]
+            white_type = next(t for t in wg["types"] if t["id"] == "white")
+            self.assertIn("Bornova Misketi", white_type["key_grapes"])
+            ege_reg = next(
+                r for c in wg["countries"] if "türkiye" in c["country"].lower()
+                for r in c["regions"] if "ege" in r["region"].lower()
+            )
+            self.assertIn("Bornova Misketi", ege_reg["grapes"])
+            self.assertTrue(any("Bornova Misketi" in p["wine"] for p in wg["turkish_pairings"]))
+
+            # 2. Red & White Sangria recipes + Wine Guide Sangria section + UI markers
+            s_red = rec_by_id["sangria-red"]
+            s_white = rec_by_id["sangria-white"]
+            self.assertEqual(s_red.category, "Şarap")
+            self.assertEqual(s_white.category, "Şarap")
+            self.assertIn("kirmizi_sarap", {i.ingredient_key for i in s_red.ingredients})
+            self.assertIn("beyaz_sarap", {i.ingredient_key for i in s_white.ingredients})
+
+            inv_sangria = store.get_inventory()
+            for it in inv_sangria:
+                if it.ingredient_key in (
+                    "kirmizi_sarap", "beyaz_sarap", "portakal_suyu", "cointreau",
+                    "limon_suyu", "soda", "portakal", "seftali_likoru", "elma_suyu",
+                ):
+                    it.status = "Dolu"
+                    if it.track_mode == "count":
+                        it.quantity = 4
+            ev = {r["id"]: r for r in evaluate_all_recipes(recs, inv_sangria, ProfileSettings())}
+            self.assertTrue(ev["sangria-red"]["can_make"])
+            self.assertTrue(ev["sangria-white"]["can_make"])
+            self.assertLess(ev["sangria-red"]["estimated_abv"], 12.0)
+            self.assertLess(ev["sangria-white"]["estimated_abv"], 12.0)
+
+            self.assertIn("sangria", wg)
+            self.assertEqual(len(wg["sangria"]["styles"]), 2)
+            self.assertGreaterEqual(len(wg["sangria"]["tips"]), 3)
+            guide_js = (STATIC_DIR / "js" / "guide.js").read_text(encoding="utf-8")
+            self.assertIn("wg.sangria", guide_js)
+            self.assertIn("Sangria Rehberi", guide_js)
+
+            # 3. Legacy combined labels absent from seeds
+            inv_raw_txt = (SEED_DIR / "inventory.json").read_text(encoding="utf-8").lower()
+            rec_raw_txt = (SEED_DIR / "recipes.json").read_text(encoding="utf-8").lower()
+            for bad in ("kırmızı / beyaz şarap", "agave / şeker şurubu", "şeker / agave şurubu", "carlsberg / heineken"):
+                self.assertNotIn(bad, inv_raw_txt)
+                self.assertNotIn(bad, rec_raw_txt)
+
+            # 4. Migration: drop generic wine, dedupe Agave/Şeker Şurubu into 1:1, split Carlsberg/Heineken
+            seed_inv_raw = json.loads((SEED_DIR / "inventory.json").read_text(encoding="utf-8"))
+            legacy_inv = [
+                {
+                    "id": "inv-wine",
+                    "ingredient_key": "sarap",
+                    "name": "Kırmızı / Beyaz Şarap",
+                    "brand": "",
+                    "category": "Diğer",
+                    "track_mode": "level",
+                    "status": "Bitti",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 12.5,
+                    "notes": "",
+                },
+                {
+                    "id": "nh-wine",
+                    "ingredient_key": "sarap",
+                    "name": "Şarap",
+                    "brand": "Çeşitli Şaraplar",
+                    "category": "Diğer",
+                    "track_mode": "level",
+                    "status": "Dolu",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 12.5,
+                    "notes": "",
+                },
+                {
+                    "id": "nh-mix-agave",
+                    "ingredient_key": "seker_surubu",
+                    "name": "Agave / Şeker Şurubu",
+                    "brand": "Agave Şurubu",
+                    "category": "Taze & Mikser",
+                    "track_mode": "count",
+                    "status": "Dolu",
+                    "quantity": 3,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "Agave veya şeker",
+                },
+                {
+                    "id": "mix-sugar-syrup",
+                    "ingredient_key": "seker_surubu",
+                    "name": "Şeker Şurubu (1:1)",
+                    "brand": "",
+                    "category": "Şurup",
+                    "track_mode": "count",
+                    "status": "Bitti",
+                    "quantity": 0,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "Eşit oranda şeker ve su (klasik)",
+                },
+                {
+                    "id": "mix-agave-syrup",
+                    "ingredient_key": "agave_surubu",
+                    "name": "Agave Şurubu",
+                    "brand": "",
+                    "category": "Şurup",
+                    "track_mode": "count",
+                    "status": "Dolu",
+                    "quantity": 1,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 0.0,
+                    "notes": "",
+                },
+                {
+                    "id": "inv-beer-carlsberg",
+                    "ingredient_key": "bira",
+                    "name": "Avrupa Lager Bira",
+                    "brand": "Carlsberg / Heineken",
+                    "category": "Bira",
+                    "track_mode": "level",
+                    "status": "Yarım",
+                    "quantity": None,
+                    "unit": "şişe",
+                    "low_threshold": 1,
+                    "abv": 5.0,
+                    "notes": "",
+                },
+            ]
+            mig, changed = migrate_inventory_list(legacy_inv, seed_inv_raw, append_missing=True)
+            self.assertTrue(changed)
+            mig_ids = {i["id"] for i in mig}
+            self.assertNotIn("inv-wine", mig_ids)
+            self.assertNotIn("nh-wine", mig_ids)
+            self.assertNotIn("nh-mix-agave", mig_ids)
+            self.assertIn("mix-agave-syrup", mig_ids)
+            sugar_11 = [i for i in mig if i["ingredient_key"] == "seker_surubu" and "1:2" not in i["name"]]
+            self.assertEqual(len(sugar_11), 1)
+            self.assertEqual(sugar_11[0]["id"], "mix-sugar-syrup")
+            self.assertEqual(sugar_11[0]["name"], "Şeker Şurubu (1:1)")
+            self.assertEqual(sugar_11[0]["quantity"], 3)
+            self.assertEqual(sugar_11[0]["status"], "Dolu")
+            carlsberg_mig = next(i for i in mig if i["id"] == "inv-beer-carlsberg")
+            self.assertEqual(carlsberg_mig["brand"], "Carlsberg")
+            self.assertEqual(carlsberg_mig["status"], "Yarım")
+            self.assertIn("inv-beer-heineken", mig_ids)
+
+            # 5. _sync_seed_recipes cleans stale Şeker / Agave Şurubu on untouched seed recipes only
+            stale_recs = []
+            for r in recs:
+                d = r.model_dump()
+                if d["id"] == "burning-hot":
+                    for ing in d["ingredients"]:
+                        if ing["ingredient_key"] == "seker_surubu":
+                            ing["name"] = "Şeker / Agave Şurubu"
+                    d["rating"] = 4
+                    d["tasting_note"] = "Acı güzel"
+                elif d["id"] == "tangerine":
+                    d["source"] = "edited"
+                    for ing in d["ingredients"]:
+                        if ing["ingredient_key"] == "seker_surubu":
+                            ing["name"] = "Şeker / Agave Şurubu"
+                stale_recs.append(d)
+            (Path(tmp) / "recipes.json").write_text(json.dumps(stale_recs, ensure_ascii=False), encoding="utf-8")
+            store2 = DataStore(Path(tmp), SEED_DIR)
+            store2.ensure_initialized()
+            r2 = {r.id: r for r in store2.get_recipes()}
+            bh_sugar = next(i for i in r2["burning-hot"].ingredients if i.ingredient_key == "seker_surubu")
+            self.assertEqual(bh_sugar.name, "Şeker Şurubu (1:1)")
+            self.assertEqual(r2["burning-hot"].rating, 4)
+            self.assertEqual(r2["burning-hot"].tasting_note, "Acı güzel")
+            tan_sugar = next(i for i in r2["tangerine"].ingredients if i.ingredient_key == "seker_surubu")
+            self.assertEqual(tan_sugar.name, "Şeker / Agave Şurubu")
+
+            # 6. Beer expansion, non-alcoholic isolation & short-key guard
+            self.assertEqual(KEY_TO_CATEGORY.get("alkolsuz_bira"), "Bira")
+            self.assertEqual(inv_by_id["inv-beer-carlsberg"].brand, "Carlsberg")
+            self.assertEqual(inv_by_id["inv-beer-heineken"].brand, "Heineken")
+            for na_id in ("inv-beer-carlsberg-00", "inv-beer-heineken-00", "inv-beer-norrlands-00", "inv-beer-mariestads-00"):
+                na_item = inv_by_id[na_id]
+                self.assertEqual(na_item.abv, 0.0)
+                self.assertEqual(na_item.ingredient_key, "alkolsuz_bira")
+                na_prof = resolve_py(na_item)
+                self.assertEqual(na_prof["mode"], "mixer")
+                self.assertIn("%0.0 Alkol", na_prof["aroma_notes"])
+                self.assertIn("alkolsüz", na_prof["taste_desc"].lower())
+
+            abs_prof = resolve_py(inv_by_id["inv-vodka-absolut"])
+            self.assertNotIn("meksika", abs_prof["taste_desc"].lower())
+
+            for expected_id in (
+                "inv-beer-tuborg-gold",
+                "inv-beer-frederik-yakima",
+                "inv-beer-1664-blanc",
+                "inv-beer-efes-malt",
+                "inv-beer-belfast",
+                "inv-beer-norrlands-guld",
+                "inv-beer-mariestads",
+                "inv-beer-oppigards",
+                "inv-beer-carnegie-porter",
+            ):
+                b_item = inv_by_id[expected_id]
+                b_prof = resolve_py(b_item)
+                self.assertEqual(b_prof["mode"], "spirit")
+                self.assertNotEqual(b_prof, by_key["bira"])
+
+            # 7. Strict privacy check on seed files
+            for fn in ("inventory.json", "recipes.json", "knowledge.json", "profile.json"):
+                raw = (SEED_DIR / fn).read_text(encoding="utf-8").lower()
+                self.assertNotIn("systembolaget", raw)
+                self.assertNotIn("nahit", raw)
+
+            # 8. Filter UI markers for Şarap
+            idx_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+            self.assertIn('data-spirit-filter="sarap"', idx_html)
+            self.assertIn("?v=1.9.3", idx_html)
+            recipes_js = (STATIC_DIR / "js" / "recipes.js").read_text(encoding="utf-8")
+            self.assertIn('sf === "sarap"', recipes_js)
 
 
 if __name__ == "__main__":

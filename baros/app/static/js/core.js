@@ -228,6 +228,7 @@
     rom: "Rom",
     raki: "Rakı",
     bira: "Bira",
+    sarap: "Şarap",
     kopuklu: "Köpüklü / Prosecco",
     likor: "Likör & Aperatif",
     diger: "Konyak / Diğer",

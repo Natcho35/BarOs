@@ -683,7 +683,7 @@
     });
 
     var unit = state.unit === "cl" ? "cl" : "ml";
-    var cats = ["Votka", "Cin", "Tekila", "Rom", "Viski", "Rakı", "Bira", "Köpüklü", "Likör & Aperatif", "Yüksek Alkollü", "Diğer", "Alkolsüz", "Özel"];
+    var cats = ["Votka", "Cin", "Tekila", "Rom", "Viski", "Rakı", "Bira", "Şarap", "Köpüklü", "Likör & Aperatif", "Yüksek Alkollü", "Diğer", "Alkolsüz", "Özel"];
     var methods = ["Shake", "Build", "Stir", "Dry Shake", "Muddle & Shake", "Muddle & Build", "Shake & Build", "Shake & Layer", "Roll", "Drop-Shot"];
     var glasses = [
       { v: "Coupe", k: "coupe" },

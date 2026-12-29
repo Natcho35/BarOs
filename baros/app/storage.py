@@ -11,7 +11,7 @@ from typing import Any
 
 from .models import GuestOrder, InventoryItem, MenuConfig, MenuPreset, ProfileSettings, Recipe, ShoppingItem
 
-INVENTORY_MIGRATION_VERSION = "1.9.1"
+INVENTORY_MIGRATION_VERSION = "1.9.3"
 
 KEY_TO_CATEGORY: dict[str, str] = {
     "votka": "Votka",
@@ -78,6 +78,7 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "bira": "Bira",
     "bugday_bira": "Bira",
     "ipa": "Bira",
+    "alkolsuz_bira": "Bira",
     "konyak": "Diğer",
     "cachaca": "Diğer",
     "absinthe": "Diğer",
@@ -281,18 +282,30 @@ def _clean_inventory_item_dict(raw_item: dict[str, Any]) -> tuple[dict[str, Any]
         brand = ""
     elif key == "buz" and brand.lower() == "küp buz":
         brand = ""
-    elif key == "seker_surubu" and name.lower() == "şeker / agave şurubu":
+    elif key == "seker_surubu" and re.sub(r"\s*/\s*", "/", name.lower()) in ("şeker/agave şurubu", "agave/şeker şurubu"):
         name = "Şeker Şurubu (1:1)"
-        if brand.lower() == "agave şurubu":
+        if brand.lower() in ("agave şurubu", "şeker / agave şurubu", "agave / şeker şurubu") or re.sub(r"\s*/\s*", "/", brand.lower()) in ("şeker/agave şurubu", "agave/şeker şurubu"):
             brand = ""
-            notes = str(item.get("notes") or "")
-            if "agave" not in notes.lower():
-                item["notes"] = "Eşit oranda şeker ve su (klasik)"
-                changed = True
+        notes = str(item.get("notes") or "")
+        if not notes or "agave" in notes.lower():
+            item["notes"] = "Eşit oranda şeker ve su (klasik)"
+            changed = True
     elif key == "bal_surubu" and name.lower() == "doğal bal şurubu":
         name = "Bal Şurubu (1:1)"
         if brand.lower() == "ev yapımı bal şurubu (1:1)":
             brand = ""
+    elif item_id == "inv-beer-carlsberg" and re.sub(r"\s*/\s*", "/", brand.lower()) == "carlsberg/heineken":
+        brand = "Carlsberg"
+        name = "Danimarka Pilsner / Lager Bira"
+        item["abv"] = 5.0
+        item["notes"] = "Türk Tuborg · gevrek, dengeli şerbetçiotu profili"
+        changed = True
+    elif item_id == "inv-beer-wheat" and re.sub(r"\s*/\s*", "/", brand.lower()) == "weihenstephaner/erdinger":
+        brand = "Weihenstephaner Hefeweissbier"
+        name = "Alman Buğday Birası (Weissbier)"
+        item["abv"] = 5.4
+        item["notes"] = "Türk Tuborg ithal · olgun muz, karanfil ve kremsi köpük"
+        changed = True
 
     # Strip %100 and "Taze Sıkım" ONLY on non-alcoholic/count items (preserve %100 Agave tequila)
     if is_non_alc:
@@ -342,27 +355,69 @@ def migrate_inventory_list(
     existing_keys: set[str] = set()
     existing_key_brands: set[tuple[str, str]] = set()
     has_rich_sugar = False
+    sugar_11_idx: int | None = None
+    _status_rank = {"Bitti": 0, "Dipte": 1, "Yarım": 2, "Dolu": 3}
 
     for raw in existing_raw:
         if not isinstance(raw, dict):
             continue
         cleaned, item_changed = _clean_inventory_item_dict(raw)
+        iid = str(cleaned.get("id") or "")
+        ikey = str(cleaned.get("ingredient_key") or "").lower()
+        cname = str(cleaned.get("name") or "").strip()
+        cbrand = str(cleaned.get("brand") or "").strip()
+
+        # Drop legacy generic combined wine placeholders (preserve custom user-named wine bottles)
+        cname_norm = re.sub(r"\s*/\s*", "/", cname.lower())
+        cbrand_norm = re.sub(r"\s*/\s*", "/", cbrand.lower())
+        if ikey == "sarap" and (
+            iid in {"inv-wine", "nh-wine"}
+            or cname_norm in {"kırmızı/beyaz şarap", "şarap", "çeşitli şaraplar"}
+            or cbrand_norm in {"kırmızı/beyaz şarap", "çeşitli şaraplar"}
+        ):
+            changed = True
+            continue
+
+        # Deduplicate 1:1 sugar syrup (e.g. legacy nh-mix-agave cleaned alongside mix-sugar-syrup)
+        is_sugar_11 = (
+            ikey == "seker_surubu"
+            and "1:2" not in f"{cname} {cbrand}"
+            and (iid in {"mix-sugar-syrup", "nh-mix-agave"} or cname.lower() == "şeker şurubu (1:1)")
+        )
+        if is_sugar_11:
+            if sugar_11_idx is not None:
+                target = migrated[sugar_11_idx]
+                if iid == "mix-sugar-syrup" and target.get("id") != "mix-sugar-syrup":
+                    existing_ids.discard(str(target.get("id") or ""))
+                    target["id"] = "mix-sugar-syrup"
+                    existing_ids.add("mix-sugar-syrup")
+                t_qty = int(target.get("quantity") or 0)
+                c_qty = int(cleaned.get("quantity") or 0)
+                if c_qty > t_qty:
+                    target["quantity"] = c_qty
+                t_st = str(target.get("status") or "Bitti")
+                c_st = str(cleaned.get("status") or "Bitti")
+                if _status_rank.get(c_st, 0) > _status_rank.get(t_st, 0):
+                    target["status"] = c_st
+                if not str(target.get("personal_note") or "").strip() and str(cleaned.get("personal_note") or "").strip():
+                    target["personal_note"] = cleaned["personal_note"]
+                if target.get("rebuy_flag", "none") == "none" and cleaned.get("rebuy_flag", "none") != "none":
+                    target["rebuy_flag"] = cleaned["rebuy_flag"]
+                changed = True
+                continue
+            sugar_11_idx = len(migrated)
+
         if item_changed:
             changed = True
         migrated.append(cleaned)
-        iid = str(cleaned.get("id") or "")
-        ikey = str(cleaned.get("ingredient_key") or "").lower()
-        brand_or_name = (
-            str(cleaned.get("brand") or "").strip()
-            or str(cleaned.get("name") or "").strip()
-        ).lower()
+        brand_or_name = (cbrand or cname).lower()
         if iid:
             existing_ids.add(iid)
         if ikey:
             existing_keys.add(ikey)
             if brand_or_name:
                 existing_key_brands.add((ikey, brand_or_name))
-        if ikey == "seker_surubu" and "1:2" in f"{cleaned.get('name', '')} {cleaned.get('brand', '')}":
+        if ikey == "seker_surubu" and "1:2" in f"{cname} {cbrand}":
             has_rich_sugar = True
 
     if append_missing:
@@ -594,6 +649,15 @@ class DataStore:
                         if isinstance(seed_ings, list) and rec.get("ingredients") != seed_ings:
                             rec["ingredients"] = [dict(i) if isinstance(i, dict) else i for i in seed_ings]
                             changed = True
+                    if isinstance(rec.get("ingredients"), list):
+                        for ing in rec["ingredients"]:
+                            if not isinstance(ing, dict):
+                                continue
+                            if str(ing.get("ingredient_key") or "").lower() == "seker_surubu":
+                                inm = re.sub(r"\s*/\s*", "/", str(ing.get("name") or "").strip().lower())
+                                if inm in ("şeker/agave şurubu", "agave/şeker şurubu"):
+                                    ing["name"] = "Şeker Şurubu (1:1)"
+                                    changed = True
 
         for seed_rec in seed_raw:
             if not isinstance(seed_rec, dict):

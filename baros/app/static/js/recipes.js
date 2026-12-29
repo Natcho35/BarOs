@@ -44,6 +44,7 @@
     if (sf === "rom") return cat === "Rom" || hasIngredientKey(recipe, ["koyu_rom", "beyaz_rom", "altin_rom", "baharatli_rom", "malibu"]);
     if (sf === "raki") return cat === "Rakı" || hasIngredientKey(recipe, ["raki"]);
     if (sf === "bira") return cat === "Bira" || hasIngredientKey(recipe, ["bira", "guinness", "bugday_bira", "ipa"]);
+    if (sf === "sarap") return cat === "Şarap" || hasIngredientKey(recipe, ["kirmizi_sarap", "beyaz_sarap", "roze_sarap", "sarap"]);
     if (sf === "kopuklu") return cat === "Köpüklü" || hasIngredientKey(recipe, ["prosecco", "sampanya", "cava", "kopuklu_sarap"]);
     if (sf === "likor") return cat === "Likör & Aperatif" || hasIngredientKey(recipe, LIQUEUR_KEYS);
     if (sf === "diger") return cat === "Diğer" || hasIngredientKey(recipe, ["konyak", "cachaca", "absinthe", "sake"]);

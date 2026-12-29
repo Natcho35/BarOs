@@ -10,7 +10,7 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.9.2-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.9.3-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -56,9 +56,9 @@
 | Özellik | Detay |
 | :--- | :--- |
 | **5 Tam Sayfa Görünüm** | Kokteyller, Barım, Rehber, Alışveriş ve Siparişler masaüstü üst çubuğu ile mobil alt gezinmeden tam sayfa açılır; AI Barmen sağ çekmece olarak çalışır. |
-| **247 Ürünlük Katalog** | Votka (aromalılar ayrı anahtarlarla), Cin (düz / pembe / narenciye ayrımıyla), Tekila, Rom, Viski, Likör & Aperatif, ayrı Kırmızı / Beyaz / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı, Bira, Diğer, İçecekler ve Diğer Malzemeler. Herkese boş (0 / Bitti) başlar. |
-| **113 Kokteyl & Mocktail** | Türk & Anadolu imzaları, 12 alkolsüz (%0 ABV) mocktail, klasik Martini/Gibson/Abbey/Piña Colada ailesi ve modern tarifler; seyreltme duyarlı ABV, 5 eksenli SVG tat radarı, 1x–6x porsiyon çarpanı, buz/teknik etiketleri, kardeş tarifler, Varyasyon Oluştur ve Barmen Modu. |
-| **247/247 Tadım & Şişe Notları** | Barım'da herhangi bir içki adına tıklayarak *"Tadı Neye Benzer?"* kartını görün, kişisel şişe notu ve **Tekrar Al / Tekrar Alma** etiketi ekleyin (AI Barmen bağlamına da dahil edilir). |
+| **292 Ürünlük Katalog** | Votka (aromalılar ayrı anahtarlarla), Cin (düz / pembe / narenciye ayrımıyla), Tekila, Rom, Viski, Likör & Aperatif, ayrı Kırmızı / Beyaz (Bornova Misketi dahil) / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı, genişletilmiş Bira (Tuborg, Efes, İsveç & `%0.0` alkolsüz), Diğer, İçecekler ve Diğer Malzemeler. Herkese boş (0 / Bitti) başlar. |
+| **115 Kokteyl & Mocktail** | Türk & Anadolu imzaları, 12 alkolsüz (%0 ABV) mocktail, klasik Martini/Gibson/Abbey/Piña Colada/Sangria ailesi ve modern tarifler; seyreltme duyarlı ABV, 5 eksenli SVG tat radarı, 1x–6x porsiyon çarpanı, buz/teknik etiketleri, kardeş tarifler, Varyasyon Oluştur ve Barmen Modu. |
+| **292/292 Tadım & Şişe Notları** | Barım'da herhangi bir içki adına tıklayarak *"Tadı Neye Benzer?"* kartını görün, kişisel şişe notu ve **Tekrar Al / Tekrar Alma** etiketi ekleyin (AI Barmen bağlamına da dahil edilir). |
 | **İkame & Kaçınma Kuralları** | Yeni kurulumlarda nötr başlar; isteğe bağlı **3 adımlı kurulum sihirbazı** veya Profil'deki tek tıkla öneri çipleriyle (Lime → Limon, Cranberry / Nar → Vişne Suyu, kaçınılan malzemeler) düzenlenir, JSON yedeğine `recipe_overrides` dahildir. |
 | **Filtreleme, Görünüm & Ölçü** | Çoklu Tat, Alkol Düzeyi, Tür ve Baz Alkol filtreleri; aksan duyarsız Türkçe arama; **ml / cl / Oran (`br`)** ölçü ve ev ölçüsü ipuçları; **Kart / Liste** görünüm geçişi ve canlı ABV önizlemeli özel tarif editörü. |
 | **İstatistik & Favoriler** | Profil ekranında KPI özeti, tıklanabilir En Çok Hazırlananlar (Top 5) çubuk grafiği, En Çok Kullanılan Baz İçkiler (veya stoktaki içki dağılımı) ve 4–5★ favori tarifler şeridi. |
