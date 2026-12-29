@@ -98,7 +98,8 @@
     ["paloma", "greyhound"],
     ["bloody mary", "adana mary", "michelada"],
     ["long island", "dead island", "love island"],
-    ["espresso martini", "rakıpresso", "türk kahveli"]
+    ["espresso martini", "rakıpresso", "türk kahveli"],
+    ["colada"]
   ];
 
   function findRelatedRecipes(target) {

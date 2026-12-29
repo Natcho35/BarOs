@@ -6,6 +6,7 @@
   var compareTr = App.compareTr;
   var esc = App.esc;
   var formatAiText = App.formatAiText;
+  var normalizeSearchText = App.normalizeSearchText;
   var showToast = App.showToast;
   var state = App.state;
   var updateOverlayScrollLock = App.updateOverlayScrollLock;
@@ -22,7 +23,7 @@
     var pickerHtml = recipes.map(function (r) {
       var checked = selected.indexOf(r.id) !== -1;
       return (
-        '<label class="menu-picker-item" data-menu-item-name="' + esc(r.name.toLowerCase()) + '">' +
+        '<label class="menu-picker-item" data-menu-item-name="' + esc(normalizeSearchText(r.name)) + '">' +
           '<input type="checkbox" data-menu-rid="' + esc(r.id) + '" ' + (checked ? "checked" : "") + ">" +
           '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.name) + (r.can_make ? "" : " (eksik)") + "</span>" +
         "</label>"
@@ -189,7 +190,7 @@
     var mpSearch = document.getElementById("menuPickerSearch");
     if (mpSearch) {
       var applyMpFilter = function () {
-        var q = mpSearch.value.trim().toLowerCase();
+        var q = normalizeSearchText(mpSearch.value.trim());
         state.menuPickerSearch = mpSearch.value;
         body.querySelectorAll("[data-menu-item-name]").forEach(function (lbl) {
           var nm = lbl.getAttribute("data-menu-item-name") || "";
@@ -372,12 +373,25 @@
     }).catch(function () {});
   }
 
+  function closeAiFoodPicker() {
+    var picker = document.getElementById("aiFoodPicker");
+    var toggle = document.getElementById("btnAiFoodPairing");
+    if (picker) picker.hidden = true;
+    if (toggle) {
+      toggle.classList.remove("active");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  }
+
   function setAiBusy(busy) {
     state.aiBusy = Boolean(busy);
     var sendBtn = document.getElementById("btnAiSend");
     var input = document.getElementById("aiChatInput");
     var modelSel = document.getElementById("aiModelSelect");
     var photoBtn = document.getElementById("btnAiAttachImage");
+    var foodBtn = document.getElementById("btnAiFoodPairing");
+    var foodInp = document.getElementById("aiFoodCustomInput");
+    var foodSend = document.getElementById("btnAiFoodCustomSend");
     if (sendBtn) {
       sendBtn.disabled = state.aiBusy;
       sendBtn.textContent = state.aiBusy ? "..." : "Gönder";
@@ -385,7 +399,10 @@
     if (input) input.disabled = state.aiBusy;
     if (modelSel) modelSel.disabled = state.aiBusy;
     if (photoBtn) photoBtn.disabled = state.aiBusy;
-    document.querySelectorAll("[data-ai-chip], [data-ai-vision-mode]").forEach(function (btn) {
+    if (foodBtn) foodBtn.disabled = state.aiBusy;
+    if (foodInp) foodInp.disabled = state.aiBusy;
+    if (foodSend) foodSend.disabled = state.aiBusy;
+    document.querySelectorAll("[data-ai-chip], [data-ai-vision-mode], [data-ai-food]").forEach(function (btn) {
       btn.disabled = state.aiBusy;
     });
   }
@@ -490,6 +507,7 @@
   }
 
   function triggerAiVisionMode(mode) {
+    closeAiFoodPicker();
     var promptText = mode === "menu"
       ? "Bu bar menüsünü analiz et: kaçındığım malzemeleri ele, bana en uygun 2-3 kokteyli öner ve birini evdeki şişelerime uyarlayıp JSON tarif olarak ver."
       : (mode === "shelf"
@@ -776,6 +794,7 @@
     var msg = String(text || "").trim();
     if (!msg && !hasImage) return;
     if (!msg && hasImage) msg = "Bu fotoğrafı analiz et.";
+    closeAiFoodPicker();
 
     var imgPayload = hasImage ? {
       base64: state.aiImageData,
@@ -867,6 +886,7 @@
   App.fetchOrders = fetchOrders;
   App.renderOrdersPage = renderOrdersPage;
   App.loadAiModels = loadAiModels;
+  App.closeAiFoodPicker = closeAiFoodPicker;
   App.setAiBusy = setAiBusy;
   App.clearAiImage = clearAiImage;
   App.handleAiImageSelected = handleAiImageSelected;

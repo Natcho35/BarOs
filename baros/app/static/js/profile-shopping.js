@@ -2,6 +2,8 @@
 (function (App) {
   "use strict";
 
+  var QUICK_SETUP_SUBSTITUTIONS = App.QUICK_SETUP_SUBSTITUTIONS;
+  var QUICK_SETUP_AVOIDS = App.QUICK_SETUP_AVOIDS;
   var addToShoppingList = App.addToShoppingList;
   var apiFetch = App.apiFetch;
   var compareTr = App.compareTr;
@@ -17,6 +19,7 @@
   var isRecipeHidden = App.isRecipeHidden;
   var isSuggestionHidden = App.isSuggestionHidden;
   var itemDisplayTitle = App.itemDisplayTitle;
+  var normalizeSearchText = App.normalizeSearchText;
   var normalizeSuggestionKey = App.normalizeSuggestionKey;
   var showToast = App.showToast;
   var state = App.state;
@@ -40,22 +43,40 @@
       sel.value = saved;
     }
 
-    var subsHtml = (profile.substitutions || []).map(function (sub) {
-      return (
-        '<div class="rule-item">' +
-          '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;">' +
-            '<input type="checkbox" data-sub-toggle="' + esc(sub.id) + '" ' + (sub.enabled ? "checked" : "") + ">" +
-            '<span><strong>' + esc(sub.from_name) + " → " + esc(sub.to_name) + '</strong> <span class="inv-meta">(' + esc(sub.label) + ")</span>" +
-              (sub.note ? '<div class="inv-meta">' + esc(sub.note) + "</div>" : "") +
-            "</span>" +
-          "</label>" +
-          '<button class="btn btn-sm btn-danger" type="button" data-del-sub="' + esc(sub.id) + '">Sil</button>' +
-        "</div>"
-      );
-    }).join("");
+    var existingSubList = profile.substitutions || [];
+    var subsHtml = existingSubList.length
+      ? existingSubList.map(function (sub) {
+          return (
+            '<div class="rule-item">' +
+              '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;">' +
+                '<input type="checkbox" data-sub-toggle="' + esc(sub.id) + '" ' + (sub.enabled ? "checked" : "") + ">" +
+                '<span><strong>' + esc(sub.from_name) + " → " + esc(sub.to_name) + '</strong> <span class="inv-meta">(' + esc(sub.label) + ")</span>" +
+                  (sub.note ? '<div class="inv-meta">' + esc(sub.note) + "</div>" : "") +
+                "</span>" +
+              "</label>" +
+              '<button class="btn btn-sm btn-danger" type="button" data-del-sub="' + esc(sub.id) + '">Sil</button>' +
+            "</div>"
+          );
+        }).join("")
+      : '<div class="inv-meta">Henüz aktif ikame kuralı yok. Aşağıdaki önerilerden tek tıkla ekleyebilir veya kendiniz oluşturabilirsiniz.</div>';
 
-    var avoidHtml = (profile.avoid_rules || []).length
-      ? profile.avoid_rules.map(function (rule) {
+    var availPresetSubs = QUICK_SETUP_SUBSTITUTIONS.filter(function (preset) {
+      return !existingSubList.some(function (s) {
+        return s.id === preset.id || (s.from_key === preset.from_key && s.to_key === preset.to_key);
+      });
+    });
+    var subPresetsHtml = availPresetSubs.length
+      ? '<div class="profile-preset-strip">' +
+          '<span class="profile-preset-label">Önerilen İkameler (Tek Tıkla Ekle):</span>' +
+          availPresetSubs.map(function (preset) {
+            return '<button type="button" class="chip btn-sm" data-quick-add-sub="' + esc(preset.id) + '">+ ' + esc(preset.from_name) + " → " + esc(preset.to_name) + "</button>";
+          }).join("") +
+        "</div>"
+      : "";
+
+    var existingAvoidList = profile.avoid_rules || [];
+    var avoidHtml = existingAvoidList.length
+      ? existingAvoidList.map(function (rule) {
           return (
             '<div class="rule-item">' +
               '<div><span class="pill pill-danger">⚠ ' + esc(rule.label) + '</span> <strong>' + esc(rule.ingredient_key) + "</strong>" +
@@ -65,7 +86,19 @@
             "</div>"
           );
         }).join("")
-      : '<div class="inv-meta">Henüz kaçınılan malzeme uyarısı yok. (Örn. <code>campari</code> → <em>"Ev sahibi sevmiyor"</em>)</div>';
+      : '<div class="inv-meta">Henüz kaçınılan malzeme uyarısı yok. Aşağıdaki önerilerden tek tıkla ekleyebilir veya kendiniz oluşturabilirsiniz.</div>';
+
+    var availPresetAvoids = QUICK_SETUP_AVOIDS.filter(function (preset) {
+      return !existingAvoidList.some(function (a) { return a.ingredient_key === preset.ingredient_key; });
+    });
+    var avoidPresetsHtml = availPresetAvoids.length
+      ? '<div class="profile-preset-strip">' +
+          '<span class="profile-preset-label">Sık Kaçınılanlar (Tek Tıkla Ekle):</span>' +
+          availPresetAvoids.map(function (preset) {
+            return '<button type="button" class="chip btn-sm" data-quick-add-avoid="' + esc(preset.ingredient_key) + '">+ ' + esc(preset.name) + "</button>";
+          }).join("") +
+        "</div>"
+      : "";
 
     var invAll = state.bootstrap.inventory || [];
     var recsAll = state.bootstrap.recipes || [];
@@ -228,6 +261,7 @@
       '<div class="panel" style="margin-bottom:14px;">' +
         '<div class="panel-head"><div><h3 class="panel-title">Aktif İkame Kuralları</h3><p class="panel-sub">Eksik malzeme yerine elinizdeki alternatifi otomatik eşleştirir.</p></div></div>' +
         '<div class="rule-list">' + subsHtml + "</div>" +
+        subPresetsHtml +
         '<form id="formAddSub" class="form-grid">' +
           '<label class="field"><span>Kaynak Anahtar</span><input name="from_key" required placeholder="lime_suyu"></label>' +
           '<label class="field"><span>Kaynak Adı</span><input name="from_name" required placeholder="Lime Suyu"></label>' +
@@ -241,6 +275,7 @@
       '<div class="panel" style="margin-bottom:0;">' +
         '<div class="panel-head"><div><h3 class="panel-title">Kaçınılan Malzeme Uyarıları</h3><p class="panel-sub">Tarifleri gizlemez; konuklar isteyebileceği için kartlarda uyarı rozeti çıkarır.</p></div></div>' +
         '<div class="rule-list">' + avoidHtml + "</div>" +
+        avoidPresetsHtml +
         '<form id="formAddAvoid" class="form-grid">' +
           '<label class="field"><span>Malzeme Anahtarı</span><input name="ingredient_key" required placeholder="campari"></label>' +
           '<label class="field"><span>Uyarı Etiketi</span><input name="label" required placeholder="Ev sahibi sevmiyor"></label>' +
@@ -354,6 +389,46 @@
         reason: String(fd.get("reason") || "").trim()
       });
       saveProfile(p, "Uyarı kuralı eklendi");
+    });
+
+    box.querySelectorAll("[data-quick-add-sub]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var sid = btn.getAttribute("data-quick-add-sub");
+        var preset = QUICK_SETUP_SUBSTITUTIONS.find(function (s) { return s.id === sid; });
+        if (!preset) return;
+        var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
+        p.substitutions = Array.isArray(p.substitutions) ? p.substitutions : [];
+        var exists = p.substitutions.some(function (s) {
+          return s.id === preset.id || (s.from_key === preset.from_key && s.to_key === preset.to_key);
+        });
+        if (!exists) {
+          p.substitutions.push(Object.assign({ enabled: true }, preset));
+          saveProfile(p, "İkame kuralı eklendi");
+        }
+      });
+    });
+
+    box.querySelectorAll("[data-quick-add-avoid]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-quick-add-avoid");
+        var preset = QUICK_SETUP_AVOIDS.find(function (a) { return a.ingredient_key === key; });
+        if (!preset) return;
+        var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
+        p.avoid_rules = Array.isArray(p.avoid_rules) ? p.avoid_rules : [];
+        var exists = p.avoid_rules.some(function (a) { return a.ingredient_key === preset.ingredient_key; });
+        if (!exists) {
+          var labelBase = (p.owner_name && p.owner_name !== "Ev Barım")
+            ? (p.owner_name + " sevmiyor")
+            : "Ev sahibi sevmiyor";
+          p.avoid_rules.push({
+            id: "avoid-" + preset.ingredient_key + "-" + Date.now(),
+            ingredient_key: preset.ingredient_key,
+            label: labelBase,
+            reason: preset.reason || ""
+          });
+          saveProfile(p, "Uyarı kuralı eklendi");
+        }
+      });
     });
 
     var manageHiddenBtn = document.getElementById("btnProfileManageHidden");
@@ -495,7 +570,7 @@
     var hInvIds = prof.hidden_inventory_ids || [];
     var hSugKeys = prof.hidden_suggestion_keys || [];
     var tab = state.hiddenModalTab || "recipes";
-    var q = String(queryText || "").trim().toLowerCase();
+    var q = normalizeSearchText(String(queryText || "").trim());
 
     var recipesById = {};
     (state.bootstrap.recipes || []).forEach(function (r) { recipesById[r.id] = r; });
@@ -529,7 +604,7 @@
     }
     entries.sort(function (a, b) { return compareTr(a.title, b.title); });
     var visible = q
-      ? entries.filter(function (e) { return (e.title + " " + e.sub).toLowerCase().indexOf(q) !== -1; })
+      ? entries.filter(function (e) { return normalizeSearchText(e.title + " " + e.sub).indexOf(q) !== -1; })
       : entries;
 
     var tabBtns = [
@@ -909,8 +984,9 @@
         hiddenSugBtn +
       "</div>";
 
+    var suggestOpen = state.shoppingSuggestOpen === null ? !items.length : Boolean(state.shoppingSuggestOpen);
     var suggestHtml =
-      '<details class="shopping-suggest-box"' + (!items.length ? " open" : "") + ">" +
+      '<details class="shopping-suggest-box"' + (suggestOpen ? " open" : "") + ">" +
         '<summary>BarOS Önerileri (' + smart.totalVisible + ") ▸</summary>" +
         '<div class="shopping-suggest-list">' + suggestToolbarHtml + customFormHtml + suggestGroupsHtml + "</div>" +
       "</details>";
@@ -932,6 +1008,13 @@
     }
 
     body.innerHTML = html + suggestHtml;
+
+    var suggestDetails = body.querySelector("details.shopping-suggest-box");
+    if (suggestDetails) {
+      suggestDetails.addEventListener("toggle", function () {
+        state.shoppingSuggestOpen = suggestDetails.open;
+      });
+    }
 
     body.querySelectorAll("[data-shop-toggle]").forEach(function (cb) {
       cb.addEventListener("change", function () {
@@ -979,12 +1062,14 @@
 
     body.querySelectorAll("[data-hide-sug]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        state.shoppingSuggestOpen = true;
         hideSuggestion(btn.getAttribute("data-hide-sug"));
       });
     });
 
     body.querySelectorAll("[data-del-custom-sug]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        state.shoppingSuggestOpen = true;
         var cid = btn.getAttribute("data-del-custom-sug");
         var p = JSON.parse(JSON.stringify(state.bootstrap.profile || {}));
         p.custom_shopping_suggestions = (p.custom_shopping_suggestions || []).filter(function (x) {
@@ -997,6 +1082,7 @@
     var refreshBtn = document.getElementById("btnRefreshSuggestions");
     if (refreshBtn) {
       refreshBtn.addEventListener("click", function () {
+        state.shoppingSuggestOpen = true;
         App.loadBootstrap().then(function () {
           showToast("Öneriler güncellendi");
         });
@@ -1006,6 +1092,7 @@
     var toggleStockBtn = document.getElementById("btnToggleStockedSuggestions");
     if (toggleStockBtn) {
       toggleStockBtn.addEventListener("click", function () {
+        state.shoppingSuggestOpen = true;
         state.showStockedSuggestions = !state.showStockedSuggestions;
         renderShoppingPage();
       });
@@ -1025,6 +1112,7 @@
         var fd = new FormData(ev.target);
         var nm = String(fd.get("name") || "").trim();
         if (!nm) return;
+        state.shoppingSuggestOpen = true;
         var p = JSON.parse(JSON.stringify(state.bootstrap.profile || {}));
         p.custom_shopping_suggestions = Array.isArray(p.custom_shopping_suggestions) ? p.custom_shopping_suggestions.slice() : [];
         p.custom_shopping_suggestions.push({

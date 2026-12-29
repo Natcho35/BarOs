@@ -2,6 +2,18 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.9.1] - 2026-12-29
+
+### Eklenenler
+- **Piña Colada Ayrımı (`112 → 113` tarif, `246 → 247` ürün):** Klasik Porto Riko reçetesi **`Piña Colada (Klasik)`** (`beyaz_rom`, `hindistan_cevizi_kremasi`, `ananas_suyu`) yeni tarif olarak eklendi; mevcut tarif **`Viskili Piña Colada (Kahveli)`** olarak adlandırılıp açıklaması güncellendi. `Barım → Diğer Malzemeler` kataloğuna `Hindistan Cevizi Kreması` ve tek tip mikser tadım kartı eklendi.
+- **Sade Başlangıç Profili & Atlanabilir 3 Adımlı Kurulum Sihirbazı:** Yeni kurulumlarda `seed/profile.json` artık boş/nötr başlar (kişisel ikame veya kaçınma kuralı zorlamaz). İlk açılıştaki *Barını 1 Dakikada Kur* akışı **1. Şişe & Mikserler → 2. İkame Önerileri → 3. Sevmediklerim** olarak 3 isteğe bağlı adıma bölündü; her adım veya kurulumun tamamı tek tıkla atlanabilir. `Profil & Ayarlar` ekranına tek tıkla eklenebilir **Önerilen İkameler** ve **Sık Kaçınılanlar** çipleri eklendi.
+- **AI Barmen Hızlı Çip Sıralaması & `Yiyecekle ▾` Seçicisi:** AI Barmen hızlı önerileri *Yemek öncesi (Aperatif) → Yiyecekle ▾ → Yemek sonrası (Digestif) → Dipte kalan şişeleri erit → Alışveriş önerisi iste → Görsel Tarama* sırasına alındı. `Yiyecekle ▾` tıklandığında meze, kanepe, peynir, ızgara, ağır/baharatlı yemek, balık, pizza/makarna, tatlı seçenekleri ve serbest yemek yazma kutusu açılır.
+- **Aksan Duyarsız Arama:** Kokteyl, Barım, Rehber ve Menü seçici aramaları Türkçe/aksanlı karakterleri normalize eder (ör. `"pina colada"` araması `"Piña Colada"` tariflerini bulur).
+
+### Düzeltmeler & İyileştirmeler
+- **113 Tariflik Doğruluk & Kategori Denetimi:** `coastal-highball` eksik `deniz_tuzu` anahtarı `tuz` olarak düzeltildi; `spicy-peach-fizz` ve `becherovka-tonic` kategorileri `"Viski"` yerine `"Likör & Aperatif"` yapıldı; `tommys-margarita` agave şurubu anahtarı `agave_surubu` olarak düzeltildi; `pink-daiquiri` → **`Pink Gin Daiquiri`**, `dr-funk` (`style: "İmza"`), `gin-fizz`, `pink-suzy`, `limoncello-french-75`, `palazzo-jungle` ve `around-the-world` (`2 cl` nane likörü) denge/açıklama düzeltmeleri tamamlandı. Düzenlenmemiş `source == "seed"` tarifler mevcut kurulumlarda otomatik senkronize edilir.
+- **Alışveriş Önerileri Akordeonu:** `BarOS Önerileri` açık/kapalı durumu `state.shoppingSuggestOpen` ile korunur; `↻ Güncelle`, `Stoktakileri Göster` veya `Gizle` tıklandığında kutu kapanmaz.
+
 ## [1.9.0] - 2026-12-29
 
 ### Eklenenler

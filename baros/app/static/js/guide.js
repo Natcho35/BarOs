@@ -8,6 +8,7 @@
   var esc = App.esc;
   var formatNumber = App.formatNumber;
   var isInShoppingList = App.isInShoppingList;
+  var normalizeSearchText = App.normalizeSearchText;
   var showToast = App.showToast;
   var state = App.state;
 
@@ -15,10 +16,10 @@
     var wrap = document.getElementById("guideGtResults");
     if (!wrap || !state.bootstrap) return;
     var k = state.bootstrap.knowledge || {};
-    var gtQ = (state.guideGtQuery || "").trim().toLowerCase();
+    var gtQ = normalizeSearchText((state.guideGtQuery || "").trim());
     var gtList = (k.gin_tonic_pairings || []).filter(function (p) {
       if (!gtQ) return true;
-      return [p.gin, p.style, p.profile, p.tonic, p.garnish, p.note].join(" ").toLowerCase().indexOf(gtQ) !== -1;
+      return normalizeSearchText([p.gin, p.style, p.profile, p.tonic, p.garnish, p.note].join(" ")).indexOf(gtQ) !== -1;
     }).sort(function (a, b) { return compareTr(a.gin, b.gin); });
     var gtRows = gtList.map(function (p) {
       return (
@@ -521,12 +522,12 @@
         );
       }).join("");
 
-      var pq = (state.partySearch || "").trim().toLowerCase();
+      var pq = normalizeSearchText((state.partySearch || "").trim());
       var pickerHtml = allRecs.map(function (rec) {
         var checked = state.partyRecipeIds.indexOf(rec.id) !== -1;
-        var hiddenAttr = (pq && rec.name.toLowerCase().indexOf(pq) === -1) ? ' style="display:none;"' : "";
+        var hiddenAttr = (pq && normalizeSearchText(rec.name).indexOf(pq) === -1) ? ' style="display:none;"' : "";
         return (
-          '<label class="menu-picker-item" data-party-item-name="' + esc(rec.name.toLowerCase()) + '"' + hiddenAttr + ">" +
+          '<label class="menu-picker-item" data-party-item-name="' + esc(normalizeSearchText(rec.name)) + '"' + hiddenAttr + ">" +
             '<input type="checkbox" data-party-rid="' + esc(rec.id) + '" ' + (checked ? "checked" : "") + ">" +
             '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(rec.name) + "</span>" +
           "</label>"
@@ -600,7 +601,7 @@
     var pSearch = document.getElementById("partyRecipeSearch");
     if (pSearch) {
       pSearch.addEventListener("input", function () {
-        var q = pSearch.value.trim().toLowerCase();
+        var q = normalizeSearchText(pSearch.value.trim());
         state.partySearch = pSearch.value;
         body.querySelectorAll("[data-party-item-name]").forEach(function (lbl) {
           var nm = lbl.getAttribute("data-party-item-name") || "";

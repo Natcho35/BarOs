@@ -700,7 +700,7 @@
       },
       {
         "ingredient_key": "seftali_likoru",
-        "name": "Safari / Şeftali Likörü",
+        "name": "Şeftali Likörü (veya Safari)",
         "amount_cl": 2.0,
         "top_up_cl": 0,
         "display_amount": "2 cl",
@@ -887,9 +887,9 @@
     "category": "Cin",
     "method": "Shake & Build",
     "glass": "Highball",
-    "description": "Ardıç, taze limon ve yüksek gazlı sodanın kristal berraklığında buluşması.",
+    "description": "Ardıç, taze limon ve yüksek gazlı sodanın ilave şurupsuz, kristal berraklığında hafif buluşması.",
     "instructions": "Soda hariç tüm malzemeleri buzla sertçe çalkalayıp buzlu uzun bardağa süzün, üzerini sodayla yavaşça tamamlayın.",
-    "adaptation_note": "Opsiyonel dokunuş: 1 kaşık (0.5 cl) Blue Curaçao ekleyebilir ve kadeh kenarına pudra şekeri sürebilirsiniz.",
+    "adaptation_note": "Bu reçete düşük şekerli (şurupsuz / Gin Rickey tarzı) versiyondur; klasik tatlı-ekşi denge için 1.5 cl şeker şurubu eklenebilir.",
     "tags": [
       "Ekşi",
       "Ferah"
@@ -1155,14 +1155,14 @@
     "glass": "Coupe",
     "description": "Cin, nane likörü ve ananas suyunun canlı yeşil ve tropikal buluşması.",
     "instructions": "Bol buzla sertçe çalkalayıp soğutulmuş coupe kadehe süzün.",
-    "adaptation_note": "Daha kuru bir profil için ananas suyu miktarını taze limonla dengeleyebilirsiniz.",
+    "adaptation_note": "1930'ların klasik dengesine göre nane likörü 2 cl tutulmuştur; daha kuru bir profil için 1 cl taze limon suyu ekleyebilirsiniz.",
     "tags": [
       "Tatlı",
       "Tropikal",
       "Ferah"
     ],
     "taste": {
-      "tatli": 4,
+      "tatli": 3,
       "eksi": 2,
       "aci": 1,
       "sertlik": 3,
@@ -1184,9 +1184,9 @@
       {
         "ingredient_key": "nane_likoru",
         "name": "Nane Likörü (Crème de Menthe)",
-        "amount_cl": 4.5,
+        "amount_cl": 2.0,
         "top_up_cl": 0,
-        "display_amount": "4.5 cl",
+        "display_amount": "2 cl",
         "recommended_brands": [],
         "default_abv": 24.0,
         "optional": false
@@ -1230,8 +1230,8 @@
     "category": "Cin",
     "method": "Shake & Build",
     "glass": "Highball",
-    "description": "Çarkıfelek, taze limon ve köpüklü soda ile meyveli, düşük şekerli cin spritz.",
-    "instructions": "Soda hariç buzla çalkalayıp buzlu bardağa süzün, üzerini sade sodayla tamamlayın.",
+    "description": "Pembe cin, çarkıfelek likörü, lime ve çilekli soda ile meyvemsi, canlı pembe spritz.",
+    "instructions": "Çilekli soda hariç malzemeleri buzla çalkalayıp buzlu uzun bardağa süzün, üzerini çilekli sodayla tamamlayın.",
     "adaptation_note": "Ev yapımı şekersiz çilek infüzyonlu cin ile daha doğal bir denge yakalanabilir; lime yerine taze limon suyu kullanılabilir.",
     "tags": [
       "Tatlı",
@@ -2224,14 +2224,102 @@
     "pairing": "Digestif · Bitter çikolata & tiramisu"
   },
   {
+    "id": "pina-colada-classic",
+    "name": "Piña Colada (Klasik)",
+    "category": "Rom",
+    "style": "Klasik",
+    "method": "Shake",
+    "glass": "Hurricane",
+    "description": "Beyaz rom, ananas suyu ve hindistan cevizi kremasının klasik, kadifemsi tropikal buluşması.",
+    "instructions": "Tüm malzemeleri bol buzla 15 saniye sertçe çalkalayıp kırık buz dolu hurricane bardağa süzün. İstenirse kırık buzla blenderda da hazırlanabilir.",
+    "adaptation_note": "Orijinal Porto Riko klasiği beyaz rom, ananas suyu ve hindistan cevizi kremasıyla yapılır. Hindistan cevizi kreması yoksa pratik ev uyarlaması olarak 3.5 cl beyaz rom + 3 cl Malibu + 2 cl krema + 9 cl ananas suyu denenebilir.",
+    "ice_note": "Bol kırık buz",
+    "garnish": "Ananas dilimi ve yaprağı",
+    "story": "1954'te Porto Riko'da doğan ve dünya çapında tropikal kokteyllerin simgesi hâline gelen klasik.",
+    "pairing": "Yaz akşamı · Tropikal meyveler & hafif ızgaralar",
+    "tags": [
+      "Tatlı",
+      "Tropikal",
+      "Ferah"
+    ],
+    "taste": {
+      "tatli": 4,
+      "eksi": 2,
+      "aci": 1,
+      "sertlik": 2,
+      "ferahlik": 4
+    },
+    "ingredients": [
+      {
+        "ingredient_key": "beyaz_rom",
+        "name": "Beyaz Rom",
+        "amount_cl": 5.0,
+        "top_up_cl": 0,
+        "display_amount": "5 cl",
+        "recommended_brands": [
+          "Havana Club 3 Años",
+          "Bacardi Carta Blanca"
+        ],
+        "default_abv": 40.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "hindistan_cevizi_kremasi",
+        "name": "Hindistan Cevizi Kreması",
+        "amount_cl": 3.0,
+        "top_up_cl": 0,
+        "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "ananas_suyu",
+        "name": "Ananas Suyu",
+        "amount_cl": 9.0,
+        "top_up_cl": 0,
+        "display_amount": "9 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "limon_suyu",
+        "name": "Taze Limon Suyu (denge için)",
+        "amount_cl": 1.0,
+        "top_up_cl": 0,
+        "display_amount": "1 cl (ops.)",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": true
+      }
+    ],
+    "visual": {
+      "glass": "hurricane",
+      "colors": [
+        "#F7E8B5",
+        "#E5CA78"
+      ],
+      "layered": false,
+      "ice": "crushed",
+      "foam": true,
+      "rim": "none",
+      "garnish": "pineapple"
+    },
+    "rating": null,
+    "tasting_note": "",
+    "image_url": null,
+    "source": "seed"
+  },
+  {
     "id": "pine-colada-coffee",
-    "name": "Pine Colada (Kahveli Viski)",
+    "name": "Viskili Piña Colada (Kahveli)",
     "category": "Viski",
     "method": "Shake",
     "glass": "Coupe",
     "description": "Viski, hindistan cevizi, süt ve soğuk espressonun kremamsı tatlı buluşması.",
     "instructions": "Tüm malzemeleri buzla sertçe çalkalayıp soğutulmuş kadehe süzün.",
-    "adaptation_note": "Soğutulmuş taze espresso kullanmak köpük ve aromayı artırır.",
+    "adaptation_note": "Klasik romlu Piña Colada'dan farklı olarak İrlanda viskisi, Malibu ve soğuk espressoyla hazırlanır; taze soğutulmuş espresso köpük ve aromayı artırır.",
     "tags": [
       "Tatlı",
       "Tropikal",
@@ -2309,7 +2397,7 @@
     "style": "Deneysel",
     "ice_note": "Soğutulmuş, buzsuz kadeh",
     "garnish": "Kavrulmuş kahve çekirdeği",
-    "story": "Ananas ve kahvenin şaşırtıcı uyumunu viski etrafında kuran deneysel imza tarif.",
+    "story": "Viski, hindistan cevizi likörü ve soğuk espressoyu kadifemsi bir gece kokteylinde buluşturan deneysel imza tarif.",
     "pairing": "Digestif · Karamelize tatlılar"
   },
   {
@@ -2417,7 +2505,7 @@
     "glass": "Tiki",
     "description": "Koyu rom, limon, vişne dokunuşu ve soda ile klasik tiki esintili ferah içim.",
     "instructions": "Soda hariç çalkalayıp kırık buzlu bardağa süzün, üzerini sade sodayla tamamlayın.",
-    "adaptation_note": "Grenadine yerine doğal vişne suyu ile hazırlanır.",
+    "adaptation_note": "Klasik tiki tarifindeki absinthe/pastis ve grenadine yerine doğal vişne suyuyla sadeleştirilmiş ev yorumu; istenirse 2–3 damla absinthe veya anasonlu likör eklenebilir.",
     "tags": [
       "Tatlı",
       "Ekşi",
@@ -2490,7 +2578,7 @@
     "tasting_note": "",
     "image_url": null,
     "source": "seed",
-    "style": "Klasik",
+    "style": "İmza",
     "ice_note": "Kırık buz",
     "garnish": "Limon tekerleği",
     "story": "Polinezya esintili eski tiki kültüründen uyarlanan ferah, vişneli ve gazlı rom klasiği.",
@@ -3758,7 +3846,7 @@
   {
     "id": "spicy-peach-fizz",
     "name": "Spicy Peach Fizz",
-    "category": "Viski",
+    "category": "Likör & Aperatif",
     "method": "Shake & Build",
     "glass": "Highball",
     "description": "Baharatlı Becherovka, şeftali likörü, limon ve soda ile aromatik ve sıcak-ferah içim.",
@@ -3839,13 +3927,13 @@
     "style": "İmza",
     "ice_note": "Bol küp buz",
     "garnish": "Limon tekerleği",
-    "story": "Viski ve şeftaliyi hafif baharatlı gazlı bir bitişle buluşturan sürprizli highball.",
+    "story": "Becherovka'nın baharatlı yapısını şeftali ve gazlı limonla buluşturan sürprizli highball.",
     "pairing": "Akşamüstü · Izgara tavuk & taco"
   },
   {
     "id": "becherovka-tonic",
     "name": "Becherovka Tonic (Beton)",
-    "category": "Viski",
+    "category": "Likör & Aperatif",
     "method": "Build",
     "glass": "Highball",
     "description": "Çek klasiği: baharatlı bitkisel Becherovka, keskin tonik ve bol limon.",
@@ -4347,7 +4435,7 @@
         "optional": false
       },
       {
-        "ingredient_key": "deniz_tuzu",
+        "ingredient_key": "tuz",
         "name": "Deniz Tuzu (opsiyonel)",
         "amount_cl": 0,
         "top_up_cl": 0,
@@ -4633,7 +4721,7 @@
     "style": "İmza",
     "method": "Shake & Build",
     "glass": "Flute",
-    "description": "Klasik French 75'in Limoncello ve köpüklü Prosecco ile daha güneşli, şekersiz Akdeniz yorumu.",
+    "description": "Klasik French 75'in Limoncello ve köpüklü Prosecco ile daha güneşli, ilave şurupsuz Akdeniz yorumu.",
     "instructions": "Prosecco hariç malzemeleri buzla çalkalayıp soğutulmuş flüt kadehe süzün, üzerini Prosecco ile yavaşça tamamlayın.",
     "adaptation_note": "Şeker şurubu yerine Limoncello tatlılığı ve Prosecco köpüğü kullanılır.",
     "tags": [
@@ -4816,7 +4904,7 @@
     "glass": "Rocks",
     "description": "Portakal likörsüz, saf agave şurubu ve taze narenciyeyle modern margarita standardı.",
     "instructions": "Tüm malzemeleri bol buzla sertçe çalkalayıp taze buzlu kısa bardağa süzün.",
-    "adaptation_note": "Triple sec içermez; %100 mavi agave tekila ve doğal agave şurubu en saf karakteri verir.",
+    "adaptation_note": "Triple sec içermez; %100 mavi agave tekila ve doğal agave şurubu en saf karakteri verir. Agave şurubu yoksa 1:1 şeker veya bal şurubu kullanılabilir.",
     "tags": [
       "Ekşi",
       "Sert",
@@ -4854,7 +4942,7 @@
         "optional": false
       },
       {
-        "ingredient_key": "seker_surubu",
+        "ingredient_key": "agave_surubu",
         "name": "Agave Şurubu",
         "amount_cl": 1.5,
         "top_up_cl": 0,
@@ -9489,12 +9577,12 @@
   },
   {
     "id": "pink-daiquiri",
-    "name": "Pink Daiquiri",
+    "name": "Pink Gin Daiquiri",
     "category": "Cin",
     "style": "İmza",
     "method": "Muddle & Shake",
     "glass": "Coupe",
-    "description": "Pembe cin, ezilmiş taze çilek ve taze naneyle ferah, kırmızı meyveli modern daiquiri yorumu.",
+    "description": "Klasik romlu Daiquiri'nin pembe cin, ezilmiş taze çilek ve taze naneyle ferah, kırmızı meyveli modern yorumu.",
     "instructions": "Shaker'da önce taze çileği tek başına ezin. Ardından nane yapraklarını ekleyip hafifçe bastırın; pembe cin, lime suyu, şeker şurubu ve bol buzla 12–15 saniye çalkalayıp çift süzgeçle soğuk kadehe süzün.",
     "adaptation_note": "Çileği naneden önce ezmek nanenin acılaşmasını önler; lime yerine taze limon suyu kullanılabilir.",
     "ice_note": "Buzsuz (soğutulmuş coupe)",

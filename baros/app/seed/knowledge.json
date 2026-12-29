@@ -5502,6 +5502,22 @@
         },
         "serve_tip": "White Russian'da buzların üzerine kaşık sırtından dökerek katman oluşturabilirsiniz."
       },
+      "hindistan_cevizi_kremasi": {
+        "taste_desc": "Zengin, kremsi ve yoğun tropikal hindistan cevizi dokusu. Ananas ve beyaz romla klasik Piña Colada dengesini kurar.",
+        "aroma_notes": [
+          "Hindistan Cevizi",
+          "Kremsi",
+          "Tropikal"
+        ],
+        "mode": "mixer",
+        "bars": {
+          "Tatlılık": 4,
+          "Ekşilik": 1,
+          "Ferahlık": 3,
+          "Aromatiklik": 4
+        },
+        "serve_tip": "Kullanmadan önce iyice çalkalayın; Piña Colada'da buzla sert çalkalanarak köpüklü doku verir."
+      },
       "pembe_cin": {
         "taste_desc": "Klasik ardıç temeli üzerine çilek, ahududu, ravent veya pembe greyfurt gibi kırmızı meyve aromaları eklenmiş ferah cin stili.",
         "aroma_notes": [

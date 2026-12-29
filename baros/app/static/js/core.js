@@ -33,6 +33,7 @@
     hideAvoid: savedHideAvoid,
     lowSugar: savedLowSugar,
     showStockedSuggestions: false,
+    shoppingSuggestOpen: null,
     hiddenModalTab: "recipes",
     search: "",
     tasteFilters: [],
@@ -52,7 +53,11 @@
     multiplier: 1,
     activeRecipeId: null,
     lastCocktailTab: "makeable",
+    quickSetupStep: 1,
     quickSetupSelected: [],
+    quickSetupSubs: [],
+    quickSetupAvoids: [],
+    quickSetupOwnerName: "",
     prepMode: false,
     prepChecked: {},
     wakeLock: null,
@@ -117,6 +122,65 @@
         { key: "buz", label: "Buz" }
       ]
     }
+  ];
+
+  var QUICK_SETUP_SUBSTITUTIONS = [
+    {
+      id: "sub-lime-lemon",
+      from_key: "lime_suyu",
+      from_name: "Lime Suyu",
+      to_key: "limon_suyu",
+      to_name: "Taze Limon Suyu",
+      label: "İkame: Limon",
+      note: "Misket limonu yerine taze sıkılmış limon suyu kullanılır."
+    },
+    {
+      id: "sub-cranberry-cherry",
+      from_key: "kizilcik_suyu",
+      from_name: "Kızılcık (Cranberry) Suyu",
+      to_key: "visne_suyu",
+      to_name: "Vişne Suyu",
+      label: "İkame: Vişne Suyu",
+      note: "Vişne daha tatlı olduğundan gerekirse taze limon suyunu 0.5 cl artırın."
+    },
+    {
+      id: "sub-pomegranate-cherry",
+      from_key: "nar_suyu",
+      from_name: "Nar Suyu / Grenadine",
+      to_key: "visne_suyu",
+      to_name: "Vişne Suyu",
+      label: "İkame: Vişne Suyu",
+      note: "Renk ve meyvemsi derinlik için nar suyu veya grenadine yerine vişne suyu."
+    },
+    {
+      id: "sub-sugar-honey",
+      from_key: "seker_surubu",
+      from_name: "Şeker Şurubu",
+      to_key: "bal_surubu",
+      to_name: "Bal Şurubu",
+      label: "İkame: Bal Şurubu",
+      note: "Rafine şeker şurubu yerine 1:1 doğal bal şurubu kullanılır."
+    },
+    {
+      id: "sub-sugar-agave",
+      from_key: "seker_surubu",
+      from_name: "Şeker Şurubu",
+      to_key: "agave_surubu",
+      to_name: "Agave Şurubu",
+      label: "İkame: Agave",
+      note: "Rafine şeker şurubu yerine doğal agave şurubu kullanılır."
+    }
+  ];
+
+  var QUICK_SETUP_AVOIDS = [
+    { ingredient_key: "campari", name: "Campari", reason: "Yoğun bitter tadı tercih edilmiyor" },
+    { ingredient_key: "vermut", name: "Vermut", reason: "Okside şarap / bitkisel profil tercih edilmiyor" },
+    { ingredient_key: "nar_suyu", name: "Nar Suyu", reason: "Tercih edilmiyor" },
+    { ingredient_key: "raki", name: "Rakı / Anason", reason: "Anason aroması tercih edilmiyor" },
+    { ingredient_key: "malibu", name: "Malibu / Hindistan Cevizi", reason: "Yoğun hindistan cevizi tadı tercih edilmiyor" },
+    { ingredient_key: "yumurta_aki", name: "Yumurta Akı", reason: "Çiğ yumurta akı tercih edilmiyor" },
+    { ingredient_key: "jalapeno", name: "Acı / Jalapeño", reason: "Acı tatlar tercih edilmiyor" },
+    { ingredient_key: "kahlua", name: "Kahve Likörü", reason: "Kahve aroması tercih edilmiyor" }
   ];
 
   var BAR_SECTIONS = {
@@ -624,8 +688,18 @@
     });
   }
 
+  function normalizeSearchText(str) {
+    return String(str || "")
+      .toLocaleLowerCase("tr-TR")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ı/g, "i");
+  }
+
   App.state = state;
   App.QUICK_SETUP_GROUPS = QUICK_SETUP_GROUPS;
+  App.QUICK_SETUP_SUBSTITUTIONS = QUICK_SETUP_SUBSTITUTIONS;
+  App.QUICK_SETUP_AVOIDS = QUICK_SETUP_AVOIDS;
   App.BAR_SECTIONS = BAR_SECTIONS;
   App.STATUS_LIST = STATUS_LIST;
   App.ABV_LABELS = ABV_LABELS;
@@ -659,6 +733,7 @@
   App.REFINED_SWEET_KEYS = REFINED_SWEET_KEYS;
   App.isRecipeLowSugar = isRecipeLowSugar;
   App.normalizeSuggestionKey = normalizeSuggestionKey;
+  App.normalizeSearchText = normalizeSearchText;
   App.isRecipeHidden = isRecipeHidden;
   App.isInventoryHidden = isInventoryHidden;
   App.isSuggestionHidden = isSuggestionHidden;

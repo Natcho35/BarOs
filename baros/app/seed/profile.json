@@ -1,37 +1,6 @@
 {
   "owner_name": "Ev Barım",
-  "preferences_note": "Doğal, kaliteli, dengeli ve düşük şekerli (tercihen şeker ilavesiz) içerikler tercih edilir.",
-  "substitutions": [
-    {
-      "id": "sub-lime-lemon",
-      "from_key": "lime_suyu",
-      "from_name": "Lime Suyu",
-      "to_key": "limon_suyu",
-      "to_name": "Taze Limon Suyu",
-      "label": "İkame: Limon",
-      "note": "Tüm reçetelerde misket limonu yerine taze sıkılmış limon suyu kullanılır.",
-      "enabled": true
-    },
-    {
-      "id": "sub-cranberry-cherry",
-      "from_key": "kizilcik_suyu",
-      "from_name": "Kızılcık (Cranberry) Suyu",
-      "to_key": "visne_suyu",
-      "to_name": "Vişne Suyu",
-      "label": "İkame: Vişne Suyu",
-      "note": "Vişne daha tatlı olduğundan gerekirse taze limon suyunu 0.5 cl artırın.",
-      "enabled": true
-    },
-    {
-      "id": "sub-pomegranate-cherry",
-      "from_key": "nar_suyu",
-      "from_name": "Nar Suyu / Grenadine",
-      "to_key": "visne_suyu",
-      "to_name": "Vişne Suyu",
-      "label": "İkame: Vişne Suyu",
-      "note": "Renk ve meyvemsi derinlik için nar suyu veya grenadine yerine vişne suyu.",
-      "enabled": true
-    }
-  ],
+  "preferences_note": "",
+  "substitutions": [],
   "avoid_rules": []
 }

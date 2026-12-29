@@ -11,7 +11,7 @@ from typing import Any
 
 from .models import GuestOrder, InventoryItem, MenuConfig, MenuPreset, ProfileSettings, Recipe, ShoppingItem
 
-INVENTORY_MIGRATION_VERSION = "1.8.0"
+INVENTORY_MIGRATION_VERSION = "1.9.1"
 
 KEY_TO_CATEGORY: dict[str, str] = {
     "votka": "Votka",
@@ -163,6 +163,7 @@ KEY_TO_CATEGORY: dict[str, str] = {
     "yumurta_aki": "Sos & Süt Ürünleri",
     "sut": "Sos & Süt Ürünleri",
     "krema": "Sos & Süt Ürünleri",
+    "hindistan_cevizi_kremasi": "Sos & Süt Ürünleri",
 }
 
 _ITEM_ID_REKEY: dict[str, str] = {
@@ -562,6 +563,37 @@ class DataStore:
                     if isinstance(seed_tags, list) and rec.get("tags") != seed_tags:
                         rec["tags"] = list(seed_tags)
                         changed = True
+                    if rid in {
+                        "pine-colada-coffee",
+                        "coastal-highball",
+                        "spicy-peach-fizz",
+                        "becherovka-tonic",
+                        "tommys-margarita",
+                        "palazzo-jungle",
+                        "pink-daiquiri",
+                        "dr-funk",
+                        "gin-fizz",
+                        "pink-suzy",
+                        "limoncello-french-75",
+                        "around-the-world",
+                    }:
+                        for field in (
+                            "name",
+                            "category",
+                            "style",
+                            "description",
+                            "instructions",
+                            "adaptation_note",
+                            "story",
+                        ):
+                            sval = seed_match.get(field)
+                            if sval is not None and rec.get(field) != sval:
+                                rec[field] = sval
+                                changed = True
+                        seed_ings = seed_match.get("ingredients")
+                        if isinstance(seed_ings, list) and rec.get("ingredients") != seed_ings:
+                            rec["ingredients"] = [dict(i) if isinstance(i, dict) else i for i in seed_ings]
+                            changed = True
 
         for seed_rec in seed_raw:
             if not isinstance(seed_rec, dict):

@@ -108,7 +108,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             recipes = store.get_recipes()
             profile = store.get_profile()
 
-            self.assertEqual(len(recipes), 112)
+            self.assertEqual(len(recipes), 113)
             styles_present = {r.style for r in recipes}
             self.assertEqual(styles_present, {"Klasik", "İmza", "Deneysel"})
             all_tags = {t for r in recipes for t in r.tags}
@@ -127,8 +127,8 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             for new_glass in ("raki", "beer", "mug", "shot", "tiki"):
                 self.assertIn(new_glass, glasses_present)
 
-            # v1.8.0: fresh seed catalog starts ALL 246 items out of stock (0 / Bitti)
-            self.assertEqual(len(inventory), 246)
+            # v1.9.1: fresh seed catalog starts ALL 247 items out of stock (0 / Bitti)
+            self.assertEqual(len(inventory), 247)
             for item in inventory:
                 self.assertEqual(item.status, "Bitti")
                 if item.track_mode == "count":
@@ -204,6 +204,32 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                         item.status = "Dolu"
                     else:
                         item.status = "Dolu"
+
+            # v1.9.1: fresh seed profile starts neutral with no forced substitutions or avoid rules
+            self.assertEqual(profile.substitutions, [])
+            self.assertEqual(profile.avoid_rules, [])
+            self.assertEqual(profile.preferences_note, "")
+            from app.models import SubstitutionRule
+            profile.substitutions = [
+                SubstitutionRule(
+                    id="sub-lime-lemon",
+                    from_key="lime_suyu",
+                    from_name="Lime Suyu",
+                    to_key="limon_suyu",
+                    to_name="Taze Limon Suyu",
+                    label="İkame: Limon",
+                    enabled=True,
+                ),
+                SubstitutionRule(
+                    id="sub-cranberry-cherry",
+                    from_key="kizilcik_suyu",
+                    from_name="Kızılcık (Cranberry) Suyu",
+                    to_key="visne_suyu",
+                    to_name="Vişne Suyu",
+                    label="İkame: Vişne Suyu",
+                    enabled=True,
+                ),
+            ]
 
             evaluated = evaluate_all_recipes(recipes, inventory, profile)
             by_id = {r["id"]: r for r in evaluated}
@@ -640,7 +666,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             migrated = store.get_recipes()
             by_id = {r.id: r for r in migrated}
 
-            self.assertEqual(len(migrated), 113)  # 112 seed + 1 custom AI recipe
+            self.assertEqual(len(migrated), 114)  # 113 seed + 1 custom AI recipe
             self.assertEqual(by_id["cosmopolitan"].style, "Klasik")
             self.assertEqual(by_id["cosmopolitan"].rating, 5)
             self.assertEqual(by_id["cosmopolitan"].tasting_note, "Kişisel not korunmalı")
@@ -677,8 +703,19 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                     item.status = "Dipte"
             store.save_inventory(inventory)
 
-            from app.models import AvoidRule
+            from app.models import AvoidRule, SubstitutionRule
 
+            profile.substitutions.append(
+                SubstitutionRule(
+                    id="sub-lime-lemon",
+                    from_key="lime_suyu",
+                    from_name="Lime Suyu",
+                    to_key="limon_suyu",
+                    to_name="Taze Limon Suyu",
+                    label="İkame: Limon",
+                    enabled=True,
+                )
+            )
             profile.avoid_rules.append(
                 AvoidRule(
                     id="avoid-campari",
@@ -1458,7 +1495,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.0")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.1")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -2582,7 +2619,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                             return cand
                 return by_key[ik]
 
-            self.assertEqual(len(inv), 246)
+            self.assertEqual(len(inv), 247)
             by_id = {it.id: resolve_py(it) for it in inv}
             self.assertNotIn("43.1", by_id["inv-zero-gin"]["taste_desc"])
             self.assertEqual(by_id["inv-zero-gin"]["mode"], "mixer")
@@ -2611,10 +2648,10 @@ class TestLiveServerIntegration(unittest.TestCase):
                 },
             )
 
-            # 4. All 112 cocktails pass strict taste-vs-tag-vs-ABV invariants
+            # 4. All 113 cocktails pass strict taste-vs-tag-vs-ABV invariants
             from app.models import ProfileSettings
             ev = evaluate_all_recipes(recs, inv, ProfileSettings())
-            self.assertEqual(len(ev), 112)
+            self.assertEqual(len(ev), 113)
             for r in ev:
                 t = r["taste"]
                 tags = set(r["tags"])
@@ -2842,6 +2879,151 @@ class TestLiveServerIntegration(unittest.TestCase):
             "Alışveriş önerisi iste",
         ):
             self.assertIn(marker, idx_html, f"Missing marker in index.html: {marker}")
+
+    def test_v191_recipe_audit_pina_colada_neutral_onboarding_and_ai_food_picker(self) -> None:
+        from app.storage import KEY_TO_CATEGORY, migrate_inventory_list
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = DataStore(Path(tmp), SEED_DIR)
+            store.ensure_initialized()
+            inv = store.get_inventory()
+            recs = store.get_recipes()
+            kn = store.get_knowledge()
+            prof = store.get_profile()
+
+            inv_keys = {i.ingredient_key for i in inv}
+            by_id = {r.id: r for r in recs}
+
+            # 1. Zero missing keys and accurate categories across all 113 recipes
+            self.assertEqual(len(recs), 113)
+            self.assertEqual(len(inv), 247)
+            for r in recs:
+                for ing in r.ingredients:
+                    self.assertIn(
+                        ing.ingredient_key,
+                        inv_keys,
+                        f"{r.id} references missing ingredient_key {ing.ingredient_key}",
+                    )
+
+            self.assertEqual(by_id["spicy-peach-fizz"].category, "Likör & Aperatif")
+            self.assertNotIn("viski", by_id["spicy-peach-fizz"].story.lower())
+            self.assertEqual(by_id["becherovka-tonic"].category, "Likör & Aperatif")
+
+            # 2. Classic vs. Whiskey Piña Colada split
+            pc_classic = by_id["pina-colada-classic"]
+            self.assertEqual(pc_classic.name, "Piña Colada (Klasik)")
+            self.assertEqual(pc_classic.category, "Rom")
+            self.assertEqual(pc_classic.style, "Klasik")
+            self.assertEqual(
+                {i.ingredient_key for i in pc_classic.ingredients if not i.optional},
+                {"beyaz_rom", "hindistan_cevizi_kremasi", "ananas_suyu"},
+            )
+            pc_coffee = by_id["pine-colada-coffee"]
+            self.assertEqual(pc_coffee.name, "Viskili Piña Colada (Kahveli)")
+            self.assertEqual(pc_coffee.category, "Viski")
+            self.assertEqual(pc_coffee.style, "Deneysel")
+            self.assertNotIn("ananas", pc_coffee.story.lower())
+
+            # 3. Other audited recipe fixes
+            coastal_keys = {i.ingredient_key for i in by_id["coastal-highball"].ingredients}
+            self.assertIn("tuz", coastal_keys)
+            self.assertNotIn("deniz_tuzu", coastal_keys)
+            tommy_agave = next(i for i in by_id["tommys-margarita"].ingredients if i.name == "Agave Şurubu")
+            self.assertEqual(tommy_agave.ingredient_key, "agave_surubu")
+            self.assertEqual(by_id["pink-daiquiri"].name, "Pink Gin Daiquiri")
+            self.assertEqual(by_id["dr-funk"].style, "İmza")
+            self.assertIn("çilekli soda", by_id["pink-suzy"].instructions.lower())
+            self.assertIn("şurupsuz", by_id["limoncello-french-75"].description.lower())
+            self.assertIn("şurupsuz", by_id["gin-fizz"].description.lower())
+            palazzo_peach = next(i for i in by_id["palazzo-jungle"].ingredients if i.ingredient_key == "seftali_likoru")
+            self.assertEqual(palazzo_peach.name, "Şeftali Likörü (veya Safari)")
+            atw_mint = next(i for i in by_id["around-the-world"].ingredients if i.ingredient_key == "nane_likoru")
+            self.assertEqual(atw_mint.amount_cl, 2.0)
+
+            # 4. Coconut cream exists in inventory, KEY_TO_CATEGORY, and knowledge.json
+            self.assertIn("hindistan_cevizi_kremasi", inv_keys)
+            self.assertEqual(KEY_TO_CATEGORY.get("hindistan_cevizi_kremasi"), "Sos & Süt Ürünleri")
+            cc_prof = kn["tasting_profiles"]["by_key"]["hindistan_cevizi_kremasi"]
+            self.assertEqual(cc_prof["mode"], "mixer")
+            self.assertEqual(
+                tuple(cc_prof["bars"].keys()),
+                ("Tatlılık", "Ekşilik", "Ferahlık", "Aromatiklik"),
+            )
+
+            # 5. Neutral fresh seed/profile.json
+            self.assertEqual(prof.owner_name, "Ev Barım")
+            self.assertEqual(prof.preferences_note, "")
+            self.assertEqual(prof.substitutions, [])
+            self.assertEqual(prof.avoid_rules, [])
+            raw_prof = (SEED_DIR / "profile.json").read_text(encoding="utf-8").lower()
+            self.assertNotIn("nahit", raw_prof)
+
+            # 6. _sync_seed_recipes upgrades stale v1.9.0 seed recipes while preserving ratings/notes/edited overrides
+            stale_list = []
+            for r in recs:
+                if r.id == "pina-colada-classic":
+                    continue
+                d = r.model_dump()
+                if d["id"] == "pine-colada-coffee":
+                    d["name"] = "Pine Colada (Kahveli Viski)"
+                    d["story"] = "Ananas ve kahvenin eski hikayesi."
+                    d["rating"] = 5
+                    d["tasting_note"] = "Kişisel favori"
+                elif d["id"] == "spicy-peach-fizz":
+                    d["category"] = "Viski"
+                elif d["id"] == "coastal-highball":
+                    for ing in d["ingredients"]:
+                        if ing["ingredient_key"] == "tuz":
+                            ing["ingredient_key"] = "deniz_tuzu"
+                elif d["id"] == "becherovka-tonic":
+                    d["source"] = "edited"
+                    d["category"] = "Viski"
+                stale_list.append(d)
+            (Path(tmp) / "recipes.json").write_text(json.dumps(stale_list, ensure_ascii=False), encoding="utf-8")
+            store2 = DataStore(Path(tmp), SEED_DIR)
+            store2.ensure_initialized()
+            r2 = {r.id: r for r in store2.get_recipes()}
+            self.assertIn("pina-colada-classic", r2)
+            self.assertEqual(r2["pine-colada-coffee"].name, "Viskili Piña Colada (Kahveli)")
+            self.assertEqual(r2["pine-colada-coffee"].rating, 5)
+            self.assertEqual(r2["pine-colada-coffee"].tasting_note, "Kişisel favori")
+            self.assertEqual(r2["spicy-peach-fizz"].category, "Likör & Aperatif")
+            self.assertIn("tuz", {i.ingredient_key for i in r2["coastal-highball"].ingredients})
+            self.assertEqual(r2["becherovka-tonic"].source, "edited")
+            self.assertEqual(r2["becherovka-tonic"].category, "Viski")
+
+            # 7. migrate_inventory_list appends mix-coconut-cream when missing
+            seed_inv_raw = json.loads((SEED_DIR / "inventory.json").read_text(encoding="utf-8"))
+            old_inv = [x for x in seed_inv_raw if x["id"] != "mix-coconut-cream"]
+            mig_inv, changed = migrate_inventory_list(old_inv, seed_inv_raw, append_missing=True)
+            self.assertTrue(changed)
+            self.assertIn("mix-coconut-cream", {x["id"] for x in mig_inv})
+
+        # 8. Frontend markers: onboarding presets, search normalization, shoppingSuggestOpen, colada family, AI food picker order
+        core_js = (STATIC_DIR / "js" / "core.js").read_text(encoding="utf-8")
+        self.assertIn("QUICK_SETUP_SUBSTITUTIONS", core_js)
+        self.assertIn("QUICK_SETUP_AVOIDS", core_js)
+        self.assertIn("normalizeSearchText", core_js)
+        self.assertIn("shoppingSuggestOpen", core_js)
+
+        modal_js = (STATIC_DIR / "js" / "recipe-modal.js").read_text(encoding="utf-8")
+        self.assertIn('["colada"]', modal_js)
+
+        prof_js = (STATIC_DIR / "js" / "profile-shopping.js").read_text(encoding="utf-8")
+        self.assertIn("state.shoppingSuggestOpen", prof_js)
+        self.assertIn("data-quick-add-sub", prof_js)
+        self.assertIn("data-quick-add-avoid", prof_js)
+
+        idx_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        for m in ("btnAiFoodPairing", "aiFoodPicker", "data-ai-food=", "aiFoodCustomInput"):
+            self.assertIn(m, idx_html)
+        p_pre = idx_html.index("Yemek öncesi (Aperatif)")
+        p_food = idx_html.index("Yiyecekle ▾")
+        p_post = idx_html.index("Yemek sonrası (Digestif)")
+        p_low = idx_html.index("Dipte kalan şişeleri erit")
+        p_shop = idx_html.index("Alışveriş önerisi iste")
+        p_vis = idx_html.index("Defterden Tarif Çıkar")
+        self.assertTrue(p_pre < p_food < p_post < p_low < p_shop < p_vis)
 
 
 if __name__ == "__main__":

@@ -5,6 +5,8 @@
   var ABV_LABELS = App.ABV_LABELS;
   var LIQUEUR_KEYS = App.LIQUEUR_KEYS;
   var QUICK_SETUP_GROUPS = App.QUICK_SETUP_GROUPS;
+  var QUICK_SETUP_SUBSTITUTIONS = App.QUICK_SETUP_SUBSTITUTIONS;
+  var QUICK_SETUP_AVOIDS = App.QUICK_SETUP_AVOIDS;
   var SORT_LABELS = App.SORT_LABELS;
   var SPIRIT_LABELS = App.SPIRIT_LABELS;
   var addToShoppingList = App.addToShoppingList;
@@ -16,6 +18,7 @@
   var isItemStocked = App.isItemStocked;
   var isRecipeHidden = App.isRecipeHidden;
   var isRecipeLowSugar = App.isRecipeLowSugar;
+  var normalizeSearchText = App.normalizeSearchText;
   var showToast = App.showToast;
   var state = App.state;
 
@@ -88,7 +91,7 @@
       if (!hasAll) return false;
     }
     if (state.search) {
-      var q = state.search.toLowerCase();
+      var q = normalizeSearchText(state.search);
       var hay = [
         recipe.name,
         recipe.category,
@@ -107,7 +110,7 @@
           hay.push(b.name || "");
         });
       });
-      if (hay.join(" ").toLowerCase().indexOf(q) === -1) return false;
+      if (normalizeSearchText(hay.join(" ")).indexOf(q) === -1) return false;
     }
     return true;
   }
@@ -497,44 +500,193 @@
 
     if (!allMakeable.length) {
       if (stockedTotal === 0) {
-        var selCount = state.quickSetupSelected.length;
-        var groupsHtml = QUICK_SETUP_GROUPS.map(function (grp, gIdx) {
-          var helperBtn = gIdx === 1
-            ? '<button id="btnQuickSelectMixers" class="btn btn-sm" type="button">Temel Mikserleri Seç</button>'
-            : "";
-          var chipsHtml = grp.items.map(function (it) {
-            var active = state.quickSetupSelected.indexOf(it.key) !== -1;
-            return (
-              '<button type="button" class="quick-chip ' + (active ? "active" : "") + '" data-quick-key="' + esc(it.key) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
-                (active ? "✓ " : "") + esc(it.label) +
-              "</button>"
-            );
-          }).join("");
+        var step = state.quickSetupStep || 1;
+        if (step < 1 || step > 3) step = 1;
+        var selStockCount = state.quickSetupSelected.length;
+        var selSubCount = state.quickSetupSubs.length;
+        var selAvoidCount = state.quickSetupAvoids.length;
+        var totalChoices = selStockCount + selSubCount + selAvoidCount;
+
+        var stepTabs = [
+          { n: 1, label: "1. Şişe & Mikserler", count: selStockCount },
+          { n: 2, label: "2. İkame Önerileri", count: selSubCount },
+          { n: 3, label: "3. Sevmediklerim", count: selAvoidCount }
+        ].map(function (st) {
           return (
-            '<div class="quick-setup-group">' +
-              '<div class="quick-setup-group-head">' +
-                '<span class="quick-setup-group-title">' + esc(grp.title) + "</span>" +
-                helperBtn +
-              "</div>" +
-              '<div class="quick-setup-chips">' + chipsHtml + "</div>" +
-            "</div>"
+            '<button type="button" class="quick-step-btn ' + (step === st.n ? "active" : "") + '" data-quick-step="' + st.n + '">' +
+              esc(st.label) + (st.count > 0 ? ' <span class="quick-step-badge">' + st.count + "</span>" : "") +
+            "</button>"
           );
         }).join("");
 
+        var stepBodyHtml = "";
+        var actionsHtml = "";
+
+        if (step === 1) {
+          var groupsHtml = QUICK_SETUP_GROUPS.map(function (grp, gIdx) {
+            var helperBtn = gIdx === 1
+              ? '<button id="btnQuickSelectMixers" class="btn btn-sm" type="button">Temel Mikserleri Seç</button>'
+              : "";
+            var chipsHtml = grp.items.map(function (it) {
+              var active = state.quickSetupSelected.indexOf(it.key) !== -1;
+              return (
+                '<button type="button" class="quick-chip ' + (active ? "active" : "") + '" data-quick-key="' + esc(it.key) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+                  (active ? "✓ " : "") + esc(it.label) +
+                "</button>"
+              );
+            }).join("");
+            return (
+              '<div class="quick-setup-group">' +
+                '<div class="quick-setup-group-head">' +
+                  '<span class="quick-setup-group-title">' + esc(grp.title) + "</span>" +
+                  helperBtn +
+                "</div>" +
+                '<div class="quick-setup-chips">' + chipsHtml + "</div>" +
+              "</div>"
+            );
+          }).join("");
+
+          stepBodyHtml = groupsHtml;
+          actionsHtml =
+            '<button class="btn btn-primary" type="button" id="btnQuickNextStep">İleri: İkame Önerileri →' + (selStockCount > 0 ? " (" + selStockCount + " seçili)" : "") + "</button>" +
+            '<button class="btn" type="button" id="btnQuickSkipStep">Bu Adımı Atla</button>' +
+            '<button class="btn" type="button" id="btnEmptyGoBar">Barım\'dan Detaylı Seç</button>' +
+            '<button class="btn" type="button" id="btnEmptyImportProfile">Profil JSON İçe Aktar</button>';
+        } else if (step === 2) {
+          var subCardsHtml = QUICK_SETUP_SUBSTITUTIONS.map(function (sub) {
+            var active = state.quickSetupSubs.indexOf(sub.id) !== -1;
+            return (
+              '<button type="button" class="quick-sub-card ' + (active ? "active" : "") + '" data-quick-sub="' + esc(sub.id) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+                '<span class="quick-sub-check">' + (active ? "✓" : "+") + "</span>" +
+                '<span class="quick-sub-text">' +
+                  "<strong>" + esc(sub.from_name) + " → " + esc(sub.to_name) + "</strong>" +
+                  '<span class="inv-meta">' + esc(sub.note) + "</span>" +
+                "</span>" +
+              "</button>"
+            );
+          }).join("");
+
+          stepBodyHtml =
+            '<div class="quick-setup-group">' +
+              '<div class="quick-setup-group-head">' +
+                '<span class="quick-setup-group-title">Opsiyonel İkame Önerileri</span>' +
+                '<button id="btnQuickSelectPopularSubs" class="btn btn-sm" type="button">Popülerleri Seç</button>' +
+              "</div>" +
+              '<p class="inv-meta" style="margin:0;">Elinizde olmayan bir malzeme yerine başka bir malzemeyi otomatik eşleştirmek isterseniz seçin. Varsayılan olarak hiçbiri seçili değildir.</p>' +
+              '<div class="quick-sub-list">' + subCardsHtml + "</div>" +
+            "</div>";
+
+          actionsHtml =
+            '<button class="btn" type="button" id="btnQuickPrevStep">← Geri</button>' +
+            '<button class="btn btn-primary" type="button" id="btnQuickNextStep">İleri: Sevmediklerim →' + (selSubCount > 0 ? " (" + selSubCount + " seçili)" : "") + "</button>" +
+            '<button class="btn" type="button" id="btnQuickSkipStep">Bu Adımı Atla</button>';
+        } else {
+          var presetAvoidKeys = QUICK_SETUP_AVOIDS.map(function (a) { return a.ingredient_key; });
+          var avoidChipsHtml = QUICK_SETUP_AVOIDS.map(function (av) {
+            var active = state.quickSetupAvoids.some(function (x) { return x.ingredient_key === av.ingredient_key; });
+            return (
+              '<button type="button" class="quick-chip ' + (active ? "active" : "") + '" data-quick-avoid="' + esc(av.ingredient_key) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+                (active ? "✓ " : "") + esc(av.name) +
+              "</button>"
+            );
+          }).join("");
+          var customAvoids = state.quickSetupAvoids.filter(function (x) { return presetAvoidKeys.indexOf(x.ingredient_key) === -1; });
+          var customAvoidChips = customAvoids.map(function (av) {
+            return (
+              '<button type="button" class="quick-chip active" data-quick-avoid-remove="' + esc(av.ingredient_key) + '">' +
+                "✓ " + esc(av.name) + " ×" +
+              "</button>"
+            );
+          }).join("");
+
+          var finishLabel = totalChoices > 0
+            ? ("Kurulumu Tamamla & Başla (" + totalChoices + ")")
+            : "Kurulumu Tamamla (Boş Geç)";
+
+          stepBodyHtml =
+            '<div class="quick-setup-group">' +
+              '<div class="quick-setup-group-head">' +
+                '<span class="quick-setup-group-title">Sevmediğin veya Kaçındığın Malzemeler</span>' +
+              "</div>" +
+              '<p class="inv-meta" style="margin:0;">Bu seçimler tarifleri gizlemez; yalnızca kartlarda uyarı rozeti çıkarır. Konuklarınız isterse yine görebilir ve hazırlayabilirsiniz.</p>' +
+              '<label class="field" style="max-width:340px;">' +
+                "<span>Adın / Profil Adı (opsiyonel)</span>" +
+                '<input id="quickSetupOwnerInput" type="text" maxlength="80" placeholder="Örn: Ev Sahibi (boş bırakılabilir)" value="' + esc(state.quickSetupOwnerName || "") + '">' +
+              "</label>" +
+              '<div class="quick-setup-chips">' + avoidChipsHtml + customAvoidChips + "</div>" +
+              '<div class="quick-custom-avoid-row">' +
+                '<input id="quickCustomAvoidInput" class="search-input" style="padding-left:10px;" type="text" maxlength="60" placeholder="Farklı malzeme ekle (örn: tarçın, anason)...">' +
+                '<button id="btnQuickAddCustomAvoid" class="btn btn-sm" type="button">+ Ekle</button>' +
+              "</div>" +
+            "</div>";
+
+          actionsHtml =
+            '<button class="btn" type="button" id="btnQuickPrevStep">← Geri</button>' +
+            '<button class="btn btn-primary" type="button" id="btnQuickSetupFinish">' + esc(finishLabel) + "</button>" +
+            '<button class="btn" type="button" id="btnEmptyGoAll">Tamamını Atla → Tüm Tarifler</button>';
+        }
+
         container.innerHTML =
           '<div class="quick-setup-card">' +
-            '<div class="quick-setup-head">' +
-              '<h2 class="quick-setup-title">Barını 1 Dakikada Kur</h2>' +
-              '<p class="quick-setup-sub">Elindeki temel şişeleri ve mikserleri işaretle; BarOS senin için hemen yapılabilir kokteylleri ve ikameleri açsın.</p>' +
+            '<div class="quick-setup-top-row">' +
+              '<div class="quick-setup-head" style="text-align:left;">' +
+                '<h2 class="quick-setup-title">Barını 1 Dakikada Kur</h2>' +
+                '<p class="quick-setup-sub" style="margin:0;">Tüm aşamalar tamamen isteğe bağlıdır; dilediğiniz adımı veya kurulumun tamamını atlayabilirsiniz.</p>' +
+              "</div>" +
+              '<button class="btn btn-sm" type="button" id="btnQuickSkipAllTop">Kurulumu Atla</button>' +
             "</div>" +
-            groupsHtml +
-            '<div class="quick-setup-actions">' +
-              '<button class="btn btn-primary" type="button" id="btnQuickStockApply"' + (selCount === 0 ? " disabled" : "") + ">Seçilenleri Barıma Ekle (" + selCount + ")</button>" +
-              '<button class="btn" type="button" id="btnEmptyGoBar">Barım\'dan Detaylı Seç</button>' +
-              '<button class="btn" type="button" id="btnEmptyImportProfile">Profil JSON İçe Aktar</button>' +
-              '<button class="btn" type="button" id="btnEmptyGoAll">Tüm Tariflere Bak</button>' +
-            "</div>" +
+            '<div class="quick-setup-stepper">' + stepTabs + "</div>" +
+            stepBodyHtml +
+            '<div class="quick-setup-actions">' + actionsHtml + "</div>" +
           "</div>";
+
+        function resetQuickWizard() {
+          state.quickSetupStep = 1;
+          state.quickSetupSelected = [];
+          state.quickSetupSubs = [];
+          state.quickSetupAvoids = [];
+          state.quickSetupOwnerName = "";
+        }
+
+        container.querySelectorAll("[data-quick-step]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.quickSetupStep = Number(btn.getAttribute("data-quick-step") || 1);
+            renderMakeableTab();
+          });
+        });
+
+        var skipAllTop = document.getElementById("btnQuickSkipAllTop");
+        if (skipAllTop) {
+          skipAllTop.addEventListener("click", function () {
+            resetQuickWizard();
+            App.switchTab("all");
+          });
+        }
+
+        var prevBtn = document.getElementById("btnQuickPrevStep");
+        if (prevBtn) {
+          prevBtn.addEventListener("click", function () {
+            state.quickSetupStep = Math.max(1, step - 1);
+            renderMakeableTab();
+          });
+        }
+
+        var nextBtn = document.getElementById("btnQuickNextStep");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", function () {
+            state.quickSetupStep = Math.min(3, step + 1);
+            renderMakeableTab();
+          });
+        }
+
+        var skipStepBtn = document.getElementById("btnQuickSkipStep");
+        if (skipStepBtn) {
+          skipStepBtn.addEventListener("click", function () {
+            if (step === 2) state.quickSetupSubs = [];
+            state.quickSetupStep = Math.min(3, step + 1);
+            renderMakeableTab();
+          });
+        }
 
         container.querySelectorAll("[data-quick-key]").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -556,25 +708,160 @@
           });
         }
 
-        var applyBtn = document.getElementById("btnQuickStockApply");
-        if (applyBtn) {
-          applyBtn.addEventListener("click", function () {
-            if (!state.quickSetupSelected.length) return;
-            applyBtn.disabled = true;
+        container.querySelectorAll("[data-quick-sub]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var sid = btn.getAttribute("data-quick-sub");
+            var idx = state.quickSetupSubs.indexOf(sid);
+            if (idx === -1) state.quickSetupSubs.push(sid);
+            else state.quickSetupSubs.splice(idx, 1);
+            renderMakeableTab();
+          });
+        });
+
+        var popSubsBtn = document.getElementById("btnQuickSelectPopularSubs");
+        if (popSubsBtn) {
+          popSubsBtn.addEventListener("click", function () {
+            ["sub-lime-lemon", "sub-cranberry-cherry"].forEach(function (sid) {
+              if (state.quickSetupSubs.indexOf(sid) === -1) state.quickSetupSubs.push(sid);
+            });
+            renderMakeableTab();
+          });
+        }
+
+        var ownerInp = document.getElementById("quickSetupOwnerInput");
+        if (ownerInp) {
+          ownerInp.addEventListener("input", function () {
+            state.quickSetupOwnerName = ownerInp.value;
+          });
+        }
+
+        container.querySelectorAll("[data-quick-avoid]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-quick-avoid");
+            var idx = state.quickSetupAvoids.findIndex(function (x) { return x.ingredient_key === key; });
+            if (idx === -1) {
+              var preset = QUICK_SETUP_AVOIDS.find(function (a) { return a.ingredient_key === key; });
+              if (preset) state.quickSetupAvoids.push(Object.assign({}, preset));
+            } else {
+              state.quickSetupAvoids.splice(idx, 1);
+            }
+            renderMakeableTab();
+          });
+        });
+
+        container.querySelectorAll("[data-quick-avoid-remove]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-quick-avoid-remove");
+            state.quickSetupAvoids = state.quickSetupAvoids.filter(function (x) { return x.ingredient_key !== key; });
+            renderMakeableTab();
+          });
+        });
+
+        var addCustomAvoid = function () {
+          var inp = document.getElementById("quickCustomAvoidInput");
+          if (!inp) return;
+          var raw = inp.value.trim();
+          if (!raw) return;
+          var key = normalizeSearchText(raw).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+          if (!key) return;
+          if (!state.quickSetupAvoids.some(function (x) { return x.ingredient_key === key; })) {
+            state.quickSetupAvoids.push({ ingredient_key: key, name: raw, reason: "" });
+          }
+          inp.value = "";
+          renderMakeableTab();
+        };
+        var addCustomAvoidBtn = document.getElementById("btnQuickAddCustomAvoid");
+        if (addCustomAvoidBtn) addCustomAvoidBtn.addEventListener("click", addCustomAvoid);
+        var addCustomAvoidInp = document.getElementById("quickCustomAvoidInput");
+        if (addCustomAvoidInp) {
+          addCustomAvoidInp.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              addCustomAvoid();
+            }
+          });
+        }
+
+        var finishBtn = document.getElementById("btnQuickSetupFinish");
+        if (finishBtn) {
+          finishBtn.addEventListener("click", function () {
             var keys = state.quickSetupSelected.slice();
-            apiFetch("./api/inventory/quick-stock", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ingredient_keys: keys })
-            }).then(function (res) {
-              state.quickSetupSelected = [];
-              showToast((res.updated_count || 0) + " malzeme barınıza eklendi!");
+            var subIds = state.quickSetupSubs.slice();
+            var avoids = state.quickSetupAvoids.slice();
+            var ownerName = (state.quickSetupOwnerName || "").trim();
+
+            if (!keys.length && !subIds.length && !avoids.length && !ownerName) {
+              resetQuickWizard();
+              showToast("Kurulum atlandı, tüm tariflere göz atabilirsin");
+              App.switchTab("all");
+              return;
+            }
+
+            finishBtn.disabled = true;
+            var chain = Promise.resolve();
+            var addedStock = 0;
+
+            if (keys.length) {
+              chain = chain.then(function () {
+                return apiFetch("./api/inventory/quick-stock", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ ingredient_keys: keys })
+                }).then(function (res) {
+                  addedStock = Number(res.updated_count || keys.length);
+                });
+              });
+            }
+
+            if (subIds.length || avoids.length || ownerName) {
+              chain = chain.then(function () {
+                var prof = JSON.parse(JSON.stringify((state.bootstrap && state.bootstrap.profile) || {}));
+                if (ownerName) prof.owner_name = ownerName;
+                prof.substitutions = Array.isArray(prof.substitutions) ? prof.substitutions : [];
+                prof.avoid_rules = Array.isArray(prof.avoid_rules) ? prof.avoid_rules : [];
+                subIds.forEach(function (sid) {
+                  var preset = QUICK_SETUP_SUBSTITUTIONS.find(function (s) { return s.id === sid; });
+                  if (!preset) return;
+                  var exists = prof.substitutions.some(function (s) {
+                    return s.id === preset.id || (s.from_key === preset.from_key && s.to_key === preset.to_key);
+                  });
+                  if (!exists) prof.substitutions.push(Object.assign({ enabled: true }, preset));
+                });
+                var labelBase = (prof.owner_name && prof.owner_name !== "Ev Barım")
+                  ? (prof.owner_name + " sevmiyor")
+                  : "Ev sahibi sevmiyor";
+                avoids.forEach(function (av) {
+                  var exists = prof.avoid_rules.some(function (a) { return a.ingredient_key === av.ingredient_key; });
+                  if (!exists) {
+                    prof.avoid_rules.push({
+                      id: "avoid-" + av.ingredient_key + "-" + Date.now(),
+                      ingredient_key: av.ingredient_key,
+                      label: labelBase,
+                      reason: av.reason || ""
+                    });
+                  }
+                });
+                return apiFetch("./api/profile", {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(prof)
+                });
+              });
+            }
+
+            chain.then(function () {
+              resetQuickWizard();
               return App.loadBootstrap();
             }).then(function () {
+              var parts = [];
+              if (addedStock > 0) parts.push(addedStock + " malzeme");
+              if (subIds.length > 0) parts.push(subIds.length + " ikame");
+              if (avoids.length > 0) parts.push(avoids.length + " uyarı");
+              showToast("Kurulum kaydedildi" + (parts.length ? ": " + parts.join(", ") : "!"));
               var unlocked = (state.bootstrap.recipes || []).some(function (r) { return r.can_make; });
-              if (unlocked) App.switchTab("makeable");
+              App.switchTab(unlocked ? "makeable" : "all");
             }).catch(function (e) {
-              applyBtn.disabled = false;
+              finishBtn.disabled = false;
               showToast(e.message);
             });
           });
@@ -585,7 +872,12 @@
         var goBar = document.getElementById("btnEmptyGoBar");
         if (goBar) goBar.addEventListener("click", function () { App.switchTab("bar"); });
         var goAll = document.getElementById("btnEmptyGoAll");
-        if (goAll) goAll.addEventListener("click", function () { App.switchTab("all"); });
+        if (goAll) {
+          goAll.addEventListener("click", function () {
+            resetQuickWizard();
+            App.switchTab("all");
+          });
+        }
         return;
       }
 

@@ -2002,6 +2002,20 @@
     "notes": ""
   },
   {
+    "id": "mix-coconut-cream",
+    "ingredient_key": "hindistan_cevizi_kremasi",
+    "name": "Hindistan Cevizi Kreması",
+    "brand": "",
+    "category": "Sos & Süt Ürünleri",
+    "track_mode": "count",
+    "status": "Bitti",
+    "quantity": 0,
+    "unit": "kutu",
+    "low_threshold": 1,
+    "abv": 0.0,
+    "notes": "Piña Colada ve tropikal tiki kokteylleri için (Cream of Coconut / yoğun hindistan cevizi kreması)"
+  },
+  {
     "id": "inv-liq-mastiha-skinos",
     "ingredient_key": "damla_sakizi_likoru",
     "name": "Damla Sakızı Likörü",

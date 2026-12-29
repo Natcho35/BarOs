@@ -16,6 +16,7 @@
   var isInventoryHidden = App.isInventoryHidden;
   var isItemStocked = App.isItemStocked;
   var itemDisplayTitle = App.itemDisplayTitle;
+  var normalizeSearchText = App.normalizeSearchText;
   var showToast = App.showToast;
   var state = App.state;
   var updateOverlayScrollLock = App.updateOverlayScrollLock;
@@ -305,12 +306,12 @@
   }
 
   function buildBarAccordionsHtml(secItems, activeSec) {
-    var q = state.barSearch.trim().toLowerCase();
+    var q = normalizeSearchText(state.barSearch.trim());
     var grouped = {};
     secItems.forEach(function (it) {
       if (state.barStockedOnly && !isItemStocked(it)) return;
       if (q) {
-        var hay = [it.name, it.brand, it.category, it.ingredient_key, it.notes].join(" ").toLowerCase();
+        var hay = normalizeSearchText([it.name, it.brand, it.category, it.ingredient_key, it.notes].join(" "));
         if (hay.indexOf(q) === -1) return;
       }
       var cat = it.category || activeSec.categories[activeSec.categories.length - 1];

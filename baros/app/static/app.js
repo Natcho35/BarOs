@@ -363,12 +363,63 @@
 
     document.querySelectorAll("[data-ai-chip]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        App.closeAiFoodPicker();
         App.sendAiMessage(btn.getAttribute("data-ai-chip"));
       });
     });
 
+    var aiFoodBtn = document.getElementById("btnAiFoodPairing");
+    var aiFoodPicker = document.getElementById("aiFoodPicker");
+    if (aiFoodBtn && aiFoodPicker) {
+      aiFoodBtn.addEventListener("click", function () {
+        if (state.aiBusy) return;
+        var nextHidden = !aiFoodPicker.hidden;
+        aiFoodPicker.hidden = nextHidden;
+        aiFoodBtn.classList.toggle("active", !nextHidden);
+        aiFoodBtn.setAttribute("aria-expanded", nextHidden ? "false" : "true");
+        if (!nextHidden) {
+          var fi = document.getElementById("aiFoodCustomInput");
+          if (fi) fi.focus();
+        }
+      });
+    }
+    var aiFoodCloseBtn = document.getElementById("btnCloseAiFoodPicker");
+    if (aiFoodCloseBtn) {
+      aiFoodCloseBtn.addEventListener("click", App.closeAiFoodPicker);
+    }
+    document.querySelectorAll("[data-ai-food]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var food = btn.getAttribute("data-ai-food") || "";
+        App.closeAiFoodPicker();
+        if (food) {
+          App.sendAiMessage(food + " yanına gidecek, elimdeki içkilerle uyumlu ve dengeli 2-3 kokteyl öner.");
+        }
+      });
+    });
+    var submitCustomFood = function () {
+      var fi = document.getElementById("aiFoodCustomInput");
+      if (!fi || state.aiBusy) return;
+      var val = fi.value.trim();
+      if (!val) return;
+      fi.value = "";
+      App.closeAiFoodPicker();
+      App.sendAiMessage(val + " yanına gidecek, elimdeki içkilerle uyumlu ve dengeli 2-3 kokteyl öner.");
+    };
+    var aiFoodCustomSend = document.getElementById("btnAiFoodCustomSend");
+    if (aiFoodCustomSend) aiFoodCustomSend.addEventListener("click", submitCustomFood);
+    var aiFoodCustomInp = document.getElementById("aiFoodCustomInput");
+    if (aiFoodCustomInp) {
+      aiFoodCustomInp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          submitCustomFood();
+        }
+      });
+    }
+
     document.querySelectorAll("[data-ai-vision-mode]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        App.closeAiFoodPicker();
         App.triggerAiVisionMode(btn.getAttribute("data-ai-vision-mode") || "notebook");
       });
     });
