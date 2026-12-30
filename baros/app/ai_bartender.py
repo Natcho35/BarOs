@@ -9,7 +9,7 @@ import re
 import time
 from typing import Any
 
-from .config import DEFAULT_GEMINI_MODEL, Settings
+from .config import DEFAULT_GEMINI_MODEL, MAX_IMAGE_PIXELS, Settings
 from .engine import is_item_available, is_item_low, item_display_label
 from .models import (
     BartenderChatRequest,
@@ -517,8 +517,13 @@ def _prepare_vision_image(image_base64: str, mime_type: str | None = None) -> tu
         raise ValueError("Görsel boyutu en fazla 8 MB olabilir.")
     try:
         from PIL import Image, ImageOps
-
+    except ImportError as exc:
+        raise ValueError("Görsel işleme kütüphanesi (Pillow) yüklü değil.") from exc
+    try:
+        Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
         with Image.open(io.BytesIO(raw_bytes)) as img:
+            if img.size[0] * img.size[1] > MAX_IMAGE_PIXELS:
+                raise ValueError("Görsel çözünürlüğü çok yüksek (en fazla 25 MP).")
             img = ImageOps.exif_transpose(img)
             if img.mode in ("RGBA", "LA", "P"):
                 bg = Image.new("RGB", img.size, (255, 255, 255))
@@ -532,6 +537,10 @@ def _prepare_vision_image(image_base64: str, mime_type: str | None = None) -> tu
             img.save(out, format="JPEG", quality=85, optimize=True)
             encoded = base64.b64encode(out.getvalue()).decode("ascii")
             return encoded, "image/jpeg"
+    except ValueError:
+        raise
+    except Image.DecompressionBombError as exc:
+        raise ValueError("Görsel çözünürlüğü çok yüksek (en fazla 25 MP).") from exc
     except Exception as exc:
         raise ValueError("Geçersiz veya bozuk görsel dosyası.") from exc
 
@@ -910,6 +919,7 @@ def chat_with_bartender(
         candidates.append("gemini-flash-latest")
 
     started = time.monotonic()
+    max_total_s = 40.0 if vision_tuple is not None else 25.0
     last_err: Exception | None = None
     auth_failed = False
     with genai.Client(
@@ -919,13 +929,18 @@ def chat_with_bartender(
         for model_name in candidates:
             if auth_failed:
                 break
+            if model_name != selected_model:
+                remaining = max_total_s - (time.monotonic() - started)
+                if remaining < 6.0:
+                    break
+            call_timeout = max(5.0, min(float(timeout_s), max_total_s - (time.monotonic() - started)))
             base_kwargs: dict[str, Any] = {
                 "model": model_name,
                 "system_instruction": system_prompt,
                 "input": user_input,
                 "store": False,
                 "automatic_continuation": False,
-                "timeout": float(timeout_s),
+                "timeout": call_timeout,
             }
             level = _preferred_thinking_level(model_name)
             attempt_configs: list[dict[str, Any] | None] = (

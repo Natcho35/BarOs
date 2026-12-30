@@ -7,6 +7,7 @@ from pathlib import Path
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 MAX_ACTIVE_ORDERS = 20
+MAX_IMAGE_PIXELS = 25_000_000
 DEFAULT_TRUSTED_INGRESS_IPS = ("172.30.32.2", "127.0.0.1", "::1")
 DEFAULT_SUPERVISOR_API_URL = "http://supervisor/core/api"
 
@@ -99,7 +100,7 @@ def load_settings() -> Settings:
         guest_menu_base_url = os.environ.get("GUEST_MENU_BASE_URL", "").strip()
         order_webhook_url = os.environ.get("ORDER_WEBHOOK_URL", "").strip()
         order_notify_service = os.environ.get("ORDER_NOTIFY_SERVICE", "").strip()
-        allow_direct_admin = _parse_bool(os.environ.get("ALLOW_DIRECT_ADMIN"), True)
+        allow_direct_admin = _parse_bool(os.environ.get("ALLOW_DIRECT_ADMIN"), False)
         is_ha_mode = False
 
     supervisor_token = os.environ.get("SUPERVISOR_TOKEN", "").strip()

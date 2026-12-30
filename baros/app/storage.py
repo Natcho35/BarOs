@@ -380,6 +380,7 @@ def migrate_inventory_list(
     existing_raw: list[dict[str, Any]],
     seed_raw: list[dict[str, Any]],
     append_missing: bool = True,
+    deleted_seed_ids: set[str] | None = None,
 ) -> tuple[list[dict[str, Any]], bool]:
     changed = False
     migrated: list[dict[str, Any]] = []
@@ -464,6 +465,8 @@ def migrate_inventory_list(
                 or str(seed_item.get("name") or "").strip()
             ).lower()
             if sid and sid in existing_ids:
+                continue
+            if sid and deleted_seed_ids and sid in deleted_seed_ids:
                 continue
             # Special case: allow adding 2:1 rich sugar syrup even when 1:1 already exists
             if sid == "mix-sugar-syrup-rich":
@@ -592,6 +595,35 @@ class DataStore:
 
         self._file_caches.clear()
 
+    def _deleted_seed_ids(self, field: str) -> set[str]:
+        raw = self._read_json(self.data_dir / "profile.json", {})
+        if not isinstance(raw, dict):
+            return set()
+        values = raw.get(field)
+        if not isinstance(values, list):
+            return set()
+        return {str(v).strip() for v in values if isinstance(v, str) and v.strip()}
+
+    def get_seed_recipe_ids(self) -> set[str]:
+        seed_raw = self._read_json(self.seed_dir / "recipes.json", [])
+        if not isinstance(seed_raw, list):
+            return set()
+        return {
+            r["id"]
+            for r in seed_raw
+            if isinstance(r, dict) and isinstance(r.get("id"), str) and r["id"]
+        }
+
+    def get_seed_inventory_ids(self) -> set[str]:
+        seed_raw = self._read_json(self.seed_dir / "inventory.json", [])
+        if not isinstance(seed_raw, list):
+            return set()
+        return {
+            it["id"]
+            for it in seed_raw
+            if isinstance(it, dict) and isinstance(it.get("id"), str) and it["id"]
+        }
+
     def _ensure_inventory_migration(self, is_fresh: bool) -> None:
         meta = self._read_meta()
         if meta.get("inventory_migration") == INVENTORY_MIGRATION_VERSION:
@@ -606,8 +638,12 @@ class DataStore:
         existing_raw = self._read_json(target, None)
         seed_raw = self._read_json(seed, None)
         if isinstance(existing_raw, list) and isinstance(seed_raw, list):
+            deleted_inv_ids = self._deleted_seed_ids("deleted_seed_inventory_ids")
             migrated, changed = migrate_inventory_list(
-                existing_raw, seed_raw, append_missing=True
+                existing_raw,
+                seed_raw,
+                append_missing=True,
+                deleted_seed_ids=deleted_inv_ids,
             )
             if changed:
                 self._write_json_atomic(target, migrated)
@@ -635,6 +671,7 @@ class DataStore:
             return
 
         valid_styles = {"Klasik", "İmza", "Deneysel"}
+        deleted_rec_ids = self._deleted_seed_ids("deleted_seed_recipe_ids")
         seed_by_id = {
             r["id"]: r
             for r in seed_raw
@@ -749,7 +786,7 @@ class DataStore:
             if not isinstance(seed_rec, dict):
                 continue
             rid = seed_rec.get("id")
-            if isinstance(rid, str) and rid not in existing_ids:
+            if isinstance(rid, str) and rid not in existing_ids and rid not in deleted_rec_ids:
                 existing_raw.append(dict(seed_rec))
                 existing_ids.add(rid)
                 changed = True

@@ -558,11 +558,14 @@ class TestLiveServerIntegration(LiveServerTestBase):
                 self.assertEqual(s_updated["tasting_note"], "Harika denge")
                 self.assertEqual(s_updated["ice_note"], "Ekstra soğuk coupe")
 
-                # Verify profile export includes edited seed recipe and custom recipe
+                # Verify profile export includes custom recipe in custom_recipes and edited seed only in recipe_overrides
                 _, _, exp_raw = _http_req(f"{base}/api/profile/export")
-                exp_ids = {r["id"] for r in json.loads(exp_raw.decode("utf-8"))["custom_recipes"]}
+                exp_bundle = json.loads(exp_raw.decode("utf-8"))
+                exp_ids = {r["id"] for r in exp_bundle["custom_recipes"]}
+                ov_ids = {r["id"] for r in exp_bundle["recipe_overrides"]}
                 self.assertIn(rid, exp_ids)
-                self.assertIn("cosmopolitan", exp_ids)
+                self.assertNotIn("cosmopolitan", exp_ids)
+                self.assertIn("cosmopolitan", ov_ids)
 
                 # Delete custom recipe
                 d_code, _, _ = _http_req(f"{base}/api/recipes/{rid}", method="DELETE")
@@ -2771,3 +2774,332 @@ class TestLiveServerIntegration(LiveServerTestBase):
         self.assertIn("wine-map-neutral", guide_js)
         self.assertIn("wine-map-water", guide_js)
         self.assertNotIn("Şematik bölge haritası", guide_js)
+
+    def test_v197_integrity_security_and_hardening(self) -> None:
+        from http.server import HTTPServer
+        from unittest.mock import patch
+
+        from app.notifications import _post_json
+        from app.storage import migrate_inventory_list
+
+        # 1. config.yaml defaults: port 8080/tcp is null (Option A)
+        cfg_text = (BAROS_ROOT / "config.yaml").read_text(encoding="utf-8")
+        self.assertIn("8080/tcp: null", cfg_text)
+        try:
+            import yaml
+        except ImportError:
+            pass
+        else:
+            cfg = yaml.safe_load(cfg_text)
+            self.assertIsNone(cfg["ports"]["8080/tcp"])
+
+        # 2. Local mode WITHOUT ALLOW_DIRECT_ADMIN defaults to closed (403 on admin, 200 on guest menu)
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {
+                "BAROS_DATA_DIR": tmp,
+                "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+            }
+            proc, base = self._spawn(env)
+            try:
+                self.assertEqual(_http_req(f"{base}/")[0], 403)
+                self.assertEqual(_http_req(f"{base}/api/bootstrap")[0], 403)
+                self.assertEqual(_http_req(f"{base}/menu")[0], 200)
+                self.assertEqual(_http_req(f"{base}/api/menu")[0], 200)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+        # 3. Webhook _post_json does not follow HTTP 302 redirects
+        redirect_hits: list[str] = []
+
+        class _RedirectHandler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:  # noqa: N802
+                if self.path == "/redir":
+                    self.send_response(302)
+                    self.send_header("Location", "/target")
+                    self.end_headers()
+                else:
+                    redirect_hits.append(self.path)
+                    self.send_response(200)
+                    self.end_headers()
+
+            def log_message(self, format: str, *args) -> None:  # noqa: A002
+                return
+
+        srv = HTTPServer(("127.0.0.1", 0), _RedirectHandler)
+        t_srv = threading.Thread(target=srv.serve_forever, daemon=True)
+        t_srv.start()
+        try:
+            ok, detail = _post_json(f"http://127.0.0.1:{srv.server_address[1]}/redir", {"a": 1})
+            self.assertFalse(ok)
+            self.assertEqual(detail, "HTTP 302")
+            self.assertEqual(redirect_hits, [])
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+        # 4. Seed inventory tombstone skips deleted item while still adding brand-new seed items
+        inv_seed = json.loads((SEED_DIR / "inventory.json").read_text(encoding="utf-8"))
+        deleted_id = inv_seed[0]["id"]
+        brand_new_seed = {
+            **inv_seed[0],
+            "id": "inv-brand-new-v197-test",
+            "ingredient_key": "test_yeni_v197",
+            "name": "Yeni Test İçkisi",
+            "brand": "Test Brand",
+        }
+        migrated, changed = migrate_inventory_list(
+            existing_raw=[dict(x) for x in inv_seed[1:]],
+            seed_raw=[dict(inv_seed[0]), brand_new_seed],
+            append_missing=True,
+            deleted_seed_ids={deleted_id},
+        )
+        self.assertTrue(changed)
+        mig_ids = {x["id"] for x in migrated}
+        self.assertNotIn(deleted_id, mig_ids)
+        self.assertIn("inv-brand-new-v197-test", mig_ids)
+
+        # 5. Live API checks: tombstones, source hardening, export/import hygiene, URL validation,
+        #    body size limit, pixel bomb, 16-hex order ID, status rate limit
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+            proc, base = self._spawn(
+                {
+                    "BAROS_DATA_DIR": tmp1,
+                    "BAROS_OPTIONS_PATH": str(Path(tmp1) / "missing.json"),
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                # 5a. POST /api/recipes rejects source="seed" and source="edited" with 422; accepts "ai" and "custom"
+                base_rec = {
+                    "name": "Kaynak Testi",
+                    "ingredients": [{"ingredient_key": "cin", "name": "Cin", "amount_cl": 5.0, "default_abv": 40.0}],
+                }
+                for bad_src in ("seed", "edited"):
+                    code, _, _ = _http_req(
+                        f"{base}/api/recipes",
+                        method="POST",
+                        data=json.dumps({**base_rec, "source": bad_src}).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                    )
+                    self.assertEqual(code, 422, f"Expected 422 for source={bad_src}")
+
+                code, _, ai_raw = _http_req(
+                    f"{base}/api/recipes",
+                    method="POST",
+                    data=json.dumps({**base_rec, "name": "AI Test Tarif", "source": "ai"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code, 201)
+                self.assertEqual(json.loads(ai_raw.decode("utf-8"))["source"], "ai")
+
+                # 5b. Deleting seed recipe & inventory item records tombstones and survives ensure_initialized()
+                d_rec, _, _ = _http_req(f"{base}/api/recipes/cosmopolitan", method="DELETE")
+                self.assertEqual(d_rec, 200)
+                first_inv_id = inv_seed[0]["id"]
+                d_inv, _, _ = _http_req(f"{base}/api/inventory/{first_inv_id}", method="DELETE")
+                self.assertEqual(d_inv, 200)
+
+                store1 = DataStore(Path(tmp1), SEED_DIR)
+                store1.ensure_initialized()
+                self.assertNotIn("cosmopolitan", {r.id for r in store1.get_recipes()})
+                prof1 = store1.get_profile()
+                self.assertIn("cosmopolitan", prof1.deleted_seed_recipe_ids)
+                self.assertIn(first_inv_id, prof1.deleted_seed_inventory_ids)
+
+                # 5c. Export & import: invalid format rejected, legacy non-seed source="seed" normalized,
+                #     duplicate inventory IDs deduped, tombstones round-trip
+                code, _, exp_raw = _http_req(f"{base}/api/profile/export")
+                self.assertEqual(code, 200)
+                bundle = json.loads(exp_raw.decode("utf-8"))
+                self.assertIn("cosmopolitan", bundle["profile"]["deleted_seed_recipe_ids"])
+                self.assertIn(first_inv_id, bundle["profile"]["deleted_seed_inventory_ids"])
+
+                bad_fmt = dict(bundle, format="wrong-format")
+                code, _, _ = _http_req(
+                    f"{base}/api/profile/import",
+                    method="POST",
+                    data=json.dumps(bad_fmt).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code, 422)
+
+                # 5d. custom_guest_url and /api/menu/qr URL validation
+                code, _, m_raw = _http_req(f"{base}/api/menu")
+                self.assertEqual(code, 200)
+                menu_payload = json.loads(m_raw.decode("utf-8"))
+                menu_payload["recipe_ids"] = [it["id"] for it in menu_payload["items"]]
+                menu_payload["custom_guest_url"] = "javascript:alert(1)"
+                code, _, _ = _http_req(
+                    f"{base}/api/menu",
+                    method="PUT",
+                    data=json.dumps(menu_payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code, 422)
+                code, _, _ = _http_req(f"{base}/api/menu/qr?url=javascript:alert(1)")
+                self.assertEqual(code, 400)
+
+                # 5e. Oversized POST /api/orders -> 413
+                big_order = b'{"recipe_id":"margarita","guest_name":"A","note":"' + (b"x" * 20_000) + b'"}'
+                code, _, _ = _http_req(
+                    f"{base}/api/orders",
+                    method="POST",
+                    data=big_order,
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code, 413)
+
+                # 5f. Image pixel bomb -> 400 (not 500)
+                import struct
+                import zlib
+
+                def _chunk(ctype_b: bytes, data_b: bytes) -> bytes:
+                    crc = zlib.crc32(ctype_b + data_b) & 0xFFFFFFFF
+                    return struct.pack(">I", len(data_b)) + ctype_b + data_b + struct.pack(">I", crc)
+
+                # 6000x5000 = 30 MP grayscale PNG header (triggers MAX_IMAGE_PIXELS immediately before decode)
+                ihdr = struct.pack(">IIBBBBB", 6000, 5000, 8, 0, 0, 0, 0)
+                bomb_png = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IEND", b"")
+                boundary = "----BarOSBombTest"
+                bomb_body = (
+                    f"--{boundary}\r\n"
+                    'Content-Disposition: form-data; name="file"; filename="bomb.png"\r\n'
+                    "Content-Type: image/png\r\n\r\n"
+                ).encode() + bomb_png + f"\r\n--{boundary}--\r\n".encode()
+                code, _, _ = _http_req(
+                    f"{base}/api/recipes/margarita/image",
+                    method="POST",
+                    data=bomb_body,
+                    headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+                )
+                self.assertEqual(code, 400)
+
+                # 5g. Order ID is 16 hex chars & /api/orders/status rate-limits after 60 requests
+                valid_rid = menu_payload["recipe_ids"][0]
+                code, _, o_raw = _http_req(
+                    f"{base}/api/orders",
+                    method="POST",
+                    data=json.dumps({"recipe_id": valid_rid, "guest_name": "Test"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(code, 201)
+                oid = json.loads(o_raw.decode("utf-8"))["id"]
+                self.assertRegex(oid, r"^ord-[0-9a-f]{16}$")
+
+                codes = [_http_req(f"{base}/api/orders/status?ids={oid}")[0] for _ in range(62)]
+                self.assertIn(429, codes)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+            # Import legacy bundle with non-seed source="seed" + dup inventory + tombstone into tmp2
+            legacy_custom = {
+                "id": "legacy-seed-flagged",
+                "name": "Legacy Seed Flagged",
+                "source": "seed",
+                "ingredients": [{"ingredient_key": "cin", "name": "Cin", "amount_cl": 5.0, "default_abv": 40.0}],
+            }
+            bundle["custom_recipes"].append(legacy_custom)
+            bundle["inventory"].append(dict(bundle["inventory"][0]))
+            proc2, base2 = self._spawn(
+                {
+                    "BAROS_DATA_DIR": tmp2,
+                    "BAROS_OPTIONS_PATH": str(Path(tmp2) / "missing.json"),
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                c_imp, _, imp_raw = _http_req(
+                    f"{base2}/api/profile/import",
+                    method="POST",
+                    data=json.dumps(bundle).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_imp, 200)
+                imp_data = json.loads(imp_raw.decode("utf-8"))
+                self.assertEqual(imp_data["inventory_count"], len(inv_seed) - 1)
+
+                # Legacy non-seed recipe normalized to "custom" and preserved in next export
+                _, _, exp2_raw = _http_req(f"{base2}/api/profile/export")
+                exp2 = json.loads(exp2_raw.decode("utf-8"))
+                legacy_match = next(
+                    (r for r in exp2["custom_recipes"] if r["id"] == "legacy-seed-flagged"),
+                    None,
+                )
+                self.assertIsNotNone(legacy_match)
+                self.assertEqual(legacy_match["source"], "custom")
+                self.assertNotIn("cosmopolitan", {r.id for r in DataStore(Path(tmp2), SEED_DIR).get_recipes()})
+            finally:
+                proc2.terminate()
+                proc2.wait(timeout=5)
+
+        # 6. BartenderChatRequest history max_length=30
+        from pydantic import ValidationError
+
+        with self.assertRaises(ValidationError):
+            BartenderChatRequest(
+                message="hi",
+                history=[{"role": "user", "text": "x"}] * 31,
+            )
+
+        # 7. AI fallback budget: timeout on first model stops immediately without calling fallback
+        with tempfile.TemporaryDirectory() as tmp_ai:
+            s = Settings(
+                is_ha_mode=False,
+                data_dir=Path(tmp_ai),
+                seed_dir=SEED_DIR,
+                static_dir=STATIC_DIR,
+                uploads_dir=Path(tmp_ai) / "uploads",
+                options_path=Path(tmp_ai) / "missing.json",
+                gemini_api_key="fake-test-key",
+                gemini_model="gemini-3.5-flash-lite",
+                guest_menu_base_url="",
+                allow_direct_admin=True,
+                trusted_ingress_ips=frozenset({"127.0.0.1"}),
+            )
+            ai_store = DataStore(Path(tmp_ai), SEED_DIR)
+            ai_store.ensure_initialized()
+            call_models: list[str] = []
+
+            clock = {"now": 100.0}
+
+            class _FakeClient:
+                def __init__(self, **kwargs) -> None:
+                    self.interactions = self
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args) -> None:
+                    return None
+
+                def create(self, **kwargs):
+                    call_models.append(kwargs.get("model", ""))
+                    clock["now"] = 121.0
+                    raise TimeoutError("request timed out")
+
+            class _FakeGenai:
+                Client = _FakeClient
+
+            with (
+                patch("app.ai_bartender._try_import_genai", return_value=_FakeGenai),
+                patch("app.ai_bartender.time.monotonic", side_effect=lambda: clock["now"]),
+            ):
+                res = chat_with_bartender(
+                    BartenderChatRequest(message="Öneri ver", model="gemini-3.8-flash"),
+                    s,
+                    ai_store,
+                )
+            self.assertEqual(call_models, ["gemini-3.8-flash"])
+            self.assertIn("yanıt vermedi", res["reply"])
+
+        # 8. Docs & polling checks
+        cl_text = (BAROS_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertNotIn("file:///", cl_text)
+        sec_text = (BAROS_ROOT.parent / "SECURITY.md").read_text(encoding="utf-8")
+        self.assertIn("1.9.x", sec_text)
+        app_js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+        self.assertIn("hasActiveOrders", app_js)
+        self.assertIn("var intervalMs = (state.page === \"orders\" || hasActiveOrders) ? 5000 : 30000;", app_js)
+

@@ -116,6 +116,9 @@
           '<div id="qrBox" class="qr-preview-box">' + (state.bootstrap.qr_svg || "") + "</div>" +
           '<div class="inv-meta" style="word-break:break-all;" id="qrUrlLabel">' + esc(state.bootstrap.guest_menu_url || "./menu") + "</div>" +
           '<button id="btnRefreshQr" class="btn btn-sm" type="button">QR Kodunu Güncelle</button>' +
+          (state.bootstrap.is_ha_mode
+            ? '<div class="inv-meta" style="max-width:240px;">Misafirlerin Wi-Fi\'dan açabilmesi için HA Eklenti → Ağ sekmesinden 8080 portunu açın.</div>'
+            : "") +
         "</div>" +
       "</div>";
 

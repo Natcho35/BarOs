@@ -580,11 +580,13 @@
     });
   }
 
-  // Visibility-aware adaptive order polling (5s active/orders, 30s idle) — safe behind HA Ingress proxy
+  // Visibility-aware adaptive order polling (5s on orders page or active orders, 30s idle) — safe behind HA Ingress proxy
   setInterval(function () {
     if (document.visibilityState !== "visible") return;
     var orderingOn = !state.bootstrap || !state.bootstrap.menu || state.bootstrap.menu.ordering_enabled !== false;
-    var intervalMs = (state.page === "orders" || orderingOn) ? 5000 : 30000;
+    var hasActiveOrders = Boolean(state.bootstrap && (state.bootstrap.active_order_count || 0) > 0);
+    if (state.page !== "orders" && !orderingOn && !hasActiveOrders) return;
+    var intervalMs = (state.page === "orders" || hasActiveOrders) ? 5000 : 30000;
     if (Date.now() - state.lastOrderPollAt < intervalMs - 250) return;
     App.fetchOrders(false);
   }, 5000);

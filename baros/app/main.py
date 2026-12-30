@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from .ai_bartender import chat_with_bartender, list_models
-from .config import Settings, load_settings
+from .config import MAX_IMAGE_PIXELS, Settings, load_settings
 from .engine import analyze_one_missing, evaluate_all_recipes, is_item_available
 from .models import (
     BartenderChatRequest,
@@ -38,17 +38,91 @@ from .models import (
     ShoppingItem,
     ShoppingUpdate,
 )
-from .notifications import notify_new_order, send_test_notification
+from .notifications import is_valid_webhook_url, notify_new_order, send_test_notification
 from .qr_svg import generate_qr_svg
 from .security import SlidingWindowRateLimiter, is_admin_allowed, is_safe_upload_filename, require_admin
 from .storage import KEY_TO_CATEGORY, DataStore
 
-APP_VERSION = "1.9.6"
+APP_VERSION = "1.9.7"
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_DIM = 960
 MAX_CUSTOM_PRESETS = 30
 ACTIVE_ORDER_STATUSES = ("pending", "preparing")
 _SAFE_IMAGE_URL_RE = re.compile(r"^\./api/uploads/[a-zA-Z0-9_-]+\.webp$")
+_IMAGE_UPLOAD_PATH_RE = re.compile(r"/api/recipes/[^/]+/image$")
+
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+
+
+class MaxBodySizeMiddleware:
+    """Pure ASGI middleware enforcing per-path request body size limits."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    @staticmethod
+    def _limit_for_path(path: str) -> int:
+        if path.endswith("/api/ai/chat"):
+            return 12 * 1024 * 1024
+        if _IMAGE_UPLOAD_PATH_RE.search(path):
+            return 9 * 1024 * 1024
+        if path.endswith("/api/profile/import"):
+            return 5 * 1024 * 1024
+        if path.endswith("/api/orders"):
+            return 16 * 1024
+        return 2 * 1024 * 1024
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") != "http" or scope.get("method") not in ("POST", "PUT", "PATCH"):
+            await self.app(scope, receive, send)
+            return
+
+        limit = self._limit_for_path(scope.get("path") or "")
+        headers = {k.lower(): v for k, v in (scope.get("headers") or [])}
+        cl_raw = headers.get(b"content-length")
+        if cl_raw is not None:
+            try:
+                content_length = int(cl_raw.decode("ascii").strip())
+                if content_length < 0:
+                    raise ValueError("negative")
+            except (UnicodeDecodeError, ValueError):
+                resp = JSONResponse({"detail": "Geçersiz Content-Length başlığı."}, status_code=400)
+                await resp(scope, receive, send)
+                return
+            if content_length > limit:
+                resp = JSONResponse({"detail": "İstek gövdesi izin verilen sınırı aşıyor."}, status_code=413)
+                await resp(scope, receive, send)
+                return
+
+        chunks: list[bytes] = []
+        total = 0
+        more_body = True
+        while more_body:
+            message = await receive()
+            if message.get("type") != "http.request":
+                # Disconnect or unexpected event
+                await self.app(scope, receive, send)
+                return
+            body = message.get("body") or b""
+            total += len(body)
+            if total > limit:
+                resp = JSONResponse({"detail": "İstek gövdesi izin verilen sınırı aşıyor."}, status_code=413)
+                await resp(scope, receive, send)
+                return
+            chunks.append(body)
+            more_body = bool(message.get("more_body", False))
+
+        full_body = b"".join(chunks)
+        sent = False
+
+        async def _replay_receive() -> dict[str, Any]:
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": full_body, "more_body": False}
+            return await receive()
+
+        await self.app(scope, _replay_receive, send)
 
 BUILT_IN_MENU_PRESETS: tuple[MenuPreset, ...] = (
     MenuPreset(
@@ -175,6 +249,8 @@ def _all_menu_presets(store: DataStore, valid_ids: set[str]) -> list[MenuPreset]
 
 def _encode_image_to_webp(data: bytes) -> bytes:
     with Image.open(io.BytesIO(data)) as img:
+        if img.size[0] * img.size[1] > MAX_IMAGE_PIXELS:
+            raise Image.DecompressionBombError("Görsel piksel sınırı aşıldı")
         if img.mode not in ("RGB", "RGBA"):
             img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
         img.thumbnail((MAX_IMAGE_DIM, MAX_IMAGE_DIM), Image.Resampling.LANCZOS)
@@ -196,10 +272,11 @@ def _utc_now_iso() -> str:
 
 def _resolve_guest_url(request: Request, settings: Settings, menu: MenuConfig) -> str:
     custom = (menu.custom_guest_url or "").strip()
-    if custom:
+    if custom and is_valid_webhook_url(custom):
         return custom
-    if settings.guest_menu_base_url:
-        base = settings.guest_menu_base_url.rstrip("/")
+    base_cfg = (settings.guest_menu_base_url or "").strip()
+    if base_cfg and is_valid_webhook_url(base_cfg):
+        base = base_cfg.rstrip("/")
         return base if base.endswith("/menu") else f"{base}/menu"
     if settings.is_ha_mode or request.headers.get("x-ingress-path"):
         return "http://homeassistant.local:8080/menu"
@@ -246,7 +323,9 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
+    app.state.order_status_limiter = SlidingWindowRateLimiter(max_requests=60, window_seconds=60)
     app.add_middleware(GZipMiddleware, minimum_size=1000)
+    app.add_middleware(MaxBodySizeMiddleware)
 
     @app.middleware("http")
     async def security_headers_middleware(request: Request, call_next):
@@ -414,7 +493,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 )
 
             order = GuestOrder(
-                id=f"ord-{uuid.uuid4().hex[:8]}",
+                id=f"ord-{uuid.uuid4().hex[:16]}",
                 recipe_id=recipe.id,
                 recipe_name=recipe.name,
                 guest_name=guest_name,
@@ -434,8 +513,15 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/orders/status")
     async def get_guest_order_statuses(
+        request: Request,
         ids: str = Query(default="", max_length=400),
     ) -> dict[str, Any]:
+        client_host = request.client.host if request.client else "unknown"
+        if not app.state.order_status_limiter.allow(client_host):
+            raise HTTPException(
+                status_code=429,
+                detail="Çok fazla sipariş durumu sorgusu gönderdiniz. Lütfen biraz sonra tekrar deneyin.",
+            )
         raw_ids = [part.strip() for part in ids.split(",") if part.strip()]
         seen: set[str] = set()
         valid_ids: list[str] = []
@@ -603,6 +689,14 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             if len(new_items) == len(items):
                 raise HTTPException(status_code=404, detail="Envanter öğesi bulunamadı.")
             store.save_inventory(new_items)
+            if item_id in store.get_seed_inventory_ids():
+                profile = store.get_profile()
+                if item_id not in profile.deleted_seed_inventory_ids:
+                    profile.deleted_seed_inventory_ids.append(item_id)
+                profile.hidden_inventory_ids = [
+                    hid for hid in profile.hidden_inventory_ids if hid != item_id
+                ]
+                store.save_profile(profile)
         return {"deleted": True}
 
     @app.post("/api/inventory/quick-stock", dependencies=[Depends(require_admin)])
@@ -665,7 +759,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 taste=payload.taste,
                 ingredients=payload.ingredients,
                 visual=payload.visual,
-                source=payload.source or "custom",
+                source=payload.source,
             )
             recipes.insert(0, recipe)
             store.save_recipes(recipes)
@@ -790,6 +884,14 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                     p = store.uploads_dir / fname
                     if p.is_file():
                         p.unlink(missing_ok=True)
+            if recipe_id in store.get_seed_recipe_ids():
+                profile = store.get_profile()
+                if recipe_id not in profile.deleted_seed_recipe_ids:
+                    profile.deleted_seed_recipe_ids.append(recipe_id)
+                profile.hidden_recipe_ids = [
+                    hid for hid in profile.hidden_recipe_ids if hid != recipe_id
+                ]
+                store.save_profile(profile)
         return {"deleted": True}
 
     @app.post("/api/recipes/{recipe_id}/image", dependencies=[Depends(require_admin)])
@@ -799,6 +901,11 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=413, detail="Görsel en fazla 8 MB olabilir.")
         try:
             webp_bytes = await asyncio.to_thread(_encode_image_to_webp, data)
+        except Image.DecompressionBombError as err:
+            raise HTTPException(
+                status_code=400,
+                detail="Görsel çözünürlüğü çok yüksek (en fazla 25 MP).",
+            ) from err
         except (UnidentifiedImageError, OSError) as err:
             raise HTTPException(status_code=400, detail="Geçersiz görsel dosyası.") from err
 
@@ -861,7 +968,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             menu = store.get_menu()
             menu_presets = store.get_menu_presets()
             shopping = store.get_shopping()
-        custom_recipes = [r for r in recipes if r.source != "seed"]
+        custom_recipes = [r for r in recipes if r.source in ("custom", "ai")]
         recipe_overrides = [r for r in recipes if r.source == "edited"]
         notes = {
             r.id: RecipeNoteUpdate(rating=r.rating, tasting_note=r.tasting_note)
@@ -906,14 +1013,30 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     async def import_profile(payload: ProfileExportBundle) -> dict[str, Any]:
         async with store.lock:
             store.save_profile(payload.profile)
-            migrated_inv = store.migrate_inventory_items(payload.inventory)
+            inv_by_id: dict[str, InventoryItem] = {}
+            for item in payload.inventory:
+                inv_by_id[item.id] = item
+            migrated_inv = store.migrate_inventory_items(list(inv_by_id.values()))
             store.save_inventory(migrated_inv)
 
+            seed_ids = store.get_seed_recipe_ids()
+            deleted_seed_recs = set(payload.profile.deleted_seed_recipe_ids)
             recipes = store.get_recipes()
-            by_id = {r.id: r for r in recipes}
+            by_id = {
+                r.id: r
+                for r in recipes
+                if not (r.source == "seed" and r.id in deleted_seed_recs)
+            }
             for custom in list(payload.custom_recipes) + list(payload.recipe_overrides):
+                updates: dict[str, Any] = {}
                 if custom.image_url and not _SAFE_IMAGE_URL_RE.match(custom.image_url):
-                    custom = custom.model_copy(update={"image_url": None})
+                    updates["image_url"] = None
+                if custom.source == "seed":
+                    updates["source"] = "edited" if custom.id in seed_ids else "custom"
+                elif custom.source not in ("custom", "ai", "edited"):
+                    updates["source"] = "custom"
+                if updates:
+                    custom = custom.model_copy(update=updates)
                 by_id[custom.id] = custom
             for rid, note_obj in payload.recipe_notes.items():
                 if rid in by_id:
@@ -1230,8 +1353,14 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         request: Request,
         url: str = Query(default="", max_length=250),
     ) -> dict[str, str]:
+        raw_url = url.strip()
+        if raw_url and not is_valid_webhook_url(raw_url):
+            raise HTTPException(
+                status_code=400,
+                detail="QR adresi http:// veya https:// ile başlamalıdır.",
+            )
         menu = store.get_menu()
-        target_url = url.strip() or _resolve_guest_url(request, settings, menu)
+        target_url = raw_url or _resolve_guest_url(request, settings, menu)
         return {
             "url": target_url,
             "qr_svg": _safe_qr_svg(target_url),

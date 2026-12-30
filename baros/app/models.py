@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import urllib.parse
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
@@ -9,6 +10,19 @@ TrackMode = Literal["level", "count"]
 RebuyFlag = Literal["none", "rebuy", "avoid"]
 OrderStatus = Literal["pending", "preparing", "done", "cancelled"]
 RecipeStyle = Literal["Klasik", "İmza", "Deneysel"]
+RecipeCreateSource = Literal["custom", "ai"]
+
+
+def _validate_http_url(v: str) -> str:
+    raw = (v or "").strip()
+    if not raw:
+        return ""
+    if any(ch.isspace() or ord(ch) < 32 for ch in raw):
+        raise ValueError("Adres http:// veya https:// ile başlamalıdır.")
+    parsed = urllib.parse.urlparse(raw)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("Adres http:// veya https:// ile başlamalıdır.")
+    return raw
 MenuThemeStyle = Literal[
     "speakeasy",
     "paper",
@@ -108,7 +122,7 @@ class RecipeIngredient(BaseModel):
     amount_cl: float = Field(default=0.0, ge=0.0, le=100.0)
     top_up_cl: float = Field(default=0.0, ge=0.0, le=100.0)
     display_amount: str = Field(default="", max_length=60)
-    recommended_brands: list[str] = Field(default_factory=list)
+    recommended_brands: list[str] = Field(default_factory=list, max_length=15)
     default_abv: float = Field(default=0.0, ge=0.0, le=100.0)
     optional: bool = False
 
@@ -128,7 +142,7 @@ class TasteProfile(BaseModel):
 
 class RecipeVisual(BaseModel):
     glass: GlassType = "rocks"
-    colors: list[str] = Field(default_factory=lambda: ["#D99B26", "#9E5E12"])
+    colors: list[str] = Field(default_factory=lambda: ["#D99B26", "#9E5E12"], max_length=6)
     layered: bool = False
     ice: IceType = "cubes"
     foam: bool = False
@@ -150,10 +164,10 @@ class Recipe(BaseModel):
     garnish: str = Field(default="", max_length=160)
     story: str = Field(default="", max_length=320)
     pairing: str = Field(default="", max_length=160)
-    tags: list[str] = Field(default_factory=list)
-    techniques: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list, max_length=20)
+    techniques: list[str] = Field(default_factory=list, max_length=15)
     taste: TasteProfile = Field(default_factory=TasteProfile)
-    ingredients: list[RecipeIngredient] = Field(min_length=1)
+    ingredients: list[RecipeIngredient] = Field(min_length=1, max_length=30)
     visual: RecipeVisual = Field(default_factory=RecipeVisual)
     rating: Optional[int] = Field(default=None, ge=1, le=5)
     tasting_note: str = Field(default="", max_length=400)
@@ -175,12 +189,12 @@ class RecipeCreate(BaseModel):
     garnish: str = Field(default="", max_length=160)
     story: str = Field(default="", max_length=320)
     pairing: str = Field(default="", max_length=160)
-    tags: list[str] = Field(default_factory=list)
-    techniques: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list, max_length=20)
+    techniques: list[str] = Field(default_factory=list, max_length=15)
     taste: TasteProfile = Field(default_factory=TasteProfile)
-    ingredients: list[RecipeIngredient] = Field(min_length=1)
+    ingredients: list[RecipeIngredient] = Field(min_length=1, max_length=30)
     visual: RecipeVisual = Field(default_factory=RecipeVisual)
-    source: str = Field(default="ai", max_length=20)
+    source: RecipeCreateSource = "custom"
 
 
 class RecipeUpdate(BaseModel):
@@ -196,10 +210,10 @@ class RecipeUpdate(BaseModel):
     garnish: str = Field(default="", max_length=160)
     story: str = Field(default="", max_length=320)
     pairing: str = Field(default="", max_length=160)
-    tags: list[str] = Field(default_factory=list)
-    techniques: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list, max_length=20)
+    techniques: list[str] = Field(default_factory=list, max_length=15)
     taste: TasteProfile = Field(default_factory=TasteProfile)
-    ingredients: list[RecipeIngredient] = Field(min_length=1)
+    ingredients: list[RecipeIngredient] = Field(min_length=1, max_length=30)
     visual: RecipeVisual = Field(default_factory=RecipeVisual)
 
 
@@ -268,12 +282,14 @@ def _dedup_clean_ids(values: list[str], *, lower: bool = False, cap: int = 500) 
 class ProfileSettings(BaseModel):
     owner_name: str = Field(default="Ev Barım", max_length=80)
     preferences_note: str = Field(default="", max_length=600)
-    substitutions: list[SubstitutionRule] = Field(default_factory=list)
-    avoid_rules: list[AvoidRule] = Field(default_factory=list)
+    substitutions: list[SubstitutionRule] = Field(default_factory=list, max_length=100)
+    avoid_rules: list[AvoidRule] = Field(default_factory=list, max_length=100)
     hidden_suggestion_keys: list[str] = Field(default_factory=list)
     custom_shopping_suggestions: list[CustomShoppingSuggestion] = Field(default_factory=list)
     hidden_recipe_ids: list[str] = Field(default_factory=list)
     hidden_inventory_ids: list[str] = Field(default_factory=list)
+    deleted_seed_recipe_ids: list[str] = Field(default_factory=list)
+    deleted_seed_inventory_ids: list[str] = Field(default_factory=list)
     last_backup_at: str = Field(default="", max_length=64)
 
     @field_validator("hidden_suggestion_keys")
@@ -281,7 +297,12 @@ class ProfileSettings(BaseModel):
     def clean_hidden_suggestions(cls, v: list[str]) -> list[str]:
         return _dedup_clean_ids(v, lower=True, cap=200)
 
-    @field_validator("hidden_recipe_ids", "hidden_inventory_ids")
+    @field_validator(
+        "hidden_recipe_ids",
+        "hidden_inventory_ids",
+        "deleted_seed_recipe_ids",
+        "deleted_seed_inventory_ids",
+    )
     @classmethod
     def clean_hidden_entity_ids(cls, v: list[str]) -> list[str]:
         return _dedup_clean_ids(v, lower=False, cap=500)
@@ -299,8 +320,13 @@ class MenuConfig(BaseModel):
     subtitle_en: str = Field(default="", max_length=160)
     ordering_enabled: bool = True
     custom_guest_url: str = Field(default="", max_length=250)
-    recipe_ids: list[str] = Field(default_factory=list)
+    recipe_ids: list[str] = Field(default_factory=list, max_length=200)
     theme_style: MenuThemeStyle = "speakeasy"
+
+    @field_validator("custom_guest_url")
+    @classmethod
+    def validate_custom_guest_url(cls, v: str) -> str:
+        return _validate_http_url(v)
 
 
 class GuestOrder(BaseModel):
@@ -332,7 +358,7 @@ class BartenderChatRequest(BaseModel):
     message: str = Field(default="", max_length=1500)
     model: Optional[str] = Field(default=None, max_length=100)
     active_recipe_id: Optional[str] = Field(default=None, max_length=80)
-    history: list[ChatHistoryItem] = Field(default_factory=list)
+    history: list[ChatHistoryItem] = Field(default_factory=list, max_length=30)
     image_base64: Optional[str] = Field(default=None, max_length=11_000_000)
     image_mime_type: Optional[str] = Field(default=None, max_length=40)
 
@@ -399,17 +425,17 @@ class QuickStockRequest(BaseModel):
 
 
 class ProfileExportBundle(BaseModel):
-    format: str = "baros-profile-v1"
+    format: Literal["baros-profile-v1"] = "baros-profile-v1"
     exported_at: str = ""
     profile: ProfileSettings
-    inventory: list[InventoryItem]
-    custom_recipes: list[Recipe] = Field(default_factory=list)
-    recipe_overrides: list[Recipe] = Field(default_factory=list)
+    inventory: list[InventoryItem] = Field(max_length=1000)
+    custom_recipes: list[Recipe] = Field(default_factory=list, max_length=500)
+    recipe_overrides: list[Recipe] = Field(default_factory=list, max_length=500)
     recipe_notes: dict[str, RecipeNoteUpdate] = Field(default_factory=dict)
     made_counts: dict[str, int] = Field(default_factory=dict)
     menu: Optional[MenuConfig] = None
-    menu_presets: list["MenuPreset"] = Field(default_factory=list)
-    shopping: list[ShoppingItem] = Field(default_factory=list)
+    menu_presets: list["MenuPreset"] = Field(default_factory=list, max_length=60)
+    shopping: list[ShoppingItem] = Field(default_factory=list, max_length=500)
 
 
 class MenuPreset(BaseModel):
@@ -420,7 +446,7 @@ class MenuPreset(BaseModel):
     title_en: str = Field(default="", max_length=100)
     subtitle_en: str = Field(default="", max_length=160)
     theme_style: MenuThemeStyle = "speakeasy"
-    recipe_ids: list[str] = Field(default_factory=list)
+    recipe_ids: list[str] = Field(default_factory=list, max_length=200)
     built_in: bool = False
     created_at: str = Field(default="", max_length=60)
 
@@ -432,4 +458,4 @@ class MenuPresetCreate(BaseModel):
     title_en: str = Field(default="", max_length=100)
     subtitle_en: str = Field(default="", max_length=160)
     theme_style: MenuThemeStyle = "speakeasy"
-    recipe_ids: list[str] = Field(default_factory=list)
+    recipe_ids: list[str] = Field(default_factory=list, max_length=200)

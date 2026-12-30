@@ -41,6 +41,11 @@ def normalize_notify_service(raw: str) -> tuple[str, str] | None:
     return ("notify", slug)
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _post_json(
     url: str,
     payload: dict[str, Any],
@@ -52,8 +57,9 @@ def _post_json(
     if headers:
         req_headers.update(headers)
     req = urllib.request.Request(url, data=body, headers=req_headers, method="POST")
+    opener = urllib.request.build_opener(_NoRedirectHandler)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with opener.open(req, timeout=timeout) as resp:
             code = getattr(resp, "status", 200)
             return (200 <= code < 300, f"HTTP {code}")
     except urllib.error.HTTPError as exc:
