@@ -13,23 +13,25 @@
 | `gemini_api_key` | *(boş)* | Google AI Studio'dan alınan Gemini API anahtarı. Boş bırakılırsa AI Barmen güvenli modda kurulum bilgisi gösterir; uygulama çökmez. |
 | `gemini_model` | `gemini-3.5-flash-lite` | Varsayılan Gemini modeli. AI Barmen çekmecesindeki model seçici ile yeniden derleme gerekmeden anlık değiştirilebilir. |
 | `guest_menu_base_url` | *(boş)* | QR kodda kullanılacak yerel ağ veya dış erişim adresi (ör. `http://192.168.1.50:8080/menu`). Boş bırakılırsa `http://homeassistant.local:8080/menu` kullanılır. |
-| `order_notify_service` | *(boş)* | Yeni misafir siparişinde bildirilecek Home Assistant servisi (ör. `mobile_app_iphone` veya `persistent_notification`). `homeassistant_api` üzerinden yerel çalışır; **Profil** ekranından test edilebilir. |
-| `order_webhook_url` | *(boş)* | Yeni misafir siparişinde JSON POST gönderilecek isteğe bağlı webhook adresi (`http://` veya `https://`). |
+| `order_notify_service` | *(boş)* | Yeni misafir siparişinde bildirilecek Home Assistant servisi (ör. `mobile_app_iphone` veya `persistent_notification`). `homeassistant_api: true` yetkisi yalnızca bu yerel bildirim çağrısı için kullanılır; **Profil** ekranından test edilebilir. |
+| `order_webhook_url` | *(boş)* | Yeni misafir siparişinde JSON POST gönderilecek isteğe bağlı webhook adresi (`http://` veya `https://`). Misafir adı ve sipariş notu bu adrese iletilir; yönlendirmeler (`3xx`) izlenmez. |
 
-> **Ağ Portu:** `8080/tcp` portu isteğe bağlıdır. Ev Wi-Fi'sine bağlı misafirlerin HA girişi olmadan `http://<HA_IP>:8080/menu` adresinden akşam menüsüne ulaşması için kullanılır.
+> **Ağ Portu (`8080/tcp`):** Varsayılan olarak **kapalıdır** (`null`). Ev Wi-Fi'sine bağlı misafirlerin HA girişi olmadan `http://<HA_IP>:8080/menu` adresinden akşam menüsüne ulaşması için eklentinin **Ağ** sekmesinde `8080` portunu etkinleştirin. **Bu portu asla internete yönlendirmeyin (port-forward etmeyin).**
 
 ## Güvenlik ve Erişim İzolasyonu
 
 - Ana yönetim arayüzü (`/`), envanter/tarif düzenleme, profil aktarımı ve Gemini AI uçları Home Assistant modunda **yalnızca güvenilir Ingress proxy'sinden gelen `X-Ingress-Path` isteklerine** açıktır.
-- Doğrudan `8080` portundan yapılan yönetim istekleri `403 Forbidden` ile reddedilir; yalnızca `/menu`, `/static/*`, `/api/menu`, `POST /api/orders` ve gizlilik dostu `GET /api/orders/status` erişilebilir.
+- `8080/tcp` portu etkinleştirildiğinde doğrudan yapılan yönetim istekleri `403 Forbidden` ile reddedilir; yalnızca `/menu`, `/static/*`, `/api/uploads/*`, `/api/health`, `/api/menu`, `POST /api/orders` ve hız sınırlamalı `GET /api/orders/status` erişilebilir.
 - Aktif misafir siparişi kuyruğu **20** siparişle sınırlıdır ve `POST /api/orders` IP başına dakikalık hız sınırına tabidir.
+- **Lokal / Docker Modu:** `ALLOW_DIRECT_ADMIN` varsayılan olarak `false`'tur. Yerel geliştirme için `--host 127.0.0.1` kullanın; güvenilmeyen ağlarda `0.0.0.0` ile yönetim erişimini açmayın.
+- **AI Gizlilik Notu:** `gemini_api_key` tanımlandığında AI Barmen istekleriyle birlikte mevcut envanteriniz, kişisel şişe notlarınız, favori tarifleriniz ve yüklediğiniz fotoğraflar yanıt üretimi için Google Gemini API'ye gönderilir (`store: false`).
 
 ## Kişisel Bar Profili İçe / Dışa Aktarma
 
 Üst bardaki **Profil** penceresi altındaki **Veri Aktarımı** bölümünden:
 
-- Tüm envanter durumlarınızı, markalarınızı, kişisel şişe notlarınızı ve *Tekrar Al* etiketlerinizi, ikame/kaçınma kurallarınızı, gizlenen kokteyl/bar/öneri listelerinizi ve özel alışveriş önerilerinizi, özel veya düzenlenmiş temel tariflerinizi (`recipe_overrides`), puanlarınızı, tadım notlarınızı, hazırlama sayaçlarınızı, alışveriş listenizi ve misafir menü ayarlarınızı/şablonlarınızı tek bir JSON dosyası olarak dışa aktarabilirsiniz.
-- Kişisel JSON dosyanızı tek tıkla içe aktararak yeni bir Home Assistant kurulumuna saniyeler içinde taşıyabilirsiniz.
+- Tüm envanter durumlarınızı, markalarınızı, kişisel şişe notlarınızı ve *Tekrar Al* etiketlerinizi, ikame/kaçınma kurallarınızı, gizlenen kokteyl/bar/öneri ve silinen temel kayıt listelerinizi (`deleted_seed_*`), özel alışveriş önerilerinizi, özel veya düzenlenmiş temel tariflerinizi (`recipe_overrides`), puanlarınızı, tadım notlarınızı, hazırlama sayaçlarınızı, alışveriş listenizi ve misafir menü ayarlarınızı/şablonlarınızı tek bir JSON dosyası olarak dışa aktarabilirsiniz.
+- Kişisel JSON dosyanızı tek tıkla içe aktararak yeni bir Home Assistant kurulumuna saniyeler içinde taşıyabilirsiniz (yüklü tarif fotoğrafları JSON yedeğe dahil değildir; `.zip` fotoğraflı yedek ve tam üzerine yazma kipi `v1.10.0` için planlanmıştır).
 - **Misafir Menüsü Çoklu Dil:** `/menu` ekranının üst barından anlık `TR / EN` dil geçişi yapılabilir (`?lang=en` ile doğrudan İngilizce bağlantı da paylaşılabilir).
 - **Gemini Vision (Defter, Menü & Raf Taraması):** AI Barmen çekmecesindeki kamera ikonuyla el yazısı defter sayfalarından tarif çıkarabilir, bar menüsü fotoğrafı analiz ettirebilir veya `Raftan Stok Tara` ile görünen şişelerin stok seviyelerini tek tıkla güncelleyebilirsiniz.
 

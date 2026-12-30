@@ -2,6 +2,23 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.9.7] - 2026-12-30
+
+### Veri Bütünlüğü & Güvenlik Sertleştirme
+- **Silinen Temel (Seed) Kayıt Tombstone'ları:** Temel katalogdan silinen tarif ve envanter öğelerinin kimlikleri artık profilde `deleted_seed_recipe_ids` ve `deleted_seed_inventory_ids` alanlarında saklanır; yeniden başlatma ve geçiş sürümü artışlarında geri gelmez (gizleme akışı etkilenmez, JSON yedeğe dahildir).
+- **Sunucu Tarafı `source` Doğrulaması & Yedek Temizliği:** `POST /api/recipes` yalnızca `custom` ve `ai` kaynaklarını kabul eder (`seed` / `edited` → `422`). Dışa aktarımda `edited` temel tarifler artık yalnızca `recipe_overrides` altında gider (çift kayıt kalktı); içe aktarımda `format: "baros-profile-v1"` doğrulanır, envanter kimlikleri tekilleştirilir ve katalog dışı eski `seed` kayıtları `custom`a normalize edilir.
+- **Varsayılan Ağ Güvenliği (Breaking Default):**
+  - `baros/config.yaml` içinde `8080/tcp` portu varsayılan kapalı (`null`) yapıldı. Misafirlerin Wi-Fi'dan `/menu` açabilmesi için HA eklenti **Ağ** sekmesinden `8080` portunu etkinleştirin (mevcut kurulumların ayarı korunur).
+  - Lokal/Docker modunda `ALLOW_DIRECT_ADMIN` varsayılanı `false` yapıldı (`README.md` / `README.en.md` komutu `--host 127.0.0.1` ile güncellendi).
+- **İstek Boyutu, Piksel & Liste Sınırları:** Uç bazlı gövde boyutu sınırı (`MaxBodySizeMiddleware`), `25 MP` görsel piksel sınırı (`DecompressionBombError` → `400`), model liste `max_length` sınırları eklendi.
+- **URL Doğrulama, Webhook & Sipariş Güvenliği:** `custom_guest_url` ve `/api/menu/qr?url=...` için `http://` / `https://` şema doğrulaması eklendi; webhook/HA notify istekleri HTTP yönlendirmelerini (`3xx`) izlemez; sipariş kimliği `16 hex` karaktere uzatıldı ve `GET /api/orders/status` hız sınırına (`60/dk/IP`) alındı.
+- **AI Barmen Fallback Bütçesi & Sipariş Yoklaması:** Toplam duvar saati bütçesi (metin `25 sn`, fotoğraf `40 sn`) eklenerek uzun zaman aşımlarında `70 sn+` fallback beklemesi engellendi; ön yüz sipariş yoklaması yorumla uyumlu hâle getirildi (Siparişler sayfası veya aktif sipariş varken `5 sn`, boşta `30 sn`).
+
+### CI/CD, Bağımlılıklar & Belgeler
+- **Test Kapılı GHCR Yayını & Değişmez Etiketler:** `build.yml` içinde `verify` (Ruff + `check_frontend.py` + `unittest` + gizlilik taraması) işi eklendi ve `build` buna bağlandı (`needs: verify`). Aynı sürüm etiketi GHCR'da zaten varsa üzerine yazma atlanır; her yeni imaj `sha-<7>` etiketiyle de basılır.
+- **Bağımlılık & Aksiyon Güncellemeleri:** `requirements.txt` üst major sınırlarla güncellendi (`fastapi>=0.169.0,<1.0`, `pillow>=13.0.0,<14.0` vb.); `actions/checkout@v7` ve `actions/setup-node@v7` ile `ci.yml` `permissions: contents: read` eklendi; Docker taban imajı ARM64 kararlılığı için `python:3.12-slim` olarak korundu (`dependabot.yml`: `>= 3.13.0` yoksay).
+- **Belge Temizliği:** `CHANGELOG.md` içindeki yerel `file://` bağlantıları temizlendi; `SECURITY.md` (`1.9.x`, gizlilik & `homeassistant_api` notları), `SPEC.md` (tarihsel v1.0.0 işareti), `README.md`, `README.en.md` ve `baros/DOCS.md` güncellendi.
+
 ## [1.9.6] - 2026-12-30
 
 ### Yeni Özellikler & İyileştirmeler
@@ -33,10 +50,10 @@ Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) liste
 - **Klasik Reçete Cilası:** `Gin Fizz`'e `1.5 cl Şeker Şurubu (1:1)` (şurupsuz hâli *Gin Rickey* notuyla), `Artillery`'ye `2 dash Angostura Bitters` eklendi; `Abbey` (*Lillet Blanc / Orange Blossom*) ve `Peach Bellini` (*beyaz şeftali püresi*) notları netleştirildi; `Irish Car Bomb` (`Bira`) ve `Jäger Bomb` (`Highball`) bardakları düzeltildi.
 
 ### Performans & Optimizasyon
-- **Arka Uç Önbellekleme ([storage.py](file:///home/antigravity/Natcho35/BarOs/baros/app/storage.py) & [main.py](file:///home/antigravity/Natcho35/BarOs/baros/app/main.py)):** Tüm JSON veri okuyucularına güvenli kopyalamalı `(mtime_ns, size)` bellek içi önbellek ve `evaluate_all_recipes` + `analyze_one_missing` için imza tabanlı değerlendirme önbelleği eklendi.
+- **Arka Uç Önbellekleme (`storage.py` & `main.py`):** Tüm JSON veri okuyucularına güvenli kopyalamalı `(mtime_ns, size)` bellek içi önbellek ve `evaluate_all_recipes` + `analyze_one_missing` için imza tabanlı değerlendirme önbelleği eklendi.
 - **Ayrı `/api/knowledge` Ucu (`ETag` + `304`):** `knowledge.json` (`~199 KB`) ilk açılış bootstrap yükünden ayrıldı; `requestIdleCallback` ile arka planda veya `Rehber` / `Alışveriş` / içki tadım kartı açıldığında tek seferde yükleniyor.
 - **Ön Yüz Akıcılık:** `.recipe-card` ve `.inv-row` için `content-visibility: auto`, tüm `<script>` etiketlerine `defer` ve sık yapılan hafif işlemlerde (alışveriş işaretleme/silme, tarif `Yaptım +1`, tarif puan/not ve şişe notu) tam `loadBootstrap()` yerine yerinden (in-place) state güncellemesi eklendi.
-- **Docker Sağlık Kontrolü:** [Dockerfile](file:///home/antigravity/Natcho35/BarOs/baros/Dockerfile) içine `/api/health` tabanlı stdlib `HEALTHCHECK` eklendi.
+- **Docker Sağlık Kontrolü:** `Dockerfile` içine `/api/health` tabanlı stdlib `HEALTHCHECK` eklendi.
 
 ## [1.9.4] - 2026-12-29
 

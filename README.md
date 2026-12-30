@@ -10,7 +10,7 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.9.6-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.9.7-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -118,7 +118,7 @@ flowchart LR
 | `order_notify_service` | *(boş)* | Yeni misafir siparişinde tetiklenecek isteğe bağlı HA bildirim servisi (ör. `mobile_app_iphone` veya `persistent_notification`). |
 | `order_webhook_url` | *(boş)* | Yeni misafir siparişinde JSON POST gönderilecek isteğe bağlı webhook adresi (`http://` / `https://`). |
 
-> **Port `8080/tcp`:** Opsiyoneldir; misafirlerin Home Assistant girişi gerekmeden aynı Wi-Fi üzerinden `/menu` sayfasına erişmesi içindir.
+> **Port `8080/tcp`:** Varsayılan olarak **kapalıdır** (`null`). Misafirlerin Home Assistant girişi gerekmeden aynı Wi-Fi üzerinden `/menu` sayfasına erişmesi için eklentinin **Ağ** sekmesinden `8080` portunu etkinleştirin. **Asla internete yönlendirmeyin (port-forward etmeyin).**
 
 </details>
 
@@ -141,8 +141,10 @@ cd baros
 cp .env.example .env
 # İsteğe bağlı: .env içine GEMINI_API_KEY ekleyin
 pip install -r requirements.txt
-ALLOW_DIRECT_ADMIN=true uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+ALLOW_DIRECT_ADMIN=true uvicorn app.main:app --host 127.0.0.1 --port 8080 --reload
 ```
+
+> **Güvenlik notu:** Lokal modda `ALLOW_DIRECT_ADMIN` varsayılan olarak `false`'tur. Güvenilmeyen ağlarda `ALLOW_DIRECT_ADMIN=true` ile `--host 0.0.0.0` kullanmayın.
 
 - Yönetim paneli: `http://localhost:8080/`
 - Misafir menüsü: `http://localhost:8080/menu`

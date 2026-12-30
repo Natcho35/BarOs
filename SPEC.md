@@ -1,5 +1,7 @@
 # SPEC: BarOS — Home Assistant Add-on (Ingress + Dinamik Gemini AI Barmen + Misafir Menüsü)
 
+> **Tarihsel Not:** Bu belge `v1.0.0` başlangıç spesifikasyonunu (40 tarif, varsayılan kurallar, `gemini-helium`) yansıtır. Güncel `v1.9.7` davranışı için (296 ürünlük boş başlayan katalog, 115 tarif, `gemini-3.5-flash-lite`, varsayılan kapalı `8080/tcp: null`, lokal `ALLOW_DIRECT_ADMIN=false`) [README.md](./README.md) ve [baros/DOCS.md](./baros/DOCS.md) belgelerine bakın.
+
 ## 1. Amaç
 Evdeki içki envanterini marka bazlı ve 3 aşamalı stokla (`Dolu` / `Yarım` / `Dipte` / `Bitti`) — alkolsüz mikser ve taze malzemeleri ise adet/şişe sayacıyla — yöneten, kişisel ikame ve kaçınma kurallarını, otomatik alkol oranı (ABV) hesabını uygulayan, 5 eksenli tat radarı, kişisel tadım notları, özel SVG bardak illüstrasyonları (+ fotoğraf yükleme), güncel Gemini modelleriyle çalışan AI Barmen sohbeti ve sipariş destekli butik misafir menüsü (`/menu`) sunan **Home Assistant Add-on** web uygulaması.
 

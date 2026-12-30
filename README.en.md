@@ -10,7 +10,7 @@
 
 **A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
 
-![Version](https://img.shields.io/badge/version-1.9.6-D99B26?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.9.7-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -120,7 +120,7 @@ flowchart LR
 | `order_notify_service` | *(empty)* | Optional Home Assistant notify service triggered on new guest orders (e.g. `mobile_app_iphone` or `persistent_notification`). |
 | `order_webhook_url` | *(empty)* | Optional `http://` / `https://` webhook URL receiving a JSON POST on new guest orders. |
 
-> **Port `8080/tcp`:** Optional; exposes the read-only guest menu on your local Wi-Fi without requiring a Home Assistant login.
+> **Port `8080/tcp`:** Disabled (`null`) by default. Enable port `8080` in the add-on **Network** tab to expose the read-only guest menu on your local Wi-Fi without requiring a Home Assistant login. **Never port-forward it to the public internet.**
 
 </details>
 
@@ -143,8 +143,10 @@ cd baros
 cp .env.example .env
 # Optional: add GEMINI_API_KEY in .env
 pip install -r requirements.txt
-ALLOW_DIRECT_ADMIN=true uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+ALLOW_DIRECT_ADMIN=true uvicorn app.main:app --host 127.0.0.1 --port 8080 --reload
 ```
+
+> **Security note:** `ALLOW_DIRECT_ADMIN` defaults to `false` in local mode. Do not combine `ALLOW_DIRECT_ADMIN=true` with `--host 0.0.0.0` on untrusted networks.
 
 - Admin panel: `http://localhost:8080/`
 - Guest menu: `http://localhost:8080/menu`
