@@ -18,7 +18,48 @@ permissions:
   packages: write
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: baros/requirements.txt
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies and Ruff
+        run: pip install -r baros/requirements.txt ruff
+
+      - name: Lint Python with Ruff
+        run: ruff check baros/app baros/tests
+
+      - name: Check frontend JS, exports, Ingress paths, and version sync
+        run: python3 baros/scripts/check_frontend.py
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s baros/tests -v
+
+      - name: Secret scan
+        run: |
+          if grep -rnE --exclude=ci.yml 'AIza[0-9A-Za-z_-]{10,}' baros/ README.md README.en.md docs/ LICENSE .github/ ruff.toml; then
+            echo "API key pattern found!"
+            exit 1
+          fi
+          echo "Secret scan OK"
+
   build:
+    needs: verify
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -30,14 +71,16 @@ jobs:
             platform: linux/arm64
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Read add-on version from config.yaml
         id: meta
         run: |
           VERSION=$(python3 -c 'import re, pathlib; m = re.search(r"^version:\s*\"?([^\"\s]+)\"?", pathlib.Path("baros/config.yaml").read_text(encoding="utf-8"), re.M); print(m.group(1))')
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${OWNER}/baros-${{ matrix.arch }}" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
@@ -53,7 +96,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check existing version tag
+        id: tag_check
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && docker buildx imagetools inspect "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}" >/dev/null 2>&1; then
+            echo "::warning::Tag ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }} already exists; skipping publish to keep version tags immutable."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build and push (${{ matrix.arch }})
+        if: steps.tag_check.outputs.exists != 'true'
         uses: docker/build-push-action@v7
         with:
           context: ./baros
@@ -62,6 +116,7 @@ jobs:
           tags: |
             ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
             ${{ steps.meta.outputs.image }}:latest
+            ${{ steps.meta.outputs.image }}:sha-${{ steps.meta.outputs.short_sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ steps.meta.outputs.version }}
