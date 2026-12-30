@@ -60,12 +60,18 @@
     apiFetch("./api/recipes/" + encodeURIComponent(recipeId) + "/made", {
       method: "POST"
     }).then(function (res) {
-      showToast("Afiyet olsun! Hazırlama sayacı: " + (res.made_count || 1));
-      return App.loadBootstrap();
-    }).then(function () {
-      var updated = (state.bootstrap.recipes || []).find(function (x) { return x.id === recipeId; });
+      var updated = (state.bootstrap && state.bootstrap.recipes || []).find(function (x) { return x.id === recipeId; });
+      var nextCount = (res && res.made_count) || ((updated && updated.made_count || 0) + 1);
+      if (updated) updated.made_count = nextCount;
+      state.dirty.all = true;
+      state.dirty.makeable = true;
+      state.dirty.missing = true;
+      showToast("Afiyet olsun! Hazırlama sayacı: " + nextCount);
       if (updated && !document.getElementById("recipeModalOverlay").classList.contains("hidden")) {
         renderRecipeModal(updated);
+      }
+      if (state.page === "cocktails" && App.renderCocktailTab) {
+        App.renderCocktailTab(state.tab);
       }
     }).catch(function (e) { showToast(e.message); });
   }
@@ -538,11 +544,21 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rating: selectedRating, tasting_note: noteVal })
       }).then(function () {
+        var updated = (state.bootstrap && state.bootstrap.recipes || []).find(function (x) { return x.id === r.id; });
+        if (updated) {
+          updated.rating = selectedRating;
+          updated.tasting_note = noteVal;
+        }
+        state.dirty.all = true;
+        state.dirty.makeable = true;
+        state.dirty.missing = true;
         showToast("Tadım notu kaydedildi");
-        return App.loadBootstrap();
-      }).then(function () {
-        var updated = (state.bootstrap.recipes || []).find(function (x) { return x.id === r.id; });
-        if (updated) renderRecipeModal(updated);
+        if (updated && !document.getElementById("recipeModalOverlay").classList.contains("hidden")) {
+          renderRecipeModal(updated);
+        }
+        if (state.page === "cocktails" && App.renderCocktailTab) {
+          App.renderCocktailTab(state.tab);
+        }
       }).catch(function (e) { showToast(e.message); });
     });
 

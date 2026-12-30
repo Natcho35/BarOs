@@ -2,6 +2,27 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.9.5] - 2026-12-30
+
+### Bilgi Doğruluğu & Katalog (`292 → 296` ürün)
+- **ABV & Etiket Düzeltmeleri:**
+  - `Yeni Rakı Giz`: `%45.0 → %68.0 ABV` (sınırlı üretim kraft rakı; tadım kartı sertlik `5/5`, 1:2 su servis ipucu).
+  - `Absolut Peppar`: `%40.0 → %38.0 ABV`.
+  - `Melleruds Utmärkta Pilsner`: `%4.5 → %4.2 ABV` (envanter & tadım kartı).
+  - `Tuborg Smooth`: `%4.6 → %4.5 ABV`.
+  - `Kahlúa`: `%20.0 → %16.0 ABV` (Avrupa/TR raf standardı).
+  - `Kraken Black Spiced`: `koyu_rom → baharatli_rom` anahtarına taşındı (*Baharatlı Koyu Rom*).
+  - `Belfast`: `"İrlanda Stili Lager"` olarak netleştirildi.
+  - Yoğun şeker şurubu notasyonu envanter, `Tat & Oranlar`, `Ev Yapımı DIY` ve tadım kartlarında **`1:2 → 2:1`** olarak düzeltildi (cin-tonik ve rakı-su oranlarına dokunulmadı).
+- **4 Yeni Yerel Türk Şarabı (`mode: "wine"` tadım kartlarıyla):** **Papazkarası** (Trakya), **Urla Karası** (Kıyı Ege/Urla), **Acıkara** (Antalya Elmalı) ve **Vasilaki** (Bozcaada) eklendi.
+- **Klasik Reçete Cilası:** `Gin Fizz`'e `1.5 cl Şeker Şurubu (1:1)` (şurupsuz hâli *Gin Rickey* notuyla), `Artillery`'ye `2 dash Angostura Bitters` eklendi; `Abbey` (*Lillet Blanc / Orange Blossom*) ve `Peach Bellini` (*beyaz şeftali püresi*) notları netleştirildi; `Irish Car Bomb` (`Bira`) ve `Jäger Bomb` (`Highball`) bardakları düzeltildi.
+
+### Performans & Optimizasyon
+- **Arka Uç Önbellekleme ([storage.py](file:///home/antigravity/Natcho35/BarOs/baros/app/storage.py) & [main.py](file:///home/antigravity/Natcho35/BarOs/baros/app/main.py)):** Tüm JSON veri okuyucularına güvenli kopyalamalı `(mtime_ns, size)` bellek içi önbellek ve `evaluate_all_recipes` + `analyze_one_missing` için imza tabanlı değerlendirme önbelleği eklendi.
+- **Ayrı `/api/knowledge` Ucu (`ETag` + `304`):** `knowledge.json` (`~199 KB`) ilk açılış bootstrap yükünden ayrıldı; `requestIdleCallback` ile arka planda veya `Rehber` / `Alışveriş` / içki tadım kartı açıldığında tek seferde yükleniyor.
+- **Ön Yüz Akıcılık:** `.recipe-card` ve `.inv-row` için `content-visibility: auto`, tüm `<script>` etiketlerine `defer` ve sık yapılan hafif işlemlerde (alışveriş işaretleme/silme, tarif `Yaptım +1`, tarif puan/not ve şişe notu) tam `loadBootstrap()` yerine yerinden (in-place) state güncellemesi eklendi.
+- **Docker Sağlık Kontrolü:** [Dockerfile](file:///home/antigravity/Natcho35/BarOs/baros/Dockerfile) içine `/api/health` tabanlı stdlib `HEALTHCHECK` eklendi.
+
 ## [1.9.4] - 2026-12-29
 
 ### Eklenenler

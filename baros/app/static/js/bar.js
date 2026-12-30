@@ -146,6 +146,13 @@
 
   function openDrinkDetailModal(item) {
     if (!item) return;
+    if (!state.knowledgeCache && App.ensureKnowledgeLoaded) {
+      App.ensureKnowledgeLoaded().then(function () {
+        var fresh = (state.bootstrap && state.bootstrap.inventory || []).find(function (x) { return x.id === item.id; }) || item;
+        openDrinkDetailModal(fresh);
+      }).catch(function () {});
+      return;
+    }
     var title = itemDisplayTitle(item);
     var prof = resolveTastingProfile(item);
     var hasDistinct = item.brand && item.name && item.brand.toLowerCase() !== item.name.toLowerCase();
@@ -264,13 +271,17 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ personal_note: noteText, rebuy_flag: selectedRebuy })
         }).then(function () {
+          var fresh = (state.bootstrap && state.bootstrap.inventory || []).find(function (x) { return x.id === item.id; });
+          if (fresh) {
+            fresh.personal_note = noteText;
+            fresh.rebuy_flag = selectedRebuy;
+          }
           showToast("Şişe notu kaydedildi");
-          return App.loadBootstrap();
-        }).then(function () {
-          var fresh = (state.bootstrap.inventory || []).find(function (x) { return x.id === item.id; });
           if (fresh && !document.getElementById("drinkDetailOverlay").classList.contains("hidden")) {
             openDrinkDetailModal(fresh);
           }
+          if (state.page === "bar") renderBarTab();
+          else state.dirty.bar = true;
         }).catch(function (e) { showToast(e.message); });
       });
     }

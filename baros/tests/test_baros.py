@@ -124,11 +124,11 @@ class TestRelativePathsAndSeed(unittest.TestCase):
             anadolu_recs = [r for r in recipes if "Anadolu" in r.tags]
             self.assertGreaterEqual(len(anadolu_recs), 18)
             glasses_present = {r.visual.glass for r in recipes}
-            for new_glass in ("raki", "beer", "mug", "shot", "tiki"):
+            for new_glass in ("raki", "beer", "mug", "tiki"):
                 self.assertIn(new_glass, glasses_present)
 
-            # v1.9.3: fresh seed catalog starts ALL 292 items out of stock (0 / Bitti)
-            self.assertEqual(len(inventory), 292)
+            # v1.9.5: fresh seed catalog starts ALL 296 items out of stock (0 / Bitti)
+            self.assertEqual(len(inventory), 296)
             for item in inventory:
                 self.assertEqual(item.status, "Bitti")
                 if item.track_mode == "count":
@@ -177,7 +177,7 @@ class TestRelativePathsAndSeed(unittest.TestCase):
                 self.assertIn(req_key, inv_keys)
             sugar_names = [i.name for i in inventory if i.ingredient_key == "seker_surubu"]
             self.assertIn("Şeker Şurubu (1:1)", sugar_names)
-            self.assertIn("Şeker Şurubu (1:2)", sugar_names)
+            self.assertIn("Şeker Şurubu (2:1)", sugar_names)
             gazoz = next(i for i in inventory if i.id == "mix-lemon-soda")
             self.assertEqual(gazoz.name, "Limonlu Gazoz")
             self.assertNotIn("sprite", gazoz.name.lower())
@@ -1495,7 +1495,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                     chat_thread.join(timeout=5)
 
                 self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.4")
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.5")
                 self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
                 self.assertEqual(ai_result, [200])
             finally:
@@ -2619,7 +2619,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                             return cand
                 return by_key[ik]
 
-            self.assertEqual(len(inv), 292)
+            self.assertEqual(len(inv), 296)
             by_id = {it.id: resolve_py(it) for it in inv}
             self.assertNotIn("43.1", by_id["inv-zero-gin"]["taste_desc"])
             self.assertEqual(by_id["inv-zero-gin"]["mode"], "mixer")
@@ -2896,7 +2896,7 @@ class TestLiveServerIntegration(unittest.TestCase):
 
             # 1. Zero missing keys and accurate categories across all 115 recipes
             self.assertEqual(len(recs), 115)
-            self.assertEqual(len(inv), 292)
+            self.assertEqual(len(inv), 296)
             for r in recs:
                 for ing in r.ingredients:
                     self.assertIn(
@@ -2934,7 +2934,8 @@ class TestLiveServerIntegration(unittest.TestCase):
             self.assertEqual(by_id["dr-funk"].style, "İmza")
             self.assertIn("çilekli soda", by_id["pink-suzy"].instructions.lower())
             self.assertIn("şurupsuz", by_id["limoncello-french-75"].description.lower())
-            self.assertIn("şurupsuz", by_id["gin-fizz"].description.lower())
+            self.assertTrue(any(i.ingredient_key == "seker_surubu" for i in by_id["gin-fizz"].ingredients))
+            self.assertIn("gin rickey", by_id["gin-fizz"].adaptation_note.lower())
             palazzo_peach = next(i for i in by_id["palazzo-jungle"].ingredients if i.ingredient_key == "seftali_likoru")
             self.assertEqual(palazzo_peach.name, "Şeftali Likörü (veya Safari)")
             atw_mint = next(i for i in by_id["around-the-world"].ingredients if i.ingredient_key == "nane_likoru")
@@ -3396,7 +3397,7 @@ class TestLiveServerIntegration(unittest.TestCase):
             self.assertNotIn("nh-wine", mig_ids)
             self.assertNotIn("nh-mix-agave", mig_ids)
             self.assertIn("mix-agave-syrup", mig_ids)
-            sugar_11 = [i for i in mig if i["ingredient_key"] == "seker_surubu" and "1:2" not in i["name"]]
+            sugar_11 = [i for i in mig if i["ingredient_key"] == "seker_surubu" and "1:2" not in i["name"] and "2:1" not in i["name"]]
             self.assertEqual(len(sugar_11), 1)
             self.assertEqual(sugar_11[0]["id"], "mix-sugar-syrup")
             self.assertEqual(sugar_11[0]["name"], "Şeker Şurubu (1:1)")
@@ -3538,13 +3539,205 @@ class TestLiveServerIntegration(unittest.TestCase):
         self.assertNotIn("Öncelikli", guide_js)
 
         for fn in ("index.html", "menu.html"):
-            self.assertIn("?v=1.9.4", (STATIC_DIR / fn).read_text(encoding="utf-8"))
+            self.assertRegex((STATIC_DIR / fn).read_text(encoding="utf-8"), r"\?v=1\.9\.\d+")
 
         for fn in ("inventory.json", "recipes.json", "knowledge.json", "profile.json"):
             raw = (SEED_DIR / fn).read_text(encoding="utf-8").lower()
             self.assertNotIn("systembolaget", raw)
             self.assertNotIn("nahit", raw)
 
+
+    def test_v195_accuracy_caching_knowledge_endpoint_and_frontend_optimizations(self) -> None:
+        from app.storage import migrate_inventory_list
+
+        # 1. Seed inventory factual fixes + 4 new Turkish wines (296 total)
+        inv_raw = json.loads((SEED_DIR / "inventory.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inv_raw), 296)
+        inv_by_id = {i["id"]: i for i in inv_raw}
+        self.assertEqual(inv_by_id["inv-raki-yeni-giz"]["abv"], 68.0)
+        self.assertEqual(inv_by_id["inv-vodka-absolut-peppar"]["abv"], 38.0)
+        self.assertEqual(inv_by_id["inv-beer-melleruds"]["abv"], 4.2)
+        self.assertEqual(inv_by_id["inv-beer-tuborg-smooth"]["abv"], 4.5)
+        self.assertEqual(inv_by_id["inv-kahlua"]["abv"], 16.0)
+        self.assertEqual(inv_by_id["inv-rum-dark"]["ingredient_key"], "baharatli_rom")
+        self.assertEqual(inv_by_id["inv-beer-belfast"]["name"], "İrlanda Stili Lager")
+        self.assertEqual(inv_by_id["mix-sugar-syrup-rich"]["name"], "Şeker Şurubu (2:1)")
+
+        for wid, brand, key in (
+            ("inv-wine-red-papazkarasi", "Papazkarası", "kirmizi_sarap"),
+            ("inv-wine-red-urla-karasi", "Urla Karası", "kirmizi_sarap"),
+            ("inv-wine-red-acikara", "Acıkara", "kirmizi_sarap"),
+            ("inv-wine-white-vasilaki", "Vasilaki", "beyaz_sarap"),
+        ):
+            self.assertIn(wid, inv_by_id)
+            self.assertEqual(inv_by_id[wid]["brand"], brand)
+            self.assertEqual(inv_by_id[wid]["ingredient_key"], key)
+            self.assertEqual(inv_by_id[wid]["status"], "Bitti")
+
+        # 2. Knowledge 2:1 syrup notation, Yeni Rakı Giz 5/5 Sertlik, and 4 wine tasting cards
+        kn = json.loads((SEED_DIR / "knowledge.json").read_text(encoding="utf-8"))
+        by_brand = kn["tasting_profiles"]["by_brand"]
+        by_key = kn["tasting_profiles"]["by_key"]
+        self.assertIn("şeker şurubu (2:1)", by_brand)
+        self.assertNotIn("şeker şurubu (1:2)", by_brand)
+        self.assertIn("2:1", by_key["seker_surubu"]["taste_desc"])
+        self.assertIn("%68", by_brand["yeni rakı giz"]["taste_desc"])
+        self.assertEqual(by_brand["yeni rakı giz"]["bars"]["Sertlik"], 5)
+        self.assertIn("%4.2", by_brand["melleruds utmärkta pilsner"]["taste_desc"])
+        for wkey in ("papazkarası", "urla karası", "acıkara", "vasilaki"):
+            self.assertEqual(by_brand[wkey]["mode"], "wine")
+
+        # Verify zero _default fallbacks and zero mode mismatches across all 296 items
+        no_substr = {
+            "alkolsuz_cin", "alkolsuz_bira", "pembe_cin", "narenciye_cin",
+            "roze_sarap", "prosecco", "cava", "kopuklu_sarap",
+            "armutlu_votka", "ahududulu_votka", "narenciye_votka",
+            "vanilyali_votka", "meyveli_votka", "biberli_votka",
+        }
+        for item in inv_raw:
+            b = (item.get("brand") or "").strip().lower()
+            n = (item.get("name") or "").strip().lower()
+            k = (item.get("ingredient_key") or "").strip().lower()
+            prof = by_brand.get(b) or by_brand.get(n)
+            if not prof and k not in no_substr and item.get("track_mode") != "count" and float(item.get("abv") or 0) > 0:
+                is_wine_cat = item.get("category", "").startswith(("Şarap", "Köpüklü"))
+                for bk in sorted(by_brand.keys(), key=len, reverse=True):
+                    if len(bk) >= 4 and bk in f"{b} {n}":
+                        cand = by_brand[bk]
+                        if is_wine_cat == ("Gövde" in cand.get("bars", {})):
+                            prof = cand
+                            break
+            if not prof:
+                prof = by_key.get(k)
+            self.assertIsNotNone(prof, f"Item fell back to _default: {item}")
+            if item.get("category", "").startswith("Şarap") or k in ("prosecco", "sampanya", "cava", "kopuklu_sarap"):
+                self.assertEqual(prof.get("mode"), "wine", f"Wrong mode for wine {item['id']}")
+
+        # 3. Classic recipe fixes
+        rec_raw = json.loads((SEED_DIR / "recipes.json").read_text(encoding="utf-8"))
+        rec_by_id = {r["id"]: r for r in rec_raw}
+        self.assertTrue(any(i["ingredient_key"] == "seker_surubu" for i in rec_by_id["gin-fizz"]["ingredients"]))
+        self.assertTrue(any(i["ingredient_key"] == "angostura_bitters" for i in rec_by_id["artillery"]["ingredients"]))
+        self.assertEqual(rec_by_id["irish-car-bomb"]["glass"], "Bira")
+        self.assertEqual(rec_by_id["irish-car-bomb"]["visual"]["glass"], "beer")
+        self.assertEqual(rec_by_id["jager-bomb"]["glass"], "Highball")
+        self.assertEqual(rec_by_id["jager-bomb"]["visual"]["glass"], "highball")
+        self.assertIn("lillet blanc", rec_by_id["abbey"]["adaptation_note"].lower())
+        self.assertIn("şeftali püresi", rec_by_id["peach-bellini"]["adaptation_note"].lower())
+
+        # 4. Migration preserves user status/note while updating ABV, Kraken key, and 2:1 syrup
+        legacy_inv = [
+            {
+                "id": "inv-raki-yeni-giz",
+                "ingredient_key": "raki",
+                "name": "Meşe Fıçı Özel Rakı",
+                "brand": "Yeni Rakı Giz",
+                "category": "Rakı",
+                "track_mode": "level",
+                "status": "Yarım",
+                "quantity": None,
+                "unit": "şişe",
+                "low_threshold": 1,
+                "abv": 45.0,
+                "personal_note": "Özel misafire sakla",
+            },
+            {
+                "id": "inv-rum-dark",
+                "ingredient_key": "koyu_rom",
+                "name": "Koyu Rom",
+                "brand": "Kraken Black Spiced",
+                "category": "Rom",
+                "track_mode": "level",
+                "status": "Dolu",
+                "quantity": None,
+                "unit": "şişe",
+                "low_threshold": 1,
+                "abv": 40.0,
+            },
+            {
+                "id": "mix-sugar-syrup-rich",
+                "ingredient_key": "seker_surubu",
+                "name": "Şeker Şurubu (1:2)",
+                "brand": "",
+                "category": "Şurup",
+                "track_mode": "count",
+                "status": "Dolu",
+                "quantity": 2,
+                "unit": "şişe",
+                "low_threshold": 1,
+                "abv": 0.0,
+            },
+        ]
+        migrated, changed = migrate_inventory_list(legacy_inv, inv_raw, append_missing=True)
+        self.assertTrue(changed)
+        mig_by_id = {i["id"]: i for i in migrated}
+        self.assertEqual(mig_by_id["inv-raki-yeni-giz"]["abv"], 68.0)
+        self.assertEqual(mig_by_id["inv-raki-yeni-giz"]["status"], "Yarım")
+        self.assertEqual(mig_by_id["inv-raki-yeni-giz"]["personal_note"], "Özel misafire sakla")
+        self.assertEqual(mig_by_id["inv-rum-dark"]["ingredient_key"], "baharatli_rom")
+        self.assertEqual(mig_by_id["mix-sugar-syrup-rich"]["name"], "Şeker Şurubu (2:1)")
+        self.assertEqual(mig_by_id["mix-sugar-syrup-rich"]["quantity"], 2)
+        self.assertEqual(len([i for i in migrated if i["id"] == "mix-sugar-syrup-rich"]), 1)
+
+        # 5. DataStore caching isolation + live /api/knowledge ETag/304 & bootstrap checks
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            store = DataStore(tmp_path, SEED_DIR)
+            store.ensure_initialized()
+            inv1 = store.get_inventory()
+            inv1[0].notes = "MUTATED_IN_CALLER"
+            inv2 = store.get_inventory()
+            self.assertNotEqual(inv2[0].notes, "MUTATED_IN_CALLER")
+            inv2[0].personal_note = "Saved note"
+            store.save_inventory(inv2)
+            self.assertEqual(store.get_inventory()[0].personal_note, "Saved note")
+
+            proc, base = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(tmp_path / "missing.json"),
+                    "BAROS_DATA_DIR": str(tmp_path),
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                # /api/knowledge returns 200 + ETag + Cache-Control, then 304 on If-None-Match
+                k_code, k_hdrs, k_raw = _http_req(f"{base}/api/knowledge")
+                self.assertEqual(k_code, 200)
+                etag = k_hdrs.get("etag") or k_hdrs.get("ETag")
+                self.assertTrue(etag)
+                cc = k_hdrs.get("cache-control") or k_hdrs.get("Cache-Control") or ""
+                self.assertIn("max-age=3600", cc)
+                self.assertIn("tasting_profiles", json.loads(k_raw.decode("utf-8")))
+
+                k304_code, _, _ = _http_req(f"{base}/api/knowledge", headers={"If-None-Match": etag})
+                self.assertEqual(k304_code, 304)
+
+                # /api/bootstrap?include_knowledge=0 omits knowledge while remaining fast
+                b_code, _, b_raw = _http_req(f"{base}/api/bootstrap?include_knowledge=0")
+                self.assertEqual(b_code, 200)
+                b_data = json.loads(b_raw.decode("utf-8"))
+                self.assertNotIn("knowledge", b_data)
+                self.assertEqual(len(b_data["inventory"]), 296)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+        # 6. Frontend & Dockerfile optimization markers + privacy
+        style_css = (STATIC_DIR / "style.css").read_text(encoding="utf-8")
+        self.assertIn("content-visibility: auto", style_css)
+        app_js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+        self.assertIn("ensureKnowledgeLoaded", app_js)
+        for fn in ("index.html", "menu.html"):
+            html = (STATIC_DIR / fn).read_text(encoding="utf-8")
+            self.assertIn("<script defer ", html)
+            self.assertIn("?v=1.9.5", html)
+        dockerfile = (BAROS_ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("HEALTHCHECK", dockerfile)
+
+        for fn in ("inventory.json", "recipes.json", "knowledge.json", "profile.json"):
+            raw = (SEED_DIR / fn).read_text(encoding="utf-8").lower()
+            self.assertNotIn("systembolaget", raw)
+            self.assertNotIn("nahit", raw)
 
 if __name__ == "__main__":
     unittest.main()

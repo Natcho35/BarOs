@@ -74,17 +74,46 @@
     syncPageAndTabDom();
   }
 
+  function ensureKnowledgeLoaded() {
+    if (state.knowledgeCache) {
+      if (state.bootstrap && !state.bootstrap.knowledge) {
+        state.bootstrap.knowledge = state.knowledgeCache;
+      }
+      return Promise.resolve(state.knowledgeCache);
+    }
+    if (state.knowledgePromise) return state.knowledgePromise;
+    state.knowledgePromise = apiFetch("./api/knowledge").then(function (data) {
+      state.knowledgeCache = data;
+      if (state.bootstrap) state.bootstrap.knowledge = data;
+      state.knowledgePromise = null;
+      return data;
+    }).catch(function (e) {
+      state.knowledgePromise = null;
+      throw e;
+    });
+    return state.knowledgePromise;
+  }
+
   function loadBootstrap() {
-    var url = state.knowledgeCache ? "./api/bootstrap?include_knowledge=0" : "./api/bootstrap";
+    var url = "./api/bootstrap?include_knowledge=0";
     state.lastOrderPollAt = Date.now();
     return apiFetch(url).then(function (data) {
-      if (data.knowledge) {
-        state.knowledgeCache = data.knowledge;
-      } else if (state.knowledgeCache) {
+      if (state.knowledgeCache) {
         data.knowledge = state.knowledgeCache;
       }
       state.bootstrap = data;
       renderAll();
+      if (!state.knowledgeCache && !state.knowledgePromise) {
+        var idle = window.requestIdleCallback || function (cb) { return window.setTimeout(cb, 350); };
+        idle(function () {
+          if (!state.knowledgeCache && !state.knowledgePromise) {
+            ensureKnowledgeLoaded().then(function () {
+              if (state.page === "guide") App.renderGuidePage();
+              else if (state.page === "shopping") App.renderShoppingPage();
+            }).catch(function () {});
+          }
+        });
+      }
     }).catch(function (e) {
       showToast("Veri yüklenemedi: " + e.message);
     });
@@ -142,9 +171,24 @@
         state.dirty.bar = false;
       }
     } else if (pageName === "guide") {
-      App.renderGuidePage();
+      if (!state.knowledgeCache) {
+        var gBody = document.getElementById("guidePageBody");
+        if (gBody) gBody.innerHTML = '<div class="empty-state">Rehber yükleniyor...</div>';
+        ensureKnowledgeLoaded().then(function () {
+          if (state.page === "guide") App.renderGuidePage();
+        }).catch(function (e) {
+          showToast("Rehber yüklenemedi: " + e.message);
+        });
+      } else {
+        App.renderGuidePage();
+      }
     } else if (pageName === "shopping") {
       App.renderShoppingPage();
+      if (!state.knowledgeCache) {
+        ensureKnowledgeLoaded().then(function () {
+          if (state.page === "shopping") App.renderShoppingPage();
+        }).catch(function () {});
+      }
     } else if (pageName === "orders") {
       App.renderOrdersPage();
       App.fetchOrders(true);
@@ -512,6 +556,7 @@
 
   App.updateNavCounters = updateNavCounters;
   App.renderAll = renderAll;
+  App.ensureKnowledgeLoaded = ensureKnowledgeLoaded;
   App.loadBootstrap = loadBootstrap;
   App.syncPageAndTabDom = syncPageAndTabDom;
   App.switchPage = switchPage;

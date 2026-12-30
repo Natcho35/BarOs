@@ -10,7 +10,7 @@
 
 **A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
 
-![Version](https://img.shields.io/badge/version-1.9.4-D99B26?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.9.5-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -58,9 +58,9 @@
 | Feature | Details |
 | :--- | :--- |
 | **5 Full-Page Views** | Cocktails, My Bar, Guide, Shopping, and Orders open full-page from the desktop top bar and mobile bottom nav; the AI Bartender opens as a right-hand drawer. |
-| **292-Item Catalog** | Vodka (flavored keys separated), Gin (dry / pink / citrus separated), Tequila, Rum, Whiskey, Liqueurs & Aperitifs, separate Red / White (incl. Bornova Misketi) / Rosé Wine, Sparkling & Vermouth, Bitters, Rakı, expanded Beer (Tuborg, Efes, Swedish & `0.0%` non-alcoholic), Other, Beverages, and Fresh Ingredients. Starts empty (0 / Out) for everyone. |
+| **296-Item Catalog** | Vodka (flavored keys separated), Gin (dry / pink / citrus separated), Tequila, Rum, Whiskey, Liqueurs & Aperitifs, separate Red (incl. Papazkarası, Urla Karası, Acıkara) / White (incl. Bornova Misketi, Vasilaki) / Rosé Wine, Sparkling & Vermouth, Bitters, Rakı, expanded Beer (Tuborg, Efes, Swedish & `0.0%` non-alcoholic), Other, Beverages, and Fresh Ingredients. Starts empty (0 / Out) for everyone. |
 | **115 Cocktails & Mocktails** | Turkish & Anatolian signatures, 12 zero-proof (0% ABV) mocktails, Martini/Gibson/Abbey/Piña Colada/Sangria classics, and modern originals; dilution-aware ABV, 5-axis SVG taste radar, 1x–6x scaling, ice/technique pills, related recipes, duplicate variations, and Bartender Mode. |
-| **292/292 Tasting & Bottle Notes** | Click any spirit or ingredient in My Bar for tasting cards, plus personal bottle notes and **Rebuy / Skip** flags (injected into AI Bartender context). |
+| **296/296 Tasting & Bottle Notes** | Click any spirit or ingredient in My Bar for tasting cards, plus personal bottle notes and **Rebuy / Skip** flags (injected into AI Bartender context). |
 | **Substitutions & Warnings** | Clean neutral defaults for new installs; configure via the optional, fully skippable **3-step setup wizard** or one-click presets in Profile (Lime → Lemon, Cranberry / Pomegranate → Sour Cherry, avoid warnings), with `recipe_overrides` in JSON backups. |
 | **Filtering, Views & Units** | Multi-select Taste, ABV Level, Style, and Base Spirit filters; diacritic-insensitive search; **ml / cl / Ratio (`br`)** units with household hints; **Grid / Compact List** toggle; custom recipe editor with live ABV preview. |
 | **Profile Stats & Favorites** | Summary KPIs, clickable Top 5 most-made recipes bar chart, most-used base spirits (or stocked spirit distribution), and clickable 4–5★ favorites strip. |

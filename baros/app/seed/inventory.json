@@ -449,8 +449,8 @@
   },
   {
     "id": "inv-rum-dark",
-    "ingredient_key": "koyu_rom",
-    "name": "Koyu Rom",
+    "ingredient_key": "baharatli_rom",
+    "name": "Baharatlı Koyu Rom (Black Spiced)",
     "brand": "Kraken Black Spiced",
     "category": "Rom",
     "track_mode": "level",
@@ -752,8 +752,8 @@
     "quantity": null,
     "unit": "şişe",
     "low_threshold": 1,
-    "abv": 20.0,
-    "notes": "Espresso Martini ve White Russian"
+    "abv": 16.0,
+    "notes": "Espresso Martini ve White Russian · Avrupa/TR şişeleri %16 ABV"
   },
   {
     "id": "inv-baileys",
@@ -1312,7 +1312,7 @@
     "quantity": null,
     "unit": "şişe",
     "low_threshold": 1,
-    "abv": 4.6,
+    "abv": 4.5,
     "notes": "Türk Tuborg · düşük acılıklı, akıcı ve yumuşak lager"
   },
   {
@@ -1514,7 +1514,7 @@
   {
     "id": "inv-beer-belfast",
     "ingredient_key": "bira",
-    "name": "Yumuşak İçimli Lager",
+    "name": "İrlanda Stili Lager",
     "brand": "Belfast",
     "category": "Bira",
     "track_mode": "level",
@@ -1746,7 +1746,7 @@
     "quantity": null,
     "unit": "şişe",
     "low_threshold": 1,
-    "abv": 4.5,
+    "abv": 4.2,
     "notes": "İsveç · Alman pilsner stilinde gevrek, otsu ve narenciyeli pilsner"
   },
   {
@@ -2172,7 +2172,7 @@
   {
     "id": "mix-sugar-syrup-rich",
     "ingredient_key": "seker_surubu",
-    "name": "Şeker Şurubu (1:2)",
+    "name": "Şeker Şurubu (2:1)",
     "brand": "",
     "category": "Şurup",
     "track_mode": "count",
@@ -2912,6 +2912,48 @@
     "notes": "Ankara · ipeksi tanen, çilek ve kiraz"
   },
   {
+    "id": "inv-wine-red-papazkarasi",
+    "ingredient_key": "kirmizi_sarap",
+    "name": "Kırmızı Şarap (Papazkarası)",
+    "brand": "Papazkarası",
+    "category": "Şarap (Kırmızı)",
+    "track_mode": "level",
+    "status": "Bitti",
+    "quantity": null,
+    "unit": "şişe",
+    "low_threshold": 1,
+    "abv": 13.0,
+    "notes": "Trakya · canlı asit, kırmızı erik ve beyaz biber notalı zarif kırmızı"
+  },
+  {
+    "id": "inv-wine-red-urla-karasi",
+    "ingredient_key": "kirmizi_sarap",
+    "name": "Kırmızı Şarap (Urla Karası)",
+    "brand": "Urla Karası",
+    "category": "Şarap (Kırmızı)",
+    "track_mode": "level",
+    "status": "Bitti",
+    "quantity": null,
+    "unit": "şişe",
+    "low_threshold": 1,
+    "abv": 13.5,
+    "notes": "Kıyı Ege / Urla · baharatlı, dengeli ve koyu meyveli imza kırmızı"
+  },
+  {
+    "id": "inv-wine-red-acikara",
+    "ingredient_key": "kirmizi_sarap",
+    "name": "Kırmızı Şarap (Acıkara)",
+    "brand": "Acıkara",
+    "category": "Şarap (Kırmızı)",
+    "track_mode": "level",
+    "status": "Bitti",
+    "quantity": null,
+    "unit": "şişe",
+    "low_threshold": 1,
+    "abv": 14.0,
+    "notes": "Antalya Elmalı · 1.000+ m yüksek rakım, yoğun ama diri asitli yerel kırmızı"
+  },
+  {
     "id": "inv-wine-red-cab-sauv",
     "ingredient_key": "kirmizi_sarap",
     "name": "Kırmızı Şarap",
@@ -3064,6 +3106,20 @@
     "low_threshold": 1,
     "abv": 12.5,
     "notes": "İzmir / Ege · gül, portakal çiçeği, kavun ve narenciye aromalı sek/dömisek beyaz"
+  },
+  {
+    "id": "inv-wine-white-vasilaki",
+    "ingredient_key": "beyaz_sarap",
+    "name": "Beyaz Şarap (Vasilaki)",
+    "brand": "Vasilaki",
+    "category": "Şarap (Beyaz)",
+    "track_mode": "level",
+    "status": "Bitti",
+    "quantity": null,
+    "unit": "şişe",
+    "low_threshold": 1,
+    "abv": 12.5,
+    "notes": "Bozcaada · mineral, narenciyeli ve tuzlu deniz etkili adalı beyaz"
   },
   {
     "id": "inv-wine-white-sauv-blanc",
@@ -3300,8 +3356,8 @@
     "quantity": null,
     "unit": "şişe",
     "low_threshold": 1,
-    "abv": 45.0,
-    "notes": "Sınırlı üretim, meşe ve baharat katmanlı"
+    "abv": 68.0,
+    "notes": "Sınırlı üretim %68 ABV kraft rakı · meşe fıçı dinlendirmeli (1:2 suyla önerilir)"
   },
   {
     "id": "inv-raki-altinbas",
@@ -3832,7 +3888,7 @@
     "quantity": null,
     "unit": "şişe",
     "low_threshold": 1,
-    "abv": 40.0,
+    "abv": 38.0,
     "notes": "Jalapeno ve yeşil biber · Bloody Mary klasiği"
   },
   {

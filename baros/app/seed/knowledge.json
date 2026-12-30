@@ -513,9 +513,9 @@
         "detail": "Tatlılığı keser, meyvemsi notaları canlandırır ve ferah bitiş verir. Fazlası dişi kamaştıran keskinlik yaratıp alkolün karakterini gizler."
       },
       {
-        "factor": "1:1 vs 1:2 (Rich) Şurup",
+        "factor": "1:1 vs 2:1 (Rich) Şurup",
         "effect": "Seyreltme & Yoğunluk Farkı",
-        "detail": "1:1 şurup (~%50 şeker) daha sulu ve hafiftir; 1:2 şurup (~%66 şeker) ipeksi gövde verir, buzdolabında daha uzun dayanır ve köpüklü/highball içkilerde gazı söndürmez. 20 ml 1:1 yerine yaklaşık 14 ml 1:2 kullanın (%25–30 azaltın)."
+        "detail": "1:1 şurup (~%50 şeker) daha sulu ve hafiftir; 2:1 şurup (~%66 şeker) ipeksi gövde verir, buzdolabında daha uzun dayanır ve köpüklü/highball içkilerde gazı söndürmez. 20 ml 1:1 yerine yaklaşık 14 ml 2:1 kullanın (%25–30 azaltın)."
       },
       {
         "factor": "Tatlandırıcı Türü",
@@ -546,7 +546,7 @@
       },
       {
         "name": "Old Fashioned (Sert & Aromatik)",
-        "ratio": "60 ml yıllanmış baz · 5–10 ml rich şurup (1:2) · 2–3 dash bitter",
+        "ratio": "60 ml yıllanmış baz · 5–10 ml rich şurup (2:1) · 2–3 dash bitter",
         "note": "Büyük buzla karıştırarak (stir) soğut; portakal kabuğu yağı sık."
       },
       {
@@ -700,7 +700,7 @@
         "tip": "Taze, hafif ve ferah kokteyller (Mojito, Gin Fizz, Daiquiri) için en kolay çözülen şuruptur."
       },
       {
-        "title": "1:2 Yoğun (Rich) Şeker Şurubu",
+        "title": "2:1 Yoğun (Rich) Şeker Şurubu",
         "ratio": "2 ölçü şeker : 1 ölçü su (ağırlıkça)",
         "ingredients": [
           "400 g toz şeker",
@@ -744,7 +744,7 @@
       },
       {
         "title": "Aromalı Şuruplar (Tarçın, Zencefil, Meyve)",
-        "ratio": "1:1 veya 1:2 şurup tabanı + aroma verici",
+        "ratio": "1:1 veya 2:1 şurup tabanı + aroma verici",
         "ingredients": [
           "200 ml temel şeker şurubu",
           "Tarçın (2–3 kırılmış çubuk) veya taze zencefil (40 g dilimlenmiş) veya vişne/nar/çarkıfelek püresi"
@@ -916,7 +916,7 @@
       "steps_overview": [
         "1. Macerasyon (Demleme): Aroma vericileri (meyve, kabuk, kahve, baharat) bandrollü baz içki içinde cam kavanozda bekletin.",
         "2. Süzme: Önce ince tel süzgeçten, ardından berraklık için tülbent veya kahve filtresinden geçirin.",
-        "3. Tatlandırma & Dinlendirme: Ayrı hazırladığınız 1:1 veya 1:2 şeker şurubunu azar azar ekleyip tadarak dengeleyin. Şişeledikten sonra 1–2 hafta karanlıkta dinlendirin.",
+        "3. Tatlandırma & Dinlendirme: Ayrı hazırladığınız 1:1 veya 2:1 şeker şurubunu azar azar ekleyip tadarak dengeleyin. Şişeledikten sonra 1–2 hafta karanlıkta dinlendirin.",
         "Güvenlik notu: Evde kesinlikle damıtma (distilasyon) yapmayın; her zaman güvenilir, bandrollü baz içkiler (votka, beyaz rom, cin) kullanın. Süt/krema içeren ev yapımı likörleri buzdolabında saklayın ve 1–2 hafta içinde tüketin."
       ],
       "recipes": [
@@ -943,7 +943,7 @@
           "ratio": "4 mandalina veya 2 portakal kabuğu (beyazsız) + 500 ml votka",
           "steps": [
             "Kabukları votkada 5–7 gün bekletip kahve filtresinden süzün.",
-            "150–200 ml 1:2 rich şeker şurubu ekleyip damak zevkinize göre ayarlayın.",
+            "150–200 ml 2:1 rich şeker şurubu ekleyip damak zevkinize göre ayarlayın.",
             "Narenciye notalı Spritz ve Sour kokteyllerinde kullanın."
           ]
         },
@@ -2336,7 +2336,7 @@
         "serve_tip": "Daha az suyla bile yumuşak akar; deniz mahsulleri ve soğuk zeytinyağlılarla."
       },
       "yeni rakı giz": {
-        "taste_desc": "Sınırlı üretim meşe fıçı dinlendirmesiyle vanilya, kuru yemiş ve ince baharat katmanları taşıyan gastronomik rakı.",
+        "taste_desc": "Sınırlı üretim %68 ABV kraft rakı; küçük imbiklerde üç kez damıtılıp meşe fıçılarda dinlendirilerek vanilya, kuru yemiş ve ince baharat katmanları kazanır.",
         "aroma_notes": [
           "Meşe Fıçı",
           "Baharat",
@@ -2345,12 +2345,12 @@
         ],
         "mode": "spirit",
         "bars": {
-          "Sertlik": 4,
+          "Sertlik": 5,
           "Tatlılık": 2,
           "Aromatiklik": 5,
           "Yumuşaklık": 4
         },
-        "serve_tip": "Buzsuz ve çok soğuk ya da az suyla tek başına tadım için idealdir."
+        "serve_tip": "Yüksek alkol derecesi nedeniyle etiketteki öneri 1 ölçü rakıya 2 ölçü soğuk su (1:2) oranıdır; çok soğuk ve küçük kadehte tadım için de uygundur."
       },
       "tekirdağ altın seri": {
         "taste_desc": "Yaş üzüm sumasının meşe fıçılarda dinlendirilmesiyle oluşan hafif kehribar tonlu, yuvarlak, odunsu ve çok sevilen rakı.",
@@ -3980,7 +3980,7 @@
         },
         "serve_tip": "Aromatik cinler, şekersiz pembe cinler ve düşük şekerli Gin & Tonic için idealdir."
       },
-      "şeker şurubu (1:2)": {
+      "şeker şurubu (2:1)": {
         "taste_desc": "İki ölçü şeker ve bir ölçü sudan oluşan yoğun kıvamlı (rich) şurup; 1:1 şuruba göre daha tatlıdır ve kokteyle ipeksi dolgunluk katar.",
         "aroma_notes": [
           "Yoğun Tatlılık",
@@ -4511,7 +4511,7 @@
         "serve_tip": "3–5 °C · Hafif mezeler ve yaz akşamları için."
       },
       "belfast": {
-        "taste_desc": "Anadolu Efes'in yumuşak köpüklü ve kolay içimli (%5.0) açık lageri; düşük acılık ve temiz bitiş.",
+        "taste_desc": "Anadolu Efes'in İrlanda stili (%5.0) yumuşak köpüklü ve kolay içimli lageri; düşük acılık ve temiz bitiş.",
         "aroma_notes": [
           "Yumuşak Köpük",
           "Açık Lager",
@@ -4767,7 +4767,7 @@
         "serve_tip": "5–7 °C · Izgara tavuk, pizza ve peynirlerle uyumlu."
       },
       "melleruds utmärkta pilsner": {
-        "taste_desc": "Alman pilsner stilinde İsveç organik pilsneri (%4.5); otsu şerbetçiotu, narenciye ve gevrek kuru bitiş.",
+        "taste_desc": "Alman pilsner stilinde İsveç organik pilsneri (%4.2); otsu şerbetçiotu, narenciye ve gevrek kuru bitiş.",
         "aroma_notes": [
           "Organik Pilsner",
           "Otsu",
@@ -4829,6 +4829,74 @@
           "Yumuşaklık": 4
         },
         "serve_tip": "8–10 °C · Güveç yemekleri, çikolatalı tatlılar veya olgun peynirlerle."
+      },
+      "papazkarası": {
+        "taste_desc": "Trakya'nın zarif ve canlı asitli yerel kırmızı üzümü; kırmızı erik, vişne ve hafif beyaz biber baharatıyla yemekle kolay eşleşir.",
+        "aroma_notes": [
+          "Kırmızı Erik",
+          "Beyaz Biber",
+          "Canlı Asit",
+          "Zarif"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 3,
+          "Asidite": 4,
+          "Tanen": 2,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "14–16 °C · Kuzu şiş, İskender kebap ve hafif baharatlı mezelerle."
+      },
+      "urla karası": {
+        "taste_desc": "Kıyı Ege / Urla yarımadasının imza kırmızısı; olgun kırmızı-siyah meyveler, Ege otları ve dengeli baharat notaları taşır.",
+        "aroma_notes": [
+          "Kırmızı Erik",
+          "Kekik & Baharat",
+          "Dengeli Tanen",
+          "Ege İmzası"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 4,
+          "Asidite": 3,
+          "Tanen": 3,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "16–17 °C · Fıçılı örnekler kuzu tandır ve dinlendirilmiş etlerle çok uyumludur."
+      },
+      "acıkara": {
+        "taste_desc": "Antalya Elmalı'nın 1.000+ metre yüksek rakımlı yayla bağlarından çıkan yoğun, koyu meyveli ama diri asitli yerel kırmızı üzüm.",
+        "aroma_notes": [
+          "Böğürtlen",
+          "Yüksek Rakım",
+          "Baharat",
+          "Diri Asit"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 4,
+          "Asidite": 4,
+          "Tanen": 4,
+          "Meyvemsilik": 4
+        },
+        "serve_tip": "16–18 °C · İçmeden 20–30 dk havalandırıp ızgara et ve güveçlerle servis edin."
+      },
+      "vasilaki": {
+        "taste_desc": "Bozcaada'nın deniz melteminden beslenen yerel beyaz üzümü; narenciye, beyaz şeftali ve tuzlu-mineral bitişiyle ferahlık verir.",
+        "aroma_notes": [
+          "Tuzlu Mineral",
+          "Narenciye",
+          "Beyaz Meyve",
+          "Ferah"
+        ],
+        "mode": "wine",
+        "bars": {
+          "Gövde": 2,
+          "Asidite": 4,
+          "Tanen": 1,
+          "Meyvemsilik": 3
+        },
+        "serve_tip": "8–10 °C · Enginar, bakla, deniz börülcesi, fava ve taze deniz ürünleriyle."
       }
     },
     "by_key": {
@@ -5385,7 +5453,7 @@
         "serve_tip": "Sadece 2–4 damla kullanın; şekeri ve asidi birbirine bağlar."
       },
       "kahlua": {
-        "taste_desc": "Kavrulmuş kahve çekirdeği, vanilya ve hafif karamelli tatlı kahve likörü.",
+        "taste_desc": "Kavrulmuş Arabica kahve çekirdeği, vanilya ve hafif karamelli tatlı kahve likörü (Avrupa/TR şişeleri %16 ABV, ABD %20 ABV).",
         "aroma_notes": [
           "Kahve",
           "Vanilya",
@@ -5531,7 +5599,7 @@
         "serve_tip": "Her zaman servisten hemen önce taze sıkın."
       },
       "seker_surubu": {
-        "taste_desc": "Ekşiliği ve acılığı yumuşatan, içkiye kadifemsi gövde veren nötr tatlandırıcı (1:1 klasik, 1:2 yoğun).",
+        "taste_desc": "Ekşiliği ve acılığı yumuşatan, içkiye kadifemsi gövde veren nötr tatlandırıcı (1:1 klasik, 2:1 yoğun).",
         "aroma_notes": [
           "Nötr Tatlılık",
           "Dengeleyici",

@@ -241,7 +241,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.9.4", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version="1.9.5", docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -272,7 +272,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.9.4",
+            "version": "1.9.5",
         }
 
     @app.get("/")
@@ -461,20 +461,50 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     # ------------------------------------------------------------------
     # Admin-only Endpoints (Ingress-protected in HA mode)
     # ------------------------------------------------------------------
+    eval_cache: dict[str, Any] = {"sig": None, "evaluated": None, "one_missing": None}
+
+    def _get_evaluated_recipes() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        sig = (
+            store.get_file_signature("inventory.json"),
+            store.get_file_signature("recipes.json"),
+            store.get_file_signature("profile.json"),
+        )
+        if eval_cache["sig"] != sig or eval_cache["evaluated"] is None:
+            inventory = store.get_inventory()
+            recipes = store.get_recipes()
+            profile = store.get_profile()
+            evaluated = evaluate_all_recipes(recipes, inventory, profile)
+            one_missing = analyze_one_missing(evaluated)
+            eval_cache["sig"] = sig
+            eval_cache["evaluated"] = evaluated
+            eval_cache["one_missing"] = one_missing
+        # Shallow-copy each recipe dict so per-request _attach_order_counts never mutates cached dicts.
+        return ([dict(r) for r in eval_cache["evaluated"]], eval_cache["one_missing"])
+
+    @app.get("/api/knowledge", dependencies=[Depends(require_admin)])
+    async def get_knowledge(request: Request) -> Response:
+        etag = store.get_knowledge_etag()
+        headers = {
+            "ETag": etag,
+            "Cache-Control": "private, max-age=3600",
+        }
+        inm = request.headers.get("if-none-match")
+        if inm and inm.strip() == etag:
+            return Response(status_code=304, headers=headers)
+        return JSONResponse(content=store.get_knowledge(), headers=headers)
+
     @app.get("/api/bootstrap", dependencies=[Depends(require_admin)])
     async def bootstrap(
         request: Request,
         include_knowledge: bool = Query(default=True),
     ) -> dict[str, Any]:
         inventory = store.get_inventory()
-        recipes = store.get_recipes()
         profile = store.get_profile()
         menu = store.get_menu()
         orders = store.get_orders()
         shopping = store.get_shopping()
-        evaluated = evaluate_all_recipes(recipes, inventory, profile)
+        evaluated, one_missing = _get_evaluated_recipes()
         _attach_order_counts(evaluated, orders)
-        one_missing = analyze_one_missing(evaluated)
         guest_url = _resolve_guest_url(request, settings, menu)
 
         resp: dict[str, Any] = {
@@ -490,7 +520,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             "one_missing": one_missing,
             "profile": profile.model_dump(),
             "menu": menu.model_dump(),
-            "menu_presets": [p.model_dump() for p in _all_menu_presets(store, {r.id for r in recipes})],
+            "menu_presets": [p.model_dump() for p in _all_menu_presets(store, {r["id"] for r in evaluated})],
             "guest_menu_url": guest_url,
             "qr_svg": _safe_qr_svg(guest_url),
         }
@@ -590,15 +620,12 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     # --- Recipes CRUD & Notes & Photo Upload ---
     @app.get("/api/recipes", dependencies=[Depends(require_admin)])
     async def get_recipes() -> dict[str, Any]:
-        inventory = store.get_inventory()
-        profile = store.get_profile()
-        recipes = store.get_recipes()
         orders = store.get_orders()
-        evaluated = evaluate_all_recipes(recipes, inventory, profile)
+        evaluated, one_missing = _get_evaluated_recipes()
         _attach_order_counts(evaluated, orders)
         return {
             "recipes": evaluated,
-            "one_missing": analyze_one_missing(evaluated),
+            "one_missing": one_missing,
         }
 
     @app.post("/api/recipes", status_code=201, dependencies=[Depends(require_admin)])

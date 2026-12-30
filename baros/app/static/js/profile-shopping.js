@@ -1050,8 +1050,21 @@
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ checked: cb.checked })
-        }).then(function () { return App.loadBootstrap(); })
-          .catch(function (e) { showToast(e.message); });
+        }).then(function (res) {
+          var list = (state.bootstrap && state.bootstrap.shopping) || [];
+          var row = list.find(function (x) { return x.id === id; });
+          if (row) row.checked = Boolean(res && Object.prototype.hasOwnProperty.call(res, "checked") ? res.checked : cb.checked);
+          state.shopping = list;
+          if (state.bootstrap) {
+            state.bootstrap.shopping_pending_count = list.filter(function (x) { return !x.checked; }).length;
+          }
+          if (App.updateShoppingBadge) App.updateShoppingBadge();
+          if (App.updateNavCounters) App.updateNavCounters();
+          renderShoppingPage();
+        }).catch(function (e) {
+          cb.checked = !cb.checked;
+          showToast(e.message);
+        });
       });
     });
 
@@ -1059,7 +1072,21 @@
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-shop-del");
         apiFetch("./api/shopping/" + encodeURIComponent(id), { method: "DELETE" })
-          .then(function () { showToast("Listeden silindi"); return App.loadBootstrap(); })
+          .then(function () {
+            if (state.bootstrap && Array.isArray(state.bootstrap.shopping)) {
+              state.bootstrap.shopping = state.bootstrap.shopping.filter(function (x) { return x.id !== id; });
+              state.shopping = state.bootstrap.shopping;
+              state.bootstrap.shopping_pending_count = state.bootstrap.shopping.filter(function (x) { return !x.checked; }).length;
+            }
+            if (App.updateShoppingBadge) App.updateShoppingBadge();
+            if (App.updateNavCounters) App.updateNavCounters();
+            state.dirty.bar = true;
+            state.dirty.all = true;
+            state.dirty.makeable = true;
+            state.dirty.missing = true;
+            showToast("Listeden silindi");
+            renderShoppingPage();
+          })
           .catch(function (e) { showToast(e.message); });
       });
     });

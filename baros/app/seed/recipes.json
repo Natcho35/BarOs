@@ -887,9 +887,9 @@
     "category": "Cin",
     "method": "Shake & Build",
     "glass": "Highball",
-    "description": "Ardıç, taze limon ve yüksek gazlı sodanın ilave şurupsuz, kristal berraklığında hafif buluşması.",
-    "instructions": "Soda hariç tüm malzemeleri buzla sertçe çalkalayıp buzlu uzun bardağa süzün, üzerini sodayla yavaşça tamamlayın.",
-    "adaptation_note": "Bu reçete düşük şekerli (şurupsuz / Gin Rickey tarzı) versiyondur; klasik tatlı-ekşi denge için 1.5 cl şeker şurubu eklenebilir.",
+    "description": "Taze limon suyu, dengeli şeker şurubu ve köpüklü sodayla ferah, klasik bir highball.",
+    "instructions": "Soda hariç tüm malzemeleri (cin, limon suyu ve şeker şurubu) buzla sertçe çalkalayıp buzlu uzun bardağa süzün, üzerini sodayla yavaşça tamamlayın.",
+    "adaptation_note": "Şekersiz (Gin Rickey tarzı) bir içim için şeker şurubunu çıkarabilirsiniz; daha ipeksi köpük için 1 yumurta akı / vegan köpükle Silver Fizz yapılabilir.",
     "tags": [
       "Ekşi",
       "Ferah"
@@ -921,6 +921,16 @@
         "amount_cl": 3.0,
         "top_up_cl": 0,
         "display_amount": "3 cl",
+        "recommended_brands": [],
+        "default_abv": 0.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "seker_surubu",
+        "name": "Şeker Şurubu (1:1)",
+        "amount_cl": 1.5,
+        "top_up_cl": 0,
+        "display_amount": "1.5 cl",
         "recommended_brands": [],
         "default_abv": 0.0,
         "optional": false
@@ -3186,7 +3196,7 @@
     "glass": "Flute",
     "description": "Şeftali likörü ve köpüklü Prosecco ile Venedik usulü hafif brunch klasiği.",
     "instructions": "Soğutulmuş buzsuz flüt kadehe önce şeftali likörünü, ardından yavaşça Prosecco'yu ekleyin.",
-    "adaptation_note": "Mevsiminde taze şeftali püresiyle de hazırlanabilir.",
+    "adaptation_note": "Orijinal 1948 Venedik Harry's Bar tarifi taze beyaz şeftali püresiyle hazırlanır; ev barı pratiğinde şeftali likörü berrak ve hızlı bir alternatif sunar.",
     "tags": [
       "Tatlı",
       "Ferah"
@@ -5854,7 +5864,7 @@
     "category": "Likör & Aperatif",
     "style": "Deneysel",
     "method": "Drop-Shot",
-    "glass": "Shot",
+    "glass": "Highball",
     "description": "Bitkisel ve kahveli likör shot'unun soğuk enerji içeceğine bırakıldığı enerjik drop-shot.",
     "instructions": "Soğuk enerji içeceğini bardağa dökün; soğutulmuş Jägermeister (veya Cold Brew) shot bardağını içine bırakarak servis edin.",
     "adaptation_note": "Daha düşük şeker için şekersiz enerji içeceğiyle deneyin.",
@@ -5894,7 +5904,7 @@
       }
     ],
     "visual": {
-      "glass": "shot",
+      "glass": "highball",
       "colors": [
         "#F0C04A",
         "#5C2E14"
@@ -5920,7 +5930,7 @@
     "category": "Viski",
     "style": "Deneysel",
     "method": "Drop-Shot",
-    "glass": "Shot",
+    "glass": "Bira",
     "description": "Guinness stout, İrlanda viskisi ve Baileys kremasının klasik drop-shot ritüeli.",
     "instructions": "Soğuk Guinness'i geniş bardağa alın. Ayrı shot bardağında viski ve Baileys'i birleştirip bardağa bırakın ve krema kesilmeden hemen tüketin.",
     "adaptation_note": "Guinness ve Baileys alışveriş listesinde yer alıyor; asidite krema kesmesine yol açtığı için bekletmeden için.",
@@ -5974,7 +5984,7 @@
       }
     ],
     "visual": {
-      "glass": "shot",
+      "glass": "beer",
       "colors": [
         "#C7A479",
         "#1E1410"
@@ -9193,7 +9203,7 @@
     "glass": "Coupe",
     "description": "Vermutsuz, taze portakal suyu ve portakal bitteriyle parlayan kuru ve narenciyeli klasik.",
     "instructions": "Tüm malzemeleri bol buzla 12–15 saniye sertçe çalkalayın, soğutulmuş coupe kadehe çift süzgeçle süzün.",
-    "adaptation_note": "Vermut içermediği için kuru ve temiz bir narenciye profili sunar; daha aromatik sonuç için portakal kabuğu yağı sıkın.",
+    "adaptation_note": "Orijinal 1930 Savoy Cocktail Book Abbey tarifinde Lillet Blanc da yer alır; vermutsuz/Lillet'siz bu sade üç malzemeli yorum klasik Orange Blossom profiline çok yakındır.",
     "ice_note": "Buzsuz (önceden soğutulmuş coupe)",
     "garnish": "Portakal dilimi veya kabuğu",
     "story": "Erken 20. yüzyıl klasik kokteyl kitaplarında geçen, sade üç malzemeli ve zamansız bir cin klasiği.",
@@ -9509,9 +9519,9 @@
     "style": "Klasik",
     "method": "Stir",
     "glass": "Coupe",
-    "description": "Tatlı (Rosso) vermut ve cinin 2:1 oranında buluştuğu baharatlı ve dolgun klasik.",
+    "description": "Tatlı (Rosso) vermut, cin ve 2 dash Angostura bitterin 2:1 oranında buluştuğu baharatlı ve dolgun klasik.",
     "instructions": "Bol buzlu karıştırma kabında 25 saniye karıştırın, soğutulmuş kadehe süzüp vişne veya portakal kabuğuyla tamamlayın.",
-    "adaptation_note": "Negroni'nin Campari'siz ve daha yumuşak ağabeyi gibidir; 2 dash Angostura bitter derinlik katar.",
+    "adaptation_note": "Negroni'nin Campari'siz ve daha yumuşak ağabeyi gibidir; klasik 1930 Savoy reçetesinde 2 dash Angostura bitter yer alır.",
     "ice_note": "Buzsuz (soğutulmuş coupe)",
     "garnish": "Kokteyl vişnesi veya portakal kabuğu",
     "story": "1930'ların Savoy Cocktail Book reçetelerinden günümüze gelen, zengin botanik yapılı iki malzemeli klasik.",
@@ -9554,6 +9564,18 @@
           "Martini Rosso"
         ],
         "default_abv": 16.0,
+        "optional": false
+      },
+      {
+        "ingredient_key": "angostura_bitters",
+        "name": "Angostura Bitters",
+        "amount_cl": 0.2,
+        "top_up_cl": 0.0,
+        "display_amount": "2 dash",
+        "recommended_brands": [
+          "Angostura"
+        ],
+        "default_abv": 44.7,
         "optional": false
       }
     ],

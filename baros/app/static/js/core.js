@@ -68,6 +68,7 @@
     partySearch: "",
     menuPickerSearch: "",
     bootstrap: null,
+    knowledgePromise: null,
     modelsLoaded: false,
     aiHistory: [],
     aiBusy: false,

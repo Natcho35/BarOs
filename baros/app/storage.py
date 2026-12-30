@@ -11,7 +11,7 @@ from typing import Any
 
 from .models import GuestOrder, InventoryItem, MenuConfig, MenuPreset, ProfileSettings, Recipe, ShoppingItem
 
-INVENTORY_MIGRATION_VERSION = "1.9.3"
+INVENTORY_MIGRATION_VERSION = "1.9.5"
 
 KEY_TO_CATEGORY: dict[str, str] = {
     "votka": "Votka",
@@ -306,6 +306,38 @@ def _clean_inventory_item_dict(raw_item: dict[str, Any]) -> tuple[dict[str, Any]
         item["abv"] = 5.4
         item["notes"] = "Türk Tuborg ithal · olgun muz, karanfil ve kremsi köpük"
         changed = True
+    elif key == "seker_surubu" and "1:2" in name:
+        name = name.replace("1:2", "2:1")
+        changed = True
+    elif item_id == "inv-raki-yeni-giz" and float(item.get("abv") or 0) == 45.0:
+        item["abv"] = 68.0
+        notes = str(item.get("notes") or "")
+        if not notes or notes == "Sınırlı üretim, meşe ve baharat katmanlı":
+            item["notes"] = "Sınırlı üretim %68 ABV kraft rakı · meşe fıçı dinlendirmeli (1:2 suyla önerilir)"
+        changed = True
+    elif item_id == "inv-vodka-absolut-peppar" and float(item.get("abv") or 0) == 40.0:
+        item["abv"] = 38.0
+        changed = True
+    elif item_id == "inv-beer-melleruds" and float(item.get("abv") or 0) == 4.5:
+        item["abv"] = 4.2
+        changed = True
+    elif item_id == "inv-beer-tuborg-smooth" and float(item.get("abv") or 0) == 4.6:
+        item["abv"] = 4.5
+        changed = True
+    elif key == "kahlua" and float(item.get("abv") or 0) == 20.0:
+        item["abv"] = 16.0
+        notes = str(item.get("notes") or "")
+        if notes == "Espresso Martini ve White Russian":
+            item["notes"] = "Espresso Martini ve White Russian · Avrupa/TR şişeleri %16 ABV"
+        changed = True
+    elif brand.lower() == "kraken black spiced" and key == "koyu_rom":
+        key = "baharatli_rom"
+        item["ingredient_key"] = "baharatli_rom"
+        name = "Baharatlı Koyu Rom (Black Spiced)"
+        changed = True
+    elif item_id == "inv-beer-belfast" and name == "Yumuşak İçimli Lager":
+        name = "İrlanda Stili Lager"
+        changed = True
 
     # Strip %100 and "Taze Sıkım" ONLY on non-alcoholic/count items (preserve %100 Agave tequila)
     if is_non_alc:
@@ -382,6 +414,7 @@ def migrate_inventory_list(
         is_sugar_11 = (
             ikey == "seker_surubu"
             and "1:2" not in f"{cname} {cbrand}"
+            and "2:1" not in f"{cname} {cbrand}"
             and (iid in {"mix-sugar-syrup", "nh-mix-agave"} or cname.lower() == "şeker şurubu (1:1)")
         )
         if is_sugar_11:
@@ -417,7 +450,7 @@ def migrate_inventory_list(
             existing_keys.add(ikey)
             if brand_or_name:
                 existing_key_brands.add((ikey, brand_or_name))
-        if ikey == "seker_surubu" and "1:2" in f"{cname} {cbrand}":
+        if ikey == "seker_surubu" and ("1:2" in f"{cname} {cbrand}" or "2:1" in f"{cname} {cbrand}"):
             has_rich_sugar = True
 
     if append_missing:
@@ -432,7 +465,7 @@ def migrate_inventory_list(
             ).lower()
             if sid and sid in existing_ids:
                 continue
-            # Special case: allow adding 1:2 rich sugar syrup even when 1:1 already exists
+            # Special case: allow adding 2:1 rich sugar syrup even when 1:1 already exists
             if sid == "mix-sugar-syrup-rich":
                 if has_rich_sugar:
                     continue
@@ -472,14 +505,56 @@ def migrate_inventory_list(
 
 
 class DataStore:
-    """Async-safe JSON file store with atomic writes and seed initialization."""
+    """Async-safe JSON file store with atomic writes, seed initialization, and mtime+size caching."""
 
     def __init__(self, data_dir: Path, seed_dir: Path) -> None:
         self.data_dir = data_dir
         self.seed_dir = seed_dir
         self.uploads_dir = data_dir / "uploads"
         self._lock = asyncio.Lock()
-        self._knowledge_cache: tuple[int, dict[str, Any]] | None = None
+        self._knowledge_cache: tuple[tuple[int, int], dict[str, Any]] | None = None
+        self._file_caches: dict[str, tuple[tuple[int, int], Any]] = {}
+        self._versions: dict[str, int] = {}
+
+    @staticmethod
+    def _stat_sig(path: Path) -> tuple[int, int] | None:
+        try:
+            st = path.stat()
+            return (st.st_mtime_ns, st.st_size)
+        except OSError:
+            return None
+
+    def get_file_signature(self, filename: str) -> tuple[int, int, int]:
+        sig = self._stat_sig(self.data_dir / filename)
+        ver = self._versions.get(filename, 0)
+        return (sig[0], sig[1], ver) if sig is not None else (0, 0, ver)
+
+    def get_knowledge_etag(self) -> str:
+        sig = self._stat_sig(self.seed_dir / "knowledge.json")
+        if sig is None:
+            return '"empty"'
+        return f'"{sig[0]}-{sig[1]}"'
+
+    def _get_cached_model(self, filename: str, loader: Any, copy_fn: Any) -> Any:
+        path = self.data_dir / filename
+        sig = self._stat_sig(path)
+        cached = self._file_caches.get(filename)
+        if sig is not None and cached is not None and cached[0] == sig:
+            return copy_fn(cached[1])
+        data = loader(path)
+        if sig is not None:
+            self._file_caches[filename] = (sig, copy_fn(data))
+            self._versions[filename] = self._versions.get(filename, 0) + 1
+        return data
+
+    def _store_cached_model(self, filename: str, value: Any, copy_fn: Any) -> None:
+        path = self.data_dir / filename
+        sig = self._stat_sig(path)
+        self._versions[filename] = self._versions.get(filename, 0) + 1
+        if sig is not None:
+            self._file_caches[filename] = (sig, copy_fn(value))
+        else:
+            self._file_caches.pop(filename, None)
 
     def _meta_path(self) -> Path:
         return self.data_dir / ".baros_meta.json"
@@ -514,6 +589,8 @@ class DataStore:
         shopping_file = self.data_dir / "shopping.json"
         if not shopping_file.exists():
             self._write_json_atomic(shopping_file, [])
+
+        self._file_caches.clear()
 
     def _ensure_inventory_migration(self, is_fresh: bool) -> None:
         meta = self._read_meta()
@@ -631,11 +708,17 @@ class DataStore:
                         "pink-suzy",
                         "limoncello-french-75",
                         "around-the-world",
+                        "artillery",
+                        "abbey",
+                        "peach-bellini",
+                        "jager-bomb",
+                        "irish-car-bomb",
                     }:
                         for field in (
                             "name",
                             "category",
                             "style",
+                            "glass",
                             "description",
                             "instructions",
                             "adaptation_note",
@@ -645,6 +728,9 @@ class DataStore:
                             if sval is not None and rec.get(field) != sval:
                                 rec[field] = sval
                                 changed = True
+                        if isinstance(seed_vis, dict) and seed_vis and rec.get("visual") != seed_vis:
+                            rec["visual"] = dict(seed_vis)
+                            changed = True
                         seed_ings = seed_match.get("ingredients")
                         if isinstance(seed_ings, list) and rec.get("ingredients") != seed_ings:
                             rec["ingredients"] = [dict(i) if isinstance(i, dict) else i for i in seed_ings]
@@ -717,82 +803,115 @@ class DataStore:
     def lock(self) -> asyncio.Lock:
         return self._lock
 
+    @staticmethod
+    def _copy_list(items: list[Any], deep: bool = False) -> list[Any]:
+        return [item.model_copy(deep=deep) for item in items]
+
     def get_inventory(self) -> list[InventoryItem]:
-        raw = self._read_json(self.data_dir / "inventory.json", [])
-        return [InventoryItem.model_validate(item) for item in raw]
+        return self._get_cached_model(
+            "inventory.json",
+            lambda p: [InventoryItem.model_validate(item) for item in self._read_json(p, [])],
+            lambda items: self._copy_list(items, deep=False),
+        )
 
     def save_inventory(self, items: list[InventoryItem]) -> None:
         self._write_json_atomic(
             self.data_dir / "inventory.json",
             [item.model_dump() for item in items],
         )
+        self._store_cached_model("inventory.json", items, lambda xs: self._copy_list(xs, deep=False))
 
     def get_recipes(self) -> list[Recipe]:
-        raw = self._read_json(self.data_dir / "recipes.json", [])
-        return [Recipe.model_validate(item) for item in raw]
+        return self._get_cached_model(
+            "recipes.json",
+            lambda p: [Recipe.model_validate(item) for item in self._read_json(p, [])],
+            lambda items: self._copy_list(items, deep=True),
+        )
 
     def save_recipes(self, recipes: list[Recipe]) -> None:
         self._write_json_atomic(
             self.data_dir / "recipes.json",
             [recipe.model_dump() for recipe in recipes],
         )
+        self._store_cached_model("recipes.json", recipes, lambda xs: self._copy_list(xs, deep=True))
 
     def get_profile(self) -> ProfileSettings:
-        raw = self._read_json(self.data_dir / "profile.json", {})
-        return ProfileSettings.model_validate(raw)
+        return self._get_cached_model(
+            "profile.json",
+            lambda p: ProfileSettings.model_validate(self._read_json(p, {})),
+            lambda prof: prof.model_copy(deep=True),
+        )
 
     def save_profile(self, profile: ProfileSettings) -> None:
         self._write_json_atomic(self.data_dir / "profile.json", profile.model_dump())
+        self._store_cached_model("profile.json", profile, lambda p: p.model_copy(deep=True))
 
     def get_menu(self) -> MenuConfig:
-        raw = self._read_json(self.data_dir / "menu.json", {})
-        return MenuConfig.model_validate(raw)
+        return self._get_cached_model(
+            "menu.json",
+            lambda p: MenuConfig.model_validate(self._read_json(p, {})),
+            lambda m: m.model_copy(deep=True),
+        )
 
     def save_menu(self, menu: MenuConfig) -> None:
         self._write_json_atomic(self.data_dir / "menu.json", menu.model_dump())
+        self._store_cached_model("menu.json", menu, lambda m: m.model_copy(deep=True))
 
     def get_menu_presets(self) -> list[MenuPreset]:
-        raw = self._read_json(self.data_dir / "menu_presets.json", [])
-        if not isinstance(raw, list):
-            return []
-        return [MenuPreset.model_validate(item) for item in raw]
+        def _load(p: Path) -> list[MenuPreset]:
+            raw = self._read_json(p, [])
+            return [MenuPreset.model_validate(item) for item in raw] if isinstance(raw, list) else []
+
+        return self._get_cached_model(
+            "menu_presets.json",
+            _load,
+            lambda items: self._copy_list(items, deep=True),
+        )
 
     def save_menu_presets(self, presets: list[MenuPreset]) -> None:
         self._write_json_atomic(
             self.data_dir / "menu_presets.json",
             [preset.model_dump() for preset in presets],
         )
+        self._store_cached_model("menu_presets.json", presets, lambda xs: self._copy_list(xs, deep=True))
 
     def get_orders(self) -> list[GuestOrder]:
-        raw = self._read_json(self.data_dir / "orders.json", [])
-        return [GuestOrder.model_validate(item) for item in raw]
+        return self._get_cached_model(
+            "orders.json",
+            lambda p: [GuestOrder.model_validate(item) for item in self._read_json(p, [])],
+            lambda items: self._copy_list(items, deep=False),
+        )
 
     def save_orders(self, orders: list[GuestOrder]) -> None:
         self._write_json_atomic(
             self.data_dir / "orders.json",
             [order.model_dump() for order in orders],
         )
+        self._store_cached_model("orders.json", orders, lambda xs: self._copy_list(xs, deep=False))
 
     def get_shopping(self) -> list[ShoppingItem]:
-        raw = self._read_json(self.data_dir / "shopping.json", [])
-        return [ShoppingItem.model_validate(item) for item in raw]
+        return self._get_cached_model(
+            "shopping.json",
+            lambda p: [ShoppingItem.model_validate(item) for item in self._read_json(p, [])],
+            lambda items: self._copy_list(items, deep=False),
+        )
 
     def save_shopping(self, items: list[ShoppingItem]) -> None:
         self._write_json_atomic(
             self.data_dir / "shopping.json",
             [item.model_dump() for item in items],
         )
+        self._store_cached_model("shopping.json", items, lambda xs: self._copy_list(xs, deep=False))
 
     def get_knowledge(self) -> dict[str, Any]:
         path = self.seed_dir / "knowledge.json"
-        try:
-            mtime_ns = path.stat().st_mtime_ns
-        except OSError:
+        sig = self._stat_sig(path)
+        if sig is None:
             return {}
-        if self._knowledge_cache is not None and self._knowledge_cache[0] == mtime_ns:
+        if self._knowledge_cache is not None and self._knowledge_cache[0] == sig:
             return self._knowledge_cache[1]
         data = self._read_json(path, {})
         if isinstance(data, dict):
-            self._knowledge_cache = (mtime_ns, data)
+            self._knowledge_cache = (sig, data)
             return data
         return {}
