@@ -26,21 +26,21 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Python dependencies
-        run: pip install -r baros/requirements.txt
+      - name: Install Python dependencies and Ruff
+        run: pip install -r baros/requirements.txt ruff
 
-      - name: Check JavaScript syntax
-        run: |
-          for f in baros/app/static/*.js baros/app/static/js/*.js; do
-            node --check "$f"
-          done
+      - name: Lint Python with Ruff
+        run: ruff check baros/app baros/tests
+
+      - name: Check frontend JS, exports, Ingress paths, and version sync
+        run: python3 baros/scripts/check_frontend.py
 
       - name: Run unit tests
         run: python3 -m unittest discover -s baros/tests -v
 
       - name: Secret scan
         run: |
-          if grep -rnE --exclude=ci.yml 'AIza[0-9A-Za-z_-]{10,}' baros/ README.md README.en.md docs/ LICENSE .github/; then
+          if grep -rnE --exclude=ci.yml 'AIza[0-9A-Za-z_-]{10,}' baros/ README.md README.en.md docs/ LICENSE .github/ ruff.toml; then
             echo "API key pattern found!"
             exit 1
           fi

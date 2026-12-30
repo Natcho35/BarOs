@@ -3660,29 +3660,30 @@ html[data-theme="light"] .menu-frame[data-menu-theme="paper"] .menu-entry {
 
 .wine-map-neutral {
   fill: var(--surface-2);
-  stroke: var(--border-strong);
-  stroke-width: 1.2;
+  stroke: var(--surface-2);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
 }
 
 .wine-map-water {
-  fill: var(--bg-accent);
+  fill: var(--surface);
   stroke: var(--border);
-  stroke-width: 0.8;
+  stroke-width: 0.7;
   pointer-events: none;
 }
 
 .wine-map-sea {
-  fill: var(--muted);
-  font-size: 9px;
-  font-weight: 600;
+  fill: var(--text-soft);
+  font-size: 9.5px;
+  font-weight: 700;
   letter-spacing: 0.04em;
   pointer-events: none;
 }
 
 .wine-map-region {
   cursor: pointer;
-  stroke: var(--surface);
-  stroke-width: 1.6;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
   transition: filter 0.15s ease, opacity 0.15s ease;
 }
 

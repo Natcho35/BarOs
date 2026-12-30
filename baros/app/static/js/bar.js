@@ -21,6 +21,54 @@
   var state = App.state;
   var updateOverlayScrollLock = App.updateOverlayScrollLock;
 
+  var barReqSeq = {};
+  var barSyncTimer = null;
+
+  function scheduleBarSync() {
+    clearTimeout(barSyncTimer);
+    barSyncTimer = setTimeout(function () {
+      App.loadBootstrap({ skipBarRender: true });
+    }, 450);
+  }
+
+  function updateBarCountersInPlace(accEl) {
+    if (!state.bootstrap) return;
+    var rawInv = state.bootstrap.inventory || [];
+    var inv = rawInv.filter(function (it) { return !isInventoryHidden(it.id); });
+    var stockedTotal = inv.filter(isItemStocked).length;
+    var cntEl = document.getElementById("countInventory");
+    if (cntEl) cntEl.textContent = stockedTotal + "/" + inv.length;
+
+    var bySec = { spirits: [], beverages: [], other: [] };
+    inv.forEach(function (it) { bySec[getItemSection(it)].push(it); });
+    ["spirits", "beverages", "other"].forEach(function (secKey) {
+      var tabBtn = document.querySelector('[data-bar-sec="' + secKey + '"] .tab-pill');
+      if (tabBtn) {
+        var list = bySec[secKey] || [];
+        tabBtn.textContent = list.filter(isItemStocked).length + "/" + list.length;
+      }
+    });
+
+    if (accEl) {
+      var accKey = accEl.getAttribute("data-acc-key") || "";
+      var colonIdx = accKey.indexOf(":");
+      if (colonIdx > 0) {
+        var sec = accKey.slice(0, colonIdx);
+        var cat = accKey.slice(colonIdx + 1);
+        var activeSec = BAR_SECTIONS[sec] || BAR_SECTIONS.spirits;
+        var catItems = (bySec[sec] || []).filter(function (it) {
+          return (it.category || activeSec.categories[activeSec.categories.length - 1]) === cat;
+        });
+        var stCount = catItems.filter(isItemStocked).length;
+        var pill = accEl.querySelector(".inv-accordion-meta .pill");
+        if (pill) {
+          pill.textContent = stCount + " / " + catItems.length + " stokta";
+          pill.classList.toggle("pill-ok", stCount > 0);
+        }
+      }
+    }
+  }
+
   /* Barım Tab (3 Sections + Collapsible Category Accordions) */
   function renderInvRowHtml(item) {
     var brand = (item.brand || "").trim();
@@ -413,14 +461,37 @@
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-inv-id");
         var status = btn.getAttribute("data-status");
+        var item = (state.bootstrap.inventory || []).find(function (x) { return x.id === id; });
+        if (!item || item.status === status) return;
+        var prevStatus = item.status;
+        var seq = (barReqSeq[id] || 0) + 1;
+        barReqSeq[id] = seq;
+
+        item.status = status;
+        var row = btn.closest(".inv-row");
+        if (row) {
+          row.classList.toggle("out", status === "Bitti");
+          row.classList.toggle("low", status === "Dipte");
+          row.querySelectorAll("[data-inv-id]").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-status") === status);
+          });
+        }
+        updateBarCountersInPlace(btn.closest("details.inv-accordion"));
+        showToast("Stok güncellendi: " + status);
+
         apiFetch("./api/inventory/" + encodeURIComponent(id), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ status: status })
         }).then(function () {
-          showToast("Stok güncellendi: " + status);
-          return App.loadBootstrap();
-        }).catch(function (e) { showToast(e.message); });
+          if (barReqSeq[id] !== seq) return;
+          scheduleBarSync();
+        }).catch(function (e) {
+          if (barReqSeq[id] !== seq) return;
+          item.status = prevStatus;
+          renderBarTab();
+          showToast(e.message);
+        });
       });
     });
 
@@ -430,15 +501,43 @@
         var delta = Number(btn.getAttribute("data-delta"));
         var item = (state.bootstrap.inventory || []).find(function (x) { return x.id === id; });
         if (!item) return;
-        var nextQty = Math.max(0, Number(item.quantity || 0) + delta);
+        var prevQty = Number(item.quantity || 0);
+        var nextQty = Math.max(0, prevQty + delta);
+        if (nextQty === prevQty) return;
+        var seq = (barReqSeq[id] || 0) + 1;
+        barReqSeq[id] = seq;
+
+        item.quantity = nextQty;
+        var row = btn.closest(".inv-row");
+        if (row) {
+          var low = nextQty > 0 && nextQty <= (item.low_threshold || 1);
+          row.classList.toggle("out", nextQty === 0);
+          row.classList.toggle("low", low);
+          var valEl = row.querySelector(".counter-val");
+          if (valEl) valEl.textContent = nextQty + " " + (item.unit || "adet");
+          var pills = row.querySelectorAll(".pill");
+          var badgeEl = pills.length ? pills[pills.length - 1] : null;
+          if (badgeEl && !badgeEl.closest(".inv-brand")) {
+            badgeEl.className = "pill " + (nextQty === 0 ? "pill-danger" : (low ? "pill-warn" : "pill-ok"));
+            badgeEl.textContent = nextQty === 0 ? "Yok (0)" : (low ? "Azaldı" : "Stokta");
+          }
+        }
+        updateBarCountersInPlace(btn.closest("details.inv-accordion"));
+        showToast((item.brand || item.name) + ": " + nextQty + " " + (item.unit || "adet"));
+
         apiFetch("./api/inventory/" + encodeURIComponent(id), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ quantity: nextQty })
         }).then(function () {
-          showToast((item.brand || item.name) + ": " + nextQty + " " + (item.unit || "adet"));
-          return App.loadBootstrap();
-        }).catch(function (e) { showToast(e.message); });
+          if (barReqSeq[id] !== seq) return;
+          scheduleBarSync();
+        }).catch(function (e) {
+          if (barReqSeq[id] !== seq) return;
+          item.quantity = prevQty;
+          renderBarTab();
+          showToast(e.message);
+        });
       });
     });
 

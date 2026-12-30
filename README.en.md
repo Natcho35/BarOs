@@ -10,7 +10,7 @@
 
 **A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
 
-![Version](https://img.shields.io/badge/version-1.9.5-D99B26?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.9.6-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -117,6 +117,8 @@ flowchart LR
 | `gemini_api_key` | *(empty)* | Google AI Studio API key. If empty, AI Bartender runs safely in setup-guide mode. |
 | `gemini_model` | `gemini-3.5-flash-lite` | Default Gemini model; switchable live inside the AI drawer without rebuilding. |
 | `guest_menu_base_url` | *(empty)* | LAN URL encoded in the QR code (e.g. `http://192.168.1.50:8080/menu`). Defaults to `http://homeassistant.local:8080/menu`. |
+| `order_notify_service` | *(empty)* | Optional Home Assistant notify service triggered on new guest orders (e.g. `mobile_app_iphone` or `persistent_notification`). |
+| `order_webhook_url` | *(empty)* | Optional `http://` / `https://` webhook URL receiving a JSON POST on new guest orders. |
 
 > **Port `8080/tcp`:** Optional; exposes the read-only guest menu on your local Wi-Fi without requiring a Home Assistant login.
 

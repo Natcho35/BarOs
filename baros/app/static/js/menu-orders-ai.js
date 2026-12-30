@@ -317,7 +317,9 @@
       updateOrdersBadge(data.active_count || 0);
       var meta = document.getElementById("ordersPageMeta");
       if (meta) {
-        meta.textContent = (data.active_count || 0) + " / " + (data.max_active_orders || 20) + " aktif sipariş";
+        var notif = (state.bootstrap && state.bootstrap.notifications) || {};
+        var notifSuffix = (notif.webhook_configured || notif.notify_service_configured) ? " · Bildirim aktif" : "";
+        meta.textContent = (data.active_count || 0) + " / " + (data.max_active_orders || 20) + " aktif sipariş" + notifSuffix;
       }
       if (renderIfOpen || state.page === "orders") {
         renderOrdersPage();
@@ -419,12 +421,16 @@
 
   function closeAiFoodPicker() {
     var picker = document.getElementById("aiFoodPicker");
-    var toggle = document.getElementById("btnAiFoodPairing");
+    var foodToggle = document.getElementById("btnAiFoodPairing");
+    var wineToggle = document.getElementById("btnAiWinePairing");
     if (picker) picker.hidden = true;
-    if (toggle) {
-      toggle.classList.remove("active");
-      toggle.setAttribute("aria-expanded", "false");
-    }
+    [foodToggle, wineToggle].forEach(function (toggle) {
+      if (toggle) {
+        toggle.classList.remove("active");
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    });
+    state.aiFoodPickerMode = "cocktail";
   }
 
   function setAiBusy(busy) {
@@ -434,6 +440,7 @@
     var modelSel = document.getElementById("aiModelSelect");
     var photoBtn = document.getElementById("btnAiAttachImage");
     var foodBtn = document.getElementById("btnAiFoodPairing");
+    var wineBtn = document.getElementById("btnAiWinePairing");
     var foodInp = document.getElementById("aiFoodCustomInput");
     var foodSend = document.getElementById("btnAiFoodCustomSend");
     if (sendBtn) {
@@ -444,6 +451,7 @@
     if (modelSel) modelSel.disabled = state.aiBusy;
     if (photoBtn) photoBtn.disabled = state.aiBusy;
     if (foodBtn) foodBtn.disabled = state.aiBusy;
+    if (wineBtn) wineBtn.disabled = state.aiBusy;
     if (foodInp) foodInp.disabled = state.aiBusy;
     if (foodSend) foodSend.disabled = state.aiBusy;
     document.querySelectorAll("[data-ai-chip], [data-ai-vision-mode], [data-ai-food]").forEach(function (btn) {

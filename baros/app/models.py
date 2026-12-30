@@ -274,6 +274,7 @@ class ProfileSettings(BaseModel):
     custom_shopping_suggestions: list[CustomShoppingSuggestion] = Field(default_factory=list)
     hidden_recipe_ids: list[str] = Field(default_factory=list)
     hidden_inventory_ids: list[str] = Field(default_factory=list)
+    last_backup_at: str = Field(default="", max_length=64)
 
     @field_validator("hidden_suggestion_keys")
     @classmethod

@@ -8,6 +8,7 @@ from pathlib import Path
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 MAX_ACTIVE_ORDERS = 20
 DEFAULT_TRUSTED_INGRESS_IPS = ("172.30.32.2", "127.0.0.1", "::1")
+DEFAULT_SUPERVISOR_API_URL = "http://supervisor/core/api"
 
 
 def load_dotenv_file(dotenv_path: Path) -> None:
@@ -52,6 +53,10 @@ class Settings:
     allow_direct_admin: bool
     trusted_ingress_ips: frozenset[str]
     max_active_orders: int = MAX_ACTIVE_ORDERS
+    order_webhook_url: str = ""
+    order_notify_service: str = ""
+    supervisor_token: str = ""
+    supervisor_api_url: str = DEFAULT_SUPERVISOR_API_URL
 
 
 def load_settings() -> Settings:
@@ -82,6 +87,8 @@ def load_settings() -> Settings:
         gemini_api_key = str(options.get("gemini_api_key") or "").strip()
         gemini_model = str(options.get("gemini_model") or DEFAULT_GEMINI_MODEL).strip()
         guest_menu_base_url = str(options.get("guest_menu_base_url") or "").strip()
+        order_webhook_url = str(options.get("order_webhook_url") or "").strip()
+        order_notify_service = str(options.get("order_notify_service") or "").strip()
         allow_direct_admin = _parse_bool(os.environ.get("ALLOW_DIRECT_ADMIN"), False)
         is_ha_mode = True
     else:
@@ -90,8 +97,16 @@ def load_settings() -> Settings:
         gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         gemini_model = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip()
         guest_menu_base_url = os.environ.get("GUEST_MENU_BASE_URL", "").strip()
+        order_webhook_url = os.environ.get("ORDER_WEBHOOK_URL", "").strip()
+        order_notify_service = os.environ.get("ORDER_NOTIFY_SERVICE", "").strip()
         allow_direct_admin = _parse_bool(os.environ.get("ALLOW_DIRECT_ADMIN"), True)
         is_ha_mode = False
+
+    supervisor_token = os.environ.get("SUPERVISOR_TOKEN", "").strip()
+    supervisor_api_url = (
+        os.environ.get("SUPERVISOR_API_URL", DEFAULT_SUPERVISOR_API_URL).strip().rstrip("/")
+        or DEFAULT_SUPERVISOR_API_URL
+    )
 
     if not gemini_model:
         gemini_model = DEFAULT_GEMINI_MODEL
@@ -108,4 +123,8 @@ def load_settings() -> Settings:
         guest_menu_base_url=guest_menu_base_url,
         allow_direct_admin=allow_direct_admin,
         trusted_ingress_ips=trusted_ips,
+        order_webhook_url=order_webhook_url,
+        order_notify_service=order_notify_service,
+        supervisor_token=supervisor_token,
+        supervisor_api_url=supervisor_api_url,
     )

@@ -14,16 +14,16 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" type="image/png" href="./static/icon.png?v=1.9.5">
-  <link rel="apple-touch-icon" href="./static/icon.png?v=1.9.5">
-  <link rel="stylesheet" href="./static/style.css?v=1.9.5">
+  <link rel="icon" type="image/png" href="./static/icon.png?v=1.9.6">
+  <link rel="apple-touch-icon" href="./static/icon.png?v=1.9.6">
+  <link rel="stylesheet" href="./static/style.css?v=1.9.6">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="./">
         <span class="brand-mark" aria-hidden="true">
-          <img class="brand-mark-img" src="./static/icon.png?v=1.9.5" alt="" width="36" height="36">
+          <img class="brand-mark-img" src="./static/icon.png?v=1.9.6" alt="" width="36" height="36">
         </span>
         <span>
           <div class="brand-title">BarOS</div>
@@ -384,6 +384,7 @@
         <div class="ai-chips-row">
           <button class="chip btn-sm" type="button" data-ai-chip="Yemek öncesi (aperatif) olarak iştah açıcı, hafif ve ferah bir başlangıç kokteyli öner.">Yemek öncesi (Aperatif)</button>
           <button id="btnAiFoodPairing" class="chip btn-sm" type="button" aria-expanded="false" aria-controls="aiFoodPicker">Yiyecekle ▾</button>
+          <button id="btnAiWinePairing" class="chip btn-sm" type="button" aria-expanded="false" aria-controls="aiFoodPicker">Yemeğe uygun şarap ▾</button>
           <button class="chip btn-sm" type="button" data-ai-chip="Yemek sonrası (digestif) için elimdeki şişelerden hazmı kolaylaştıran dengeli bir öneri ver.">Yemek sonrası (Digestif)</button>
           <button class="chip btn-sm" type="button" data-ai-chip="Dipte kalan şişelerimi ve azalan mikserlerimi eritmek için en iyi kokteylleri öner.">Dipte kalan şişeleri erit</button>
           <button class="chip btn-sm" type="button" data-ai-chip="Mevcut bar stoğuma, dipte kalan şişelerime ve favori notlarıma göre 4-5 hedefli alışveriş önerisi ver ve yanıtın sonuna JSON shopping_suggestions dizisi ekle.">Alışveriş önerisi iste</button>
@@ -393,7 +394,7 @@
         </div>
         <div id="aiFoodPicker" class="ai-food-picker" hidden>
           <div class="ai-food-picker-head">
-            <span>Ne yiyorsunuz? Yiyecek türünü seçin:</span>
+            <span id="aiFoodPickerLabel">Ne yiyorsunuz? Yiyecek türünü seçin:</span>
             <button id="btnCloseAiFoodPicker" class="btn btn-sm" type="button" aria-label="Kapat">✕</button>
           </div>
           <div class="ai-food-chips">
@@ -441,15 +442,15 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script defer src="./static/illustrations.js?v=1.9.5"></script>
-  <script defer src="./static/radar.js?v=1.9.5"></script>
-  <script defer src="./static/js/core.js?v=1.9.5"></script>
-  <script defer src="./static/js/recipes.js?v=1.9.5"></script>
-  <script defer src="./static/js/bar.js?v=1.9.5"></script>
-  <script defer src="./static/js/recipe-modal.js?v=1.9.5"></script>
-  <script defer src="./static/js/guide.js?v=1.9.5"></script>
-  <script defer src="./static/js/profile-shopping.js?v=1.9.5"></script>
-  <script defer src="./static/js/menu-orders-ai.js?v=1.9.5"></script>
-  <script defer src="./static/app.js?v=1.9.5"></script>
+  <script defer src="./static/illustrations.js?v=1.9.6"></script>
+  <script defer src="./static/radar.js?v=1.9.6"></script>
+  <script defer src="./static/js/core.js?v=1.9.6"></script>
+  <script defer src="./static/js/recipes.js?v=1.9.6"></script>
+  <script defer src="./static/js/bar.js?v=1.9.6"></script>
+  <script defer src="./static/js/recipe-modal.js?v=1.9.6"></script>
+  <script defer src="./static/js/guide.js?v=1.9.6"></script>
+  <script defer src="./static/js/profile-shopping.js?v=1.9.6"></script>
+  <script defer src="./static/js/menu-orders-ai.js?v=1.9.6"></script>
+  <script defer src="./static/app.js?v=1.9.6"></script>
 </body>
 </html>

@@ -215,6 +215,44 @@
         favHtml +
       "</div>";
 
+    var lastBackupRaw = profile.last_backup_at || "";
+    try {
+      var localBackup = localStorage.getItem("baros_last_backup_at") || "";
+      if (localBackup && (!lastBackupRaw || localBackup > lastBackupRaw)) lastBackupRaw = localBackup;
+    } catch (e) {}
+    var backupLabel = "Henüz yedek alınmadı";
+    var backupCls = "pill-warn";
+    if (lastBackupRaw) {
+      var backupMs = Date.parse(lastBackupRaw);
+      if (!isNaN(backupMs)) {
+        var diffDays = Math.max(0, Math.floor((Date.now() - backupMs) / 86400000));
+        backupLabel = diffDays === 0 ? "Son JSON yedeği: Bugün" : ("Son JSON yedeği: " + diffDays + " gün önce");
+        backupCls = diffDays >= 30 ? "pill-warn" : "pill-ok";
+      }
+    }
+
+    var notif = (state.bootstrap && state.bootstrap.notifications) || {};
+    var notifParts = [];
+    if (notif.notify_service_configured) {
+      notifParts.push(notif.supervisor_api_ready ? "HA Notify (hazır)" : "HA Notify (Supervisor token yok)");
+    }
+    if (notif.webhook_configured) notifParts.push("Webhook");
+    var hasNotif = Boolean(notif.notify_service_configured || notif.webhook_configured);
+    var notifHtml =
+      '<div class="panel" style="margin-bottom:14px;">' +
+        '<div class="panel-head" style="margin-bottom:0;">' +
+          '<div>' +
+            '<h3 class="panel-title">Home Assistant Sipariş Bildirimleri</h3>' +
+            '<p class="panel-sub">' +
+              (hasNotif
+                ? ("Aktif kanallar: <strong>" + esc(notifParts.join(" · ")) + "</strong>. Yeni misafir siparişi geldiğinde bildirim gönderilir.")
+                : 'Yapılandırılmadı. İsteğe bağlı olarak HA eklenti ayarlarından <code>order_notify_service</code> veya <code>order_webhook_url</code> girebilirsiniz.') +
+            "</p>" +
+          "</div>" +
+          (hasNotif ? '<button id="btnTestNotification" class="btn btn-sm btn-primary" type="button">Test Bildirimi Gönder</button>' : '<span class="pill">Opsiyonel</span>') +
+        "</div>" +
+      "</div>";
+
     var box = document.getElementById("profileDynamicContent");
     box.innerHTML =
       statsHtml +
@@ -223,8 +261,9 @@
           '<div>' +
             '<h3 class="panel-title">Profil &amp; Veri Aktarımı</h3>' +
             '<p class="panel-sub">Kişisel envanter, markalar, kurallar, notlar ve alışveriş listesini JSON olarak yedekleyin veya yükleyin.</p>' +
+            '<div style="margin-top:6px;"><span id="backupStatusPill" class="pill ' + backupCls + '">' + esc(backupLabel) + "</span></div>" +
           "</div>" +
-          '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;">' +
             '<button id="btnExportProfile" class="btn btn-sm" type="button">JSON Dışa Aktar</button>' +
             '<label class="btn btn-sm btn-primary" style="cursor:pointer;">JSON İçe Aktar<input id="inputImportProfile" type="file" accept=".json,application/json" hidden></label>' +
           "</div>" +
@@ -235,6 +274,7 @@
           '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">Profili Kaydet</button></div>' +
         "</form>" +
       "</div>" +
+      notifHtml +
 
       (function () {
         var hRec = (profile.hidden_recipe_ids || []).length;
@@ -317,9 +357,12 @@
 
     document.getElementById("btnExportProfile").addEventListener("click", function () {
       fetch("./api/profile/export")
-        .then(function (r) { return r.blob(); })
-        .then(function (blob) {
-          var url = URL.createObjectURL(blob);
+        .then(function (r) {
+          var expAt = r.headers.get("X-BarOS-Exported-At") || new Date().toISOString();
+          return r.blob().then(function (blob) { return { blob: blob, expAt: expAt }; });
+        })
+        .then(function (res) {
+          var url = URL.createObjectURL(res.blob);
           var a = document.createElement("a");
           a.href = url;
           a.download = "baros-profile.json";
@@ -327,10 +370,37 @@
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
+          if (state.bootstrap && state.bootstrap.profile) {
+            state.bootstrap.profile.last_backup_at = res.expAt;
+          }
+          try { localStorage.setItem("baros_last_backup_at", res.expAt); } catch (e) {}
+          var bp = document.getElementById("backupStatusPill");
+          if (bp) {
+            bp.className = "pill pill-ok";
+            bp.textContent = "Son JSON yedeği: Bugün";
+          }
           showToast("Profil JSON indirildi");
         })
         .catch(function () { showToast("Dışa aktarma başarısız"); });
     });
+
+    var testNotifBtn = document.getElementById("btnTestNotification");
+    if (testNotifBtn) {
+      testNotifBtn.addEventListener("click", function () {
+        testNotifBtn.disabled = true;
+        apiFetch("./api/notifications/test", { method: "POST" })
+          .then(function (res) {
+            if (res.ok) {
+              showToast("Test bildirimi gönderildi!");
+            } else {
+              var fails = (res.channels || []).filter(function (c) { return !c.ok; }).map(function (c) { return c.channel + ": " + c.detail; }).join(", ");
+              showToast("Bildirim hatası: " + (fails || "bilinmiyor"));
+            }
+          })
+          .catch(function (e) { showToast(e.message); })
+          .finally(function () { testNotifBtn.disabled = false; });
+      });
+    }
 
     document.getElementById("inputImportProfile").addEventListener("change", function (ev) {
       var file = ev.target.files && ev.target.files[0];

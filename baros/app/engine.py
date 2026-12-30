@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from collections import defaultdict
 import re
-from typing import Any
 import unicodedata
+from collections import defaultdict
+from typing import Any
 
-from .models import InventoryItem, ProfileSettings, Recipe, RecipeIngredient
+from .models import InventoryItem, ProfileSettings, Recipe
 
 METHOD_DILUTION = {
     "shake": 1.25,

@@ -2,6 +2,21 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.9.6] - 2026-12-30
+
+### Yeni Özellikler & İyileştirmeler
+- **Home Assistant Sipariş Bildirimleri & Webhook (Opsiyonel):** `config.yaml` içine `homeassistant_api: true`, `order_notify_service` ve `order_webhook_url` ayarları eklendi. Misafir `/menu` üzerinden sipariş verdiğinde arka planda (yanıtı bekletmeden) yerel HA bildirim servisine ve/veya webhook adresine uyarı gider. `Profil` ekranında aktif kanal durumu ve **Test Bildirimi Gönder** düğmesi yer alır.
+- **Gerçek Coğrafi Türkiye Bağcılık Haritası (Uygulama İçi):** `Rehber → Şaraplar → Türkiye` bölümündeki şematik harita, kamu malı Natural Earth verisinden sadeleştirilmiş **81 il sınırlı, 5 şarap bölgeli ve göl kesitli** (Van, Tuz, Beyşehir, Eğirdir) etkileşimli inline SVG Türkiye haritasıyla değiştirildi.
+- **AI Barmen Şarap Eşleştirme Çipi:** Çekmeceye **Yemeğe uygun şarap ▾** hızlı seçicisi eklendi; sistem istemine stoktaki şaraplar ve *Anadolu'dan Kadehe* eşleştirme ilkeleri ile servis sıcaklıkları otomatik eklenir.
+- **Barım'da Gecikmesiz (Debounced) Stok Güncelleme:** `Dolu / Yarım / Dipte / Bitti` ve `+/−` düğmeleri satırı, sekme sayaçlarını ve akordeon rozetlerini anında günceller; `450 ms` debounce ile arka planda sessiz senkron yapar ve kaydırma konumunu bozmaz.
+- **`dash` Ölçü Gösterimi Cilası:** `ml`, `cl` ve `br` modlarında `2 dash` gibi satırlar `2 ml` yerine `2 dash` (çarpanla `2x → 4 dash`, `2-3 dash → 4-6 dash`) olarak gösterilir; yinelenen `(≈ 2 dash)` ev ölçüsü ipucu gizlenir.
+- **JSON Yedek Hatırlatıcısı:** `Profil → Veri Aktarımı` altında son yedekleme zamanı (`Bugün`, `X gün önce` veya `Henüz yedek alınmadı`) gösterilir ve her dışa aktarımda `last_backup_at` kaydedilir.
+
+### Altyapı, CI & Bakım
+- **Temiz `SIGTERM` Kapanışı (`exit code 0`):** `baros/app/run.py` (`CleanExitServer`) ile Home Assistant Supervisor'un güncelleme/durdurma sırasında yazdığı `exit code 143` uyarısı giderildi.
+- **GHCR Çift Derleme Önleme & Bağımlılık Güncellemeleri:** `build.yml` `push` tetikleyicisine ve `concurrency` grubuna sadeleştirildi, Docker aksiyonları (`v4`/`v7`) ve Python paket taban sürümleri (`fastapi`, `uvicorn`, `pydantic`, `python-multipart`, `google-genai`) güncellendi. `dependabot.yml` içinde haftalık PR gruplaması eklendi; ARM64 wheel kararlılığı için `python:3.12-slim` korundu.
+- **Güçlendirilmiş CI & Modüler Testler:** `ruff.toml` ve `baros/scripts/check_frontend.py` (JS sözdizimi, `App.*` dışa aktarım kontrolü, göreli yol ve sürüm senkron kontrolü) `ci.yml` içine eklendi; tek parça `test_baros.py`, `helpers.py`, `test_seeds.py`, `test_migrations.py`, `test_ai.py` ve `test_api.py` modüllerine bölündü.
+
 ## [1.9.5] - 2026-12-30
 
 ### Bilgi Doğruluğu & Katalog (`292 → 296` ürün)

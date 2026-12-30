@@ -13,6 +13,8 @@
 | `gemini_api_key` | *(boş)* | Google AI Studio'dan alınan Gemini API anahtarı. Boş bırakılırsa AI Barmen güvenli modda kurulum bilgisi gösterir; uygulama çökmez. |
 | `gemini_model` | `gemini-3.5-flash-lite` | Varsayılan Gemini modeli. AI Barmen çekmecesindeki model seçici ile yeniden derleme gerekmeden anlık değiştirilebilir. |
 | `guest_menu_base_url` | *(boş)* | QR kodda kullanılacak yerel ağ veya dış erişim adresi (ör. `http://192.168.1.50:8080/menu`). Boş bırakılırsa `http://homeassistant.local:8080/menu` kullanılır. |
+| `order_notify_service` | *(boş)* | Yeni misafir siparişinde bildirilecek Home Assistant servisi (ör. `mobile_app_iphone` veya `persistent_notification`). `homeassistant_api` üzerinden yerel çalışır; **Profil** ekranından test edilebilir. |
+| `order_webhook_url` | *(boş)* | Yeni misafir siparişinde JSON POST gönderilecek isteğe bağlı webhook adresi (`http://` veya `https://`). |
 
 > **Ağ Portu:** `8080/tcp` portu isteğe bağlıdır. Ev Wi-Fi'sine bağlı misafirlerin HA girişi olmadan `http://<HA_IP>:8080/menu` adresinden akşam menüsüne ulaşması için kullanılır.
 

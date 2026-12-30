@@ -259,9 +259,37 @@ def build_system_prompt(
             note = f" — Not: {rec.tasting_note.strip()}" if rec.tasting_note.strip() else ""
             fav_lines.append(f"- {rec.name} ({stars}){note}")
 
+    wine_cats = {"Şarap (Kırmızı)", "Şarap (Beyaz)", "Şarap (Pembe / Roze)", "Köpüklü & Vermut"}
+    wine_lines: list[str] = []
+    for item in inventory:
+        if not is_item_available(item):
+            continue
+        if item.category in wine_cats and "vermut" not in item.ingredient_key.lower() and "vermut" not in item.name.lower():
+            label = item_display_label(item)
+            low_flag = " [⚠ DİPTE]" if is_item_low(item) else ""
+            pnote = f" (Not: {item.personal_note.strip()})" if item.personal_note.strip() else ""
+            wine_lines.append(f"- {label} ({item.category}, %{item.abv:g} ABV, {item.status}){low_flag}{pnote}")
+
     gt_lines = [
         f"- {p.get('gin')}: {p.get('tonic')} + {p.get('garnish')}"
         for p in (knowledge.get("gin_tonic_pairings") or [])[:8]
+    ]
+
+    tg = (knowledge.get("wine_guide") or {}).get("turkey_guide") or {}
+    wine_principle_lines = [
+        f"- {p.get('title')}: {p.get('detail')}"
+        for p in (tg.get("pairing_principles") or [])[:4]
+        if p.get("title") and p.get("detail")
+    ]
+    wine_grape_lines = [
+        f"- {g.get('grape')} ({g.get('style')}, {g.get('body')}): {g.get('pairing')}"
+        for g in (tg.get("local_grapes_table") or [])[:8]
+        if g.get("grape")
+    ]
+    wine_temp_lines = [
+        f"- {t.get('style')}: {t.get('temp')}"
+        for t in (tg.get("serve_temps") or [])[:5]
+        if t.get("style") and t.get("temp")
     ]
 
     sections = [
@@ -305,6 +333,21 @@ def build_system_prompt(
     if gt_lines:
         sections.append("\n### CİN–TONİK & İÇKİ EŞLEŞTİRME REHBERİ")
         sections.append("\n".join(gt_lines))
+
+    if wine_lines:
+        sections.append("\n### STOKTAKİ ŞARAPLARIM (ÖNCE BUNLARDAN ÖNER)")
+        sections.append("\n".join(wine_lines))
+
+    if wine_principle_lines or wine_grape_lines or wine_temp_lines:
+        wine_ctx: list[str] = []
+        if wine_principle_lines:
+            wine_ctx.append("Temel ilkeler:\n" + "\n".join(wine_principle_lines))
+        if wine_grape_lines:
+            wine_ctx.append("Öne çıkan yerel üzümler:\n" + "\n".join(wine_grape_lines))
+        if wine_temp_lines:
+            wine_ctx.append("Servis sıcaklıkları:\n" + "\n".join(wine_temp_lines))
+        sections.append("\n### ŞARAP EŞLEŞTİRME İLKELERİ (ANADOLU'DAN KADEHE)")
+        sections.append("\n".join(wine_ctx))
 
     if include_catalog_hint:
         cat_lines: list[str] = []

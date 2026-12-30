@@ -194,7 +194,9 @@
           if (ing.substitution_note) noteBits.push(esc(ing.substitution_note));
         }
         if (!ing.in_stock && !ing.optional) noteBits.push('<span style="color:var(--danger);">Stokta yok</span>');
-        var hhHint = App.getHouseholdHint ? App.getHouseholdHint(ing.amount_cl, state.multiplier) : "";
+        var hhHint = (!/dash/i.test(String(ing.display_amount || "")) && App.getHouseholdHint)
+          ? App.getHouseholdHint(ing.amount_cl, state.multiplier)
+          : "";
         var prepName = (isSub && (ing.effective_name || ing.substitution_target))
           ? (ing.effective_name || ing.substitution_target)
           : ing.name;
@@ -318,7 +320,9 @@
       var subNoteHtml = (isSub && ing.substitution_note)
         ? '<div class="inv-meta">' + esc(ing.substitution_note) + "</div>"
         : "";
-      var hhHint = state.unit === "br" && App.getHouseholdHint ? App.getHouseholdHint(ing.amount_cl, state.multiplier) : "";
+      var hhHint = (state.unit === "br" && !/dash/i.test(String(ing.display_amount || "")) && App.getHouseholdHint)
+        ? App.getHouseholdHint(ing.amount_cl, state.multiplier)
+        : "";
 
       return (
         '<div class="ing-row ' + (!ing.in_stock && !ing.optional ? "missing" : "") + '">' +

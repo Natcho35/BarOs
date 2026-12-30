@@ -5,10 +5,9 @@ import io
 import re
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -39,10 +38,12 @@ from .models import (
     ShoppingItem,
     ShoppingUpdate,
 )
+from .notifications import notify_new_order, send_test_notification
 from .qr_svg import generate_qr_svg
 from .security import SlidingWindowRateLimiter, is_admin_allowed, is_safe_upload_filename, require_admin
 from .storage import KEY_TO_CATEGORY, DataStore
 
+APP_VERSION = "1.9.6"
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_DIM = 960
 MAX_CUSTOM_PRESETS = 30
@@ -241,7 +242,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     store = DataStore(settings.data_dir, settings.seed_dir)
     store.ensure_initialized()
 
-    app = FastAPI(title="BarOS", version="1.9.5", docs_url=None, redoc_url=None)
+    app = FastAPI(title="BarOS", version=APP_VERSION, docs_url=None, redoc_url=None)
     app.state.settings = settings
     app.state.store = store
     app.state.order_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
@@ -272,7 +273,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return {
             "status": "ok",
             "mode": "ha" if settings.is_ha_mode else "local",
-            "version": "1.9.5",
+            "version": APP_VERSION,
         }
 
     @app.get("/")
@@ -371,6 +372,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     async def create_guest_order(
         payload: OrderCreateRequest,
         request: Request,
+        background_tasks: BackgroundTasks,
     ) -> dict[str, Any]:
         client_host = request.client.host if request.client else "unknown"
         if not app.state.order_limiter.allow(client_host):
@@ -423,6 +425,10 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             orders.insert(0, order)
             # Keep at most 100 historical records
             store.save_orders(orders[:100])
+            active_count = _active_order_count(orders[:100])
+
+        if settings.order_webhook_url or (settings.order_notify_service and settings.supervisor_token):
+            background_tasks.add_task(notify_new_order, settings, order, active_count)
 
         return order.model_dump()
 
@@ -523,6 +529,11 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             "menu_presets": [p.model_dump() for p in _all_menu_presets(store, {r["id"] for r in evaluated})],
             "guest_menu_url": guest_url,
             "qr_svg": _safe_qr_svg(guest_url),
+            "notifications": {
+                "webhook_configured": bool(settings.order_webhook_url),
+                "notify_service_configured": bool(settings.order_notify_service),
+                "supervisor_api_ready": bool(settings.supervisor_token),
+            },
         }
         if include_knowledge:
             resp["knowledge"] = store.get_knowledge()
@@ -788,8 +799,8 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status_code=413, detail="Görsel en fazla 8 MB olabilir.")
         try:
             webp_bytes = await asyncio.to_thread(_encode_image_to_webp, data)
-        except (UnidentifiedImageError, OSError):
-            raise HTTPException(status_code=400, detail="Geçersiz görsel dosyası.")
+        except (UnidentifiedImageError, OSError) as err:
+            raise HTTPException(status_code=400, detail="Geçersiz görsel dosyası.") from err
 
         filename = f"{_slugify(recipe_id)}-{uuid.uuid4().hex[:8]}.webp"
         relative_url = f"./api/uploads/{filename}"
@@ -840,12 +851,16 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/profile/export", dependencies=[Depends(require_admin)])
     async def export_profile() -> Response:
-        inventory = store.get_inventory()
-        profile = store.get_profile()
-        recipes = store.get_recipes()
-        menu = store.get_menu()
-        menu_presets = store.get_menu_presets()
-        shopping = store.get_shopping()
+        exported_at = _utc_now_iso()
+        async with store.lock:
+            inventory = store.get_inventory()
+            profile = store.get_profile()
+            profile.last_backup_at = exported_at
+            store.save_profile(profile)
+            recipes = store.get_recipes()
+            menu = store.get_menu()
+            menu_presets = store.get_menu_presets()
+            shopping = store.get_shopping()
         custom_recipes = [r for r in recipes if r.source != "seed"]
         recipe_overrides = [r for r in recipes if r.source == "edited"]
         notes = {
@@ -859,7 +874,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             if r.made_count > 0
         }
         bundle = ProfileExportBundle(
-            exported_at=_utc_now_iso(),
+            exported_at=exported_at,
             profile=profile,
             inventory=inventory,
             custom_recipes=custom_recipes,
@@ -874,8 +889,18 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             content=bundle.model_dump(),
             headers={
                 "Content-Disposition": 'attachment; filename="baros-profile.json"',
+                "X-BarOS-Exported-At": exported_at,
             },
         )
+
+    @app.post("/api/notifications/test", dependencies=[Depends(require_admin)])
+    async def test_notifications() -> dict[str, Any]:
+        if not settings.order_webhook_url and not settings.order_notify_service:
+            raise HTTPException(
+                status_code=400,
+                detail="Bildirim kanalı yapılandırılmadı. HA eklenti ayarlarından order_notify_service veya order_webhook_url girin.",
+            )
+        return await send_test_notification(settings)
 
     @app.post("/api/profile/import", dependencies=[Depends(require_admin)])
     async def import_profile(payload: ProfileExportBundle) -> dict[str, Any]:

@@ -3,1096 +3,34 @@ from __future__ import annotations
 import io
 import json
 import os
-import re
-import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
-import unittest
-import urllib.error
-import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from PIL import Image
-
-BAROS_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BAROS_ROOT))
-
-from app.ai_bartender import build_system_prompt, chat_with_bartender, list_models
+from helpers import (  # isort: skip
+    BAROS_ROOT,
+    SEED_DIR,
+    STATIC_DIR,
+    LiveServerTestBase,
+    _free_port,
+    _http_req,
+    _multipart_png,
+    _wait_ready,
+)
+from app.ai_bartender import build_system_prompt, chat_with_bartender
 from app.config import Settings
 from app.engine import analyze_one_missing, evaluate_all_recipes
+from app.main import APP_VERSION
 from app.models import BartenderChatRequest
-from app.qr_svg import generate_qr_svg
 from app.storage import DataStore
+from PIL import Image
 
-STATIC_DIR = BAROS_ROOT / "app" / "static"
-SEED_DIR = BAROS_ROOT / "app" / "seed"
 
-
-def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-
-
-def _http_req(
-    url: str,
-    method: str = "GET",
-    data: bytes | None = None,
-    headers: dict[str, str] | None = None,
-) -> tuple[int, dict[str, str], bytes]:
-    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
-
-    class _NoRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, req, fp, code, msg, headers, newurl):
-            return None
-
-    opener = urllib.request.build_opener(_NoRedirect)
-    try:
-        with opener.open(req, timeout=5) as resp:
-            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
-    except urllib.error.HTTPError as err:
-        return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read()
-
-
-def _wait_ready(base_url: str) -> None:
-    deadline = time.monotonic() + 8.0
-    while time.monotonic() < deadline:
-        try:
-            code, _, _ = _http_req(f"{base_url}/api/health")
-            if code == 200:
-                return
-        except Exception:
-            time.sleep(0.1)
-    raise RuntimeError(f"Server did not become ready at {base_url}")
-
-
-def _multipart_png() -> tuple[bytes, str]:
-    buf = io.BytesIO()
-    Image.new("RGB", (64, 64), (217, 155, 38)).save(buf, format="PNG")
-    png_bytes = buf.getvalue()
-    boundary = "----BarOSTestBoundary7d9e"
-    body = (
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="file"; filename="drink.png"\r\n'
-        f"Content-Type: image/png\r\n\r\n"
-    ).encode("utf-8") + png_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
-    return body, f"multipart/form-data; boundary={boundary}"
-
-
-class TestRelativePathsAndSeed(unittest.TestCase):
-    def test_no_root_absolute_api_or_static_paths(self) -> None:
-        # Match leading /api/ or /static/ NOT preceded by '.' (i.e. forbid root-absolute paths)
-        pattern = re.compile(r'(?<!\.)/(?:api|static)/')
-        files = sorted(
-            p for p in STATIC_DIR.rglob("*")
-            if p.is_file() and p.suffix in {".html", ".js", ".css"}
-        )
-        self.assertGreaterEqual(len(files), 14)
-        for path in files:
-            content = path.read_text(encoding="utf-8")
-            matches = pattern.findall(content)
-            rel = path.relative_to(STATIC_DIR)
-            self.assertEqual(
-                matches,
-                [],
-                f"Root-absolute path found in {rel}: {matches}",
-            )
-
-    def test_seed_recipes_count_makeable_substitutions_and_missing(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            store = DataStore(Path(tmp), SEED_DIR)
-            store.ensure_initialized()
-            inventory = store.get_inventory()
-            recipes = store.get_recipes()
-            profile = store.get_profile()
-
-            self.assertEqual(len(recipes), 115)
-            styles_present = {r.style for r in recipes}
-            self.assertEqual(styles_present, {"Klasik", "İmza", "Deneysel"})
-            all_tags = {t for r in recipes for t in r.tags}
-            self.assertIn("Tropikal", all_tags)
-            self.assertIn("Baharatlı", all_tags)
-            self.assertIn("Anadolu", all_tags)
-            for r in recipes:
-                for field in ("ice_note", "garnish", "story", "pairing"):
-                    self.assertTrue(getattr(r, field).strip(), f"Missing {field} in {r.id}")
-            rec_cats = {r.category for r in recipes}
-            for req_rcat in ("Rakı", "Bira", "Alkolsüz", "Diğer"):
-                self.assertIn(req_rcat, rec_cats)
-            anadolu_recs = [r for r in recipes if "Anadolu" in r.tags]
-            self.assertGreaterEqual(len(anadolu_recs), 18)
-            glasses_present = {r.visual.glass for r in recipes}
-            for new_glass in ("raki", "beer", "mug", "tiki"):
-                self.assertIn(new_glass, glasses_present)
-
-            # v1.9.5: fresh seed catalog starts ALL 296 items out of stock (0 / Bitti)
-            self.assertEqual(len(inventory), 296)
-            for item in inventory:
-                self.assertEqual(item.status, "Bitti")
-                if item.track_mode == "count":
-                    self.assertEqual(item.quantity, 0)
-                else:
-                    self.assertIsNone(item.quantity)
-
-            # Check split wine/sparkling categories plus Rakı, Bira, Diğer dedicated spirit categories
-            cats = {i.category for i in inventory}
-            for req_cat in (
-                "Votka", "Cin", "Tekila", "Rom", "Viski", "Likör & Aperatif",
-                "Şarap (Kırmızı)", "Şarap (Beyaz)", "Şarap (Pembe / Roze)", "Köpüklü & Vermut",
-                "Bitterler", "Rakı", "Bira", "Diğer",
-            ):
-                self.assertIn(req_cat, cats)
-            brands = {i.brand for i in inventory if i.brand}
-            for req_brand in (
-                "Absolut", "Absolut Elyx", "Absolut Peppar",
-                "Bombay Sapphire", "Hendrick's", "Tanqueray No. TEN",
-                "Malfy Con Arancia", "Malfy Rosa",
-                "Bacardi Carta Blanca", "Havana Club 7 Años", "Olmeca Altos Blanco",
-                "St-Germain", "Disaronno", "Yeni Rakı", "Yeni Rakı Yeni Seri",
-                "Kulüp Rakı", "Beylerbeyi Göbek",
-                "Öküzgözü", "Narince", "Çalkarası Roze",
-                "Efes Pilsen", "Guinness Draught", "Hennessy / Rémy Martin VS",
-                "Skinos Mastiha", "Roots Mastic",
-            ):
-                self.assertIn(req_brand, brands)
-
-            empty_eval = evaluate_all_recipes(recipes, inventory, profile)
-            self.assertEqual([r for r in empty_eval if r["can_make"]], [])
-            mocktails = [r for r in empty_eval if r["estimated_abv"] == 0.0]
-            self.assertEqual(len(mocktails), 12)
-
-            # Check requested catalog additions and label cleanups
-            inv_keys = {i.ingredient_key for i in inventory}
-            for req_key in (
-                "elma_suyu", "kizilcik_suyu", "nar_suyu", "domates_suyu",
-                "worcestershire_sos", "kereviz_sapi", "karabiber", "tuz",
-                "cubuk_tarcin", "carkifelek_surubu", "nar_surubu", "visne_surubu",
-                "vegan_kopuk", "aquafaba", "sade_gazoz", "frambuazli_gazoz",
-                "damla_sakizi_likoru", "salgam_suyu", "sumak", "taze_reyhan",
-                "taze_adacayi", "dereotu", "roka", "turk_kahvesi", "bergamot_cayi",
-                "hibiskus", "yesil_erik", "kavun", "taze_zencefil", "pul_biber", "kakule_karanfil",
-            ):
-                self.assertIn(req_key, inv_keys)
-            sugar_names = [i.name for i in inventory if i.ingredient_key == "seker_surubu"]
-            self.assertIn("Şeker Şurubu (1:1)", sugar_names)
-            self.assertIn("Şeker Şurubu (2:1)", sugar_names)
-            gazoz = next(i for i in inventory if i.id == "mix-lemon-soda")
-            self.assertEqual(gazoz.name, "Limonlu Gazoz")
-            self.assertNotIn("sprite", gazoz.name.lower())
-            self.assertNotIn("7up", gazoz.name.lower())
-            for item in inventory:
-                if item.track_mode == "count":
-                    self.assertFalse(item.name.startswith("%100"))
-                    self.assertNotIn("taze sıkım", item.name.lower())
-                    self.assertNotIn("taze sıkım", item.brand.lower())
-
-            # Stock the core home bar to test makeability, ABV, substitutions, and missing analysis
-            core_keys = {
-                "votka", "cin", "tekila", "koyu_rom", "malibu", "viski",
-                "cointreau", "blue_curacao", "aperol", "campari", "becherovka",
-                "jager_cold_brew", "carkifelek_likoru", "limoncello", "prosecco",
-                "limon_suyu", "visne_suyu", "tonik", "soda", "seker_surubu",
-                "bal_surubu", "portakal_suyu", "ananas_suyu", "greyfurt_suyu",
-                "gazoz", "kola", "taze_nane", "buz",
-            }
-            for item in inventory:
-                if item.ingredient_key in core_keys:
-                    if item.track_mode == "count":
-                        item.quantity = 4
-                        item.status = "Dolu"
-                    else:
-                        item.status = "Dolu"
-
-            # v1.9.1: fresh seed profile starts neutral with no forced substitutions or avoid rules
-            self.assertEqual(profile.substitutions, [])
-            self.assertEqual(profile.avoid_rules, [])
-            self.assertEqual(profile.preferences_note, "")
-            from app.models import SubstitutionRule
-            profile.substitutions = [
-                SubstitutionRule(
-                    id="sub-lime-lemon",
-                    from_key="lime_suyu",
-                    from_name="Lime Suyu",
-                    to_key="limon_suyu",
-                    to_name="Taze Limon Suyu",
-                    label="İkame: Limon",
-                    enabled=True,
-                ),
-                SubstitutionRule(
-                    id="sub-cranberry-cherry",
-                    from_key="kizilcik_suyu",
-                    from_name="Kızılcık (Cranberry) Suyu",
-                    to_key="visne_suyu",
-                    to_name="Vişne Suyu",
-                    label="İkame: Vişne Suyu",
-                    enabled=True,
-                ),
-            ]
-
-            evaluated = evaluate_all_recipes(recipes, inventory, profile)
-            by_id = {r["id"]: r for r in evaluated}
-
-            makeable = [r for r in evaluated if r["can_make"]]
-            self.assertGreaterEqual(len(makeable), 25)
-
-            # Drop-Shot ABV calculation checks (dilution factor 1.00)
-            self.assertAlmostEqual(by_id["jager-bomb"]["estimated_abv"], 8.5, delta=0.5)
-            self.assertAlmostEqual(by_id["irish-car-bomb"]["estimated_abv"], 8.1, delta=0.5)
-
-            # Cosmopolitan should use both substitutions and show Vodka brands
-            cosmo = by_id["cosmopolitan"]
-            self.assertTrue(cosmo["can_make"])
-            self.assertEqual(cosmo["style"], "Klasik")
-            sub_labels = {s["badge_label"] for s in cosmo["substitutions_used"]}
-            self.assertIn("İkame: Limon", sub_labels)
-            self.assertIn("İkame: Vişne Suyu", sub_labels)
-            vodka_ing = next(i for i in cosmo["ingredients"] if i["ingredient_key"] == "votka")
-            self.assertGreaterEqual(len(vodka_ing["available_brands"]), 2)
-
-            # Margarita should use lime -> lemon substitution
-            marg = by_id["margarita"]
-            self.assertTrue(marg["can_make"])
-            self.assertIn("İkame: Limon", {s["badge_label"] for s in marg["substitutions_used"]})
-
-            # ABV light filter sanity
-            self.assertLess(by_id["aperol-spritz"]["estimated_abv"], 12.0)
-            self.assertLess(by_id["gin-passion-tonic"]["estimated_abv"], 12.0)
-            self.assertGreater(by_id["long-island-iced-tea"]["estimated_abv"], 12.0)
-
-            # One-bottle-missing groups sorted descending by unlock_count
-            groups = analyze_one_missing(evaluated)
-            self.assertGreaterEqual(len(groups), 3)
-            counts = [g["unlock_count"] for g in groups]
-            self.assertEqual(counts, sorted(counts, reverse=True))
-
-            # Smart built-in equivalents: mixer & spirit families
-            equiv_inv = store.get_inventory()
-            for item in equiv_inv:
-                if item.ingredient_key in ("cin", "seftali_likoru", "greyfurt_suyu", "limon_suyu", "vegan_kopuk"):
-                    item.status = "Dolu"
-                    if item.track_mode == "count":
-                        item.quantity = 2
-                if item.ingredient_key in ("tekila", "maden_suyu", "agave_surubu", "sade_gazoz", "portakal", "nar_surubu"):
-                    item.status = "Dolu"
-                    if item.track_mode == "count":
-                        item.quantity = 2
-            eq_eval = {r["id"]: r for r in evaluate_all_recipes(recipes, equiv_inv, profile)}
-            self.assertTrue(eq_eval["kiss"]["can_make"])
-            self.assertTrue(eq_eval["paloma"]["can_make"])
-            self.assertTrue(eq_eval["tommys-margarita"]["can_make"])
-            self.assertTrue(eq_eval["tequila-sunrise"]["can_make"])
-            # Ensure sade_gazoz matches gazoz (blue-lagoon) & spirit family equivalents work
-            for item in equiv_inv:
-                if item.ingredient_key in ("votka", "blue_curacao", "baharatli_rom", "iskoc_viski", "bal_surubu", "jagermeister", "enerji_icecegi"):
-                    item.status = "Dolu"
-                    if item.track_mode == "count":
-                        item.quantity = 2
-            eq_eval2 = {r["id"]: r for r in evaluate_all_recipes(recipes, equiv_inv, profile)}
-            self.assertTrue(eq_eval2["blue-lagoon"]["can_make"])
-            self.assertTrue(eq_eval2["daiquiri-dark"]["can_make"])  # baharatli_rom -> koyu_rom
-            self.assertTrue(eq_eval2["gold-rush"]["can_make"])      # iskoc_viski -> viski
-            self.assertTrue(eq_eval2["jager-bomb"]["can_make"])     # jagermeister -> jager_cold_brew
-
-            # v1.5.0: wine & sparkling equivalences (sampanya -> prosecco, kirmizi_sarap -> sarap)
-            wine_eq_inv = store.get_inventory()
-            for item in wine_eq_inv:
-                if item.ingredient_key in ("aperol", "sampanya", "soda", "kirmizi_sarap"):
-                    item.status = "Dolu"
-                    if item.track_mode == "count":
-                        item.quantity = 2
-            from app.models import Recipe, RecipeIngredient
-            wine_test_recipe = Recipe(
-                id="test-wine-spritz",
-                name="Test Wine Spritz",
-                category="Diğer",
-                method="Build",
-                glass="Wine",
-                description="Test",
-                instructions="Dök",
-                ingredients=[
-                    RecipeIngredient(ingredient_key="sarap", name="Şarap", amount_cl=10.0, default_abv=12.5),
-                ],
-            )
-            wine_eval = {r["id"]: r for r in evaluate_all_recipes(recipes + [wine_test_recipe], wine_eq_inv, profile)}
-            self.assertTrue(wine_eval["aperol-spritz"]["can_make"])
-            self.assertTrue(wine_eval["test-wine-spritz"]["can_make"])
-
-    def test_knowledge_guide_v120_structure(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            store = DataStore(Path(tmp), SEED_DIR)
-            store.ensure_initialized()
-            k = store.get_knowledge()
-            self.assertGreaterEqual(len(k.get("gin_tonic_pairings", [])), 22)
-            self.assertGreaterEqual(len(k.get("tonic_styles", [])), 5)
-            self.assertEqual(len(k.get("spirits_library", [])), 8)
-            tb = k.get("taste_balance", {})
-            self.assertIn("golden_ratio", tb)
-            self.assertGreaterEqual(len(tb.get("effects", [])), 5)
-            self.assertGreaterEqual(len(tb.get("templates", [])), 5)
-            self.assertGreaterEqual(len(tb.get("troubleshooting", [])), 4)
-            self.assertGreaterEqual(len(tb.get("techniques", [])), 8)
-            an = k.get("anatolian_mixology", {})
-            self.assertTrue(an.get("philosophy"))
-            self.assertEqual(len(an.get("flavor_pillars", [])), 6)
-            self.assertEqual(len(an.get("meze_pairings", [])), 6)
-            self.assertEqual(len(an.get("raki_beer_tips", [])), 4)
-            diy = k.get("diy_guides", {})
-            self.assertGreaterEqual(len(diy.get("syrups", [])), 7)
-            self.assertGreaterEqual(len(diy.get("infusions", {}).get("recipes", [])), 6)
-            self.assertGreaterEqual(len(diy.get("liqueurs", {}).get("recipes", [])), 3)
-            shop = k.get("shopping_suggestions", [])
-            self.assertGreaterEqual(len(shop), 21)
-            for entry in shop:
-                self.assertIsInstance(entry, dict)
-                for field in ("tier", "name", "ingredient_key", "category", "reason"):
-                    self.assertTrue(entry.get(field), f"Missing {field} in {entry}")
-
-            # v1.5.0: wine_guide (Kırmızı -> Beyaz -> Pembe -> Köpüklü, Türkiye first)
-            wg = k.get("wine_guide", {})
-            self.assertEqual([t["id"] for t in wg.get("types", [])], ["red", "white", "rose", "sparkling"])
-            countries = wg.get("countries", [])
-            self.assertGreaterEqual(len(countries), 6)
-            self.assertEqual(countries[0]["country"], "Türkiye")
-            self.assertGreaterEqual(len(countries[0].get("regions", [])), 4)
-            self.assertGreaterEqual(len(wg.get("turkish_pairings", [])), 5)
-            self.assertGreaterEqual(len(wg.get("glossary", [])), 6)
-
-            # v1.5.0: tasting_profiles
-            tp = k.get("tasting_profiles", {})
-            by_brand = tp.get("by_brand", {})
-            by_key = tp.get("by_key", {})
-            self.assertGreaterEqual(len(by_brand), 60)
-            self.assertGreaterEqual(len(by_key), 40)
-            self.assertIn("_default", by_key)
-            for prof in list(by_brand.values())[:10] + [by_key["_default"]]:
-                for field in ("taste_desc", "aroma_notes", "bars", "serve_tip"):
-                    self.assertTrue(prof.get(field), f"Missing {field} in tasting profile {prof}")
-
-    def test_inventory_migration_v110_cleans_labels_preserves_stock_and_is_idempotent(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            legacy_inv = [
-                {
-                    "id": "inv-vodka-craft",
-                    "ingredient_key": "votka",
-                    "name": "Nötr Buğday Votkası",
-                    "brand": "Absolut",
-                    "category": "Votka",
-                    "track_mode": "level",
-                    "status": "Yarım",
-                    "quantity": None,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 40.0,
-                    "notes": "Özel not",
-                },
-                {
-                    "id": "inv-tequila-blanco",
-                    "ingredient_key": "tekila",
-                    "name": "Blanco %100 Agave Tekila",
-                    "brand": "Highlands Blanco",
-                    "category": "Tekila & Rom",
-                    "track_mode": "level",
-                    "status": "Dolu",
-                    "quantity": None,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 38.0,
-                    "notes": "",
-                },
-                {
-                    "id": "mix-lemon-soda",
-                    "ingredient_key": "gazoz",
-                    "name": "Limonlu Gazoz",
-                    "brand": "Sprite / 7up",
-                    "category": "Taze & Mikser",
-                    "track_mode": "count",
-                    "status": "Dolu",
-                    "quantity": 5,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 0.0,
-                    "notes": "",
-                },
-                {
-                    "id": "mix-cola",
-                    "ingredient_key": "kola",
-                    "name": "Kola",
-                    "brand": "Klasik Kola",
-                    "category": "Taze & Mikser",
-                    "track_mode": "count",
-                    "status": "Dolu",
-                    "quantity": 3,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 0.0,
-                    "notes": "",
-                },
-                {
-                    "id": "mix-mint",
-                    "ingredient_key": "taze_nane",
-                    "name": "Taze Nane",
-                    "brand": "Taze Demet",
-                    "category": "Taze & Mikser",
-                    "track_mode": "count",
-                    "status": "Dolu",
-                    "quantity": 2,
-                    "unit": "demet",
-                    "low_threshold": 1,
-                    "abv": 0.0,
-                    "notes": "",
-                },
-                {
-                    "id": "mix-sour-cherry",
-                    "ingredient_key": "visne_suyu",
-                    "name": "Vişne Suyu",
-                    "brand": "%100 Vişne Suyu",
-                    "category": "Taze & Mikser",
-                    "track_mode": "count",
-                    "status": "Dolu",
-                    "quantity": 2,
-                    "unit": "kutu",
-                    "low_threshold": 1,
-                    "abv": 0.0,
-                    "notes": "",
-                },
-                {
-                    "id": "mix-lemon",
-                    "ingredient_key": "limon_suyu",
-                    "name": "Taze Limon",
-                    "brand": "Taze Sıkım",
-                    "category": "Taze & Mikser",
-                    "track_mode": "count",
-                    "status": "Dolu",
-                    "quantity": 6,
-                    "unit": "adet",
-                    "low_threshold": 1,
-                    "abv": 0.0,
-                    "notes": "",
-                },
-                {
-                    "id": "mix-sugar-syrup",
-                    "ingredient_key": "seker_surubu",
-                    "name": "Şeker / Agave Şurubu",
-                    "brand": "Agave Şurubu",
-                    "category": "Taze & Mikser",
-                    "track_mode": "count",
-                    "status": "Dolu",
-                    "quantity": 2,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 0.0,
-                    "notes": "",
-                },
-                {
-                    "id": "inv-guinness",
-                    "ingredient_key": "guinness",
-                    "name": "Guinness Draught",
-                    "brand": "Guinness",
-                    "category": "Bira & Diğer",
-                    "track_mode": "level",
-                    "status": "Dolu",
-                    "quantity": None,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 4.2,
-                    "notes": "",
-                },
-                {
-                    "id": "inv-legacy-raki",
-                    "ingredient_key": "raki",
-                    "name": "Göbek Rakısı",
-                    "brand": "Klasik",
-                    "category": "Bira & Diğer",
-                    "track_mode": "level",
-                    "status": "Yarım",
-                    "quantity": None,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 45.0,
-                    "notes": "",
-                },
-                {
-                    "id": "inv-legacy-prosecco",
-                    "ingredient_key": "prosecco",
-                    "name": "Prosecco DOC",
-                    "brand": "Prosecco",
-                    "category": "Köpüklü & Şarap",
-                    "track_mode": "level",
-                    "status": "Yarım",
-                    "quantity": None,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 11.0,
-                    "notes": "",
-                },
-                {
-                    "id": "inv-legacy-wine",
-                    "ingredient_key": "sarap",
-                    "name": "Kırmızı Sofra Şarabı",
-                    "brand": "Ev Şarabı",
-                    "category": "Köpüklü & Şarap",
-                    "track_mode": "level",
-                    "status": "Dolu",
-                    "quantity": None,
-                    "unit": "şişe",
-                    "low_threshold": 1,
-                    "abv": 12.5,
-                    "notes": "",
-                },
-            ]
-            (tmp_path / "inventory.json").write_text(json.dumps(legacy_inv), encoding="utf-8")
-
-            store = DataStore(tmp_path, SEED_DIR)
-            store.ensure_initialized()
-            migrated = store.get_inventory()
-            by_id = {i.id: i for i in migrated}
-
-            # Custom brand & status preserved, no duplicate Absolut appended
-            self.assertEqual(by_id["inv-vodka-craft"].brand, "Absolut")
-            self.assertEqual(by_id["inv-vodka-craft"].status, "Yarım")
-            self.assertEqual(by_id["inv-vodka-craft"].notes, "Özel not")
-            self.assertNotIn("inv-vodka-absolut", by_id)
-            # Legacy Bira & Diğer migrated to Bira and Rakı
-            self.assertEqual(by_id["inv-guinness"].category, "Bira")
-            self.assertEqual(by_id["inv-guinness"].status, "Dolu")
-            self.assertEqual(by_id["inv-legacy-raki"].category, "Rakı")
-            self.assertEqual(by_id["inv-legacy-raki"].status, "Yarım")
-            # Legacy Köpüklü & Şarap migrated to Köpüklü & Vermut and Şarap (Kırmızı)
-            self.assertEqual(by_id["inv-legacy-prosecco"].category, "Köpüklü & Vermut")
-            self.assertEqual(by_id["inv-legacy-prosecco"].status, "Yarım")
-            self.assertEqual(by_id["inv-legacy-wine"].category, "Şarap (Kırmızı)")
-            self.assertEqual(by_id["inv-legacy-wine"].status, "Dolu")
-            # %100 Agave tequila preserved, category updated
-            self.assertEqual(by_id["inv-tequila-blanco"].name, "Blanco %100 Agave Tekila")
-            self.assertEqual(by_id["inv-tequila-blanco"].category, "Tekila")
-            # Requested label cleanups & preserved quantities
-            self.assertEqual(by_id["mix-lemon-soda"].name, "Limonlu Gazoz")
-            self.assertEqual(by_id["mix-lemon-soda"].brand, "")
-            self.assertEqual(by_id["mix-lemon-soda"].category, "Gazoz")
-            self.assertEqual(by_id["mix-lemon-soda"].quantity, 5)
-            self.assertEqual(by_id["mix-cola"].brand, "")
-            self.assertEqual(by_id["mix-cola"].category, "Kola & Enerji")
-            self.assertEqual(by_id["mix-cola"].quantity, 3)
-            self.assertEqual(by_id["mix-mint"].brand, "")
-            self.assertEqual(by_id["mix-mint"].category, "Ot")
-            self.assertEqual(by_id["mix-sour-cherry"].brand, "")
-            self.assertEqual(by_id["mix-sour-cherry"].category, "Meyve Suyu")
-            self.assertEqual(by_id["mix-lemon"].name, "Limon")
-            self.assertEqual(by_id["mix-lemon"].brand, "")
-            self.assertEqual(by_id["mix-lemon"].category, "Meyve")
-            self.assertEqual(by_id["mix-sugar-syrup"].name, "Şeker Şurubu (1:1)")
-            self.assertEqual(by_id["mix-sugar-syrup"].category, "Şurup")
-            # Missing catalog items appended at 0 / Bitti (including 1:2 sugar syrup & vegan foamer)
-            self.assertIn("mix-sugar-syrup-rich", by_id)
-            self.assertEqual(by_id["mix-sugar-syrup-rich"].quantity, 0)
-            self.assertIn("mix-vegan-foamer", by_id)
-            self.assertEqual(by_id["mix-vegan-foamer"].quantity, 0)
-            self.assertIn("inv-gin-hendricks", by_id)
-            self.assertEqual(by_id["inv-gin-hendricks"].status, "Bitti")
-
-            # Deleting an item and re-running ensure_initialized must NOT resurrect it
-            remaining = [i for i in migrated if i.id != "mix-vegan-foamer"]
-            store.save_inventory(remaining)
-            store2 = DataStore(tmp_path, SEED_DIR)
-            store2.ensure_initialized()
-            ids_after = {i.id for i in store2.get_inventory()}
-            self.assertNotIn("mix-vegan-foamer", ids_after)
-
-    def test_seed_recipe_migration_preserves_notes_and_adds_new_and_styles(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            seed_all = json.loads((SEED_DIR / "recipes.json").read_text(encoding="utf-8"))
-            # Simulate an older HA /data/recipes.json missing "style" and missing the new recipes
-            legacy = []
-            for r in seed_all[:5]:
-                copy_r = dict(r)
-                copy_r.pop("style", None)
-                if copy_r["id"] == "cosmopolitan":
-                    copy_r["rating"] = 5
-                    copy_r["tasting_note"] = "Kişisel not korunmalı"
-                legacy.append(copy_r)
-            aslan_seed = next(r for r in seed_all if r["id"] == "aslan-bahcesi")
-            aslan_legacy = json.loads(json.dumps(aslan_seed))
-            aslan_legacy["glass"] = "Rocks"
-            aslan_legacy["visual"]["glass"] = "rocks"
-            aslan_legacy["source"] = "seed"
-            legacy.append(aslan_legacy)
-            legacy.append(
-                {
-                    "id": "my-ai-drink",
-                    "name": "AI Özel İçki",
-                    "category": "Cin",
-                    "method": "Shake",
-                    "glass": "Coupe",
-                    "description": "Özel tarif",
-                    "instructions": "Çalkala",
-                    "adaptation_note": "",
-                    "tags": ["Tropikal"],
-                    "taste": {"tatli": 3, "eksi": 3, "aci": 2, "sertlik": 3, "ferahlik": 4},
-                    "ingredients": [
-                        {
-                            "ingredient_key": "cin",
-                            "name": "Cin",
-                            "amount_cl": 5.0,
-                            "top_up_cl": 0.0,
-                            "display_amount": "5 cl",
-                            "recommended_brands": [],
-                            "default_abv": 40.0,
-                            "optional": False,
-                        }
-                    ],
-                    "visual": {
-                        "glass": "coupe",
-                        "colors": ["#D99B26"],
-                        "layered": False,
-                        "ice": "none",
-                        "foam": False,
-                        "rim": "none",
-                        "garnish": "none",
-                    },
-                    "rating": 4,
-                    "tasting_note": "Harika",
-                    "image_url": "./api/uploads/custom.webp",
-                    "source": "ai",
-                }
-            )
-            (tmp_path / "recipes.json").write_text(json.dumps(legacy), encoding="utf-8")
-
-            store = DataStore(tmp_path, SEED_DIR)
-            store.ensure_initialized()
-            migrated = store.get_recipes()
-            by_id = {r.id: r for r in migrated}
-
-            self.assertEqual(len(migrated), 116)  # 115 seed + 1 custom AI recipe
-            self.assertEqual(by_id["cosmopolitan"].style, "Klasik")
-            self.assertEqual(by_id["cosmopolitan"].rating, 5)
-            self.assertEqual(by_id["cosmopolitan"].tasting_note, "Kişisel not korunmalı")
-            self.assertEqual(by_id["aslan-bahcesi"].visual.glass, "raki")
-            self.assertEqual(by_id["aslan-bahcesi"].glass, "Rakı")
-            for field in ("ice_note", "garnish", "story", "pairing"):
-                self.assertTrue(getattr(by_id["cosmopolitan"], field).strip(), f"Backfill missing {field}")
-            self.assertEqual(by_id["east-8-hold-up"].style, "İmza")
-            self.assertEqual(by_id["my-ai-drink"].style, "Deneysel")
-            self.assertEqual(by_id["my-ai-drink"].image_url, "./api/uploads/custom.webp")
-            self.assertIn("paper-plane", by_id)
-            self.assertIn("bodrum-satsuma", by_id)
-            self.assertIn("reyhan-limon-spritz", by_id)
-            self.assertEqual(by_id["irish-car-bomb"].style, "Deneysel")
-
-    def test_low_stock_and_avoid_warning_without_hiding(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            store = DataStore(Path(tmp), SEED_DIR)
-            store.ensure_initialized()
-            inventory = store.get_inventory()
-            profile = store.get_profile()
-
-            # Stock prosecco, soda, limon and set Campari to Dipte with avoid rule
-            for item in inventory:
-                if item.ingredient_key == "campari":
-                    item.status = "Dipte"
-                if item.ingredient_key == "prosecco":
-                    item.status = "Dolu"
-                if item.ingredient_key == "soda":
-                    item.quantity = 3
-                    item.status = "Dolu"
-                if item.ingredient_key == "limon_suyu":
-                    item.quantity = 1
-                    item.status = "Dipte"
-            store.save_inventory(inventory)
-
-            from app.models import AvoidRule, SubstitutionRule
-
-            profile.substitutions.append(
-                SubstitutionRule(
-                    id="sub-lime-lemon",
-                    from_key="lime_suyu",
-                    from_name="Lime Suyu",
-                    to_key="limon_suyu",
-                    to_name="Taze Limon Suyu",
-                    label="İkame: Limon",
-                    enabled=True,
-                )
-            )
-            profile.avoid_rules.append(
-                AvoidRule(
-                    id="avoid-campari",
-                    ingredient_key="campari",
-                    label="Ev sahibi sevmiyor",
-                    reason="Acı tat",
-                )
-            )
-            store.save_profile(profile)
-
-            evaluated = evaluate_all_recipes(
-                store.get_recipes(), store.get_inventory(), store.get_profile()
-            )
-            cs = next(r for r in evaluated if r["id"] == "campari-spritz")
-            self.assertTrue(cs["can_make"])
-            self.assertTrue(cs["has_low_stock"])
-            self.assertTrue(any(w["label"] == "Ev sahibi sevmiyor" for w in cs["avoid_warnings"]))
-
-            marg = next(r for r in evaluated if r["id"] == "margarita")
-            self.assertTrue(marg["has_low_stock"])  # limon quantity=1 <= low_threshold=1
-
-    def test_qr_svg_generation(self) -> None:
-        for url in (
-            "http://localhost:8080/menu",
-            "http://homeassistant.local:8080/menu",
-            "https://my-very-long-home-assistant-instance.example.com:8123/api/baros/guest/menu?evening=saturday",
-        ):
-            svg = generate_qr_svg(url)
-            self.assertTrue(svg.startswith("<svg "))
-            self.assertIn('fill="#FFFFFF"', svg)
-            self.assertIn('fill="#111111"', svg)
-            self.assertIn("<path ", svg)
-            self.assertTrue(svg.endswith("</svg>"))
-
-    def test_ai_keyless_safe_mode_and_context_injection(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            store = DataStore(Path(tmp), SEED_DIR)
-            store.ensure_initialized()
-
-            # Mark one spirit Dipte and add a tasting note
-            inv = store.get_inventory()
-            inv[0].status = "Dipte"
-            store.save_inventory(inv)
-            recs = store.get_recipes()
-            recs[0].rating = 5
-            recs[0].tasting_note = "Şurubu 0.5 cl azalt"
-            store.save_recipes(recs)
-
-            from app.config import DEFAULT_GEMINI_MODEL
-
-            self.assertEqual(DEFAULT_GEMINI_MODEL, "gemini-3.5-flash-lite")
-
-            models_res = list_models("", "gemini-3.5-flash-lite")
-            self.assertFalse(models_res["configured"])
-            self.assertEqual(models_res["default_model"], "gemini-3.5-flash-lite")
-            self.assertEqual(models_res["models"][0]["id"], "gemini-3.5-flash-lite")
-            self.assertGreaterEqual(len(models_res["models"]), 3)
-
-            settings = Settings(
-                is_ha_mode=False,
-                data_dir=Path(tmp),
-                seed_dir=SEED_DIR,
-                static_dir=STATIC_DIR,
-                uploads_dir=Path(tmp) / "uploads",
-                options_path=Path(tmp) / "nonexistent.json",
-                gemini_api_key="",
-                gemini_model="gemini-3.5-flash-lite",
-                guest_menu_base_url="",
-                allow_direct_admin=True,
-                trusted_ingress_ips=frozenset({"127.0.0.1"}),
-            )
-            reply = chat_with_bartender(
-                BartenderChatRequest(
-                    message="Ne önerirsin?",
-                    active_recipe_id=recs[0].id,
-                ),
-                settings,
-                store,
-            )
-            self.assertFalse(reply["configured"])
-            self.assertIn("GEMINI_API_KEY", reply["reply"])
-
-            prompt = build_system_prompt(
-                store.get_inventory(),
-                store.get_recipes(),
-                store.get_profile(),
-                store.get_knowledge(),
-                active_recipe=recs[0],
-            )
-            self.assertIn("DİPTE", prompt)
-            self.assertIn("Şurubu 0.5 cl azalt", prompt)
-            self.assertIn("Absolut", prompt)
-            self.assertIn("Fever-Tree", prompt)
-
-    def test_ai_thinking_level_low_and_fallback(self) -> None:
-        from types import SimpleNamespace
-        from unittest.mock import patch
-
-        calls: list[dict] = []
-        client_opts: list[dict] = []
-
-        class _FakeClient:
-            def __init__(self, api_key: str, http_options: dict | None = None):
-                client_opts.append({"api_key": api_key, "http_options": http_options})
-                self.interactions = self
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *args):
-                return False
-
-            def create(self, **kwargs):
-                calls.append(kwargs)
-                if "generation_config" in kwargs and len(calls) == 1:
-                    raise RuntimeError("Invalid argument: thinking_level unsupported")
-                return SimpleNamespace(
-                    output_text="Hafif ve ferah bir Aperol Spritz harika gider."
-                )
-
-        with tempfile.TemporaryDirectory() as tmp:
-            store = DataStore(Path(tmp), SEED_DIR)
-            store.ensure_initialized()
-            settings = Settings(
-                is_ha_mode=False,
-                data_dir=Path(tmp),
-                seed_dir=SEED_DIR,
-                static_dir=STATIC_DIR,
-                uploads_dir=Path(tmp) / "uploads",
-                options_path=Path(tmp) / "nonexistent.json",
-                gemini_api_key="test-key",
-                gemini_model="gemini-helium",
-                guest_menu_base_url="",
-                allow_direct_admin=True,
-                trusted_ingress_ips=frozenset({"127.0.0.1"}),
-            )
-            fake_genai = SimpleNamespace(Client=_FakeClient)
-            with patch("app.ai_bartender._try_import_genai", return_value=fake_genai):
-                res = chat_with_bartender(
-                    BartenderChatRequest(message="Hafif bir öneri ver"),
-                    settings,
-                    store,
-                )
-
-            self.assertTrue(res["configured"])
-            self.assertEqual(res["model"], "gemini-helium")
-            self.assertIsNone(res["fallback_from"])
-            self.assertEqual(res["reply"], "Hafif ve ferah bir Aperol Spritz harika gider.")
-            self.assertIsNone(res["suggested_recipe"])
-            self.assertIsInstance(res["latency_ms"], int)
-            self.assertEqual(
-                client_opts[0]["http_options"],
-                {"timeout": 20_000, "retry_options": {"attempts": 1}},
-            )
-            self.assertEqual(len(calls), 2)
-            self.assertNotIn("response_format", calls[0])
-            self.assertEqual(calls[0]["timeout"], 20.0)
-            self.assertFalse(calls[0]["automatic_continuation"])
-            self.assertFalse(calls[0]["store"])
-            self.assertEqual(calls[0]["generation_config"], {"thinking_level": "low"})
-            self.assertNotIn("generation_config", calls[1])
-            self.assertNotIn("response_format", calls[1])
-
-    def test_ai_timeout_fallback_minimal_thinking_and_auth_short_circuit(self) -> None:
-        from types import SimpleNamespace
-        from unittest.mock import patch
-
-        # 1) gemini-helium timeout -> auto-fallback to gemini-3.5-flash-lite with thinking_level="minimal"
-        fallback_calls: list[dict] = []
-
-        class _TimeoutThenOkClient:
-            def __init__(self, api_key: str, http_options: dict | None = None):
-                self.interactions = self
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *args):
-                return False
-
-            def create(self, **kwargs):
-                fallback_calls.append(kwargs)
-                if kwargs["model"] == "gemini-helium":
-                    raise TimeoutError("read timed out")
-                return SimpleNamespace(output_text="Hızlı yanıt hazır.")
-
-        # 2) 401 auth error -> stops immediately without trying fallback models
-        auth_calls: list[dict] = []
-
-        class _AuthFailClient:
-            def __init__(self, api_key: str, http_options: dict | None = None):
-                self.interactions = self
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *args):
-                return False
-
-            def create(self, **kwargs):
-                auth_calls.append(kwargs)
-                raise RuntimeError("401 Unauthorized: invalid api key")
-
-        with tempfile.TemporaryDirectory() as tmp:
-            store = DataStore(Path(tmp), SEED_DIR)
-            store.ensure_initialized()
-            settings = Settings(
-                is_ha_mode=False,
-                data_dir=Path(tmp),
-                seed_dir=SEED_DIR,
-                static_dir=STATIC_DIR,
-                uploads_dir=Path(tmp) / "uploads",
-                options_path=Path(tmp) / "nonexistent.json",
-                gemini_api_key="test-key",
-                gemini_model="gemini-helium",
-                guest_menu_base_url="",
-                allow_direct_admin=True,
-                trusted_ingress_ips=frozenset({"127.0.0.1"}),
-            )
-            with patch(
-                "app.ai_bartender._try_import_genai",
-                return_value=SimpleNamespace(Client=_TimeoutThenOkClient),
-            ):
-                res = chat_with_bartender(
-                    BartenderChatRequest(message="Hafif bir öneri ver"),
-                    settings,
-                    store,
-                )
-
-            self.assertEqual(res["model"], "gemini-3.5-flash-lite")
-            self.assertEqual(res["fallback_from"], "gemini-helium")
-            self.assertEqual(res["reply"], "Hızlı yanıt hazır.")
-            self.assertEqual(len(fallback_calls), 2)
-            self.assertEqual(fallback_calls[0]["generation_config"], {"thinking_level": "low"})
-            self.assertEqual(fallback_calls[1]["generation_config"], {"thinking_level": "minimal"})
-
-            with patch(
-                "app.ai_bartender._try_import_genai",
-                return_value=SimpleNamespace(Client=_AuthFailClient),
-            ):
-                res_auth = chat_with_bartender(
-                    BartenderChatRequest(message="Hafif bir öneri ver"),
-                    settings,
-                    store,
-                )
-
-            self.assertEqual(len(auth_calls), 1)
-            self.assertIsNone(res_auth["fallback_from"])
-            self.assertIn("API anahtarı", res_auth["reply"])
-
-    def test_list_models_live_omits_unavailable_configured_default(self) -> None:
-        from types import SimpleNamespace
-        from unittest.mock import patch
-
-        from app.ai_bartender import _MODELS_CACHE
-
-        _MODELS_CACHE.clear()
-        list_opts: list[dict] = []
-
-        class _FakeModelsClient:
-            def __init__(self, api_key: str, http_options: dict | None = None):
-                list_opts.append({"api_key": api_key, "http_options": http_options})
-                self.models = self
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *args):
-                return False
-
-            def list(self):
-                return [
-                    SimpleNamespace(
-                        name="models/gemini-3.6-flash",
-                        display_name="Gemini 3.6 Flash",
-                        supported_actions=["generateContent"],
-                    ),
-                    SimpleNamespace(
-                        name="models/gemini-3.5-flash-lite",
-                        display_name="Gemini 3.5 Flash-Lite",
-                        supported_actions=["generateContent"],
-                    ),
-                ]
-
-        with patch(
-            "app.ai_bartender._try_import_genai",
-            return_value=SimpleNamespace(Client=_FakeModelsClient),
-        ):
-            res = list_models("unique-test-key-v103", "gemini-helium")
-
-        self.assertEqual(
-            list_opts[0]["http_options"],
-            {"timeout": 12_000, "retry_options": {"attempts": 1}},
-        )
-        self.assertEqual(res["default_model"], "gemini-3.5-flash-lite")
-        ids = [m["id"] for m in res["models"]]
-        self.assertEqual(ids, ["gemini-3.5-flash-lite", "gemini-3.6-flash"])
-        self.assertNotIn("gemini-helium", ids)
-        _MODELS_CACHE.clear()
-
-    def test_extract_reply_and_recipe_parser(self) -> None:
-        from app.ai_bartender import _extract_reply_and_recipe
-
-        # Plain Q&A returns no recipe
-        reply, rec = _extract_reply_and_recipe("Vişne suyu ile dengelemek için 0.5 cl limon ekle.")
-        self.assertEqual(reply, "Vişne suyu ile dengelemek için 0.5 cl limon ekle.")
-        self.assertIsNone(rec)
-
-        # Fenced JSON block extracts, slugifies Turkish keys, clamps taste, sanitizes garnish
-        sample = (
-            "Sana ferah bir tarif hazırladım!\n\n"
-            "```json\n"
-            '{"name":"Çilekli Cin Spritz","category":"Cin","method":"Build","glass":"Wine",'
-            '"description":"Düşük şekerli","taste":{"tatli":9,"eksi":0,"aci":2,"sertlik":2,"ferahlik":5},'
-            '"ingredients":[{"name":"Çarkıfelek Likörü","amount_cl":"2.5","default_abv":17}],'
-            '"visual":{"glass":"unknown","colors":["#F28A9E"],"ice":"cubes","garnish":"bad_garnish"}}\n'
-            "```"
-        )
-        reply2, rec2 = _extract_reply_and_recipe(sample)
-        self.assertEqual(reply2, "Sana ferah bir tarif hazırladım!")
-        self.assertIsNotNone(rec2)
-        assert rec2 is not None
-        self.assertEqual(rec2["ingredients"][0]["ingredient_key"], "carkifelek_likoru")
-        self.assertEqual(rec2["ingredients"][0]["amount_cl"], 2.5)
-        self.assertEqual(rec2["taste"]["tatli"], 5)
-        self.assertEqual(rec2["taste"]["eksi"], 1)
-        self.assertEqual(rec2["style"], "Deneysel")
-        self.assertEqual(rec2["visual"]["glass"], "rocks")
-        self.assertEqual(rec2["visual"]["garnish"], "none")
-
-        sample_style = (
-            "Klasik uyarlama:\n```json\n"
-            '{"name":"Klasik Deneme","category":"Cin","style":"imza","method":"Stir","glass":"Coupe",'
-            '"description":"Dengeli","taste":{"tatli":2,"eksi":2,"aci":3,"sertlik":4,"ferahlik":3},'
-            '"ingredients":[{"name":"Cin","amount_cl":5,"default_abv":40}]}\n```'
-        )
-        _, rec_style = _extract_reply_and_recipe(sample_style)
-        self.assertIsNotNone(rec_style)
-        assert rec_style is not None
-        self.assertEqual(rec_style["style"], "İmza")
-
-        # Malformed JSON degrades gracefully without raising
-        reply3, rec3 = _extract_reply_and_recipe("İşte öneri:\n```json\n{bozuk json\n```")
-        self.assertEqual(reply3, "İşte öneri:")
-        self.assertIsNone(rec3)
-
-
-class TestLiveServerIntegration(unittest.TestCase):
-    def _spawn(self, env_extra: dict[str, str]) -> tuple[subprocess.Popen, str]:
-        port = _free_port()
-        env = os.environ.copy()
-        env.update(env_extra)
-        proc = subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "uvicorn",
-                "app.main:app",
-                "--host",
-                "127.0.0.1",
-                "--port",
-                str(port),
-            ],
-            cwd=str(BAROS_ROOT),
-            env=env,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        base = f"http://127.0.0.1:{port}"
-        try:
-            _wait_ready(base)
-        except Exception:
-            proc.terminate()
-            proc.wait(timeout=5)
-            raise
-        return proc, base
-
+class TestLiveServerIntegration(LiveServerTestBase):
     def test_ha_mode_ingress_isolation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             opts = Path(tmp) / "options.json"
@@ -1226,6 +164,7 @@ class TestLiveServerIntegration(unittest.TestCase):
             finally:
                 proc2.terminate()
                 proc2.wait(timeout=5)
+
 
     def test_orders_cap_20_notes_upload_and_profile_import(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1433,74 +372,6 @@ class TestLiveServerIntegration(unittest.TestCase):
                 proc.terminate()
                 proc.wait(timeout=5)
 
-    def test_ai_chat_does_not_block_event_loop(self) -> None:
-        import threading
-        from unittest.mock import patch
-
-        import uvicorn
-        from app.main import create_app
-
-        with tempfile.TemporaryDirectory() as tmp:
-            settings = Settings(
-                is_ha_mode=False,
-                data_dir=Path(tmp),
-                seed_dir=SEED_DIR,
-                static_dir=STATIC_DIR,
-                uploads_dir=Path(tmp) / "uploads",
-                options_path=Path(tmp) / "nonexistent.json",
-                gemini_api_key="dummy-key",
-                gemini_model="gemini-helium",
-                guest_menu_base_url="",
-                allow_direct_admin=True,
-                trusted_ingress_ips=frozenset({"127.0.0.1"}),
-            )
-            port = _free_port()
-            base = f"http://127.0.0.1:{port}"
-            app = create_app(settings)
-            server = uvicorn.Server(
-                uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error")
-            )
-            srv_thread = threading.Thread(target=server.run, daemon=True)
-            srv_thread.start()
-            try:
-                _wait_ready(base)
-
-                def _slow_chat(*args, **kwargs):
-                    time.sleep(0.7)
-                    return {
-                        "configured": True,
-                        "model": "gemini-helium",
-                        "reply": "Hazır",
-                        "suggested_recipe": None,
-                    }
-
-                ai_result: list[int] = []
-
-                with patch("app.main.chat_with_bartender", side_effect=_slow_chat):
-                    chat_thread = threading.Thread(
-                        target=lambda: ai_result.append(
-                            _http_req(
-                                f"{base}/api/ai/chat",
-                                method="POST",
-                                data=b'{"message":"test"}',
-                                headers={"Content-Type": "application/json"},
-                            )[0]
-                        )
-                    )
-                    chat_thread.start()
-                    time.sleep(0.15)
-                    t0 = time.monotonic()
-                    h_code, _, h_raw = _http_req(f"{base}/api/health")
-                    elapsed = time.monotonic() - t0
-                    chat_thread.join(timeout=5)
-
-                self.assertEqual(h_code, 200)
-                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], "1.9.5")
-                self.assertLess(elapsed, 0.35, f"/api/health blocked event loop: {elapsed:.2f}s")
-                self.assertEqual(ai_result, [200])
-            finally:
-                server.should_exit = True
-                srv_thread.join(timeout=5)
 
     def test_shopping_list_crud_dedup_and_restock(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1575,6 +446,7 @@ class TestLiveServerIntegration(unittest.TestCase):
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)
+
 
     def test_manual_recipe_create_update_and_delete(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1706,6 +578,7 @@ class TestLiveServerIntegration(unittest.TestCase):
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)
+
 
     def test_v140_quick_stock_made_counter_order_status_and_menu_theme(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1868,9 +741,11 @@ class TestLiveServerIntegration(unittest.TestCase):
                 proc.terminate()
                 proc.wait(timeout=5)
 
+
     def test_v151_audit_fixes_and_store_files(self) -> None:
         import gzip
         from collections import deque
+
         from app.security import SlidingWindowRateLimiter
 
         # 1. All 233 seed inventory items resolve to a specific tasting profile (no _default fallback)
@@ -2037,6 +912,7 @@ class TestLiveServerIntegration(unittest.TestCase):
         readme_en = (BAROS_ROOT.parent / "README.en.md").read_text(encoding="utf-8")
         self.assertIn("./docs/banner-en.png", readme_en, "README.en.md missing ./docs/banner-en.png")
 
+
     def test_v160_license_menu_presets_and_modular_js(self) -> None:
         # 1. MIT LICENSE exists and uses handle (no personal info)
         lic_path = BAROS_ROOT.parent / "LICENSE"
@@ -2193,6 +1069,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                 proc.terminate()
                 proc.wait(timeout=5)
 
+
     def test_v170_low_stock_to_shopping_and_github_files(self) -> None:
         # 1. Verify GitHub workflows, issue templates, and English README exist (and valid YAML when PyYAML available)
         repo_root = BAROS_ROOT.parent
@@ -2307,9 +1184,11 @@ class TestLiveServerIntegration(unittest.TestCase):
                 proc.terminate()
                 proc.wait(timeout=5)
 
+
     def test_v180_vision_flavored_ratios_bottle_notes_and_github_files(self) -> None:
         import base64
         from unittest.mock import patch
+
         from app.ai_bartender import _extract_reply_and_recipes
         from app.storage import migrate_inventory_list
 
@@ -2577,6 +1456,7 @@ class TestLiveServerIntegration(unittest.TestCase):
                 proc2.terminate()
                 proc2.wait(timeout=5)
 
+
     def test_v181_taste_profiles_audit_and_wine_badge(self) -> None:
         # 1. "Öncelikli" pill removed from guide.js
         guide_js = (STATIC_DIR / "js" / "guide.js").read_text(encoding="utf-8")
@@ -2701,6 +1581,7 @@ class TestLiveServerIntegration(unittest.TestCase):
     def test_v190_smart_suggestions_hide_restore_low_sugar_ai_shopping_and_shelf_scan(self) -> None:
         import base64
         from unittest.mock import patch
+
         from app.ai_bartender import _extract_reply_and_payloads, build_system_prompt, chat_with_bartender
         from app.models import BartenderChatRequest
 
@@ -2880,6 +1761,7 @@ class TestLiveServerIntegration(unittest.TestCase):
         ):
             self.assertIn(marker, idx_html, f"Missing marker in index.html: {marker}")
 
+
     def test_v191_recipe_audit_pina_colada_neutral_onboarding_and_ai_food_picker(self) -> None:
         from app.storage import KEY_TO_CATEGORY, migrate_inventory_list
 
@@ -3025,6 +1907,7 @@ class TestLiveServerIntegration(unittest.TestCase):
         p_shop = idx_html.index("Alışveriş önerisi iste")
         p_vis = idx_html.index("Defterden Tarif Çıkar")
         self.assertTrue(p_pre < p_food < p_post < p_low < p_shop < p_vis)
+
 
     def test_v192_substitutions_unstocked_turkish_keys_en_menu_and_clear_preset(self) -> None:
         from app.main import BUILT_IN_MENU_PRESETS
@@ -3201,6 +2084,7 @@ class TestLiveServerIntegration(unittest.TestCase):
         self.assertIn("Klasik (Altın Çerçeve)", mo_js)
         self.assertNotIn("Speakeasy Klasik", mo_js)
         self.assertNotIn('"Speakeasy"', mo_js)
+
 
     def test_v193_bornova_misketi_sangria_cleanup_and_beer_expansion(self) -> None:
         from app.models import ProfileSettings
@@ -3480,6 +2364,7 @@ class TestLiveServerIntegration(unittest.TestCase):
             recipes_js = (STATIC_DIR / "js" / "recipes.js").read_text(encoding="utf-8")
             self.assertIn('sf === "sarap"', recipes_js)
 
+
     def test_v194_turkish_wine_guide_expansion(self) -> None:
         kn = json.loads((SEED_DIR / "knowledge.json").read_text(encoding="utf-8"))
         wg = kn["wine_guide"]
@@ -3730,7 +2615,7 @@ class TestLiveServerIntegration(unittest.TestCase):
         for fn in ("index.html", "menu.html"):
             html = (STATIC_DIR / fn).read_text(encoding="utf-8")
             self.assertIn("<script defer ", html)
-            self.assertIn("?v=1.9.5", html)
+            self.assertIn(f"?v={APP_VERSION}", html)
         dockerfile = (BAROS_ROOT / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("HEALTHCHECK", dockerfile)
 
@@ -3739,5 +2624,150 @@ class TestLiveServerIntegration(unittest.TestCase):
             self.assertNotIn("systembolaget", raw)
             self.assertNotIn("nahit", raw)
 
-if __name__ == "__main__":
-    unittest.main()
+
+    def test_v196_sigterm_notifications_backup_dash_and_turkey_map(self) -> None:
+        # 1. Clean SIGTERM -> exit code 0 via app.run
+        port_sig = _free_port()
+        with tempfile.TemporaryDirectory() as tmp_sig:
+            env = os.environ.copy()
+            env.update({
+                "HOST": "127.0.0.1",
+                "PORT": str(port_sig),
+                "BAROS_DATA_DIR": tmp_sig,
+                "BAROS_OPTIONS_PATH": os.path.join(tmp_sig, "no_options.json"),
+                "ALLOW_DIRECT_ADMIN": "true",
+            })
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "app.run"],
+                cwd=str(BAROS_ROOT),
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            try:
+                _wait_ready(f"http://127.0.0.1:{port_sig}")
+                code, _, h_raw = _http_req(f"http://127.0.0.1:{port_sig}/api/health")
+                self.assertEqual(code, 200)
+                self.assertEqual(json.loads(h_raw.decode("utf-8"))["version"], APP_VERSION)
+                proc.terminate()
+                rc = proc.wait(timeout=8)
+                self.assertEqual(rc, 0, f"Expected exit code 0 on SIGTERM, got {rc}")
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=5)
+
+        # 2. Webhook + HA Supervisor notify service + profile export last_backup_at
+        received: list[tuple[str, dict]] = []
+
+        class _StubHandler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length) if length else b"{}"
+                received.append((self.path, json.loads(raw.decode("utf-8"))))
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(b'{"ok":true}')
+
+            def log_message(self, format: str, *args) -> None:
+                return
+
+        stub = ThreadingHTTPServer(("127.0.0.1", 0), _StubHandler)
+        stub_port = stub.server_address[1]
+        stub_thread = threading.Thread(target=stub.serve_forever, daemon=True)
+        stub_thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                proc, base = self._spawn(
+                    {
+                        "BAROS_DATA_DIR": tmp,
+                        "BAROS_OPTIONS_PATH": os.path.join(tmp, "no_options.json"),
+                        "ALLOW_DIRECT_ADMIN": "true",
+                        "ORDER_WEBHOOK_URL": f"http://127.0.0.1:{stub_port}/hook",
+                        "ORDER_NOTIFY_SERVICE": "mobile_app_test",
+                        "SUPERVISOR_TOKEN": "stub-token-123",
+                        "SUPERVISOR_API_URL": f"http://127.0.0.1:{stub_port}/core/api",
+                    },
+                )
+                try:
+                    # /api/bootstrap reports notification readiness
+                    code, _, b_raw = _http_req(f"{base}/api/bootstrap?include_knowledge=0")
+                    self.assertEqual(code, 200)
+                    notif = json.loads(b_raw.decode("utf-8"))["notifications"]
+                    self.assertTrue(notif["webhook_configured"])
+                    self.assertTrue(notif["notify_service_configured"])
+                    self.assertTrue(notif["supervisor_api_ready"])
+
+                    # Test notification endpoint
+                    code, _, t_raw = _http_req(f"{base}/api/notifications/test", method="POST")
+                    self.assertEqual(code, 200)
+                    t_data = json.loads(t_raw.decode("utf-8"))
+                    self.assertTrue(t_data["ok"])
+                    self.assertEqual({c["channel"] for c in t_data["channels"]}, {"webhook", "ha_notify"})
+
+                    # Place a guest order -> triggers background webhook + HA notify
+                    received.clear()
+                    code, _, m_raw = _http_req(f"{base}/api/menu")
+                    self.assertEqual(code, 200)
+                    menu_recipes = json.loads(m_raw.decode("utf-8"))["items"]
+                    rid = menu_recipes[0]["id"]
+                    order_body = json.dumps({"recipe_id": rid, "guest_name": "Misafir"}).encode("utf-8")
+                    code, _, _ = _http_req(
+                        f"{base}/api/orders",
+                        method="POST",
+                        data=order_body,
+                        headers={"Content-Type": "application/json"},
+                    )
+                    self.assertEqual(code, 201)
+                    deadline = time.monotonic() + 3.0
+                    while len(received) < 2 and time.monotonic() < deadline:
+                        time.sleep(0.05)
+                    paths = {p for p, _ in received}
+                    self.assertIn("/hook", paths)
+                    self.assertIn("/core/api/services/notify/mobile_app_test", paths)
+
+                    # Export profile records last_backup_at & sets X-BarOS-Exported-At
+                    code, hdrs, exp_raw = _http_req(f"{base}/api/profile/export")
+                    self.assertEqual(code, 200)
+                    self.assertIn("x-baros-exported-at", hdrs)
+                    exp_data = json.loads(exp_raw.decode("utf-8"))
+                    self.assertEqual(exp_data["profile"]["last_backup_at"], hdrs["x-baros-exported-at"])
+                finally:
+                    proc.terminate()
+                    proc.wait(timeout=5)
+        finally:
+            stub.shutdown()
+            stub.server_close()
+
+        # 3. dash formatting via core.js
+        core_js = (STATIC_DIR / "js" / "core.js").read_text(encoding="utf-8")
+        node_check = (
+            "global.window={BarOS:{}};global.document={documentElement:{setAttribute(){}},getElementById(){return null;}};"
+            + core_js
+            + """
+            const fmt = window.BarOS.formatIngredientAmount;
+            const out = {
+              single1: fmt({display_amount:"2 dash",amount_cl:0.2},1,"ml",[]),
+              single2: fmt({display_amount:"2 dash",amount_cl:0.2},2,"ml",[]),
+              range2: fmt({display_amount:"2-3 dash",amount_cl:0.2},2,"cl",[]),
+              br2: fmt({display_amount:"2 dash",amount_cl:0.2},2,"br",[])
+            };
+            console.log(JSON.stringify(out));
+            """
+        )
+        n_res = subprocess.run(["node", "-e", node_check], capture_output=True, text=True, check=True)
+        out = json.loads(n_res.stdout.strip())
+        self.assertEqual(out["single1"], "2 dash")
+        self.assertEqual(out["single2"], "4 dash")
+        self.assertEqual(out["range2"], "4-6 dash")
+        self.assertEqual(out["br2"], "4 dash")
+
+        # 4. Natural Earth real Turkey SVG map present in guide.js
+        guide_js = (STATIC_DIR / "js" / "guide.js").read_text(encoding="utf-8")
+        self.assertIn('viewBox="0 0 680 310"', guide_js)
+        for reg in ("marmara", "ege", "ic-anadolu", "akdeniz", "dogu"):
+            self.assertIn(f'data-map-region="{reg}"', guide_js)
+        self.assertIn("wine-map-neutral", guide_js)
+        self.assertIn("wine-map-water", guide_js)
+        self.assertNotIn("Şematik bölge haritası", guide_js)

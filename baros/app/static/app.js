@@ -38,8 +38,9 @@
     if (cInv) cInv.textContent = stockedTotal + "/" + inv.length;
   }
 
-  function renderAll() {
+  function renderAll(opts) {
     if (!state.bootstrap) return;
+    opts = opts || {};
     document.getElementById("ownerBadge").textContent =
       (state.bootstrap.profile && state.bootstrap.profile.owner_name) || "Ev Barım";
     state.shopping = state.bootstrap.shopping || [];
@@ -57,13 +58,15 @@
     if (sortSel) sortSel.value = state.sortBy;
 
     App.updateFilterControlsUi();
-    state.dirty = { all: true, makeable: true, missing: true, bar: true };
+    state.dirty = { all: true, makeable: true, missing: true, bar: !opts.skipBarRender };
 
     if (state.page === "cocktails") {
       App.renderCocktailTab(state.tab);
     } else if (state.page === "bar") {
-      App.renderBarTab();
-      state.dirty.bar = false;
+      if (!opts.skipBarRender) {
+        App.renderBarTab();
+        state.dirty.bar = false;
+      }
     } else if (state.page === "guide") {
       App.renderGuidePage();
     } else if (state.page === "shopping") {
@@ -94,7 +97,7 @@
     return state.knowledgePromise;
   }
 
-  function loadBootstrap() {
+  function loadBootstrap(opts) {
     var url = "./api/bootstrap?include_knowledge=0";
     state.lastOrderPollAt = Date.now();
     return apiFetch(url).then(function (data) {
@@ -102,7 +105,7 @@
         data.knowledge = state.knowledgeCache;
       }
       state.bootstrap = data;
-      renderAll();
+      renderAll(opts);
       if (!state.knowledgeCache && !state.knowledgePromise) {
         var idle = window.requestIdleCallback || function (cb) { return window.setTimeout(cb, 350); };
         idle(function () {
@@ -413,20 +416,50 @@
     });
 
     var aiFoodBtn = document.getElementById("btnAiFoodPairing");
+    var aiWineBtn = document.getElementById("btnAiWinePairing");
     var aiFoodPicker = document.getElementById("aiFoodPicker");
+    var aiFoodLabel = document.getElementById("aiFoodPickerLabel");
+    var openFoodPickerFor = function (mode, activeBtn, otherBtn) {
+      if (state.aiBusy || !aiFoodPicker) return;
+      var sameOpen = !aiFoodPicker.hidden && state.aiFoodPickerMode === mode;
+      if (sameOpen) {
+        App.closeAiFoodPicker();
+        return;
+      }
+      state.aiFoodPickerMode = mode;
+      if (aiFoodLabel) {
+        aiFoodLabel.textContent = mode === "wine"
+          ? "Ne yiyorsunuz? Şarap eşleştirmesi için seçin:"
+          : "Ne yiyorsunuz? Kokteyl eşleştirmesi için seçin:";
+      }
+      aiFoodPicker.hidden = false;
+      if (activeBtn) {
+        activeBtn.classList.add("active");
+        activeBtn.setAttribute("aria-expanded", "true");
+      }
+      if (otherBtn) {
+        otherBtn.classList.remove("active");
+        otherBtn.setAttribute("aria-expanded", "false");
+      }
+      var fi = document.getElementById("aiFoodCustomInput");
+      if (fi) fi.focus();
+    };
     if (aiFoodBtn && aiFoodPicker) {
       aiFoodBtn.addEventListener("click", function () {
-        if (state.aiBusy) return;
-        var nextHidden = !aiFoodPicker.hidden;
-        aiFoodPicker.hidden = nextHidden;
-        aiFoodBtn.classList.toggle("active", !nextHidden);
-        aiFoodBtn.setAttribute("aria-expanded", nextHidden ? "false" : "true");
-        if (!nextHidden) {
-          var fi = document.getElementById("aiFoodCustomInput");
-          if (fi) fi.focus();
-        }
+        openFoodPickerFor("cocktail", aiFoodBtn, aiWineBtn);
       });
     }
+    if (aiWineBtn && aiFoodPicker) {
+      aiWineBtn.addEventListener("click", function () {
+        openFoodPickerFor("wine", aiWineBtn, aiFoodBtn);
+      });
+    }
+    var buildFoodPrompt = function (food) {
+      if (state.aiFoodPickerMode === "wine") {
+        return food + " yanına en uygun şarabı öner. Öncelikle stoktaki şaraplarımdan seç; stokta uygun yoksa Anadolu'dan Kadehe rehberindeki Türk üzümleri ve uluslararası çeşitlerden ideal 2 öneri ile servis sıcaklığını ver.";
+      }
+      return food + " yanına gidecek, elimdeki içkilerle uyumlu ve dengeli 2-3 kokteyl öner.";
+    };
     var aiFoodCloseBtn = document.getElementById("btnCloseAiFoodPicker");
     if (aiFoodCloseBtn) {
       aiFoodCloseBtn.addEventListener("click", App.closeAiFoodPicker);
@@ -434,9 +467,10 @@
     document.querySelectorAll("[data-ai-food]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var food = btn.getAttribute("data-ai-food") || "";
+        var prompt = buildFoodPrompt(food);
         App.closeAiFoodPicker();
         if (food) {
-          App.sendAiMessage(food + " yanına gidecek, elimdeki içkilerle uyumlu ve dengeli 2-3 kokteyl öner.");
+          App.sendAiMessage(prompt);
         }
       });
     });
@@ -445,9 +479,10 @@
       if (!fi || state.aiBusy) return;
       var val = fi.value.trim();
       if (!val) return;
+      var prompt = buildFoodPrompt(val);
       fi.value = "";
       App.closeAiFoodPicker();
-      App.sendAiMessage(val + " yanına gidecek, elimdeki içkilerle uyumlu ve dengeli 2-3 kokteyl öner.");
+      App.sendAiMessage(prompt);
     };
     var aiFoodCustomSend = document.getElementById("btnAiFoodCustomSend");
     if (aiFoodCustomSend) aiFoodCustomSend.addEventListener("click", submitCustomFood);

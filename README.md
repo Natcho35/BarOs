@@ -10,7 +10,7 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.9.5-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.9.6-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -115,6 +115,8 @@ flowchart LR
 | `gemini_api_key` | *(boş)* | Google AI Studio üzerinden alınan API anahtarı. Boşsa AI Barmen güvenli kurulum modunda çalışır. |
 | `gemini_model` | `gemini-3.5-flash-lite` | Varsayılan Gemini modeli. Çekmecedeki dropdown üzerinden yeniden derlemeden anlık değiştirilebilir. |
 | `guest_menu_base_url` | *(boş)* | QR kodun yönleneceği yerel ağ URL'si (ör. `http://192.168.1.50:8080/menu`). Boşsa `http://homeassistant.local:8080/menu` kullanılır. |
+| `order_notify_service` | *(boş)* | Yeni misafir siparişinde tetiklenecek isteğe bağlı HA bildirim servisi (ör. `mobile_app_iphone` veya `persistent_notification`). |
+| `order_webhook_url` | *(boş)* | Yeni misafir siparişinde JSON POST gönderilecek isteğe bağlı webhook adresi (`http://` / `https://`). |
 
 > **Port `8080/tcp`:** Opsiyoneldir; misafirlerin Home Assistant girişi gerekmeden aynı Wi-Fi üzerinden `/menu` sayfasına erişmesi içindir.
 

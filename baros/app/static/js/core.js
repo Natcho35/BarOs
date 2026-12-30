@@ -429,7 +429,27 @@
     return "";
   }
 
+  function formatDashAmount(displayAmount, mult) {
+    var raw = String(displayAmount || "").trim();
+    if (!raw || !/dash/i.test(raw)) return "";
+    var mRange = raw.match(/^(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\s*(dash(?:es)?)(.*)$/i);
+    if (mRange) {
+      var a = parseFloat(mRange[1].replace(",", ".")) * mult;
+      var b = parseFloat(mRange[2].replace(",", ".")) * mult;
+      return formatNumber(a) + "-" + formatNumber(b) + " dash" + (mRange[4] || "");
+    }
+    var mSingle = raw.match(/^(\d+(?:[.,]\d+)?)\s*(dash(?:es)?)(.*)$/i);
+    if (mSingle) {
+      var v = parseFloat(mSingle[1].replace(",", ".")) * mult;
+      return formatNumber(v) + " dash" + (mSingle[3] || "");
+    }
+    return mult > 1 ? mult + "× " + raw : raw;
+  }
+
   function formatIngredientAmount(ing, mult, unit, allIngredients) {
+    var dashText = formatDashAmount(ing.display_amount, mult);
+    if (dashText) return dashText;
+
     if (unit === "br") {
       if (ing.amount_cl > 0) {
         var liquids = (allIngredients || []).filter(function (x) {
