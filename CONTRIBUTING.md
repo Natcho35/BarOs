@@ -22,8 +22,9 @@ ALLOW_DIRECT_ADMIN=true uvicorn app.main:app --host 127.0.0.1 --port 8080 --relo
   - Yeni her `ingredient_key` için `baros/app/seed/knowledge.json` → `tasting_profiles.by_key` karşılığını ekleyin.
 - **Testler:** PR açmadan önce depo kökünden aşağıdaki komutları çalıştırın:
   ```bash
+  ruff check baros/app baros/tests
+  python3 baros/scripts/check_frontend.py
   python3 -m unittest discover -s baros/tests -v
-  find baros/app/static -name "*.js" -exec node --check {} +
   ```
 
 ---
@@ -46,6 +47,7 @@ ALLOW_DIRECT_ADMIN=true uvicorn app.main:app --host 127.0.0.1 --port 8080 --relo
   - Add matching `tasting_profiles.by_key` entries in `baros/app/seed/knowledge.json`.
 - **Checks:** Run before opening a PR:
   ```bash
+  ruff check baros/app baros/tests
+  python3 baros/scripts/check_frontend.py
   python3 -m unittest discover -s baros/tests -v
-  find baros/app/static -name "*.js" -exec node --check {} +
   ```

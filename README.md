@@ -59,18 +59,19 @@
 | **296 Ürünlük Katalog** | Votka (aromalılar ayrı anahtarlarla), Cin (düz / pembe / narenciye ayrımıyla), Tekila, Rom, Viski, Likör & Aperatif, ayrı Kırmızı (Papazkarası, Urla Karası, Acıkara dahil) / Beyaz (Bornova Misketi, Vasilaki dahil) / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı, genişletilmiş Bira (Tuborg, Efes, İsveç & `%0.0` alkolsüz), Diğer, İçecekler ve Diğer Malzemeler. Herkese boş (0 / Bitti) başlar. |
 | **115 Kokteyl & Mocktail** | Türk & Anadolu imzaları, 12 alkolsüz (%0 ABV) mocktail, klasik Martini/Gibson/Abbey/Piña Colada/Sangria ailesi ve modern tarifler; seyreltme duyarlı ABV, 5 eksenli SVG tat radarı, 1x–6x porsiyon çarpanı, buz/teknik etiketleri, kardeş tarifler, Varyasyon Oluştur ve Barmen Modu. |
 | **296/296 Tadım & Şişe Notları** | Barım'da herhangi bir içki adına tıklayarak *"Tadı Neye Benzer?"* kartını görün, kişisel şişe notu ve **Tekrar Al / Tekrar Alma** etiketi ekleyin (AI Barmen bağlamına da dahil edilir). |
-| **İkame & Kaçınma Kuralları** | Yeni kurulumlarda nötr başlar; isteğe bağlı **3 adımlı kurulum sihirbazı** veya Profil'deki tek tıkla öneri çipleriyle (Lime → Limon, Cranberry / Nar → Vişne Suyu, kaçınılan malzemeler) düzenlenir, JSON yedeğine `recipe_overrides` dahildir. |
+| **İkame & Kaçınma Kuralları** | Yeni kurulumlarda nötr başlar; isteğe bağlı **3 adımlı kurulum sihirbazı** veya Profil'deki tek tıkla öneri çipleriyle (Lime → Limon, Cranberry / Nar → Vişne Suyu, kaçınılan malzemeler) düzenlenir, `.zip` / `.json` yedeğine `recipe_overrides` ve `deleted_seed_*` dahildir. |
 | **Filtreleme, Görünüm & Ölçü** | Çoklu Tat, Alkol Düzeyi, Tür ve Baz Alkol filtreleri; aksan duyarsız Türkçe arama; **ml / cl / Oran (`br`)** ölçü ve ev ölçüsü ipuçları; **Kart / Liste** görünüm geçişi ve canlı ABV önizlemeli özel tarif editörü. |
 | **İstatistik & Favoriler** | Profil ekranında KPI özeti, tıklanabilir En Çok Hazırlananlar (Top 5) çubuk grafiği, En Çok Kullanılan Baz İçkiler (veya stoktaki içki dağılımı) ve 4–5★ favori tarifler şeridi. |
 
-### Rehber, Misafir Menüsü & AI Barmen
+### Rehber, Misafir Menüsü, AI Barmen & Yedekleme
 | Özellik | Detay |
 | :--- | :--- |
-| **8 Sekmeli Rehber** | Cin & Tonik, Şaraplar (*"Anadolu'dan Kadehe"*: 5 bağ kuşağı, şematik inline SVG harita, yerel üzümler, uluslararası çeşitler, kupajlar, 5 kategorili Türk mutfağı eşleşmeleri, servis sıcaklığı & Sangria rehberi), Anadolu & Türk Miksolojisi, İçki Kütüphanesi (8 aile), Tat & Oranlar (Buz & Kenar/Rim rehberi dahil), Ev Yapımı DIY (Sweet & Sour, Agave, Çilek Cini, Mavi Kelebek Çayı), Alışveriş Önerileri ve Parti Hesaplayıcı. |
+| **8 Sekmeli Rehber** | Cin & Tonik, Şaraplar (*"Anadolu'dan Kadehe"*: 5 bağ kuşağı, **81 il sınırlı, 5 bölgeli gerçek coğrafi Natural Earth inline SVG Türkiye haritası**, yerel üzümler, uluslararası çeşitler, kupajlar, 5 kategorili Türk mutfağı eşleşmeleri, servis sıcaklığı & Sangria rehberi), Anadolu & Türk Miksolojisi, İçki Kütüphanesi (8 aile), Tat & Oranlar (Buz & Kenar/Rim rehberi dahil), Ev Yapımı DIY (Sweet & Sour, Agave, Çilek Cini, Mavi Kelebek Çayı), Alışveriş Önerileri ve Parti Hesaplayıcı. |
 | **Tam Sayfa Alışveriş Listesi** | Eksik malzemelerden, tadım kartlarından, güncellenebilir BarOS Önerileri akordeonundan veya **Diptekileri Ekle** ile tek tıkla ekleme; marka duyarlı **Alındı → Barıma Ekle** ile tam eşleşen şişeyi doğrudan stoğa aktarma. |
 | **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, **anlık TR / EN dil geçişi**, 6 tema, 5 hazır + özel kaydedilebilir menü şablonu, Yazdır / PDF çıktısı ve harici API gerektirmeyen SVG QR kod. |
-| **Canlı Sipariş Kuyruğu** | En fazla 20 aktif sipariş limiti, IP bazlı hız koruması, Bekliyor → Hazırlanıyor → Hazırlandı akışı ve misafirler için gizlilik dostu canlı Siparişlerim takibi. |
-| **Gemini AI Barmen & Vision** | `google-genai` SDK ile canlı model seçici, **Yemek öncesi → Yiyecekle ▾ (meze, kanepe, peynir, ızgara, balık, pizza...) → Yemek sonrası** hızlı öneri akışı, **Defterden Tarif Çıkar / Bar Menüsü Analiz Et / Raftan Stok Tara** fotoğraf tarama ve tek tıkla **Tariflerime Ekle**. API anahtarı boşsa güvenli modda çalışır. |
+| **Canlı Sipariş Kuyruğu** | En fazla 20 aktif sipariş limiti, IP bazlı hız koruması, opsiyonel **HA Notify / Webhook** bildirimleri, Bekliyor → Hazırlanıyor → Hazırlandı akışı, misafirler için gizlilik dostu canlı Siparişlerim takibi ve varsayılan **24 saat** (`0/1/7/14/30` gün) otomatik sipariş temizliği. |
+| **Gemini AI Barmen & Vision** | `google-genai` SDK ile canlı model seçici, **Yemek öncesi → Yiyecekle ▾ / Yemeğe uygun şarap ▾ → Yemek sonrası** hızlı öneri akışı, **Defterden Tarif Çıkar / Bar Menüsü Analiz Et / Raftan Stok Tara** fotoğraf tarama ve tek tıkla **Tariflerime Ekle**. API anahtarı boşsa güvenli modda çalışır. |
+| **Yedekleme & Veri Dayanıklılığı** | Fotoğraflı **`.zip` Tam Yedek** (`v1.9.x` `.json` uyumlu), **Birleştir (`merge`) / Tam Geri Yükle (`replace`)** kipleri, `replace` öncesi otomatik `backups/` güvenlik yedeği (son 10 kopya) ve atomik `.bak` / `quarantine/` bozuk dosya kurtarması. |
 | **Görseller & Temalar** | 12 özel SVG bardak çizimi (zeytin ve çilek garnitürleri dahil), isteğe bağlı WebP fotoğraf yükleme ve Otomatik / Koyu / Açık tema desteği. |
 
 ---
@@ -81,13 +82,13 @@
 flowchart LR
   HAUser["Home Assistant Kullanıcısı"] -->|"Ingress (X-Ingress-Path)"| BarOS["BarOS FastAPI (:8080)"]
   Guest["Ev Wi-Fi Misafiri"] -->|"Salt-okunur /menu & /api/orders"| BarOS
-  BarOS -->|"HA Modu: /data/options.json"| Storage["Veri Deposu (JSON + GZip + Cache)"]
+  BarOS -->|"HA Modu: /data/options.json"| Storage["Veri Deposu (JSON + .bak + Cache)"]
   BarOS -->|"Lokal Mod: ./data/ & .env"| Storage
   BarOS -->|"google-genai SDK"| Gemini["Gemini API (Dinamik Model)"]
 ```
 
 - **Çift Modlu Çalışma:** `/data/options.json` varsa otomatik olarak Home Assistant moduna (`/data/`), yoksa lokal geliştirme moduna (`./data/` ve `.env`) geçer.
-- **Güvenlik & Erişim İzolasyonu:** Home Assistant modunda tüm admin/AI/düzenleme uçları yalnızca güvenilir Ingress proxy'sinden gelen `X-Ingress-Path` isteklerini kabul eder. Doğrudan `8080` portundan yalnızca `/menu`, `/static/*`, `/api/menu`, `POST /api/orders` ve `GET /api/orders/status` erişilebilir.
+- **Güvenlik & Erişim İzolasyonu:** Home Assistant modunda tüm admin/AI/düzenleme uçları yalnızca güvenilir Ingress proxy'sinden gelen `X-Ingress-Path` isteklerini kabul eder. `8080/tcp` portu varsayılan olarak **kapalıdır (`null`)**; açıldığında doğrudan yalnızca `/menu`, `/static/*`, `/api/uploads/*`, `/api/health`, `/api/menu`, `POST /api/orders` ve hız sınırlamalı `GET /api/orders/status` erişilebilir.
 - **Ingress Tam Uyumu:** Tüm frontend bağlantıları ve API istekleri göreli (`./static/...`, `./api/...`, `./menu`) tanımlanmıştır.
 
 ---

@@ -4,7 +4,7 @@
 
 1. Eklentiyi **Ayarlar → Uygulamalar (Eklentiler)** altından kurup başlatın.
 2. **Yan menüde göster** anahtarını açarak BarOS yönetim arayüzüne Home Assistant **Ingress** üzerinden güvenli biçimde erişin.
-3. İlk açılışta katalog genel olarak **boş (`0` / `Bitti`)** gelir. **1 Dakikada Bar Kur** sihirbazından elinizdeki temel şişe/mikserleri seçebilir ya da üst bardaki **Profil → Veri Aktarımı** bölümünden kendi JSON yedeğinizi içe aktarabilirsiniz.
+3. İlk açılışta katalog genel olarak **boş (`0` / `Bitti`)** gelir. **1 Dakikada Bar Kur** sihirbazından elinizdeki temel şişe/mikserleri seçebilir ya da üst bardaki **Profil → Veri Aktarımı** bölümünden kendi `.zip` veya `.json` yedeğinizi içe aktarabilirsiniz.
 
 ## Home Assistant Ayarları (`Yapılandırma` Sekmesi)
 
@@ -22,11 +22,12 @@
 
 - Ana yönetim arayüzü (`/`), envanter/tarif düzenleme, profil aktarımı ve Gemini AI uçları Home Assistant modunda **yalnızca güvenilir Ingress proxy'sinden gelen `X-Ingress-Path` isteklerine** açıktır.
 - `8080/tcp` portu etkinleştirildiğinde doğrudan yapılan yönetim istekleri `403 Forbidden` ile reddedilir; yalnızca `/menu`, `/static/*`, `/api/uploads/*`, `/api/health`, `/api/menu`, `POST /api/orders` ve hız sınırlamalı `GET /api/orders/status` erişilebilir.
-- Aktif misafir siparişi kuyruğu **20** siparişle sınırlıdır ve `POST /api/orders` IP başına dakikalık hız sınırına tabidir.
+- Aktif misafir siparişi kuyruğu **20** siparişle sınırlıdır ve `POST /api/orders` IP başına dakikalık hız sınırına tabidir. Süresi dolan tüm siparişler (tüm durumlar) varsayılan olarak **24 saat** sonra otomatik temizlenir (`Profil` ayarlarından `0/1/7/14/30` gün olarak değiştirilebilir).
+- **`.zip` Arşiv Doğrulaması:** İçe aktarılan yedekler diske yazılmadan önce zip-slip, sembolik bağ, şifreleme, dosya sayısı (`≤ 250`), boyut (`profile.json ≤ 5 MB`, görsel `≤ 8 MB` / `25 MP`, açılmış toplam `≤ 64 MB`) ve WebP kontrollerinden geçirilir.
 - **Lokal / Docker Modu:** `ALLOW_DIRECT_ADMIN` varsayılan olarak `false`'tur. Yerel geliştirme için `--host 127.0.0.1` kullanın; güvenilmeyen ağlarda `0.0.0.0` ile yönetim erişimini açmayın.
 - **AI Gizlilik Notu:** `gemini_api_key` tanımlandığında AI Barmen istekleriyle birlikte mevcut envanteriniz, kişisel şişe notlarınız, favori tarifleriniz ve yüklediğiniz fotoğraflar yanıt üretimi için Google Gemini API'ye gönderilir (`store: false`).
 
-## Kişisel Bar Profili İçe / Dışa Aktarma
+## Yedekleme, Geri Yükleme & Veri Dayanıklılığı
 
 Üst bardaki **Profil** penceresi altındaki **Veri Aktarımı** bölümünden:
 
@@ -40,8 +41,10 @@
 ## Sorun Giderme
 
 - **AI Barmen yanıt vermiyor veya yavaş:** Çekmecenin üst kısmından `Gemini 3.5 Flash-Lite` modelini seçin ve API anahtarınızın geçerli olduğundan emin olun.
-- **Misafirler QR kodu açamıyor:** Telefonun aynı yerel ağda (Wi-Fi) olduğunu ve `guest_menu_base_url` alanında `http://<HA_IP>:8080/menu` yazdığını doğrulayın.
+- **Misafirler QR kodu açamıyor (`8080/tcp`):** `8080/tcp` portu varsayılan olarak kapalıdır (`null`). Eklentinin **Ağ** sekmesinde `8080` portunu etkinleştirdiğinizden, telefonun aynı yerel ağda (Wi-Fi) olduğundan ve `guest_menu_base_url` alanında `http://<HA_IP>:8080/menu` yazdığından emin olun.
 - **Yönetim paneli `403` veriyor:** Eklentiyi doğrudan `:8080` portundan değil, Home Assistant yan menüsündeki **BarOS** (Ingress) bağlantısından açın.
+- **`Tam Geri Yükle (replace)` sonrası eski veriye dönmek istiyorum:** Her `replace` işlemi öncesinde eklenti veri dizinindeki `backups/pre-restore-*.zip` dosyası otomatik oluşturulur (son 10 kopya); bu `.zip` dosyasını **Profil → Veri Aktarımı** üzerinden tekrar yükleyerek geri dönebilirsiniz.
+- **Bozuk JSON veya kurtarma uyarısı görüyorum:** Eklenti günlüklerinde `Quarantined` / `Recovered` mesajı görürseniz bozuk dosya `quarantine/` klasörüne taşınmış ve mümkünse `.bak` kopyasından kurtarılmış demektir; inceleme sonrası güncel bir `.zip` yedeği almanız önerilir.
 
 ## Destek ve Hata Bildirimi
 

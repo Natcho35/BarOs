@@ -8,5 +8,11 @@ configuration:
   guest_menu_base_url:
     name: "Misafir Menüsü Adresi (QR)"
     description: "QR kodun yönleneceği yerel ağ URL'si (ör. http://192.168.1.50:8080/menu). Boşsa http://homeassistant.local:8080/menu kullanılır."
+  order_notify_service:
+    name: "Sipariş Bildirim Servisi (HA Notify)"
+    description: "Yeni misafir siparişi geldiğinde çağrılacak yerel Home Assistant servisi (ör. mobile_app_iphone veya persistent_notification). Profil ekranından test edilebilir."
+  order_webhook_url:
+    name: "Sipariş Webhook Adresi"
+    description: "Yeni misafir siparişinde JSON POST gönderilecek isteğe bağlı http:// veya https:// adresi. Yönlendirmeler (3xx) güvenlik nedeniyle izlenmez."
 network:
-  8080/tcp: "Misafir Menüsü yerel ağ portu (opsiyonel, yalnızca /menu ve sipariş uçları)"
+  8080/tcp: "Misafir Menüsü yerel ağ portu (varsayılan kapalı — açmak için 8080 girin; yalnızca /menu ve sipariş uçları)"
