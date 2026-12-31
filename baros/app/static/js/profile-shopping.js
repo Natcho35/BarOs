@@ -26,8 +26,13 @@
   var updateOverlayScrollLock = App.updateOverlayScrollLock;
   var updateShoppingBadge = App.updateShoppingBadge;
 
+  var importMode = "merge";
+  var pendingReplaceFile = null;
+  var lastSafetyBackup = "";
+
   /* Profile, Theme, Data Transfer & Rules Modal */
   function openProfileModal() {
+    pendingReplaceFile = null;
     renderProfileModal();
     document.getElementById("profileModalOverlay").classList.remove("hidden");
     updateOverlayScrollLock();
@@ -35,7 +40,8 @@
 
   function renderProfileModal() {
     if (!state.bootstrap) return;
-    var profile = state.bootstrap.profile || { owner_name: "Ev Barım", preferences_note: "", substitutions: [], avoid_rules: [] };
+    var profile = state.bootstrap.profile || { owner_name: "Ev Barım", preferences_note: "", substitutions: [], avoid_rules: [], order_retention_days: 1 };
+    var retentionDays = profile.order_retention_days != null ? Number(profile.order_retention_days) : 1;
     var sel = document.getElementById("themeSelect");
     if (sel) {
       var saved = "auto";
@@ -226,10 +232,30 @@
       var backupMs = Date.parse(lastBackupRaw);
       if (!isNaN(backupMs)) {
         var diffDays = Math.max(0, Math.floor((Date.now() - backupMs) / 86400000));
-        backupLabel = diffDays === 0 ? "Son JSON yedeği: Bugün" : ("Son JSON yedeği: " + diffDays + " gün önce");
+        backupLabel = diffDays === 0 ? "Son yedek: Bugün" : ("Son yedek: " + diffDays + " gün önce");
         backupCls = diffDays >= 30 ? "pill-warn" : "pill-ok";
       }
     }
+
+    var importHint = importMode === "replace"
+      ? "Tam Geri Yükle: Mevcut tarifler, listeler, menü şablonları ve fotoğraflar yedekteki hâline bire bir döner. İşlem öncesi otomatik güvenlik yedeği (backups/) alınır."
+      : "Birleştir: Mevcut özel kayıtlar korunur; yedekteki envanter, tarif ve notlar üzerine eklenir.";
+
+    var showReplaceConfirm = importMode === "replace" && Boolean(pendingReplaceFile);
+    var confirmHtml = showReplaceConfirm
+      ? '<div id="importReplaceConfirmBox" class="import-confirm-box" role="alert">' +
+          '<div class="import-confirm-title">Tam Geri Yükleme Onayı</div>' +
+          '<p class="inv-meta" style="margin:4px 0 8px;">Seçili dosya: <strong>' + esc(pendingReplaceFile.name) + '</strong>. Mevcut özel tarifler, alışveriş listesi, menü şablonları ve fotoğraflar bu yedekle değiştirilecek. Başlamadan önce mevcut verinin otomatik güvenlik yedeği <code>backups/</code> klasörüne alınır.</p>' +
+          '<div class="import-confirm-actions">' +
+            '<button id="btnCancelReplaceImport" class="btn btn-sm" type="button">Vazgeç</button>' +
+            '<button id="btnConfirmReplaceImport" class="btn btn-sm btn-danger" type="button">Evet, Tam Geri Yükle</button>' +
+          "</div>" +
+        "</div>"
+      : '<div id="importReplaceConfirmBox" class="import-confirm-box" hidden></div>';
+
+    var safetyBackupNote = lastSafetyBackup
+      ? '<div class="inv-meta" style="margin-top:6px;">Son güvenlik yedeği: <code>backups/' + esc(lastSafetyBackup) + "</code></div>"
+      : "";
 
     var notif = (state.bootstrap && state.bootstrap.notifications) || {};
     var notifParts = [];
@@ -253,6 +279,16 @@
         "</div>" +
       "</div>";
 
+    var retentionOpts = [
+      { v: 1, label: "24 saat (Varsayılan)" },
+      { v: 7, label: "7 gün" },
+      { v: 14, label: "14 gün" },
+      { v: 30, label: "30 gün" },
+      { v: 0, label: "Sınırsız (Kapalı)" }
+    ].map(function (opt) {
+      return '<option value="' + opt.v + '"' + (retentionDays === opt.v ? " selected" : "") + ">" + esc(opt.label) + "</option>";
+    }).join("");
+
     var box = document.getElementById("profileDynamicContent");
     box.innerHTML =
       statsHtml +
@@ -260,17 +296,30 @@
         '<div class="panel-head">' +
           '<div>' +
             '<h3 class="panel-title">Profil &amp; Veri Aktarımı</h3>' +
-            '<p class="panel-sub">Kişisel envanter, markalar, kurallar, notlar ve alışveriş listesini JSON olarak yedekleyin veya yükleyin.</p>' +
+            '<p class="panel-sub">Fotoğraflı tam yedek (.zip) veya yalnızca profil JSON dosyası indirin; eski v1.9.x JSON yedekleri de içe aktarılabilir.</p>' +
             '<div style="margin-top:6px;"><span id="backupStatusPill" class="pill ' + backupCls + '">' + esc(backupLabel) + "</span></div>" +
           "</div>" +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;">' +
-            '<button id="btnExportProfile" class="btn btn-sm" type="button">JSON Dışa Aktar</button>' +
-            '<label class="btn btn-sm btn-primary" style="cursor:pointer;">JSON İçe Aktar<input id="inputImportProfile" type="file" accept=".json,application/json" hidden></label>' +
+            '<button id="btnExportZip" class="btn btn-sm btn-primary" type="button">Tam Yedek (.zip)</button>' +
+            '<button id="btnExportProfile" class="btn btn-sm" type="button">JSON İndir</button>' +
           "</div>" +
         "</div>" +
-        '<form id="formOwnerProfile" class="form-grid">' +
+        '<div class="import-controls-box">' +
+          '<div class="import-mode-row">' +
+            '<div class="seg-tabs" role="group" aria-label="İçe aktarma kipi">' +
+              '<button type="button" data-import-mode="merge" class="' + (importMode === "merge" ? "active" : "") + '">Birleştir</button>' +
+              '<button type="button" data-import-mode="replace" class="' + (importMode === "replace" ? "active" : "") + '">Tam Geri Yükle</button>' +
+            "</div>" +
+            '<label class="btn btn-sm" style="cursor:pointer;">Yedek Yükle (.zip / .json)<input id="inputImportProfile" type="file" accept=".zip,.json,application/zip,application/json" hidden></label>' +
+          "</div>" +
+          '<div id="importModeHint" class="import-mode-hint">' + esc(importHint) + "</div>" +
+          confirmHtml +
+          safetyBackupNote +
+        "</div>" +
+        '<form id="formOwnerProfile" class="form-grid" style="margin-top:12px;">' +
           '<label class="field"><span>Profil Adı</span><input id="ownerNameInput" type="text" maxlength="80" value="' + esc(profile.owner_name) + '"></label>' +
           '<label class="field"><span>Genel Tercih Notu</span><input id="ownerPrefInput" type="text" maxlength="600" value="' + esc(profile.preferences_note || "") + '"></label>' +
+          '<label class="field"><span>Sipariş Geçmişi Saklama</span><select id="ownerOrderRetentionSelect">' + retentionOpts + "</select></label>" +
           '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">Profili Kaydet</button></div>' +
         "</form>" +
       "</div>" +
@@ -345,44 +394,116 @@
     bindProfileEvents(box);
   }
 
+  function downloadBackup(url, filename, toastMsg) {
+    return fetch(url)
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        var expAt = r.headers.get("X-BarOS-Exported-At") || new Date().toISOString();
+        return r.blob().then(function (blob) { return { blob: blob, expAt: expAt }; });
+      })
+      .then(function (res) {
+        var objUrl = URL.createObjectURL(res.blob);
+        var a = document.createElement("a");
+        a.href = objUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(objUrl);
+        if (state.bootstrap && state.bootstrap.profile) {
+          state.bootstrap.profile.last_backup_at = res.expAt;
+        }
+        try { localStorage.setItem("baros_last_backup_at", res.expAt); } catch (e) {}
+        var bp = document.getElementById("backupStatusPill");
+        if (bp) {
+          bp.className = "pill pill-ok";
+          bp.textContent = "Son yedek: Bugün";
+        }
+        showToast(toastMsg);
+      })
+      .catch(function () { showToast("Dışa aktarma başarısız"); });
+  }
+
+  function performProfileImport(file, mode) {
+    var fd = new FormData();
+    fd.append("file", file);
+    return apiFetch("./api/profile/import?mode=" + encodeURIComponent(mode), {
+      method: "POST",
+      body: fd
+    }).then(function (res) {
+      pendingReplaceFile = null;
+      if (res.backup_file) lastSafetyBackup = res.backup_file;
+      var parts = [res.inventory_count + " ürün"];
+      if (Number(res.images_restored_count || 0) > 0) {
+        parts.push(res.images_restored_count + " fotoğraf");
+      }
+      var msg = (mode === "replace" ? "Tam geri yükleme tamamlandı (" : "Profil içe aktarıldı (") + parts.join(", ") + ")";
+      if (res.backup_file) msg += " · Güvenlik yedeği: " + res.backup_file;
+      showToast(msg);
+      return App.loadBootstrap();
+    }).then(function () {
+      if (!document.getElementById("profileModalOverlay").classList.contains("hidden")) {
+        renderProfileModal();
+      }
+    }).catch(function (e) {
+      showToast("İçe aktarma hatası: " + e.message);
+    });
+  }
+
   function bindProfileEvents(box) {
     document.getElementById("formOwnerProfile").addEventListener("submit", function (ev) {
       ev.preventDefault();
+      var retEl = document.getElementById("ownerOrderRetentionSelect");
+      var retVal = retEl ? Number(retEl.value) : 1;
       var p = Object.assign({}, state.bootstrap.profile, {
         owner_name: document.getElementById("ownerNameInput").value.trim() || "Ev Barım",
-        preferences_note: document.getElementById("ownerPrefInput").value.trim()
+        preferences_note: document.getElementById("ownerPrefInput").value.trim(),
+        order_retention_days: isNaN(retVal) ? 1 : retVal
       });
       saveProfile(p, "Profil kaydedildi");
     });
 
+    var expZipBtn = document.getElementById("btnExportZip");
+    if (expZipBtn) {
+      expZipBtn.addEventListener("click", function () {
+        downloadBackup("./api/profile/export?format=zip", "baros-backup.zip", "Tam yedek (.zip) indirildi");
+      });
+    }
+
     document.getElementById("btnExportProfile").addEventListener("click", function () {
-      fetch("./api/profile/export")
-        .then(function (r) {
-          var expAt = r.headers.get("X-BarOS-Exported-At") || new Date().toISOString();
-          return r.blob().then(function (blob) { return { blob: blob, expAt: expAt }; });
-        })
-        .then(function (res) {
-          var url = URL.createObjectURL(res.blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "baros-profile.json";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          if (state.bootstrap && state.bootstrap.profile) {
-            state.bootstrap.profile.last_backup_at = res.expAt;
-          }
-          try { localStorage.setItem("baros_last_backup_at", res.expAt); } catch (e) {}
-          var bp = document.getElementById("backupStatusPill");
-          if (bp) {
-            bp.className = "pill pill-ok";
-            bp.textContent = "Son JSON yedeği: Bugün";
-          }
-          showToast("Profil JSON indirildi");
-        })
-        .catch(function () { showToast("Dışa aktarma başarısız"); });
+      downloadBackup("./api/profile/export?format=json", "baros-profile.json", "Profil JSON indirildi");
     });
+
+    box.querySelectorAll("[data-import-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var nextMode = btn.getAttribute("data-import-mode") === "replace" ? "replace" : "merge";
+        if (importMode !== nextMode) {
+          importMode = nextMode;
+          pendingReplaceFile = null;
+          renderProfileModal();
+        }
+      });
+    });
+
+    var cancelReplaceBtn = document.getElementById("btnCancelReplaceImport");
+    if (cancelReplaceBtn) {
+      cancelReplaceBtn.addEventListener("click", function () {
+        pendingReplaceFile = null;
+        renderProfileModal();
+      });
+    }
+
+    var confirmReplaceBtn = document.getElementById("btnConfirmReplaceImport");
+    if (confirmReplaceBtn) {
+      confirmReplaceBtn.addEventListener("click", function () {
+        if (!pendingReplaceFile) return;
+        var fileToImport = pendingReplaceFile;
+        confirmReplaceBtn.disabled = true;
+        performProfileImport(fileToImport, "replace").finally(function () {
+          confirmReplaceBtn.disabled = false;
+        });
+      });
+    }
 
     var testNotifBtn = document.getElementById("btnTestNotification");
     if (testNotifBtn) {
@@ -404,21 +525,14 @@
 
     document.getElementById("inputImportProfile").addEventListener("change", function (ev) {
       var file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      file.text().then(function (txt) {
-        var parsed = JSON.parse(txt);
-        return apiFetch("./api/profile/import", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(parsed)
-        });
-      }).then(function (res) {
-        showToast("Profil içe aktarıldı (" + res.inventory_count + " ürün)");
-        return App.loadBootstrap();
-      }).catch(function (e) {
-        showToast("İçe aktarma hatası: " + e.message);
-      });
       ev.target.value = "";
+      if (!file) return;
+      if (importMode === "replace") {
+        pendingReplaceFile = file;
+        renderProfileModal();
+        return;
+      }
+      performProfileImport(file, "merge");
     });
 
     box.querySelectorAll("[data-sub-toggle]").forEach(function (cb) {

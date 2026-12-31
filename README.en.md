@@ -10,7 +10,7 @@
 
 **A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
 
-![Version](https://img.shields.io/badge/version-1.9.7-D99B26?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.10.0-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -125,13 +125,15 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>Personal Profile JSON Export / Import</strong></summary>
+<summary><strong>Personal Profile ZIP / JSON Backup &amp; Restore</strong></summary>
 
 The public repository ships with a clean, empty (0 / Out) starter catalog — no personal bottles, brands, or notes are stored in git.
 
 - Use **1-Minute Bar Setup** on first launch to tick off your core bottles and mixers.
-- Export or import your full inventory, rules, custom recipes, ratings, notes, made counts, custom menu presets, and menu settings as JSON via **Profile → Data Transfer**.
-- Imported custom recipe `image_url` fields are strictly validated to `./api/uploads/*.webp`.
+- Export or restore your full inventory, rules, custom/edited recipes, ratings, notes, made counts, shopping list, custom menu presets, menu settings, and uploaded photos as a **`.zip` Full Backup** (or **JSON Download**) via **Profile → Data Transfer**.
+- Imports accept both `.zip` and legacy `v1.9.x` `.json` backups: **Merge (`merge`)** preserves existing custom entries, while **Full Restore (`replace`)** automatically creates a safety backup under `backups/` first and restores data 1:1.
+- Corrupt data files are quarantined under `quarantine/` and recovered from their last valid `.bak` snapshot; guest orders are automatically pruned after **24 hours** by default (configurable to `0/1/7/14/30` days in Profile).
+- Imported archive images undergo strict zip-slip, size (`≤ 8 MB` / `25 MP`), and WebP validation before touching disk.
 
 </details>
 

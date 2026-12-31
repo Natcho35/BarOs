@@ -2,16 +2,26 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import re
 import shutil
 import tempfile
+import uuid
+from collections.abc import Callable
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from .models import GuestOrder, InventoryItem, MenuConfig, MenuPreset, ProfileSettings, Recipe, ShoppingItem
 
+logger = logging.getLogger("baros.storage")
+
 INVENTORY_MIGRATION_VERSION = "1.9.5"
+MAX_QUARANTINE_FILES = 20
+MAX_SAFETY_BACKUPS = 10
 
 KEY_TO_CATEGORY: dict[str, str] = {
     "votka": "Votka",
@@ -514,10 +524,38 @@ class DataStore:
         self.data_dir = data_dir
         self.seed_dir = seed_dir
         self.uploads_dir = data_dir / "uploads"
+        self.backups_dir = data_dir / "backups"
+        self.quarantine_dir = data_dir / "quarantine"
         self._lock = asyncio.Lock()
         self._knowledge_cache: tuple[tuple[int, int], dict[str, Any]] | None = None
         self._file_caches: dict[str, tuple[tuple[int, int], Any]] = {}
         self._versions: dict[str, int] = {}
+
+    def _is_under_data_dir(self, path: Path) -> bool:
+        try:
+            return path.resolve().is_relative_to(self.data_dir.resolve())
+        except OSError:
+            return False
+
+    @staticmethod
+    def _prune_old_files(directory: Path, pattern: str, keep: int) -> None:
+        if keep < 0 or not directory.is_dir():
+            return
+        candidates: list[tuple[int, str, Path]] = []
+        for entry in directory.glob(pattern):
+            if not entry.is_file():
+                continue
+            try:
+                st = entry.stat()
+                candidates.append((st.st_mtime_ns, entry.name, entry))
+            except OSError:
+                continue
+        candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        for _, _, old_path in candidates[keep:]:
+            try:
+                old_path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
     @staticmethod
     def _stat_sig(path: Path) -> tuple[int, int] | None:
@@ -545,9 +583,12 @@ class DataStore:
         if sig is not None and cached is not None and cached[0] == sig:
             return copy_fn(cached[1])
         data = loader(path)
-        if sig is not None:
-            self._file_caches[filename] = (sig, copy_fn(data))
+        new_sig = self._stat_sig(path)
+        if new_sig is not None:
+            self._file_caches[filename] = (new_sig, copy_fn(data))
             self._versions[filename] = self._versions.get(filename, 0) + 1
+        else:
+            self._file_caches.pop(filename, None)
         return data
 
     def _store_cached_model(self, filename: str, value: Any, copy_fn: Any) -> None:
@@ -594,6 +635,7 @@ class DataStore:
             self._write_json_atomic(shopping_file, [])
 
         self._file_caches.clear()
+        self.prune_expired_orders()
 
     def _deleted_seed_ids(self, field: str) -> set[str]:
         raw = self._read_json(self.data_dir / "profile.json", {})
@@ -806,17 +848,94 @@ class DataStore:
                 return Recipe.model_validate(rec)
         return None
 
-    @staticmethod
-    def _read_json(path: Path, default: Any) -> Any:
+    def get_seed_recipes(self) -> list[Recipe]:
+        seed = self.seed_dir / "recipes.json"
+        if not seed.is_file():
+            return []
+        seed_raw = self._read_json(seed, [])
+        if not isinstance(seed_raw, list):
+            return []
+        return [Recipe.model_validate(rec) for rec in seed_raw if isinstance(rec, dict)]
+
+    def get_seed_menu(self) -> MenuConfig:
+        seed = self.seed_dir / "menu.json"
+        if not seed.is_file():
+            return MenuConfig()
+        seed_raw = self._read_json(seed, {})
+        if not isinstance(seed_raw, dict):
+            return MenuConfig()
+        return MenuConfig.model_validate(seed_raw)
+
+    def _quarantine_file(self, path: Path, reason: str) -> Path | None:
+        if not self._is_under_data_dir(path) or not path.is_file():
+            return None
+        try:
+            self.quarantine_dir.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+            dest = self.quarantine_dir / f"{path.name}.corrupt-{stamp}-{uuid.uuid4().hex[:4]}"
+            os.replace(path, dest)
+            self._prune_old_files(self.quarantine_dir, "*.corrupt-*", MAX_QUARANTINE_FILES)
+            logger.warning("Quarantined corrupt file %s -> %s (%s)", path.name, dest.name, reason)
+            return dest
+        except OSError as err:
+            logger.error("Failed to quarantine corrupt file %s: %s", path.name, err)
+            return None
+
+    def _restore_from_bak(self, path: Path, validator: Callable[[Any], Any]) -> tuple[bool, Any]:
+        bak_path = path.with_name(f"{path.name}.bak")
+        if not bak_path.is_file():
+            return False, None
+        try:
+            bak_bytes = bak_path.read_bytes()
+            raw = json.loads(bak_bytes.decode("utf-8"))
+            validated = validator(raw)
+            self._write_bytes_atomic(path, bak_bytes)
+            logger.warning("Recovered %s from %s", path.name, bak_path.name)
+            return True, validated
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValidationError, TypeError, ValueError) as err:
+            logger.error("Failed to recover %s from %s: %s", path.name, bak_path.name, err)
+            return False, None
+
+    def _read_json(self, path: Path, default: Any) -> Any:
         if not path.is_file():
             return default
         try:
             return json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except (UnicodeDecodeError, json.JSONDecodeError) as err:
+            if self._is_under_data_dir(path):
+                self._quarantine_file(path, str(err))
+                ok, recovered = self._restore_from_bak(path, lambda raw: raw)
+                if ok:
+                    return recovered
+                logger.error("No valid backup available for %s; returning default", path.name)
+            return default
+        except OSError:
             return default
 
+    def _load_validated_json(
+        self,
+        path: Path,
+        validator: Callable[[Any], Any],
+        default_factory: Callable[[], Any],
+    ) -> Any:
+        if not path.is_file():
+            return default_factory()
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            return validator(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError, ValidationError, TypeError, ValueError) as err:
+            if self._is_under_data_dir(path):
+                self._quarantine_file(path, str(err))
+                ok, recovered = self._restore_from_bak(path, validator)
+                if ok:
+                    return recovered
+                logger.error("No valid backup available for %s; returning default", path.name)
+            return default_factory()
+        except OSError:
+            return default_factory()
+
     @staticmethod
-    def _write_json_atomic(path: Path, payload: Any) -> None:
+    def _write_bytes_atomic(path: Path, data: bytes) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(
             dir=str(path.parent),
@@ -824,8 +943,8 @@ class DataStore:
             suffix=".tmp",
         )
         try:
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                json.dump(payload, handle, ensure_ascii=False, indent=2)
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(tmp_name, path)
@@ -836,6 +955,22 @@ class DataStore:
                 pass
             raise
 
+    @staticmethod
+    def _write_json_atomic(path: Path, payload: Any, *, write_bak: bool = True) -> None:
+        encoded = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+        if write_bak and path.is_file() and not path.name.endswith(".bak"):
+            try:
+                existing_bytes = path.read_bytes()
+                json.loads(existing_bytes.decode("utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                pass
+            else:
+                try:
+                    DataStore._write_bytes_atomic(path.with_name(f"{path.name}.bak"), existing_bytes)
+                except OSError as err:
+                    logger.warning("Failed to update backup %s.bak: %s", path.name, err)
+        DataStore._write_bytes_atomic(path, encoded)
+
     @property
     def lock(self) -> asyncio.Lock:
         return self._lock
@@ -845,9 +980,14 @@ class DataStore:
         return [item.model_copy(deep=deep) for item in items]
 
     def get_inventory(self) -> list[InventoryItem]:
+        def _validate(raw: Any) -> list[InventoryItem]:
+            if not isinstance(raw, list):
+                raise ValueError("inventory.json must be a JSON array")
+            return [InventoryItem.model_validate(item) for item in raw]
+
         return self._get_cached_model(
             "inventory.json",
-            lambda p: [InventoryItem.model_validate(item) for item in self._read_json(p, [])],
+            lambda p: self._load_validated_json(p, _validate, list),
             lambda items: self._copy_list(items, deep=False),
         )
 
@@ -859,9 +999,14 @@ class DataStore:
         self._store_cached_model("inventory.json", items, lambda xs: self._copy_list(xs, deep=False))
 
     def get_recipes(self) -> list[Recipe]:
+        def _validate(raw: Any) -> list[Recipe]:
+            if not isinstance(raw, list):
+                raise ValueError("recipes.json must be a JSON array")
+            return [Recipe.model_validate(item) for item in raw]
+
         return self._get_cached_model(
             "recipes.json",
-            lambda p: [Recipe.model_validate(item) for item in self._read_json(p, [])],
+            lambda p: self._load_validated_json(p, _validate, list),
             lambda items: self._copy_list(items, deep=True),
         )
 
@@ -873,9 +1018,14 @@ class DataStore:
         self._store_cached_model("recipes.json", recipes, lambda xs: self._copy_list(xs, deep=True))
 
     def get_profile(self) -> ProfileSettings:
+        def _validate(raw: Any) -> ProfileSettings:
+            if not isinstance(raw, dict):
+                raise ValueError("profile.json must be a JSON object")
+            return ProfileSettings.model_validate(raw)
+
         return self._get_cached_model(
             "profile.json",
-            lambda p: ProfileSettings.model_validate(self._read_json(p, {})),
+            lambda p: self._load_validated_json(p, _validate, ProfileSettings),
             lambda prof: prof.model_copy(deep=True),
         )
 
@@ -884,9 +1034,14 @@ class DataStore:
         self._store_cached_model("profile.json", profile, lambda p: p.model_copy(deep=True))
 
     def get_menu(self) -> MenuConfig:
+        def _validate(raw: Any) -> MenuConfig:
+            if not isinstance(raw, dict):
+                raise ValueError("menu.json must be a JSON object")
+            return MenuConfig.model_validate(raw)
+
         return self._get_cached_model(
             "menu.json",
-            lambda p: MenuConfig.model_validate(self._read_json(p, {})),
+            lambda p: self._load_validated_json(p, _validate, MenuConfig),
             lambda m: m.model_copy(deep=True),
         )
 
@@ -895,13 +1050,14 @@ class DataStore:
         self._store_cached_model("menu.json", menu, lambda m: m.model_copy(deep=True))
 
     def get_menu_presets(self) -> list[MenuPreset]:
-        def _load(p: Path) -> list[MenuPreset]:
-            raw = self._read_json(p, [])
-            return [MenuPreset.model_validate(item) for item in raw] if isinstance(raw, list) else []
+        def _validate(raw: Any) -> list[MenuPreset]:
+            if not isinstance(raw, list):
+                raise ValueError("menu_presets.json must be a JSON array")
+            return [MenuPreset.model_validate(item) for item in raw]
 
         return self._get_cached_model(
             "menu_presets.json",
-            _load,
+            lambda p: self._load_validated_json(p, _validate, list),
             lambda items: self._copy_list(items, deep=True),
         )
 
@@ -913,9 +1069,14 @@ class DataStore:
         self._store_cached_model("menu_presets.json", presets, lambda xs: self._copy_list(xs, deep=True))
 
     def get_orders(self) -> list[GuestOrder]:
+        def _validate(raw: Any) -> list[GuestOrder]:
+            if not isinstance(raw, list):
+                raise ValueError("orders.json must be a JSON array")
+            return [GuestOrder.model_validate(item) for item in raw]
+
         return self._get_cached_model(
             "orders.json",
-            lambda p: [GuestOrder.model_validate(item) for item in self._read_json(p, [])],
+            lambda p: self._load_validated_json(p, _validate, list),
             lambda items: self._copy_list(items, deep=False),
         )
 
@@ -926,10 +1087,75 @@ class DataStore:
         )
         self._store_cached_model("orders.json", orders, lambda xs: self._copy_list(xs, deep=False))
 
+    @staticmethod
+    def _parse_iso_utc(raw: str) -> datetime | None:
+        text = (raw or "").strip()
+        if not text:
+            return None
+        if text.endswith("Z"):
+            text = f"{text[:-1]}+00:00"
+        try:
+            dt = datetime.fromisoformat(text)
+        except ValueError:
+            return None
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+
+    def _effective_retention_days(self, retention_days: int | None) -> int:
+        if retention_days is None:
+            return int(self.get_profile().order_retention_days)
+        return int(retention_days)
+
+    def has_expired_orders(
+        self,
+        retention_days: int | None = None,
+        *,
+        now: datetime | None = None,
+    ) -> bool:
+        days = self._effective_retention_days(retention_days)
+        if days <= 0:
+            return False
+        ref_now = now or datetime.now(timezone.utc)
+        cutoff = ref_now - timedelta(days=days)
+        for order in self.get_orders():
+            created = self._parse_iso_utc(order.created_at)
+            if created is not None and created < cutoff:
+                return True
+        return False
+
+    def prune_expired_orders(
+        self,
+        retention_days: int | None = None,
+        *,
+        now: datetime | None = None,
+    ) -> int:
+        days = self._effective_retention_days(retention_days)
+        if days <= 0:
+            return 0
+        ref_now = now or datetime.now(timezone.utc)
+        cutoff = ref_now - timedelta(days=days)
+        orders = self.get_orders()
+        kept: list[GuestOrder] = []
+        for order in orders:
+            created = self._parse_iso_utc(order.created_at)
+            if created is not None and created < cutoff:
+                continue
+            kept.append(order)
+        removed = len(orders) - len(kept)
+        if removed > 0:
+            self.save_orders(kept)
+        return removed
+
     def get_shopping(self) -> list[ShoppingItem]:
+        def _validate(raw: Any) -> list[ShoppingItem]:
+            if not isinstance(raw, list):
+                raise ValueError("shopping.json must be a JSON array")
+            return [ShoppingItem.model_validate(item) for item in raw]
+
         return self._get_cached_model(
             "shopping.json",
-            lambda p: [ShoppingItem.model_validate(item) for item in self._read_json(p, [])],
+            lambda p: self._load_validated_json(p, _validate, list),
             lambda items: self._copy_list(items, deep=False),
         )
 

@@ -2,6 +2,15 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.10.0] - 2026-12-31
+
+### Yedekleme, Geri Yükleme & Veri Dayanıklılığı
+- **Tam Geri Yükleme (`mode=merge|replace`) & Otomatik Güvenlik Yedeği:** `POST /api/profile/import` ucuna `mode` parametresi eklendi (`merge` varsayılan). `replace` kipinde boş `menu_presets`, `shopping`, `custom_recipes`, `recipe_overrides` dahil paketteki hâle bire bir dönülür; işlem öncesinde mevcut verinin ve fotoğrafların zaman damgalı güvenlik yedeği `backups/pre-restore-*.zip` olarak saklanır (son 10 kopya tutulur). Ön yüzde **Birleştir / Tam Geri Yükle** kip seçimi ve iframe uyumlu satır içi onay adımı eklendi.
+- **Fotoğraflı `.zip` Yedek & Eski JSON Uyumluluğu:** `GET /api/profile/export?format=zip` (`json` varsayılan korunur) profil verisiyle birlikte `uploads/*.webp` dosyalarını ve düzenlenmemiş temel tarif fotoğraflarını (`recipe_images`) tek arşivde paketler. `POST /api/profile/import` hem yeni `.zip` hem eski `v1.9.x` `.json` yedeklerini kabul eder; zip-slip, sembolik bağ, şifreleme, dosya sayısı (`≤ 250`), boyut (`profile.json ≤ 5 MB`, görsel `≤ 8 MB` / `25 MP`, toplam `≤ 64 MB`) ve WebP doğrulaması disk değişmeden uygulanır.
+- **Bozuk Veri Dosyası Koruması (`.bak` & Karantina):** Atomik JSON yazımlarında geçerli önceki sürüm `<dosya>.bak` olarak korunur (bozuk dosya sağlam `.bak` yedeğini ezmez). Bozuk JSON veya şema hatası algılandığında dosya `quarantine/` klasörüne taşınır (son 20 kopya), `.bak` üzerinden kurtarma denenir ve açık uyarı günlüğü yazılır; `seed/` dosyalarına dokunulmaz.
+- **Yapılandırılabilir Sipariş Saklama Süresi:** `ProfileSettings.order_retention_days` (`0 / 1 / 7 / 14 / 30` gün, varsayılan **`1` = 24 saat**) eklendi. Süresi dolan tüm siparişler (tüm durumlar) açılışta, okuma/oluşturma ve profil kaydı sırasında otomatik temizlenir.
+- **Profil Arayüzü Güncellemeleri:** **Tam Yedek (.zip)** birincil, **JSON İndir** ikincil dışa aktarma olarak konumlandırıldı; birleşik `.zip`/`.json` yükleme ve sipariş geçmişi saklama seçicisi eklendi.
+
 ## [1.9.7] - 2026-12-30
 
 ### Veri Bütünlüğü & Güvenlik Sertleştirme

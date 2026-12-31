@@ -11,6 +11,8 @@ RebuyFlag = Literal["none", "rebuy", "avoid"]
 OrderStatus = Literal["pending", "preparing", "done", "cancelled"]
 RecipeStyle = Literal["Klasik", "İmza", "Deneysel"]
 RecipeCreateSource = Literal["custom", "ai"]
+OrderRetentionDays = Literal[0, 1, 7, 14, 30]
+ImportMode = Literal["merge", "replace"]
 
 
 def _validate_http_url(v: str) -> str:
@@ -290,6 +292,7 @@ class ProfileSettings(BaseModel):
     hidden_inventory_ids: list[str] = Field(default_factory=list)
     deleted_seed_recipe_ids: list[str] = Field(default_factory=list)
     deleted_seed_inventory_ids: list[str] = Field(default_factory=list)
+    order_retention_days: OrderRetentionDays = 1
     last_backup_at: str = Field(default="", max_length=64)
 
     @field_validator("hidden_suggestion_keys")
@@ -436,6 +439,21 @@ class ProfileExportBundle(BaseModel):
     menu: Optional[MenuConfig] = None
     menu_presets: list["MenuPreset"] = Field(default_factory=list, max_length=60)
     shopping: list[ShoppingItem] = Field(default_factory=list, max_length=500)
+    recipe_images: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("recipe_images")
+    @classmethod
+    def clean_recipe_images(cls, v: dict[str, str]) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for raw_k, raw_v in v.items():
+            k = str(raw_k or "").strip()
+            val = str(raw_v or "").strip()
+            if not k or not val:
+                continue
+            out[k[:80]] = val[:200]
+            if len(out) >= 500:
+                break
+        return out
 
 
 class MenuPreset(BaseModel):

@@ -380,3 +380,126 @@ class TestMigrationsAndRules(unittest.TestCase):
 
             marg = next(r for r in evaluated if r["id"] == "margarita")
             self.assertTrue(marg["has_low_stock"])  # limon quantity=1 <= low_threshold=1
+
+    def test_v110_storage_bak_quarantine_and_order_retention(self) -> None:
+        from datetime import datetime, timedelta, timezone
+
+        from app.models import GuestOrder, ProfileSettings
+        from pydantic import ValidationError
+
+        # 1. Invalid order_retention_days rejected by ProfileSettings; default is 1 (24h)
+        self.assertEqual(ProfileSettings().order_retention_days, 1)
+        for valid_days in (0, 1, 7, 14, 30):
+            self.assertEqual(ProfileSettings(order_retention_days=valid_days).order_retention_days, valid_days)
+        with self.assertRaises(ValidationError):
+            ProfileSettings(order_retention_days=5)  # type: ignore[arg-type]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            store = DataStore(data_dir, SEED_DIR)
+            store.ensure_initialized()
+
+            # 2. .bak snapshot created on write and survives a corrupt primary file
+            p1 = store.get_profile()
+            p1.owner_name = "Sürüm 1"
+            store.save_profile(p1)
+            p2 = store.get_profile()
+            p2.owner_name = "Sürüm 2"
+            store.save_profile(p2)
+
+            profile_path = data_dir / "profile.json"
+            bak_path = data_dir / "profile.json.bak"
+            self.assertTrue(bak_path.is_file())
+            self.assertEqual(json.loads(bak_path.read_text(encoding="utf-8"))["owner_name"], "Sürüm 1")
+
+            # Corrupt primary JSON -> quarantined & recovered from valid .bak with WARNING logs
+            profile_path.write_text("{corrupt-json", encoding="utf-8")
+            # Next write must NOT overwrite good .bak with the corrupt primary file
+            store._write_json_atomic(data_dir / "shopping.json", [])
+            self.assertEqual(json.loads(bak_path.read_text(encoding="utf-8"))["owner_name"], "Sürüm 1")
+            with self.assertLogs("baros.storage", level="WARNING") as cm:
+                recovered = store.get_profile()
+            self.assertEqual(recovered.owner_name, "Sürüm 1")
+            self.assertTrue(any("Quarantined" in msg for msg in cm.output))
+            self.assertTrue(any("Recovered" in msg for msg in cm.output))
+            self.assertEqual(len(list(store.quarantine_dir.glob("profile.json.corrupt-*"))), 1)
+            # Writing over a corrupt primary file preserves prior valid .bak
+            profile_path.write_text("not-json-at-all", encoding="utf-8")
+            p3 = ProfileSettings(owner_name="Sürüm 3")
+            store.save_profile(p3)
+            self.assertEqual(json.loads(bak_path.read_text(encoding="utf-8"))["owner_name"], "Sürüm 1")
+
+            # 3. Valid JSON with invalid schema / wrong container type -> quarantined & recovered from .bak
+            profile_path.write_text(json.dumps(["wrong-type"]), encoding="utf-8")
+            with self.assertLogs("baros.storage", level="WARNING"):
+                recovered_schema = store.get_profile()
+            self.assertEqual(recovered_schema.owner_name, "Sürüm 1")
+
+            # 4. Corrupt file WITHOUT .bak -> quarantined, logs ERROR, returns safe default
+            shopping_path = data_dir / "shopping.json"
+            shopping_bak = data_dir / "shopping.json.bak"
+            shopping_bak.unlink(missing_ok=True)
+            shopping_path.write_text("{broken", encoding="utf-8")
+            with self.assertLogs("baros.storage", level="ERROR") as err_logs:
+                items = store.get_shopping()
+            self.assertEqual(items, [])
+            self.assertTrue(any("No valid backup" in msg for msg in err_logs.output))
+            self.assertEqual(len(list(store.quarantine_dir.glob("shopping.json.corrupt-*"))), 1)
+
+            # seed_dir files remain untouched
+            self.assertTrue((SEED_DIR / "recipes.json").is_file())
+
+            # 5. Order retention prunes ALL statuses older than retention_days
+            now = datetime(2026, 12, 31, 12, 0, 0, tzinfo=timezone.utc)
+            orders = [
+                GuestOrder(
+                    id="ord-recent-1h",
+                    recipe_id="margarita",
+                    recipe_name="Margarita",
+                    guest_name="A",
+                    status="pending",
+                    created_at=(now - timedelta(hours=1)).isoformat(),
+                ),
+                GuestOrder(
+                    id="ord-old-30h-pending",
+                    recipe_id="margarita",
+                    recipe_name="Margarita",
+                    guest_name="B",
+                    status="pending",
+                    created_at=(now - timedelta(hours=30)).isoformat(),
+                ),
+                GuestOrder(
+                    id="ord-old-3d-done",
+                    recipe_id="margarita",
+                    recipe_name="Margarita",
+                    guest_name="C",
+                    status="done",
+                    created_at=(now - timedelta(days=3)).isoformat(),
+                ),
+                GuestOrder(
+                    id="ord-old-10d-cancelled",
+                    recipe_id="margarita",
+                    recipe_name="Margarita",
+                    guest_name="D",
+                    status="cancelled",
+                    created_at=(now - timedelta(days=10)).isoformat(),
+                ),
+            ]
+            store.save_orders(orders)
+
+            # retention=0 disables pruning
+            self.assertEqual(store.prune_expired_orders(0, now=now), 0)
+            self.assertEqual(len(store.get_orders()), 4)
+
+            # retention=7 removes only 10d order
+            self.assertEqual(store.prune_expired_orders(7, now=now), 1)
+            self.assertEqual(
+                {o.id for o in store.get_orders()},
+                {"ord-recent-1h", "ord-old-30h-pending", "ord-old-3d-done"},
+            )
+
+            # retention=1 (default 24h) removes both 30h pending and 3d done orders
+            self.assertTrue(store.has_expired_orders(1, now=now))
+            self.assertEqual(store.prune_expired_orders(1, now=now), 2)
+            self.assertEqual({o.id for o in store.get_orders()}, {"ord-recent-1h"})
+

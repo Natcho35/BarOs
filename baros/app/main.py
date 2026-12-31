@@ -5,7 +5,7 @@ import io
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.gzip import GZipMiddleware
@@ -14,11 +14,21 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from .ai_bartender import chat_with_bartender, list_models
+from .backup import (
+    MAX_IMPORT_BODY_BYTES,
+    BackupValidationError,
+    apply_profile_import,
+    build_backup_zip_bytes,
+    build_export_bundle,
+    parse_import_json,
+    parse_import_zip,
+)
 from .config import MAX_IMAGE_PIXELS, Settings, load_settings
 from .engine import analyze_one_missing, evaluate_all_recipes, is_item_available
 from .models import (
     BartenderChatRequest,
     GuestOrder,
+    ImportMode,
     InventoryCreate,
     InventoryItem,
     InventoryUpdate,
@@ -27,7 +37,6 @@ from .models import (
     MenuPresetCreate,
     OrderCreateRequest,
     OrderStatusUpdate,
-    ProfileExportBundle,
     ProfileSettings,
     QuickStockRequest,
     Recipe,
@@ -43,12 +52,11 @@ from .qr_svg import generate_qr_svg
 from .security import SlidingWindowRateLimiter, is_admin_allowed, is_safe_upload_filename, require_admin
 from .storage import KEY_TO_CATEGORY, DataStore
 
-APP_VERSION = "1.9.7"
+APP_VERSION = "1.10.0"
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_DIM = 960
 MAX_CUSTOM_PRESETS = 30
 ACTIVE_ORDER_STATUSES = ("pending", "preparing")
-_SAFE_IMAGE_URL_RE = re.compile(r"^\./api/uploads/[a-zA-Z0-9_-]+\.webp$")
 _IMAGE_UPLOAD_PATH_RE = re.compile(r"/api/recipes/[^/]+/image$")
 
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
@@ -67,7 +75,7 @@ class MaxBodySizeMiddleware:
         if _IMAGE_UPLOAD_PATH_RE.search(path):
             return 9 * 1024 * 1024
         if path.endswith("/api/profile/import"):
-            return 5 * 1024 * 1024
+            return MAX_IMPORT_BODY_BYTES
         if path.endswith("/api/orders"):
             return 16 * 1024
         return 2 * 1024 * 1024
@@ -289,6 +297,13 @@ def _active_order_count(orders: list[GuestOrder]) -> int:
     return sum(1 for o in orders if o.status in ACTIVE_ORDER_STATUSES)
 
 
+async def _get_fresh_orders(store: DataStore) -> list[GuestOrder]:
+    if store.has_expired_orders():
+        async with store.lock:
+            store.prune_expired_orders()
+    return store.get_orders()
+
+
 def _attach_order_counts(
     evaluated_recipes: list[dict[str, Any]],
     orders: list[GuestOrder],
@@ -399,7 +414,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         inventory = store.get_inventory()
         profile = store.get_profile()
         recipes = store.get_recipes()
-        orders = store.get_orders()
+        orders = await _get_fresh_orders(store)
         menu_id_set = set(menu.recipe_ids)
         menu_recipes = [r for r in recipes if r.id in menu_id_set]
         evaluated = evaluate_all_recipes(menu_recipes, inventory, profile)
@@ -482,6 +497,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             if not recipe:
                 raise HTTPException(status_code=404, detail="Tarif bulunamadı.")
 
+            store.prune_expired_orders()
             orders = store.get_orders()
             if _active_order_count(orders) >= settings.max_active_orders:
                 raise HTTPException(
@@ -536,7 +552,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 break
         if not valid_ids:
             return {"orders": []}
-        orders_by_id = {o.id: o for o in store.get_orders()}
+        orders_by_id = {o.id: o for o in await _get_fresh_orders(store)}
         matched = [orders_by_id[oid] for oid in valid_ids if oid in orders_by_id]
         return {
             "orders": [
@@ -593,7 +609,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         inventory = store.get_inventory()
         profile = store.get_profile()
         menu = store.get_menu()
-        orders = store.get_orders()
+        orders = await _get_fresh_orders(store)
         shopping = store.get_shopping()
         evaluated, one_missing = _get_evaluated_recipes()
         _attach_order_counts(evaluated, orders)
@@ -725,7 +741,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     # --- Recipes CRUD & Notes & Photo Upload ---
     @app.get("/api/recipes", dependencies=[Depends(require_admin)])
     async def get_recipes() -> dict[str, Any]:
-        orders = store.get_orders()
+        orders = await _get_fresh_orders(store)
         evaluated, one_missing = _get_evaluated_recipes()
         _attach_order_counts(evaluated, orders)
         return {
@@ -954,44 +970,31 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     async def update_profile(payload: ProfileSettings) -> dict[str, Any]:
         async with store.lock:
             store.save_profile(payload)
+            store.prune_expired_orders(payload.order_retention_days)
         return payload.model_dump()
 
     @app.get("/api/profile/export", dependencies=[Depends(require_admin)])
-    async def export_profile() -> Response:
+    async def export_profile(
+        format: Literal["json", "zip"] = Query(default="json"),
+    ) -> Response:
         exported_at = _utc_now_iso()
         async with store.lock:
-            inventory = store.get_inventory()
-            profile = store.get_profile()
-            profile.last_backup_at = exported_at
-            store.save_profile(profile)
-            recipes = store.get_recipes()
-            menu = store.get_menu()
-            menu_presets = store.get_menu_presets()
-            shopping = store.get_shopping()
-        custom_recipes = [r for r in recipes if r.source in ("custom", "ai")]
-        recipe_overrides = [r for r in recipes if r.source == "edited"]
-        notes = {
-            r.id: RecipeNoteUpdate(rating=r.rating, tasting_note=r.tasting_note)
-            for r in recipes
-            if r.rating is not None or r.tasting_note.strip()
-        }
-        made_counts = {
-            r.id: r.made_count
-            for r in recipes
-            if r.made_count > 0
-        }
-        bundle = ProfileExportBundle(
-            exported_at=exported_at,
-            profile=profile,
-            inventory=inventory,
-            custom_recipes=custom_recipes,
-            recipe_overrides=recipe_overrides,
-            recipe_notes=notes,
-            made_counts=made_counts,
-            menu=menu,
-            menu_presets=menu_presets,
-            shopping=shopping,
-        )
+            bundle = build_export_bundle(
+                store,
+                exported_at=exported_at,
+                update_last_backup=True,
+            )
+            if format == "zip":
+                zip_bytes = await asyncio.to_thread(build_backup_zip_bytes, store, bundle)
+        if format == "zip":
+            return Response(
+                content=zip_bytes,
+                media_type="application/zip",
+                headers={
+                    "Content-Disposition": 'attachment; filename="baros-backup.zip"',
+                    "X-BarOS-Exported-At": exported_at,
+                },
+            )
         return JSONResponse(
             content=bundle.model_dump(),
             headers={
@@ -1010,76 +1013,52 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return await send_test_notification(settings)
 
     @app.post("/api/profile/import", dependencies=[Depends(require_admin)])
-    async def import_profile(payload: ProfileExportBundle) -> dict[str, Any]:
+    async def import_profile(
+        request: Request,
+        mode: ImportMode = Query(default="merge"),
+    ) -> dict[str, Any]:
+        content_type = (request.headers.get("content-type") or "").lower()
+        filename = ""
+        if "multipart/form-data" in content_type:
+            form = await request.form()
+            upload = form.get("file")
+            if upload is None or isinstance(upload, str) or not hasattr(upload, "read"):
+                raise HTTPException(status_code=400, detail="Yedek dosyası (file) bulunamadı.")
+            filename = str(getattr(upload, "filename", "") or "")
+            try:
+                raw_bytes = await upload.read(MAX_IMPORT_BODY_BYTES + 1)
+            finally:
+                if hasattr(upload, "close"):
+                    await upload.close()
+        else:
+            raw_bytes = await request.body()
+
+        if len(raw_bytes) > MAX_IMPORT_BODY_BYTES:
+            raise HTTPException(status_code=413, detail="Yedek dosyası en fazla 50 MB olabilir.")
+
+        is_zip = (
+            raw_bytes[:4] == b"PK\x03\x04"
+            or filename.lower().endswith(".zip")
+            or ("multipart/form-data" not in content_type and "zip" in content_type)
+        )
+        zip_images: dict[str, bytes] | None = None
+        try:
+            if is_zip:
+                bundle, zip_images = await asyncio.to_thread(parse_import_zip, raw_bytes)
+            else:
+                bundle = parse_import_json(raw_bytes)
+        except BackupValidationError as err:
+            raise HTTPException(status_code=err.status_code, detail=str(err)) from err
+
         async with store.lock:
-            store.save_profile(payload.profile)
-            inv_by_id: dict[str, InventoryItem] = {}
-            for item in payload.inventory:
-                inv_by_id[item.id] = item
-            migrated_inv = store.migrate_inventory_items(list(inv_by_id.values()))
-            store.save_inventory(migrated_inv)
-
-            seed_ids = store.get_seed_recipe_ids()
-            deleted_seed_recs = set(payload.profile.deleted_seed_recipe_ids)
-            recipes = store.get_recipes()
-            by_id = {
-                r.id: r
-                for r in recipes
-                if not (r.source == "seed" and r.id in deleted_seed_recs)
-            }
-            for custom in list(payload.custom_recipes) + list(payload.recipe_overrides):
-                updates: dict[str, Any] = {}
-                if custom.image_url and not _SAFE_IMAGE_URL_RE.match(custom.image_url):
-                    updates["image_url"] = None
-                if custom.source == "seed":
-                    updates["source"] = "edited" if custom.id in seed_ids else "custom"
-                elif custom.source not in ("custom", "ai", "edited"):
-                    updates["source"] = "custom"
-                if updates:
-                    custom = custom.model_copy(update=updates)
-                by_id[custom.id] = custom
-            for rid, note_obj in payload.recipe_notes.items():
-                if rid in by_id:
-                    by_id[rid].rating = note_obj.rating
-                    by_id[rid].tasting_note = note_obj.tasting_note
-            for rid, cnt in payload.made_counts.items():
-                if rid in by_id:
-                    by_id[rid].made_count = max(0, int(cnt))
-            store.save_recipes(list(by_id.values()))
-
-            if payload.menu is not None:
-                valid_ids = [rid for rid in payload.menu.recipe_ids if rid in by_id]
-                menu = payload.menu.model_copy(update={"recipe_ids": valid_ids})
-                store.save_menu(menu)
-
-            if payload.menu_presets:
-                valid_id_set = set(by_id.keys())
-                imported_presets: list[MenuPreset] = []
-                seen_pids: set[str] = set()
-                for preset in payload.menu_presets:
-                    if preset.built_in or preset.id in BUILT_IN_PRESET_IDS or preset.id in seen_pids:
-                        continue
-                    dedup_ids = _dedup_valid_recipe_ids(preset.recipe_ids, valid_id_set)
-                    if not dedup_ids:
-                        continue
-                    seen_pids.add(preset.id)
-                    imported_presets.append(
-                        preset.model_copy(update={"built_in": False, "recipe_ids": dedup_ids})
-                    )
-                    if len(imported_presets) >= MAX_CUSTOM_PRESETS:
-                        break
-                store.save_menu_presets(imported_presets)
-
-            if payload.shopping:
-                store.save_shopping(payload.shopping)
-
-        return {
-            "imported": True,
-            "inventory_count": len(migrated_inv),
-            "custom_recipes_count": len(payload.custom_recipes),
-            "recipe_overrides_count": len(payload.recipe_overrides),
-            "avoid_rules_count": len(payload.profile.avoid_rules),
-        }
+            return apply_profile_import(
+                store,
+                bundle,
+                mode=mode,
+                built_in_preset_ids=BUILT_IN_PRESET_IDS,
+                max_custom_presets=MAX_CUSTOM_PRESETS,
+                zip_images=zip_images,
+            )
 
     # --- Shopping List Admin ---
     _SPIRIT_CATS = {
@@ -1450,7 +1429,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     # --- Orders Admin ---
     @app.get("/api/orders", dependencies=[Depends(require_admin)])
     async def list_orders() -> dict[str, Any]:
-        orders = store.get_orders()
+        orders = await _get_fresh_orders(store)
         return {
             "active_count": _active_order_count(orders),
             "max_active_orders": settings.max_active_orders,

@@ -8,6 +8,8 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -94,7 +96,7 @@ class TestLiveServerIntegration(LiveServerTestBase):
                                 "guest_name": "SECRET_GUEST_NAME",
                                 "note": "SECRET_GUEST_NOTE",
                                 "status": "preparing",
-                                "created_at": "2026-12-27T09:00:00+00:00",
+                                "created_at": datetime.now(timezone.utc).isoformat(),
                             }
                         ]
                     ),
@@ -198,7 +200,7 @@ class TestLiveServerIntegration(LiveServerTestBase):
                         "guest_name": f"Guest {i}",
                         "note": "",
                         "status": "pending",
-                        "created_at": "2026-12-27T09:00:00+00:00",
+                        "created_at": datetime.now(timezone.utc).isoformat(),
                     }
                     for i in range(19)
                 ]
@@ -2363,7 +2365,7 @@ class TestLiveServerIntegration(LiveServerTestBase):
             # 8. Filter UI markers for Şarap
             idx_html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
             self.assertIn('data-spirit-filter="sarap"', idx_html)
-            self.assertRegex(idx_html, r"\?v=1\.9\.\d+")
+            self.assertIn(f"?v={APP_VERSION}", idx_html)
             recipes_js = (STATIC_DIR / "js" / "recipes.js").read_text(encoding="utf-8")
             self.assertIn('sf === "sarap"', recipes_js)
 
@@ -2427,7 +2429,7 @@ class TestLiveServerIntegration(LiveServerTestBase):
         self.assertNotIn("Öncelikli", guide_js)
 
         for fn in ("index.html", "menu.html"):
-            self.assertRegex((STATIC_DIR / fn).read_text(encoding="utf-8"), r"\?v=1\.9\.\d+")
+            self.assertIn(f"?v={APP_VERSION}", (STATIC_DIR / fn).read_text(encoding="utf-8"))
 
         for fn in ("inventory.json", "recipes.json", "knowledge.json", "profile.json"):
             raw = (SEED_DIR / fn).read_text(encoding="utf-8").lower()
@@ -3102,4 +3104,360 @@ class TestLiveServerIntegration(LiveServerTestBase):
         app_js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
         self.assertIn("hasActiveOrders", app_js)
         self.assertIn("var intervalMs = (state.page === \"orders\" || hasActiveOrders) ? 5000 : 30000;", app_js)
+
+    def test_v110_zip_backup_replace_mode_and_retention_api(self) -> None:
+        def _multipart_file(filename: str, payload: bytes, content_type: str) -> tuple[bytes, str]:
+            boundary = "----BarOSBackupTestBoundary"
+            body = (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+                f"Content-Type: {content_type}\r\n\r\n"
+            ).encode() + payload + f"\r\n--{boundary}--\r\n".encode()
+            return body, f"multipart/form-data; boundary={boundary}"
+
+        def _make_zip(entries: list[tuple[str | zipfile.ZipInfo, bytes]]) -> bytes:
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+                for name_or_info, data in entries:
+                    zf.writestr(name_or_info, data)
+            return buf.getvalue()
+
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2, tempfile.TemporaryDirectory() as tmp_ha:
+            # 1. Server 1: upload photo to unedited seed recipe (aperol-spritz) & custom recipe, add shopping & preset
+            proc1, base1 = self._spawn(
+                {
+                    "BAROS_DATA_DIR": tmp1,
+                    "BAROS_OPTIONS_PATH": str(Path(tmp1) / "missing.json"),
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                mp_img, mp_img_ct = _multipart_png()
+                c_up1, _, raw_up1 = _http_req(
+                    f"{base1}/api/recipes/aperol-spritz/image",
+                    method="POST",
+                    data=mp_img,
+                    headers={"Content-Type": mp_img_ct},
+                )
+                self.assertEqual(c_up1, 200)
+                aperol_img_url = json.loads(raw_up1.decode("utf-8"))["image_url"]
+                aperol_fname = aperol_img_url.rsplit("/", 1)[-1]
+
+                c_rec, _, raw_rec = _http_req(
+                    f"{base1}/api/recipes",
+                    method="POST",
+                    data=json.dumps(
+                        {
+                            "name": "Yedek Özel Tarif",
+                            "ingredients": [{"ingredient_key": "cin", "name": "Cin", "amount_cl": 5.0, "default_abv": 40.0}],
+                            "source": "custom",
+                        }
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_rec, 201)
+                custom_rid = json.loads(raw_rec.decode("utf-8"))["id"]
+
+                c_up2, _, raw_up2 = _http_req(
+                    f"{base1}/api/recipes/{custom_rid}/image",
+                    method="POST",
+                    data=mp_img,
+                    headers={"Content-Type": mp_img_ct},
+                )
+                self.assertEqual(c_up2, 200)
+                custom_img_url = json.loads(raw_up2.decode("utf-8"))["image_url"]
+                custom_fname = custom_img_url.rsplit("/", 1)[-1]
+
+                self.assertEqual(
+                    _http_req(
+                        f"{base1}/api/shopping",
+                        method="POST",
+                        data=json.dumps({"ingredient_key": "tonik", "name": "Tonik"}).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                    )[0],
+                    201,
+                )
+                c_pre, _, raw_pre = _http_req(
+                    f"{base1}/api/menu/presets",
+                    method="POST",
+                    data=json.dumps({"name": "Yedek Şablon", "recipe_ids": ["aperol-spritz", custom_rid]}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_pre, 201)
+                preset1_id = json.loads(raw_pre.decode("utf-8"))["id"]
+
+                # Default export remains JSON (v1.9.x compatibility)
+                c_json, h_json, json_raw = _http_req(f"{base1}/api/profile/export")
+                self.assertEqual(c_json, 200)
+                self.assertIn("application/json", h_json.get("content-type", ""))
+                json_bundle = json.loads(json_raw.decode("utf-8"))
+                self.assertEqual(json_bundle["recipe_images"]["aperol-spritz"], aperol_img_url)
+                self.assertEqual(json_bundle["recipe_images"][custom_rid], custom_img_url)
+
+                # ZIP export contains profile.json + both WebP photos
+                c_zip, h_zip, zip_bytes = _http_req(f"{base1}/api/profile/export?format=zip")
+                self.assertEqual(c_zip, 200)
+                self.assertIn("application/zip", h_zip.get("content-type", ""))
+                self.assertIn("x-baros-exported-at", h_zip)
+                with zipfile.ZipFile(io.BytesIO(zip_bytes), mode="r") as zf:
+                    names = set(zf.namelist())
+                    self.assertIn("profile.json", names)
+                    self.assertIn(f"uploads/{aperol_fname}", names)
+                    self.assertIn(f"uploads/{custom_fname}", names)
+                    zprof = json.loads(zf.read("profile.json").decode("utf-8"))
+                    self.assertEqual(zprof["recipe_images"]["aperol-spritz"], aperol_img_url)
+            finally:
+                proc1.terminate()
+                proc1.wait(timeout=5)
+
+            # 2. Server 2: populate distinct pre-existing data, test merge, replace + safety backup, empty replace, security rejections, and live retention
+            proc2, base2 = self._spawn(
+                {
+                    "BAROS_DATA_DIR": tmp2,
+                    "BAROS_OPTIONS_PATH": str(Path(tmp2) / "missing.json"),
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                mp_img, mp_img_ct = _multipart_png()
+                c_old_rec, _, raw_old_rec = _http_req(
+                    f"{base2}/api/recipes",
+                    method="POST",
+                    data=json.dumps(
+                        {
+                            "name": "Eski Tarif",
+                            "ingredients": [{"ingredient_key": "votka", "name": "Votka", "amount_cl": 5.0, "default_abv": 40.0}],
+                            "source": "custom",
+                        }
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_old_rec, 201)
+                old_rid = json.loads(raw_old_rec.decode("utf-8"))["id"]
+
+                c_old_up, _, raw_old_up = _http_req(
+                    f"{base2}/api/recipes/{old_rid}/image",
+                    method="POST",
+                    data=mp_img,
+                    headers={"Content-Type": mp_img_ct},
+                )
+                self.assertEqual(c_old_up, 200)
+                old_fname = json.loads(raw_old_up.decode("utf-8"))["image_url"].rsplit("/", 1)[-1]
+
+                self.assertEqual(
+                    _http_req(
+                        f"{base2}/api/shopping",
+                        method="POST",
+                        data=json.dumps({"ingredient_key": "soda", "name": "Eski Soda"}).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                    )[0],
+                    201,
+                )
+                c_old_pre, _, raw_old_pre = _http_req(
+                    f"{base2}/api/menu/presets",
+                    method="POST",
+                    data=json.dumps({"name": "Eski Şablon", "recipe_ids": ["margarita", old_rid]}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_old_pre, 201)
+                old_preset_id = json.loads(raw_old_pre.decode("utf-8"))["id"]
+
+                # 2a. Merge with legacy JSON (omits recipe_images & order_retention_days, empty shopping/presets) preserves existing entries
+                legacy_merge = {
+                    "format": "baros-profile-v1",
+                    "profile": {"owner_name": "Birleşik Bar"},
+                    "inventory": [],
+                    "custom_recipes": [],
+                    "recipe_overrides": [],
+                    "menu_presets": [],
+                    "shopping": [],
+                }
+                c_m, _, raw_m = _http_req(
+                    f"{base2}/api/profile/import?mode=merge",
+                    method="POST",
+                    data=json.dumps(legacy_merge).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_m, 200)
+                self.assertEqual(json.loads(raw_m.decode("utf-8"))["mode"], "merge")
+                store2 = DataStore(Path(tmp2), SEED_DIR)
+                self.assertEqual(store2.get_profile().order_retention_days, 1)
+                self.assertIn(old_rid, {r.id for r in store2.get_recipes()})
+                self.assertIn(old_preset_id, {p.id for p in store2.get_menu_presets()})
+                self.assertEqual(len(store2.get_shopping()), 1)
+
+                # 2b. Replace with ZIP via multipart/form-data
+                mp_zip, mp_zip_ct = _multipart_file("baros-backup.zip", zip_bytes, "application/zip")
+                c_rep, _, raw_rep = _http_req(
+                    f"{base2}/api/profile/import?mode=replace",
+                    method="POST",
+                    data=mp_zip,
+                    headers={"Content-Type": mp_zip_ct},
+                )
+                self.assertEqual(c_rep, 200)
+                rep_data = json.loads(raw_rep.decode("utf-8"))
+                self.assertEqual(rep_data["mode"], "replace")
+                self.assertEqual(rep_data["format"], "zip")
+                self.assertEqual(rep_data["images_restored_count"], 2)
+                backup_name = rep_data["backup_file"]
+                self.assertTrue(backup_name and backup_name.startswith("pre-restore-") and backup_name.endswith(".zip"))
+                backup_path = Path(tmp2) / "backups" / backup_name
+                self.assertTrue(backup_path.is_file())
+                with zipfile.ZipFile(backup_path, mode="r") as bzf:
+                    self.assertIn(f"uploads/{old_fname}", bzf.namelist())
+                    bprof = json.loads(bzf.read("profile.json").decode("utf-8"))
+                    self.assertIn(old_rid, {r["id"] for r in bprof["custom_recipes"]})
+
+                # Old records/photo gone; restored records & both WebP photos served
+                recs2 = {r.id: r for r in store2.get_recipes()}
+                self.assertNotIn(old_rid, recs2)
+                self.assertIn(custom_rid, recs2)
+                self.assertEqual(recs2["aperol-spritz"].image_url, aperol_img_url)
+                self.assertEqual(recs2[custom_rid].image_url, custom_img_url)
+                self.assertFalse((Path(tmp2) / "uploads" / old_fname).exists())
+                for fn in (aperol_fname, custom_fname):
+                    ic, ih, _ = _http_req(f"{base2}/api/uploads/{fn}")
+                    self.assertEqual(ic, 200)
+                    self.assertIn("image/webp", ih.get("content-type", ""))
+                self.assertEqual([p.id for p in store2.get_menu_presets()], [preset1_id])
+                self.assertEqual([s.ingredient_key for s in store2.get_shopping()], ["tonik"])
+
+                # 2c. Security negative checks (all rejected, existing state unchanged)
+                minimal_prof = json.dumps({"format": "baros-profile-v1", "profile": {"owner_name": "Evil"}, "inventory": []}).encode("utf-8")
+                symlink_info = zipfile.ZipInfo("uploads/link.webp")
+                symlink_info.external_attr = (0o120777 << 16)
+                bad_zips: list[bytes] = [
+                    _make_zip([("profile.json", minimal_prof), ("../escape.json", b"{}")]),
+                    _make_zip([("profile.json", minimal_prof), ("uploads/../x.webp", b"RIFF")]),
+                    _make_zip([("profile.json", minimal_prof), ("/abs.webp", b"RIFF")]),
+                    _make_zip([("profile.json", minimal_prof), ("extra.txt", b"hello")]),
+                    _make_zip([("profile.json", minimal_prof), (symlink_info, b"/etc/passwd")]),
+                    _make_zip([("profile.json", minimal_prof), ("uploads/fake.webp", b"<html>not webp</html>")]),
+                    _make_zip([("uploads/only.webp", b"<html>no profile</html>")]),
+                    _make_zip([("profile.json", minimal_prof)] + [(f"uploads/img_{i}.webp", b"RIFF") for i in range(251)]),
+                ]
+                for idx, bz in enumerate(bad_zips):
+                    mb, mct = _multipart_file("bad.zip", bz, "application/zip")
+                    bc, _, _ = _http_req(f"{base2}/api/profile/import?mode=replace", method="POST", data=mb, headers={"Content-Type": mct})
+                    self.assertEqual(bc, 400, f"bad_zip[{idx}] should return 400, got {bc}")
+                # Invalid mode query parameter rejected with 422
+                bad_mode_code, _, _ = _http_req(
+                    f"{base2}/api/profile/import?mode=drop",
+                    method="POST",
+                    data=json.dumps(legacy_merge).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(bad_mode_code, 422)
+                # Ensure rejected imports did NOT mutate store2
+                self.assertNotEqual(store2.get_profile().owner_name, "Evil")
+                self.assertIn(custom_rid, {r.id for r in store2.get_recipes()})
+
+                # 2d. Replace with empty lists clears presets, shopping, custom_recipes, recipe_overrides 1:1
+                empty_bundle = {
+                    "format": "baros-profile-v1",
+                    "profile": {"owner_name": "Temiz Bar", "order_retention_days": 1},
+                    "inventory": [],
+                    "custom_recipes": [],
+                    "recipe_overrides": [],
+                    "menu_presets": [],
+                    "shopping": [],
+                }
+                c_emp, _, _ = _http_req(
+                    f"{base2}/api/profile/import?mode=replace",
+                    method="POST",
+                    data=json.dumps(empty_bundle).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_emp, 200)
+                self.assertEqual(store2.get_profile().owner_name, "Temiz Bar")
+                self.assertEqual(store2.get_menu_presets(), [])
+                self.assertEqual(store2.get_shopping(), [])
+                self.assertNotIn(custom_rid, {r.id for r in store2.get_recipes()})
+
+                # 2e. Live order retention via GET /api/orders and PUT /api/profile
+                now = datetime.now(timezone.utc)
+                (Path(tmp2) / "orders.json").write_text(
+                    json.dumps(
+                        [
+                            {
+                                "id": "ord-1h",
+                                "recipe_id": "aperol-spritz",
+                                "recipe_name": "Aperol Spritz",
+                                "guest_name": "Yeni",
+                                "status": "pending",
+                                "created_at": (now - timedelta(hours=1)).isoformat(),
+                            },
+                            {
+                                "id": "ord-30h",
+                                "recipe_id": "aperol-spritz",
+                                "recipe_name": "Aperol Spritz",
+                                "guest_name": "Eski",
+                                "status": "pending",
+                                "created_at": (now - timedelta(hours=30)).isoformat(),
+                            },
+                        ]
+                    ),
+                    encoding="utf-8",
+                )
+                c_ord, _, raw_ord = _http_req(f"{base2}/api/orders")
+                self.assertEqual(c_ord, 200)
+                self.assertEqual([o["id"] for o in json.loads(raw_ord.decode("utf-8"))["orders"]], ["ord-1h"])
+
+                # Switch retention to 7 days -> 3-day-old order kept; back to 1 day -> pruned immediately
+                prof_cur = store2.get_profile().model_dump()
+                prof_cur["order_retention_days"] = 7
+                self.assertEqual(
+                    _http_req(f"{base2}/api/profile", method="PUT", data=json.dumps(prof_cur).encode("utf-8"), headers={"Content-Type": "application/json"})[0],
+                    200,
+                )
+                (Path(tmp2) / "orders.json").write_text(
+                    json.dumps(
+                        [
+                            {
+                                "id": "ord-3d",
+                                "recipe_id": "aperol-spritz",
+                                "recipe_name": "Aperol Spritz",
+                                "guest_name": "Orta",
+                                "status": "done",
+                                "created_at": (now - timedelta(days=3)).isoformat(),
+                            },
+                        ]
+                    ),
+                    encoding="utf-8",
+                )
+                _, _, raw_ord7 = _http_req(f"{base2}/api/orders")
+                self.assertEqual([o["id"] for o in json.loads(raw_ord7.decode("utf-8"))["orders"]], ["ord-3d"])
+
+                prof_cur["order_retention_days"] = 1
+                self.assertEqual(
+                    _http_req(f"{base2}/api/profile", method="PUT", data=json.dumps(prof_cur).encode("utf-8"), headers={"Content-Type": "application/json"})[0],
+                    200,
+                )
+                _, _, raw_ord1 = _http_req(f"{base2}/api/orders")
+                self.assertEqual(json.loads(raw_ord1.decode("utf-8"))["orders"], [])
+            finally:
+                proc2.terminate()
+                proc2.wait(timeout=5)
+
+            # 3. HA mode Ingress isolation for ZIP export & replace import
+            opts_ha = Path(tmp_ha) / "options.json"
+            opts_ha.write_text(json.dumps({"gemini_model": "gemini-3.5-flash-lite"}), encoding="utf-8")
+            proc_ha, base_ha = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(opts_ha),
+                    "BAROS_DATA_DIR": tmp_ha,
+                    "TRUSTED_INGRESS_IPS": "172.30.32.2",
+                }
+            )
+            try:
+                self.assertEqual(_http_req(f"{base_ha}/api/profile/export?format=zip")[0], 403)
+                mb, mct = _multipart_file("baros-backup.zip", zip_bytes, "application/zip")
+                self.assertEqual(
+                    _http_req(f"{base_ha}/api/profile/import?mode=replace", method="POST", data=mb, headers={"Content-Type": mct})[0],
+                    403,
+                )
+            finally:
+                proc_ha.terminate()
+                proc_ha.wait(timeout=5)
+
 

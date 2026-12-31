@@ -10,7 +10,7 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.9.7-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.10.0-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -123,13 +123,15 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>Kişisel Profil JSON İçe / Dışa Aktarma</strong></summary>
+<summary><strong>Kişisel Profil ZIP / JSON Yedekleme &amp; Geri Yükleme</strong></summary>
 
 Public depo herkes için genel ve **boş (`0` / `Bitti`)** bir katalogla gelir; kişisel şişe listeleri, markalar veya tadım notları repoda tutulmaz.
 
 - İlk açılışta **1 Dakikada Bar Kur** sihirbazıyla temel şişe ve mikserlerinizi seçebilirsiniz.
-- Üst bardaki **Profil → Veri Aktarımı** üzerinden tüm envanter, kural, özel tarif, puan, not, hazırlama sayacı, özel menü şablonlarınızı ve menü ayarlarınızı JSON olarak dışa/içe aktarabilirsiniz.
-- İçe aktarımda özel tarif `image_url` alanları güvenlik için yalnızca `./api/uploads/*.webp` biçiminde kabul edilir.
+- Üst bardaki **Profil → Veri Aktarımı** üzerinden tüm envanter, kural, özel/düzenlenmiş tarif, puan, not, hazırlama sayacı, alışveriş listesi, özel menü şablonları ve yüklü fotoğrafları **`.zip` Tam Yedek** (veya **JSON İndir**) olarak dışa aktarabilirsiniz.
+- İçe aktarmada hem yeni `.zip` hem eski `v1.9.x` `.json` yedekleri desteklenir: **Birleştir (`merge`)** mevcut özel kayıtları korur; **Tam Geri Yükle (`replace`)** öncesinde otomatik `backups/` güvenlik yedeği alıp tüm veriyi yedekteki hâline bire bir döndürür.
+- Bozuk JSON/şema hatalarında dosyalar `quarantine/` klasörüne taşınıp `.bak` kopyasından kurtarılır; misafir siparişleri varsayılan olarak **24 saat** sonra (`Profil` üzerinden `0/1/7/14/30` gün) otomatik temizlenir.
+- İçe aktarılan arşivlerdeki görseller sıkı zip-slip, boyut (`≤ 8 MB` / `25 MP`) ve WebP doğrulamasından geçer.
 
 </details>
 

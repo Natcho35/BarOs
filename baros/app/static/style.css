@@ -4752,3 +4752,53 @@ html[data-theme="light"] .menu-frame[data-menu-theme="paper"] .menu-entry {
   }
 }
 
+/* Profile backup & restore controls (v1.10.0) */
+.import-controls-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.import-mode-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.import-confirm-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+}
+
+.import-confirm-box[hidden] {
+  display: none;
+}
+
+.import-confirm-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.import-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
