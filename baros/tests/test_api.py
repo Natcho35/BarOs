@@ -3460,4 +3460,180 @@ class TestLiveServerIntegration(LiveServerTestBase):
                 proc_ha.terminate()
                 proc_ha.wait(timeout=5)
 
+    def test_v111_server_backups_and_quarantine_management(self) -> None:
+        cfg_text = (Path(__file__).resolve().parent.parent / "config.yaml").read_text(encoding="utf-8")
+        self.assertIn("ingress_stream: true", cfg_text)
+
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as tmp_ha:
+            proc, base = self._spawn(
+                {
+                    "BAROS_DATA_DIR": tmp,
+                    "BAROS_OPTIONS_PATH": str(Path(tmp) / "missing.json"),
+                    "ALLOW_DIRECT_ADMIN": "true",
+                }
+            )
+            try:
+                # 1. Initially empty backups and 0 quarantine files
+                c_list0, _, raw_list0 = _http_req(f"{base}/api/profile/backups")
+                self.assertEqual(c_list0, 200)
+                list0 = json.loads(raw_list0.decode("utf-8"))
+                self.assertEqual(list0["backups"], [])
+                self.assertEqual(list0["quarantine"], [])
+                self.assertEqual(list0["quarantine_count"], 0)
+
+                c_boot0, _, raw_boot0 = _http_req(f"{base}/api/bootstrap?include_knowledge=0")
+                self.assertEqual(c_boot0, 200)
+                self.assertEqual(json.loads(raw_boot0.decode("utf-8"))["quarantine_count"], 0)
+
+                # 2. Populate distinct state and run replace import to produce a pre-restore safety backup
+                c_prof, _, _ = _http_req(
+                    f"{base}/api/profile",
+                    method="PUT",
+                    data=json.dumps({"owner_name": "Önceki Bar", "order_retention_days": 1}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_prof, 200)
+                c_rec, _, raw_rec = _http_req(
+                    f"{base}/api/recipes",
+                    method="POST",
+                    data=json.dumps(
+                        {
+                            "name": "Geri Dönüş Tarifi",
+                            "ingredients": [{"ingredient_key": "cin", "name": "Cin", "amount_cl": 5.0, "default_abv": 40.0}],
+                            "source": "custom",
+                        }
+                    ).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_rec, 201)
+                orig_rid = json.loads(raw_rec.decode("utf-8"))["id"]
+
+                replace_bundle = {
+                    "format": "baros-profile-v1",
+                    "profile": {"owner_name": "Sonraki Bar", "order_retention_days": 1},
+                    "inventory": [],
+                    "custom_recipes": [],
+                    "recipe_overrides": [],
+                    "menu_presets": [],
+                    "shopping": [],
+                }
+                c_rep, _, raw_rep = _http_req(
+                    f"{base}/api/profile/import?mode=replace",
+                    method="POST",
+                    data=json.dumps(replace_bundle).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(c_rep, 200)
+                first_backup = json.loads(raw_rep.decode("utf-8"))["backup_file"]
+                self.assertTrue(first_backup)
+
+                # 3. List and download safety backup
+                c_list1, _, raw_list1 = _http_req(f"{base}/api/profile/backups")
+                self.assertEqual(c_list1, 200)
+                backups1 = json.loads(raw_list1.decode("utf-8"))["backups"]
+                self.assertEqual(len(backups1), 1)
+                self.assertEqual(backups1[0]["filename"], first_backup)
+                self.assertGreater(backups1[0]["size_bytes"], 0)
+                self.assertTrue(backups1[0]["created_at"])
+
+                c_dl, h_dl, dl_bytes = _http_req(f"{base}/api/profile/backups/{first_backup}")
+                self.assertEqual(c_dl, 200)
+                self.assertIn("application/zip", h_dl.get("content-type", ""))
+                with zipfile.ZipFile(io.BytesIO(dl_bytes), mode="r") as zf:
+                    zprof = json.loads(zf.read("profile.json").decode("utf-8"))
+                    self.assertEqual(zprof["profile"]["owner_name"], "Önceki Bar")
+
+                # 4. Restore safety backup (rolls back state AND creates a new safety snapshot of "Sonraki Bar")
+                c_rst, _, raw_rst = _http_req(f"{base}/api/profile/backups/{first_backup}/restore", method="POST")
+                self.assertEqual(c_rst, 200)
+                rst_data = json.loads(raw_rst.decode("utf-8"))
+                self.assertEqual(rst_data["restored_from"], first_backup)
+                second_backup = rst_data["backup_file"]
+                self.assertTrue(second_backup and second_backup != first_backup)
+
+                store = DataStore(Path(tmp), SEED_DIR)
+                self.assertEqual(store.get_profile().owner_name, "Önceki Bar")
+                self.assertIn(orig_rid, {r.id for r in store.get_recipes()})
+
+                c_list2, _, raw_list2 = _http_req(f"{base}/api/profile/backups")
+                self.assertEqual(c_list2, 200)
+                backups2 = json.loads(raw_list2.decode("utf-8"))["backups"]
+                self.assertEqual(len(backups2), 2)
+
+                # 5. Delete safety backup
+                c_del, _, raw_del = _http_req(f"{base}/api/profile/backups/{first_backup}", method="DELETE")
+                self.assertEqual(c_del, 200)
+                self.assertTrue(json.loads(raw_del.decode("utf-8"))["deleted"])
+                c_list3, _, raw_list3 = _http_req(f"{base}/api/profile/backups")
+                self.assertEqual(c_list3, 200)
+                self.assertEqual([b["filename"] for b in json.loads(raw_list3.decode("utf-8"))["backups"]], [second_backup])
+
+                # 6. Security: traversal, invalid names, missing valid name, and symlink protection
+                self.assertIn(_http_req(f"{base}/api/profile/backups/bad.zip")[0], (400, 404))
+                self.assertIn(_http_req(f"{base}/api/profile/backups/..%2Fprofile.json")[0], (400, 404))
+                self.assertEqual(_http_req(f"{base}/api/profile/backups/pre-restore-20260101-000000-dead.zip")[0], 404)
+                self.assertEqual(_http_req(f"{base}/api/profile/backups/pre-restore-20260101-000000-dead.zip/restore", method="POST")[0], 404)
+                self.assertEqual(_http_req(f"{base}/api/profile/backups/pre-restore-20260101-000000-dead.zip", method="DELETE")[0], 404)
+
+                sym_name = "pre-restore-20260102-000000-beef.zip"
+                sym_path = Path(tmp) / "backups" / sym_name
+                sym_path.symlink_to(Path(tmp) / "profile.json")
+                c_sym_list, _, raw_sym_list = _http_req(f"{base}/api/profile/backups")
+                self.assertEqual(c_sym_list, 200)
+                self.assertNotIn(sym_name, [b["filename"] for b in json.loads(raw_sym_list.decode("utf-8"))["backups"]])
+                self.assertEqual(_http_req(f"{base}/api/profile/backups/{sym_name}")[0], 404)
+                self.assertEqual(_http_req(f"{base}/api/profile/backups/{sym_name}/restore", method="POST")[0], 404)
+                self.assertEqual(_http_req(f"{base}/api/profile/backups/{sym_name}", method="DELETE")[0], 404)
+
+                # 7. Quarantine detection & clear
+                _http_req(
+                    f"{base}/api/shopping",
+                    method="POST",
+                    data=json.dumps({"ingredient_key": "tonik", "name": "Tonik"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                (Path(tmp) / "shopping.json").write_text("{broken", encoding="utf-8")
+                c_boot_q, _, raw_boot_q = _http_req(f"{base}/api/bootstrap?include_knowledge=0")
+                self.assertEqual(c_boot_q, 200)
+                self.assertGreaterEqual(json.loads(raw_boot_q.decode("utf-8"))["quarantine_count"], 1)
+
+                c_lq, _, raw_lq = _http_req(f"{base}/api/profile/backups")
+                self.assertEqual(c_lq, 200)
+                lq = json.loads(raw_lq.decode("utf-8"))
+                self.assertGreaterEqual(lq["quarantine_count"], 1)
+                self.assertTrue(any(".corrupt-" in q["filename"] for q in lq["quarantine"]))
+
+                c_clr, _, raw_clr = _http_req(f"{base}/api/profile/quarantine/clear", method="POST")
+                self.assertEqual(c_clr, 200)
+                self.assertGreaterEqual(json.loads(raw_clr.decode("utf-8"))["cleared"], 1)
+
+                c_lq2, _, raw_lq2 = _http_req(f"{base}/api/profile/backups")
+                self.assertEqual(c_lq2, 200)
+                self.assertEqual(json.loads(raw_lq2.decode("utf-8"))["quarantine_count"], 0)
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+            # 8. HA mode non-Ingress isolation for all 5 new endpoints
+            opts_ha = Path(tmp_ha) / "options.json"
+            opts_ha.write_text(json.dumps({"gemini_model": "gemini-3.5-flash-lite"}), encoding="utf-8")
+            proc_ha, base_ha = self._spawn(
+                {
+                    "BAROS_OPTIONS_PATH": str(opts_ha),
+                    "BAROS_DATA_DIR": tmp_ha,
+                    "TRUSTED_INGRESS_IPS": "172.30.32.2",
+                }
+            )
+            try:
+                fake = "pre-restore-20260101-000000-dead.zip"
+                self.assertEqual(_http_req(f"{base_ha}/api/profile/backups")[0], 403)
+                self.assertEqual(_http_req(f"{base_ha}/api/profile/backups/{fake}")[0], 403)
+                self.assertEqual(_http_req(f"{base_ha}/api/profile/backups/{fake}/restore", method="POST")[0], 403)
+                self.assertEqual(_http_req(f"{base_ha}/api/profile/backups/{fake}", method="DELETE")[0], 403)
+                self.assertEqual(_http_req(f"{base_ha}/api/profile/quarantine/clear", method="POST")[0], 403)
+            finally:
+                proc_ha.terminate()
+                proc_ha.wait(timeout=5)
+
+
 

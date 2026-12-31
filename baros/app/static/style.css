@@ -1445,11 +1445,15 @@ input:disabled {
   transform: translateX(-50%);
   z-index: 90;
   padding: 10px 18px;
-  border-radius: 999px;
+  max-width: min(440px, calc(100vw - 24px));
+  border-radius: 16px;
   background: var(--text);
   color: var(--bg);
   font-size: 0.85rem;
   font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
   box-shadow: var(--shadow);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -4801,4 +4805,121 @@ html[data-theme="light"] .menu-frame[data-menu-theme="paper"] .menu-entry {
   gap: 8px;
   justify-content: flex-end;
 }
+
+/* Server safety backups & quarantine alert (v1.11.0) */
+#btnProfile.has-quarantine-alert {
+  position: relative;
+  border-color: var(--danger);
+}
+
+#btnProfile.has-quarantine-alert::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  border: 2px solid var(--surface);
+}
+
+.quarantine-alert-panel {
+  margin-bottom: 14px;
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.quarantine-alert-title {
+  color: var(--danger);
+}
+
+.quarantine-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.quarantine-file-chip {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.server-backups-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.server-backups-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.server-backups-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.server-backups-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.server-backup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.server-backup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.server-backup-info {
+  min-width: 0;
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.server-backup-info code {
+  font-size: 0.76rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.server-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
 

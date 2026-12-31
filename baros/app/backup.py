@@ -32,6 +32,8 @@ MAX_ZIP_TOTAL_UNCOMPRESSED = 64 * 1024 * 1024
 _READ_CHUNK_BYTES = 64 * 1024
 
 SAFE_IMAGE_URL_RE = re.compile(r"^\./api/uploads/[a-zA-Z0-9_-]+\.webp$")
+SAFE_SAFETY_BACKUP_RE = re.compile(r"^pre-restore-\d{8}-\d{6}-[0-9a-f]{4}\.zip$")
+SAFE_QUARANTINE_RE = re.compile(r"^[a-zA-Z0-9._-]+\.corrupt-\d{8}-\d{6}-[0-9a-f]{4}$")
 _SYMLINK_MODE = 0o120000
 _FILETYPE_MASK = 0o170000
 
@@ -412,3 +414,116 @@ def apply_profile_import(
         "images_restored_count": len(zip_images) if zip_images is not None else 0,
         "backup_file": backup_file,
     }
+
+
+def resolve_safety_backup_path(store: DataStore, filename: str) -> Path:
+    if not SAFE_SAFETY_BACKUP_RE.match(filename):
+        raise BackupValidationError("Geçersiz güvenlik yedeği dosya adı.", 400)
+    if not store.backups_dir.is_dir():
+        raise BackupValidationError("Güvenlik yedeği bulunamadı.", 404)
+    candidate = store.backups_dir / filename
+    if candidate.is_symlink():
+        raise BackupValidationError("Güvenlik yedeği bulunamadı.", 404)
+    try:
+        resolved = candidate.resolve()
+        root = store.backups_dir.resolve()
+    except OSError as err:
+        raise BackupValidationError("Güvenlik yedeği bulunamadı.", 404) from err
+    if resolved.parent != root or not resolved.is_file():
+        raise BackupValidationError("Güvenlik yedeği bulunamadı.", 404)
+    return resolved
+
+
+def list_safety_backups(store: DataStore) -> list[dict[str, Any]]:
+    if not store.backups_dir.is_dir():
+        return []
+    try:
+        root = store.backups_dir.resolve()
+    except OSError:
+        return []
+    entries: list[tuple[int, str, dict[str, Any]]] = []
+    for entry in store.backups_dir.iterdir():
+        if not SAFE_SAFETY_BACKUP_RE.match(entry.name) or entry.is_symlink():
+            continue
+        try:
+            resolved = entry.resolve()
+            if resolved.parent != root or not resolved.is_file():
+                continue
+            st = resolved.stat()
+        except OSError:
+            continue
+        entries.append(
+            (
+                st.st_mtime_ns,
+                entry.name,
+                {
+                    "filename": entry.name,
+                    "size_bytes": st.st_size,
+                    "created_at": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(),
+                },
+            )
+        )
+    entries.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return [item[2] for item in entries]
+
+
+def delete_safety_backup(store: DataStore, filename: str) -> bool:
+    path = resolve_safety_backup_path(store, filename)
+    path.unlink(missing_ok=False)
+    return True
+
+
+def list_quarantine_files(store: DataStore) -> list[dict[str, Any]]:
+    if not store.quarantine_dir.is_dir():
+        return []
+    try:
+        root = store.quarantine_dir.resolve()
+    except OSError:
+        return []
+    entries: list[tuple[int, str, dict[str, Any]]] = []
+    for entry in store.quarantine_dir.iterdir():
+        if not SAFE_QUARANTINE_RE.match(entry.name) or entry.is_symlink():
+            continue
+        try:
+            resolved = entry.resolve()
+            if resolved.parent != root or not resolved.is_file():
+                continue
+            st = resolved.stat()
+        except OSError:
+            continue
+        entries.append(
+            (
+                st.st_mtime_ns,
+                entry.name,
+                {
+                    "filename": entry.name,
+                    "size_bytes": st.st_size,
+                    "modified_at": datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat(),
+                },
+            )
+        )
+    entries.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return [item[2] for item in entries]
+
+
+def clear_quarantine_files(store: DataStore) -> int:
+    if not store.quarantine_dir.is_dir():
+        return 0
+    try:
+        root = store.quarantine_dir.resolve()
+    except OSError:
+        return 0
+    removed = 0
+    for entry in list(store.quarantine_dir.iterdir()):
+        if not SAFE_QUARANTINE_RE.match(entry.name) or entry.is_symlink():
+            continue
+        try:
+            resolved = entry.resolve()
+            if resolved.parent != root or not resolved.is_file():
+                continue
+            resolved.unlink(missing_ok=False)
+            removed += 1
+        except OSError:
+            continue
+    return removed
+

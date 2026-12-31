@@ -10,7 +10,7 @@
 
 **A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
 
-![Version](https://img.shields.io/badge/version-1.10.0-D99B26?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.11.0-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -29,6 +29,10 @@
   <sub><strong>One-click repository note:</strong> Some Home Assistant versions open the dialog without pre-filling the URL. If that happens, paste this address manually:<br /><code>https://github.com/Natcho35/BarOs</code></sub>
 </p>
 
+<p align="center">
+  <sub><strong>Marketplace ≠ App Store (HA 2026.11+):</strong> <em>Settings → Marketplace</em> (formerly HACS) only installs integrations, cards, themes, and templates — it does not list <strong>Apps (Add-ons)</strong>. Add BarOS via <strong>Settings → Apps → Install app → ⋮ → Repositories</strong>.</sub>
+</p>
+
 </div>
 
 ---
@@ -39,9 +43,9 @@
 | :---: | :---: |
 | <img src="./docs/screenshots/desktop-cocktails.png" alt="BarOS Cocktails Screen" width="100%" /> | <img src="./docs/screenshots/desktop-tasting-card.png" alt="BarOS Spirit Tasting Card" width="100%" /> |
 
-| Wine Guide (Red → Sparkling) | Guest Menu (Paper / Vintage Theme) |
+| Wine Guide & Turkey Vineyard Map | Guest Menu (Paper / Vintage Theme) |
 | :---: | :---: |
-| <img src="./docs/screenshots/desktop-wine-guide.png" alt="BarOS Wine Guide" width="100%" /> | <img src="./docs/screenshots/guest-menu-paper.png" alt="BarOS Guest Menu Paper Theme" width="100%" /> |
+| <img src="./docs/screenshots/desktop-wine-guide.png" alt="BarOS Wine Guide and 81-Province Turkey Vineyard Map" width="100%" /> | <img src="./docs/screenshots/guest-menu-paper.png" alt="BarOS Guest Menu Paper Theme" width="100%" /> |
 
 <p align="center">
   <strong>Mobile View (390px — Home Assistant Companion App Ready)</strong><br /><br />
@@ -73,7 +77,7 @@
 | **Guest Menu (`/menu`)** | Restaurant-style sectioned layout, **instant TR / EN language switcher**, 6 themes, **5 built-in + custom saved menu presets**, Print / PDF support, and offline inline SVG QR code. |
 | **Live Order Queue** | Capped at 20 active orders, IP rate-limiting, optional **HA Notify / Webhook** alerts, Pending → Preparing → Ready workflow, privacy-friendly live order tracking for guests, and automatic **24-hour** (`0/1/7/14/30` days) order pruning. |
 | **Gemini AI Bartender & Vision** | Powered by `google-genai` SDK with live model selector, **Aperitif → Food Pairing ▾ / Wine Pairing ▾ → Digestif** quick-prompt flow, **Notebook Recipe Scanner / Bar Menu Analyzer / Shelf Stock Scanner** vision modes, and one-click **Save Recipe**. Safe mode when no API key is configured. |
-| **Backup & Data Resilience** | Photo-inclusive **`.zip` Full Backup** (with legacy `v1.9.x` `.json` compatibility), **Merge (`merge`) / Full Restore (`replace`)** modes, automatic pre-restore safety backups under `backups/` (keeps 10 newest), and atomic `.bak` / `quarantine/` recovery. |
+| **Backup & Data Resilience** | Photo-inclusive **`.zip` Full Backup** (with legacy `v1.9.x` `.json` compatibility), **Merge (`merge`) / Full Restore (`replace`)** modes, **in-Profile `backups/` list, download, one-click rollback & delete** (keeps 10 newest), `quarantine/` alert & clear banner, and atomic `.bak` recovery. |
 | **Visuals & Themes** | 12 custom inline SVG glass illustrations (including olive and strawberry garnishes), optional WebP photo uploads, and Auto / Dark / Light UI themes. |
 
 ---
@@ -91,15 +95,17 @@ flowchart LR
 
 - **Dual-Mode Runtime:** Automatically uses `/data/options.json` & `/data/` in Home Assistant Add-on mode, or `./data/` & `.env` locally.
 - **Security & Isolation:** Admin, AI, inventory, and preset endpoints only accept trusted Ingress requests carrying `X-Ingress-Path` in HA mode. Port `8080/tcp` is **disabled (`null`) by default**; when enabled, direct access exposes only `/menu`, `/static/*`, `/api/uploads/*`, `/api/health`, `/api/menu`, `POST /api/orders`, and rate-limited `GET /api/orders/status`.
-- **Full Ingress Compatibility:** All frontend assets and API calls use relative URLs (`./static/...`, `./api/...`, `./menu`).
+- **Full Ingress Compatibility:** All frontend assets and API calls use relative URLs (`./static/...`, `./api/...`, `./menu`); `ingress_stream: true` is enabled for large `.zip` uploads.
 
 ---
 
 <details>
 <summary><strong>Manual Installation (Custom Repository or Local Add-on)</strong></summary>
 
-### Option A: Custom Add-on Repository
-1. In Home Assistant, open **Settings → Apps (Add-ons) → Store → `⋮` (top right) → Repositories**.
+> **Important (HA 2026.11+):** **Settings → Marketplace** (formerly HACS) only installs integrations, cards, themes, and templates — **Apps (Add-ons)** do not appear there.
+
+### Option A: Custom App Repository (App Store)
+1. In Home Assistant, open **Settings → Apps → Install app → `⋮` (top right) → Repositories**.
 2. Add `https://github.com/Natcho35/BarOs`.
 3. Install **BarOS**, start it, and enable **Show in sidebar**.
 
@@ -133,7 +139,8 @@ The public repository ships with a clean, empty (0 / Out) starter catalog — no
 - Use **1-Minute Bar Setup** on first launch to tick off your core bottles and mixers.
 - Export or restore your full inventory, rules, custom/edited recipes, ratings, notes, made counts, shopping list, custom menu presets, menu settings, and uploaded photos as a **`.zip` Full Backup** (or **JSON Download**) via **Profile → Data Transfer**.
 - Imports accept both `.zip` and legacy `v1.9.x` `.json` backups: **Merge (`merge`)** preserves existing custom entries, while **Full Restore (`replace`)** automatically creates a safety backup under `backups/` first and restores data 1:1.
-- Corrupt data files are quarantined under `quarantine/` and recovered from their last valid `.bak` snapshot; guest orders are automatically pruned after **24 hours** by default (configurable to `0/1/7/14/30` days in Profile).
+- **Server Safety Backups (`backups/`):** List, download, roll back (taking a fresh safety snapshot first), or delete `pre-restore-*.zip` backups directly from Profile with inline confirmation.
+- Corrupt data files are quarantined under `quarantine/` and recovered from their last valid `.bak` snapshot, surfaced with an in-Profile alert banner & clear button; guest orders are automatically pruned after **24 hours** by default (configurable to `0/1/7/14/30` days in Profile).
 - Imported archive images undergo strict zip-slip, size (`≤ 8 MB` / `25 MP`), and WebP validation before touching disk.
 
 </details>

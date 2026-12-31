@@ -1,5 +1,5 @@
 name: "BarOS"
-version: "1.10.0"
+version: "1.11.0"
 slug: "baros"
 description: "Kişisel Ev Barı, Tat Radarı, Gemini AI Barmen ve Misafir Menüsü"
 url: "https://github.com/Natcho35/BarOs"
@@ -9,6 +9,7 @@ arch:
   - aarch64
 ingress: true
 ingress_port: 8080
+ingress_stream: true
 homeassistant_api: true
 panel_icon: "mdi:glass-cocktail"
 panel_title: "BarOS"

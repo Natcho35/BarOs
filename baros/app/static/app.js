@@ -43,6 +43,14 @@
     opts = opts || {};
     document.getElementById("ownerBadge").textContent =
       (state.bootstrap.profile && state.bootstrap.profile.owner_name) || "Ev Barım";
+    var btnProfile = document.getElementById("btnProfile");
+    if (btnProfile) {
+      var qCount = Number(state.bootstrap.quarantine_count || 0);
+      btnProfile.classList.toggle("has-quarantine-alert", qCount > 0);
+      btnProfile.title = qCount > 0
+        ? ("Profil & Ayarlar — " + qCount + " karantina dosyası inceleme bekliyor")
+        : "Profil, tema, veri aktarımı ve kurallar";
+    }
     state.shopping = state.bootstrap.shopping || [];
     App.updateOrdersBadge(state.bootstrap.active_order_count || 0);
     updateShoppingBadge();

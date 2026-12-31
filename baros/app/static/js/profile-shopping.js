@@ -29,13 +29,73 @@
   var importMode = "merge";
   var pendingReplaceFile = null;
   var lastSafetyBackup = "";
+  var serverBackups = [];
+  var quarantineFiles = [];
+  var backupsLoading = false;
+  var backupsLoaded = false;
+  var pendingBackupAction = null;
+  var pendingClearQuarantine = false;
+
+  function formatBytes(bytes) {
+    var n = Number(bytes || 0);
+    if (isNaN(n) || n < 0) n = 0;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace(".", ",") + " KB";
+    return (n / (1024 * 1024)).toFixed(2).replace(".", ",") + " MB";
+  }
+
+  function formatBackupDate(iso) {
+    if (!iso) return "";
+    var ms = Date.parse(iso);
+    if (isNaN(ms)) return String(iso);
+    try {
+      return new Date(ms).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
+    } catch (e) {
+      return String(iso).slice(0, 16).replace("T", " ");
+    }
+  }
+
+  function syncProfileAlertButton(qCount) {
+    var btnProfile = document.getElementById("btnProfile");
+    if (!btnProfile) return;
+    btnProfile.classList.toggle("has-quarantine-alert", qCount > 0);
+    btnProfile.title = qCount > 0
+      ? ("Profil & Ayarlar — " + qCount + " karantina dosyası inceleme bekliyor")
+      : "Profil, tema, veri aktarımı ve kurallar";
+  }
+
+  function loadServerBackups() {
+    backupsLoading = true;
+    return apiFetch("./api/profile/backups")
+      .then(function (data) {
+        serverBackups = Array.isArray(data && data.backups) ? data.backups : [];
+        quarantineFiles = Array.isArray(data && data.quarantine) ? data.quarantine : [];
+        backupsLoaded = true;
+        var qCount = Number(data && data.quarantine_count != null ? data.quarantine_count : quarantineFiles.length);
+        if (state.bootstrap) state.bootstrap.quarantine_count = qCount;
+        syncProfileAlertButton(qCount);
+      })
+      .catch(function () {
+        backupsLoaded = true;
+      })
+      .finally(function () {
+        backupsLoading = false;
+        var ov = document.getElementById("profileModalOverlay");
+        if (ov && !ov.classList.contains("hidden")) {
+          renderProfileModal();
+        }
+      });
+  }
 
   /* Profile, Theme, Data Transfer & Rules Modal */
   function openProfileModal() {
     pendingReplaceFile = null;
+    pendingBackupAction = null;
+    pendingClearQuarantine = false;
     renderProfileModal();
     document.getElementById("profileModalOverlay").classList.remove("hidden");
     updateOverlayScrollLock();
+    loadServerBackups();
   }
 
   function renderProfileModal() {
@@ -289,8 +349,100 @@
       return '<option value="' + opt.v + '"' + (retentionDays === opt.v ? " selected" : "") + ">" + esc(opt.label) + "</option>";
     }).join("");
 
+    var quarantineHtml = "";
+    if (quarantineFiles.length > 0) {
+      var qChips = quarantineFiles.slice(0, 6).map(function (qf) {
+        return '<code class="quarantine-file-chip">' + esc(qf.filename) + "</code>";
+      }).join("");
+      var qMore = quarantineFiles.length > 6
+        ? '<span class="inv-meta">+' + (quarantineFiles.length - 6) + " dosya daha</span>"
+        : "";
+      var qConfirmHtml = pendingClearQuarantine
+        ? '<div class="import-confirm-box" role="alert" style="margin-top:10px;">' +
+            '<div class="import-confirm-title">Karantina Temizleme Onayı</div>' +
+            '<p class="inv-meta" style="margin:4px 0 8px;"><code>quarantine/</code> klasöründeki ' + quarantineFiles.length + ' bozuk dosya kopyası kalıcı olarak silinecek.</p>' +
+            '<div class="import-confirm-actions">' +
+              '<button id="btnCancelClearQuarantine" class="btn btn-sm" type="button">Vazgeç</button>' +
+              '<button id="btnConfirmClearQuarantine" class="btn btn-sm btn-danger" type="button">Evet, Temizle</button>' +
+            "</div>" +
+          "</div>"
+        : "";
+      quarantineHtml =
+        '<div class="panel quarantine-alert-panel" role="alert">' +
+          '<div class="panel-head" style="margin-bottom:0;">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<h3 class="panel-title quarantine-alert-title">Karantina Uyarısı (' + quarantineFiles.length + " dosya)</h3>" +
+              '<p class="panel-sub">Bozuk JSON veya şema hatası algılanan veri dosyaları <code>quarantine/</code> klasörüne taşındı ve varsa <code>.bak</code> kopyasından kurtarıldı. İnceledikten sonra güncel bir <code>.zip</code> yedeği alıp temizleyebilirsiniz.</p>' +
+              '<div class="quarantine-file-list">' + qChips + qMore + "</div>" +
+            "</div>" +
+            (!pendingClearQuarantine
+              ? '<button id="btnClearQuarantine" class="btn btn-sm btn-danger" type="button">Karantina Kayıtlarını Temizle</button>'
+              : "") +
+          "</div>" +
+          qConfirmHtml +
+        "</div>";
+    }
+
+    var backupConfirmHtml = "";
+    if (pendingBackupAction && pendingBackupAction.filename) {
+      var isRestore = pendingBackupAction.type === "restore";
+      backupConfirmHtml =
+        '<div id="serverBackupConfirmBox" class="import-confirm-box" role="alert">' +
+          '<div class="import-confirm-title">' + (isRestore ? "Güvenlik Yedeğine Dönme Onayı" : "Güvenlik Yedeğini Silme Onayı") + "</div>" +
+          '<p class="inv-meta" style="margin:4px 0 8px;">' +
+            (isRestore
+              ? ('<code>backups/' + esc(pendingBackupAction.filename) + '</code> geri yüklenecek. Mevcut verinin önce yeni bir güvenlik yedeği otomatik olarak alınır.')
+              : ('<code>backups/' + esc(pendingBackupAction.filename) + '</code> kalıcı olarak silinecek.')) +
+          "</p>" +
+          '<div class="import-confirm-actions">' +
+            '<button id="btnCancelBackupAction" class="btn btn-sm" type="button">Vazgeç</button>' +
+            '<button id="btnConfirmBackupAction" class="btn btn-sm btn-danger" type="button">' + (isRestore ? "Evet, Geri Yükle" : "Evet, Sil") + "</button>" +
+          "</div>" +
+        "</div>";
+    }
+
+    var backupRowsHtml = "";
+    if (backupsLoading && !backupsLoaded) {
+      backupRowsHtml = '<div class="inv-meta">Sunucu güvenlik yedekleri yükleniyor...</div>';
+    } else if (serverBackups.length === 0) {
+      backupRowsHtml = '<div class="inv-meta">Henüz otomatik güvenlik yedeği yok. Her <strong>Tam Geri Yükle (replace)</strong> işleminden önce otomatik oluşturulur (en yeni 10 kopya tutulur).</div>';
+    } else {
+      backupRowsHtml = '<div class="server-backup-list">' + serverBackups.map(function (b) {
+        var metaParts = [];
+        if (b.created_at) metaParts.push(formatBackupDate(b.created_at));
+        if (b.size_bytes != null) metaParts.push(formatBytes(b.size_bytes));
+        return (
+          '<div class="server-backup-row">' +
+            '<div class="server-backup-info">' +
+              '<code>' + esc(b.filename) + "</code>" +
+              '<span class="inv-meta">' + esc(metaParts.join(" · ")) + "</span>" +
+            "</div>" +
+            '<div class="server-backup-actions">' +
+              '<button class="btn btn-sm" type="button" data-backup-download="' + esc(b.filename) + '">İndir</button>' +
+              '<button class="btn btn-sm" type="button" data-backup-restore="' + esc(b.filename) + '">Geri Yükle</button>' +
+              '<button class="btn btn-sm btn-danger" type="button" data-backup-delete="' + esc(b.filename) + '">Sil</button>' +
+            "</div>" +
+          "</div>"
+        );
+      }).join("") + "</div>";
+    }
+
+    var serverBackupsHtml =
+      '<div class="server-backups-box">' +
+        '<div class="server-backups-head">' +
+          '<div class="server-backups-title-row">' +
+            '<span class="server-backups-title">Sunucu Güvenlik Yedekleri (<code>backups/</code>)</span>' +
+            '<span class="pill">' + serverBackups.length + " / 10</span>" +
+          "</div>" +
+          '<span class="inv-meta">Her Tam Geri Yükle öncesi otomatik alınır</span>' +
+        "</div>" +
+        backupConfirmHtml +
+        backupRowsHtml +
+      "</div>";
+
     var box = document.getElementById("profileDynamicContent");
     box.innerHTML =
+      quarantineHtml +
       statsHtml +
       '<div class="panel" style="margin-bottom:14px;">' +
         '<div class="panel-head">' +
@@ -316,6 +468,7 @@
           confirmHtml +
           safetyBackupNote +
         "</div>" +
+        serverBackupsHtml +
         '<form id="formOwnerProfile" class="form-grid" style="margin-top:12px;">' +
           '<label class="field"><span>Profil Adı</span><input id="ownerNameInput" type="text" maxlength="80" value="' + esc(profile.owner_name) + '"></label>' +
           '<label class="field"><span>Genel Tercih Notu</span><input id="ownerPrefInput" type="text" maxlength="600" value="' + esc(profile.preferences_note || "") + '"></label>' +
@@ -442,12 +595,38 @@
       showToast(msg);
       return App.loadBootstrap();
     }).then(function () {
+      if (mode === "replace") {
+        return loadServerBackups();
+      }
       if (!document.getElementById("profileModalOverlay").classList.contains("hidden")) {
         renderProfileModal();
       }
+      return undefined;
     }).catch(function (e) {
       showToast("İçe aktarma hatası: " + e.message);
     });
+  }
+
+  function downloadServerBackup(filename) {
+    return fetch("./api/profile/backups/" + encodeURIComponent(filename))
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.blob();
+      })
+      .then(function (blob) {
+        var objUrl = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = objUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(objUrl);
+        showToast("Güvenlik yedeği indirildi: " + filename);
+      })
+      .catch(function () {
+        showToast("Güvenlik yedeği indirilemedi");
+      });
   }
 
   function bindProfileEvents(box) {
@@ -502,6 +681,125 @@
         performProfileImport(fileToImport, "replace").finally(function () {
           confirmReplaceBtn.disabled = false;
         });
+      });
+    }
+
+    box.querySelectorAll("[data-backup-download]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var fn = btn.getAttribute("data-backup-download");
+        if (fn) downloadServerBackup(fn);
+      });
+    });
+
+    box.querySelectorAll("[data-backup-restore]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var fn = btn.getAttribute("data-backup-restore");
+        if (!fn) return;
+        pendingClearQuarantine = false;
+        pendingReplaceFile = null;
+        pendingBackupAction = { type: "restore", filename: fn };
+        renderProfileModal();
+      });
+    });
+
+    box.querySelectorAll("[data-backup-delete]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var fn = btn.getAttribute("data-backup-delete");
+        if (!fn) return;
+        pendingClearQuarantine = false;
+        pendingReplaceFile = null;
+        pendingBackupAction = { type: "delete", filename: fn };
+        renderProfileModal();
+      });
+    });
+
+    var cancelBackupActionBtn = document.getElementById("btnCancelBackupAction");
+    if (cancelBackupActionBtn) {
+      cancelBackupActionBtn.addEventListener("click", function () {
+        pendingBackupAction = null;
+        renderProfileModal();
+      });
+    }
+
+    var confirmBackupActionBtn = document.getElementById("btnConfirmBackupAction");
+    if (confirmBackupActionBtn) {
+      confirmBackupActionBtn.addEventListener("click", function () {
+        if (!pendingBackupAction || !pendingBackupAction.filename) return;
+        var action = pendingBackupAction;
+        confirmBackupActionBtn.disabled = true;
+        if (action.type === "restore") {
+          apiFetch("./api/profile/backups/" + encodeURIComponent(action.filename) + "/restore", {
+            method: "POST"
+          }).then(function (res) {
+            pendingBackupAction = null;
+            if (res && res.backup_file) lastSafetyBackup = res.backup_file;
+            var msg = "Güvenlik yedeğine dönüldü";
+            if (res && res.backup_file) msg += " (önceki durum yedeklendi)";
+            showToast(msg);
+            return App.loadBootstrap();
+          }).then(function () {
+            return loadServerBackups();
+          }).catch(function (e) {
+            showToast("Geri yükleme hatası: " + e.message);
+          }).finally(function () {
+            confirmBackupActionBtn.disabled = false;
+          });
+        } else {
+          apiFetch("./api/profile/backups/" + encodeURIComponent(action.filename), {
+            method: "DELETE"
+          }).then(function () {
+            pendingBackupAction = null;
+            showToast("Güvenlik yedeği silindi: " + action.filename);
+            return loadServerBackups();
+          }).catch(function (e) {
+            showToast("Silme hatası: " + e.message);
+          }).finally(function () {
+            confirmBackupActionBtn.disabled = false;
+          });
+        }
+      });
+    }
+
+    var clearQBtn = document.getElementById("btnClearQuarantine");
+    if (clearQBtn) {
+      clearQBtn.addEventListener("click", function () {
+        pendingBackupAction = null;
+        pendingReplaceFile = null;
+        pendingClearQuarantine = true;
+        renderProfileModal();
+      });
+    }
+
+    var cancelQBtn = document.getElementById("btnCancelClearQuarantine");
+    if (cancelQBtn) {
+      cancelQBtn.addEventListener("click", function () {
+        pendingClearQuarantine = false;
+        renderProfileModal();
+      });
+    }
+
+    var confirmQBtn = document.getElementById("btnConfirmClearQuarantine");
+    if (confirmQBtn) {
+      confirmQBtn.addEventListener("click", function () {
+        confirmQBtn.disabled = true;
+        apiFetch("./api/profile/quarantine/clear", { method: "POST" })
+          .then(function (res) {
+            pendingClearQuarantine = false;
+            quarantineFiles = [];
+            if (state.bootstrap) state.bootstrap.quarantine_count = 0;
+            syncProfileAlertButton(0);
+            showToast("Karantina temizlendi (" + Number((res && res.cleared) || 0) + " dosya)");
+            return App.loadBootstrap();
+          })
+          .then(function () {
+            return loadServerBackups();
+          })
+          .catch(function (e) {
+            showToast("Karantina temizlenemedi: " + e.message);
+          })
+          .finally(function () {
+            confirmQBtn.disabled = false;
+          });
       });
     }
 

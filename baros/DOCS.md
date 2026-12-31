@@ -2,8 +2,8 @@
 
 ## Kurulum ve İlk Açılış
 
-1. Eklentiyi **Ayarlar → Uygulamalar (Eklentiler)** altından kurup başlatın.
-2. **Yan menüde göster** anahtarını açarak BarOS yönetim arayüzüne Home Assistant **Ingress** üzerinden güvenli biçimde erişin.
+1. Home Assistant **2026.11+** sürümlerinde **Ayarlar → Marketplace** (eski HACS) yalnızca entegrasyon, kart, tema ve şablonları listeler; **Apps (Eklentiler)** orada görünmez. BarOS'u **Ayarlar → Uygulamalar (Apps) → Uygulama Yükle (App Store) → Sağ üst `⋮` → Depolar** menüsünden `https://github.com/Natcho35/BarOs` adresini ekleyerek kurup başlatın.
+2. **Yan menüde göster** anahtarını açarak BarOS yönetim arayüzüne Home Assistant **Ingress** üzerinden güvenli biçimde erişin (`ingress_stream: true` ile büyük `.zip` yedek yüklemeleri akış olarak iletilir).
 3. İlk açılışta katalog genel olarak **boş (`0` / `Bitti`)** gelir. **1 Dakikada Bar Kur** sihirbazından elinizdeki temel şişe/mikserleri seçebilir ya da üst bardaki **Profil → Veri Aktarımı** bölümünden kendi `.zip` veya `.json` yedeğinizi içe aktarabilirsiniz.
 
 ## Home Assistant Ayarları (`Yapılandırma` Sekmesi)
@@ -33,7 +33,8 @@
 
 - Tüm envanter durumlarınızı, markalarınızı, kişisel şişe notlarınızı ve *Tekrar Al* etiketlerinizi, ikame/kaçınma kurallarınızı, gizlenen kokteyl/bar/öneri ve silinen temel kayıt listelerinizi (`deleted_seed_*`), özel alışveriş önerilerinizi, özel veya düzenlenmiş temel tariflerinizi (`recipe_overrides`), puanlarınızı, tadım notlarınızı, hazırlama sayaçlarınızı, alışveriş listenizi, misafir menü ayarlarınızı/şablonlarınızı ve yüklü tarif fotoğraflarınızı (**`.zip` Tam Yedek**) tek paket hâlinde dışa aktarabilirsiniz (`JSON İndir` seçeneğiyle yalnızca veri paketi de alınabilir).
 - İçe aktarmada hem yeni **`.zip`** hem eski **`v1.9.x` `.json`** yedekleri desteklenir. **Birleştir (`merge`)** kipi mevcut özel kayıtları korurken, **Tam Geri Yükle (`replace`)** kipi tüm listeleri, tarifleri ve fotoğrafları yedekteki hâline bire bir döndürür; `replace` öncesinde mevcut verinin zaman damgalı güvenlik yedeği `backups/` klasörüne otomatik olarak alınır (son 10 kopya saklanır).
-- **Veri Bozulmasına Karşı Koruma:** Her atomik yazmadan önce sağlam `.bak` kopyası tutulur. Bozuk JSON veya şema hatası algılanırsa dosya `quarantine/` klasörüne taşınır ve mümkünse `.bak` kopyasından otomatik kurtarılır.
+- **Sunucu Güvenlik Yedekleri (`backups/`):** `Profil → Veri Aktarımı` altından mevcut `pre-restore-*.zip` güvenlik yedeklerini listeleyebilir, indirebilir, satır içi onayla tek tıkla geri yükleyebilir (önce mevcut verinin yeni güvenlik yedeği alınır) veya silebilirsiniz.
+- **Veri Bozulmasına Karşı Koruma:** Her atomik yazmadan önce sağlam `.bak` kopyası tutulur. Bozuk JSON veya şema hatası algılanırsa dosya `quarantine/` klasörüne taşınır, mümkünse `.bak` kopyasından otomatik kurtarılır ve **Profil** düğmesi ile penceresinde temizleme seçenekli uyarı bandı gösterilir.
 - **Sipariş Geçmişi Saklama Süresi:** Misafir siparişlerinin tümü varsayılan olarak **24 saat** sonra otomatik temizlenir (`Profil` ayarlarından `24 saat / 7 / 14 / 30 gün / Sınırsız` olarak değiştirilebilir).
 - **Misafir Menüsü Çoklu Dil:** `/menu` ekranının üst barından anlık `TR / EN` dil geçişi yapılabilir (`?lang=en` ile doğrudan İngilizce bağlantı da paylaşılabilir).
 - **Gemini Vision (Defter, Menü & Raf Taraması):** AI Barmen çekmecesindeki kamera ikonuyla el yazısı defter sayfalarından tarif çıkarabilir, bar menüsü fotoğrafı analiz ettirebilir veya `Raftan Stok Tara` ile görünen şişelerin stok seviyelerini tek tıkla güncelleyebilirsiniz.
@@ -43,8 +44,8 @@
 - **AI Barmen yanıt vermiyor veya yavaş:** Çekmecenin üst kısmından `Gemini 3.5 Flash-Lite` modelini seçin ve API anahtarınızın geçerli olduğundan emin olun.
 - **Misafirler QR kodu açamıyor (`8080/tcp`):** `8080/tcp` portu varsayılan olarak kapalıdır (`null`). Eklentinin **Ağ** sekmesinde `8080` portunu etkinleştirdiğinizden, telefonun aynı yerel ağda (Wi-Fi) olduğundan ve `guest_menu_base_url` alanında `http://<HA_IP>:8080/menu` yazdığından emin olun.
 - **Yönetim paneli `403` veriyor:** Eklentiyi doğrudan `:8080` portundan değil, Home Assistant yan menüsündeki **BarOS** (Ingress) bağlantısından açın.
-- **`Tam Geri Yükle (replace)` sonrası eski veriye dönmek istiyorum:** Her `replace` işlemi öncesinde eklenti veri dizinindeki `backups/pre-restore-*.zip` dosyası otomatik oluşturulur (son 10 kopya); bu `.zip` dosyasını **Profil → Veri Aktarımı** üzerinden tekrar yükleyerek geri dönebilirsiniz.
-- **Bozuk JSON veya kurtarma uyarısı görüyorum:** Eklenti günlüklerinde `Quarantined` / `Recovered` mesajı görürseniz bozuk dosya `quarantine/` klasörüne taşınmış ve mümkünse `.bak` kopyasından kurtarılmış demektir; inceleme sonrası güncel bir `.zip` yedeği almanız önerilir.
+- **`Tam Geri Yükle (replace)` sonrası eski veriye dönmek istiyorum:** **Profil → Veri Aktarımı → Sunucu Güvenlik Yedekleri (`backups/`)** listesinden istediğiniz `pre-restore-*.zip` dosyasını indirebilir veya **Geri Yükle** ile tek tıkla dönebilirsiniz (işlem öncesi güncel hâliniz de yeni bir güvenlik yedeği olarak saklanır).
+- **Bozuk JSON veya kurtarma uyarısı görüyorum:** Profil düğmesindeki kırmızı nokta veya `Quarantined` / `Recovered` günlükleri, bozuk dosyanın `quarantine/` klasörüne taşındığını ve mümkünse `.bak` kopyasından kurtarıldığını gösterir; güncel bir `.zip` yedeği aldıktan sonra **Profil → Karantina Kayıtlarını Temizle** ile uyarıyı kapatabilirsiniz.
 
 ## Destek ve Hata Bildirimi
 

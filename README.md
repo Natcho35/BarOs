@@ -10,7 +10,7 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.10.0-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.11.0-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -29,6 +29,10 @@
   <sub><strong>Tek tıkla depo ekleme notu:</strong> Bazı Home Assistant sürümlerinde yönlendirme pencereyi açıp URL alanını boş bırakabilir. Öyle olursa aşağıdaki adresi elle yapıştırın:<br /><code>https://github.com/Natcho35/BarOs</code></sub>
 </p>
 
+<p align="center">
+  <sub><strong>Marketplace ≠ App Store (HA 2026.11+):</strong> <em>Ayarlar → Marketplace</em> (eski HACS) yalnızca entegrasyon, kart, tema ve şablon kurar; <strong>Apps (Add-ons)</strong> orada listelenmez. BarOS'u <strong>Ayarlar → Uygulamalar → Uygulama Yükle → ⋮ → Depolar</strong> üzerinden ekleyin.</sub>
+</p>
+
 </div>
 
 ---
@@ -39,9 +43,9 @@
 | :---: | :---: |
 | <img src="./docs/screenshots/desktop-cocktails.png" alt="BarOS Kokteyller Ekranı" width="100%" /> | <img src="./docs/screenshots/desktop-tasting-card.png" alt="BarOS İçki Tadım Kartı" width="100%" /> |
 
-| Şaraplar Rehberi (Kırmızı → Köpüklü) | Misafir Menüsü (Kağıt / Vintage Tema) |
+| Şaraplar Rehberi & Türkiye Bağ Haritası | Misafir Menüsü (Kağıt / Vintage Tema) |
 | :---: | :---: |
-| <img src="./docs/screenshots/desktop-wine-guide.png" alt="BarOS Şaraplar Rehberi" width="100%" /> | <img src="./docs/screenshots/guest-menu-paper.png" alt="BarOS Misafir Menüsü Kağıt Teması" width="100%" /> |
+| <img src="./docs/screenshots/desktop-wine-guide.png" alt="BarOS Şaraplar Rehberi ve 81 İl Türkiye Bağ Haritası" width="100%" /> | <img src="./docs/screenshots/guest-menu-paper.png" alt="BarOS Misafir Menüsü Kağıt Teması" width="100%" /> |
 
 <p align="center">
   <strong>Mobil Görünüm (390px — Home Assistant Companion App Uyumlu)</strong><br /><br />
@@ -71,7 +75,7 @@
 | **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, **anlık TR / EN dil geçişi**, 6 tema, 5 hazır + özel kaydedilebilir menü şablonu, Yazdır / PDF çıktısı ve harici API gerektirmeyen SVG QR kod. |
 | **Canlı Sipariş Kuyruğu** | En fazla 20 aktif sipariş limiti, IP bazlı hız koruması, opsiyonel **HA Notify / Webhook** bildirimleri, Bekliyor → Hazırlanıyor → Hazırlandı akışı, misafirler için gizlilik dostu canlı Siparişlerim takibi ve varsayılan **24 saat** (`0/1/7/14/30` gün) otomatik sipariş temizliği. |
 | **Gemini AI Barmen & Vision** | `google-genai` SDK ile canlı model seçici, **Yemek öncesi → Yiyecekle ▾ / Yemeğe uygun şarap ▾ → Yemek sonrası** hızlı öneri akışı, **Defterden Tarif Çıkar / Bar Menüsü Analiz Et / Raftan Stok Tara** fotoğraf tarama ve tek tıkla **Tariflerime Ekle**. API anahtarı boşsa güvenli modda çalışır. |
-| **Yedekleme & Veri Dayanıklılığı** | Fotoğraflı **`.zip` Tam Yedek** (`v1.9.x` `.json` uyumlu), **Birleştir (`merge`) / Tam Geri Yükle (`replace`)** kipleri, `replace` öncesi otomatik `backups/` güvenlik yedeği (son 10 kopya) ve atomik `.bak` / `quarantine/` bozuk dosya kurtarması. |
+| **Yedekleme & Veri Dayanıklılığı** | Fotoğraflı **`.zip` Tam Yedek** (`v1.9.x` `.json` uyumlu), **Birleştir (`merge`) / Tam Geri Yükle (`replace`)** kipleri, **Profil'den `backups/` listeleme, indirme, tek tıkla geri yükleme & silme** (son 10 kopya), `quarantine/` uyarı bandı & temizleme ve atomik `.bak` kurtarması. |
 | **Görseller & Temalar** | 12 özel SVG bardak çizimi (zeytin ve çilek garnitürleri dahil), isteğe bağlı WebP fotoğraf yükleme ve Otomatik / Koyu / Açık tema desteği. |
 
 ---
@@ -89,15 +93,17 @@ flowchart LR
 
 - **Çift Modlu Çalışma:** `/data/options.json` varsa otomatik olarak Home Assistant moduna (`/data/`), yoksa lokal geliştirme moduna (`./data/` ve `.env`) geçer.
 - **Güvenlik & Erişim İzolasyonu:** Home Assistant modunda tüm admin/AI/düzenleme uçları yalnızca güvenilir Ingress proxy'sinden gelen `X-Ingress-Path` isteklerini kabul eder. `8080/tcp` portu varsayılan olarak **kapalıdır (`null`)**; açıldığında doğrudan yalnızca `/menu`, `/static/*`, `/api/uploads/*`, `/api/health`, `/api/menu`, `POST /api/orders` ve hız sınırlamalı `GET /api/orders/status` erişilebilir.
-- **Ingress Tam Uyumu:** Tüm frontend bağlantıları ve API istekleri göreli (`./static/...`, `./api/...`, `./menu`) tanımlanmıştır.
+- **Ingress Tam Uyumu:** Tüm frontend bağlantıları ve API istekleri göreli (`./static/...`, `./api/...`, `./menu`) tanımlanmıştır; büyük `.zip` yüklemeleri için `ingress_stream: true` etkindir.
 
 ---
 
 <details>
 <summary><strong>Manuel Kurulum (Eklenti Deposu veya Local Add-on)</strong></summary>
 
-### Yöntem A: Custom Add-on Repository
-1. Home Assistant'ta **Ayarlar → Uygulamalar (Eklentiler) → Mağaza → Sağ üst `⋮` → Depolar** menüsünü açın.
+> **Önemli (HA 2026.11+):** **Ayarlar → Marketplace** (eski HACS) yalnızca entegrasyon, kart, tema ve şablon kurar; **Apps (Add-ons)** Marketplace'te görünmez.
+
+### Yöntem A: Custom App Repository (App Store)
+1. Home Assistant'ta **Ayarlar → Uygulamalar (Apps) → Uygulama Yükle → Sağ üst `⋮` → Depolar** menüsünü açın.
 2. `https://github.com/Natcho35/BarOs` adresini ekleyin.
 3. **BarOS** eklentisini kurup başlatın ve **Yan menüde göster** anahtarını açın.
 
@@ -131,7 +137,8 @@ Public depo herkes için genel ve **boş (`0` / `Bitti`)** bir katalogla gelir; 
 - İlk açılışta **1 Dakikada Bar Kur** sihirbazıyla temel şişe ve mikserlerinizi seçebilirsiniz.
 - Üst bardaki **Profil → Veri Aktarımı** üzerinden tüm envanter, kural, özel/düzenlenmiş tarif, puan, not, hazırlama sayacı, alışveriş listesi, özel menü şablonları ve yüklü fotoğrafları **`.zip` Tam Yedek** (veya **JSON İndir**) olarak dışa aktarabilirsiniz.
 - İçe aktarmada hem yeni `.zip` hem eski `v1.9.x` `.json` yedekleri desteklenir: **Birleştir (`merge`)** mevcut özel kayıtları korur; **Tam Geri Yükle (`replace`)** öncesinde otomatik `backups/` güvenlik yedeği alıp tüm veriyi yedekteki hâline bire bir döndürür.
-- Bozuk JSON/şema hatalarında dosyalar `quarantine/` klasörüne taşınıp `.bak` kopyasından kurtarılır; misafir siparişleri varsayılan olarak **24 saat** sonra (`Profil` üzerinden `0/1/7/14/30` gün) otomatik temizlenir.
+- **Sunucu Güvenlik Yedekleri (`backups/`):** Profil penceresinden otomatik oluşturulan `pre-restore-*.zip` yedeklerini listeleyebilir, indirebilir, satır içi onayla geri yükleyebilir (öncesinde yeni güvenlik yedeği alınır) veya silebilirsiniz.
+- Bozuk JSON/şema hatalarında dosyalar `quarantine/` klasörüne taşınıp `.bak` kopyasından kurtarılır ve Profil ekranında uyarı bandı + temizleme seçeneği gösterilir; misafir siparişleri varsayılan olarak **24 saat** sonra (`Profil` üzerinden `0/1/7/14/30` gün) otomatik temizlenir.
 - İçe aktarılan arşivlerdeki görseller sıkı zip-slip, boyut (`≤ 8 MB` / `25 MP`) ve WebP doğrulamasından geçer.
 
 </details>

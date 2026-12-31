@@ -20,8 +20,13 @@ from .backup import (
     apply_profile_import,
     build_backup_zip_bytes,
     build_export_bundle,
+    clear_quarantine_files,
+    delete_safety_backup,
+    list_quarantine_files,
+    list_safety_backups,
     parse_import_json,
     parse_import_zip,
+    resolve_safety_backup_path,
 )
 from .config import MAX_IMAGE_PIXELS, Settings, load_settings
 from .engine import analyze_one_missing, evaluate_all_recipes, is_item_available
@@ -52,7 +57,7 @@ from .qr_svg import generate_qr_svg
 from .security import SlidingWindowRateLimiter, is_admin_allowed, is_safe_upload_filename, require_admin
 from .storage import KEY_TO_CATEGORY, DataStore
 
-APP_VERSION = "1.10.0"
+APP_VERSION = "1.11.0"
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_DIM = 960
 MAX_CUSTOM_PRESETS = 30
@@ -636,6 +641,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 "notify_service_configured": bool(settings.order_notify_service),
                 "supervisor_api_ready": bool(settings.supervisor_token),
             },
+            "quarantine_count": len(list_quarantine_files(store)),
         }
         if include_knowledge:
             resp["knowledge"] = store.get_knowledge()
@@ -1059,6 +1065,63 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
                 max_custom_presets=MAX_CUSTOM_PRESETS,
                 zip_images=zip_images,
             )
+
+    @app.get("/api/profile/backups", dependencies=[Depends(require_admin)])
+    async def get_profile_backups() -> dict[str, Any]:
+        quarantine = list_quarantine_files(store)
+        return {
+            "backups": list_safety_backups(store),
+            "quarantine": quarantine,
+            "quarantine_count": len(quarantine),
+        }
+
+    @app.get("/api/profile/backups/{filename}", dependencies=[Depends(require_admin)])
+    async def download_profile_backup(filename: str) -> FileResponse:
+        try:
+            path = resolve_safety_backup_path(store, filename)
+        except BackupValidationError as err:
+            raise HTTPException(status_code=err.status_code, detail=str(err)) from err
+        return FileResponse(path, media_type="application/zip", filename=path.name)
+
+    @app.post("/api/profile/backups/{filename}/restore", dependencies=[Depends(require_admin)])
+    async def restore_profile_backup(filename: str) -> dict[str, Any]:
+        async with store.lock:
+            try:
+                path = resolve_safety_backup_path(store, filename)
+                if path.stat().st_size > MAX_IMPORT_BODY_BYTES:
+                    raise BackupValidationError("Yedek dosyası en fazla 50 MB olabilir.", 413)
+                raw_bytes = path.read_bytes()
+                bundle, zip_images = await asyncio.to_thread(parse_import_zip, raw_bytes)
+            except BackupValidationError as err:
+                raise HTTPException(status_code=err.status_code, detail=str(err)) from err
+            except OSError as err:
+                raise HTTPException(status_code=404, detail="Güvenlik yedeği okunamadı.") from err
+            result = apply_profile_import(
+                store,
+                bundle,
+                mode="replace",
+                built_in_preset_ids=BUILT_IN_PRESET_IDS,
+                max_custom_presets=MAX_CUSTOM_PRESETS,
+                zip_images=zip_images,
+            )
+            return {**result, "restored_from": path.name}
+
+    @app.delete("/api/profile/backups/{filename}", dependencies=[Depends(require_admin)])
+    async def delete_profile_backup(filename: str) -> dict[str, Any]:
+        async with store.lock:
+            try:
+                delete_safety_backup(store, filename)
+            except BackupValidationError as err:
+                raise HTTPException(status_code=err.status_code, detail=str(err)) from err
+            except OSError as err:
+                raise HTTPException(status_code=404, detail="Güvenlik yedeği silinemedi.") from err
+        return {"deleted": True, "filename": filename}
+
+    @app.post("/api/profile/quarantine/clear", dependencies=[Depends(require_admin)])
+    async def clear_profile_quarantine() -> dict[str, int]:
+        async with store.lock:
+            removed = clear_quarantine_files(store)
+        return {"cleared": removed}
 
     # --- Shopping List Admin ---
     _SPIRIT_CATS = {

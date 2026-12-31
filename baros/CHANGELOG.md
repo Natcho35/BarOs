@@ -2,6 +2,18 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.11.0] - 2026-12-31
+
+### Güvenlik Yedekleri & Karantina Yönetimi
+- **Sunucu Güvenlik Yedekleri UI & API (`backups/`):** `Profil → Veri Aktarımı` altından `backups/pre-restore-*.zip` güvenlik yedekleri artık doğrudan listelenebilir, indirilebilir, tek tıkla geri yüklenebilir (mevcut durum önce yeni bir güvenlik yedeği olarak saklanır) veya silinebilir (`GET/DELETE /api/profile/backups`, `POST /api/profile/backups/{filename}/restore`).
+- **Karantina Uyarı Bandı (`quarantine/`):** Bozuk JSON/şema kurtarması sonrası `quarantine/` klasöründe dosya biriktiğinde Profil düğmesinde ve penceresinde uyarı gösterilir; inceleme sonrası satır içi onayla temizlenebilir (`POST /api/profile/quarantine/clear`).
+- **Ingress Stream Desteği:** `baros/config.yaml` içine `ingress_stream: true` eklenerek Home Assistant Ingress üzerinden büyük `.zip` yedek yüklemelerinin akış (stream) ile iletilmesi sağlandı.
+- **Bağımlılık Güncellemesi:** `fastapi>=0.169.1,<1.0` güncellemesi birleştirildi (PR #15).
+
+### Dokümantasyon & Vitrin Görselleri
+- **Güncel Vitrin Ekran Görüntüleri:** `docs/screenshots/` görselleri `115` kokteyl / `296` ürün, `Oran (br)` ve `Kart | Liste` arayüzü, güncel tadım kartı, **81 il sınırlı Natural Earth SVG Türkiye Şarap Haritası** ve `TR | EN` Kağıt temalı misafir menüsüyle yenilendi.
+- **HA Marketplace / App Store Açıklaması:** `README.md`, `README.en.md` ve `baros/DOCS.md` içine Home Assistant 2026.11 **Ayarlar → Marketplace (HACS)** ile **Ayarlar → Uygulamalar (App Store) → Depolar** ayrımını açıklayan not eklendi.
+
 ## [1.10.0] - 2026-12-31
 
 ### Yedekleme, Geri Yükleme & Veri Dayanıklılığı
