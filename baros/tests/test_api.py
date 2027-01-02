@@ -2066,9 +2066,10 @@ class TestLiveServerIntegration(LiveServerTestBase):
                 proc.wait(timeout=5)
 
         # 6. Frontend verification markers
+        i18n_js = (STATIC_DIR / "js" / "i18n.js").read_text(encoding="utf-8")
         recipes_js = (STATIC_DIR / "js" / "recipes.js").read_text(encoding="utf-8")
         self.assertIn("i.substitution_target", recipes_js)
-        self.assertIn("(ikame)", recipes_js)
+        self.assertIn("(ikame)", i18n_js)
         list_row_fn = recipes_js[recipes_js.index("function renderRecipeListRowHtml"):recipes_js.index("function renderRecipeCollectionHtml")]
         self.assertIn("substitutions_used", list_row_fn)
 
@@ -2085,8 +2086,8 @@ class TestLiveServerIntegration(LiveServerTestBase):
 
         mo_js = (STATIC_DIR / "js" / "menu-orders-ai.js").read_text(encoding="utf-8")
         self.assertIn("btnClearMenuPreset", mo_js)
-        self.assertIn("Şablonu Temizle", mo_js)
-        self.assertIn("Klasik (Altın Çerçeve)", mo_js)
+        self.assertIn("Şablonu Temizle", i18n_js)
+        self.assertIn("Klasik (Altın Çerçeve)", i18n_js)
         self.assertNotIn("Speakeasy Klasik", mo_js)
         self.assertNotIn('"Speakeasy"', mo_js)
 
@@ -2181,8 +2182,9 @@ class TestLiveServerIntegration(LiveServerTestBase):
             self.assertEqual(len(wg["sangria"]["styles"]), 2)
             self.assertGreaterEqual(len(wg["sangria"]["tips"]), 3)
             guide_js = (STATIC_DIR / "js" / "guide.js").read_text(encoding="utf-8")
+            i18n_js = (STATIC_DIR / "js" / "i18n.js").read_text(encoding="utf-8")
             self.assertIn("wg.sangria", guide_js)
-            self.assertIn("Sangria Rehberi", guide_js)
+            self.assertIn("Sangria Rehberi", i18n_js)
 
             # 3. Legacy combined labels absent from seeds
             inv_raw_txt = (SEED_DIR / "inventory.json").read_text(encoding="utf-8").lower()
@@ -2423,9 +2425,10 @@ class TestLiveServerIntegration(LiveServerTestBase):
         self.assertTrue(tg["closing_note"].strip())
 
         guide_js = (STATIC_DIR / "js" / "guide.js").read_text(encoding="utf-8")
+        i18n_js = (STATIC_DIR / "js" / "i18n.js").read_text(encoding="utf-8")
         self.assertIn("buildTurkeyWineMapSvg", guide_js)
         self.assertIn("wine-tr-map-svg", guide_js)
-        self.assertIn("Servis Sıcaklığı Kılavuzu", guide_js)
+        self.assertIn("Servis Sıcaklığı Kılavuzu", i18n_js)
         self.assertNotIn("Öncelikli", guide_js)
 
         for fn in ("index.html", "menu.html"):

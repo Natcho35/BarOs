@@ -41,8 +41,9 @@
   function renderAll(opts) {
     if (!state.bootstrap) return;
     opts = opts || {};
+    var rawOwner = (state.bootstrap.profile && state.bootstrap.profile.owner_name) || "";
     document.getElementById("ownerBadge").textContent =
-      (state.bootstrap.profile && state.bootstrap.profile.owner_name) || App.t("ownerDefault");
+      (!rawOwner || (App.getLang() === "en" && rawOwner === "Ev Barım")) ? App.t("ownerDefault") : rawOwner;
     var btnProfile = document.getElementById("btnProfile");
     if (btnProfile) {
       var qCount = Number(state.bootstrap.quarantine_count || 0);

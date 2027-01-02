@@ -10,7 +10,7 @@
 
 **Home Assistant için kişisel ev barı envanteri, 5 eksenli tat radarı, içki tadım kartları, dinamik Gemini AI Barmen ve misafir akşam menüsü eklentisi.**
 
-![Sürüm](https://img.shields.io/badge/sürüm-1.11.0-D99B26?style=for-the-badge)
+![Sürüm](https://img.shields.io/badge/sürüm-1.12.0-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -60,11 +60,12 @@
 | Özellik | Detay |
 | :--- | :--- |
 | **5 Tam Sayfa Görünüm** | Kokteyller, Barım, Rehber, Alışveriş ve Siparişler masaüstü üst çubuğu ile mobil alt gezinmeden tam sayfa açılır; AI Barmen sağ çekmece olarak çalışır. |
+| **Tam TR / EN Desteği** | Üst bar veya Profil'den anlık **Türkçe / İngilizce** geçiş (`?lang=en|tr`, `/menu` ile senkron): tüm yönetim arayüzü, 115 tarif, 296 ürünlük katalog, 8 sekmeli rehber, 81 il Türkiye şarap haritası, 323 tadım profili ve AI Barmen. |
 | **296 Ürünlük Katalog** | Votka (aromalılar ayrı anahtarlarla), Cin (düz / pembe / narenciye ayrımıyla), Tekila, Rom, Viski, Likör & Aperatif, ayrı Kırmızı (Papazkarası, Urla Karası, Acıkara dahil) / Beyaz (Bornova Misketi, Vasilaki dahil) / Pembe Şarap, Köpüklü & Vermut, Bitterler, Rakı, genişletilmiş Bira (Tuborg, Efes, İsveç & `%0.0` alkolsüz), Diğer, İçecekler ve Diğer Malzemeler. Herkese boş (0 / Bitti) başlar. |
 | **115 Kokteyl & Mocktail** | Türk & Anadolu imzaları, 12 alkolsüz (%0 ABV) mocktail, klasik Martini/Gibson/Abbey/Piña Colada/Sangria ailesi ve modern tarifler; seyreltme duyarlı ABV, 5 eksenli SVG tat radarı, 1x–6x porsiyon çarpanı, buz/teknik etiketleri, kardeş tarifler, Varyasyon Oluştur ve Barmen Modu. |
 | **296/296 Tadım & Şişe Notları** | Barım'da herhangi bir içki adına tıklayarak *"Tadı Neye Benzer?"* kartını görün, kişisel şişe notu ve **Tekrar Al / Tekrar Alma** etiketi ekleyin (AI Barmen bağlamına da dahil edilir). |
 | **İkame & Kaçınma Kuralları** | Yeni kurulumlarda nötr başlar; isteğe bağlı **3 adımlı kurulum sihirbazı** veya Profil'deki tek tıkla öneri çipleriyle (Lime → Limon, Cranberry / Nar → Vişne Suyu, kaçınılan malzemeler) düzenlenir, `.zip` / `.json` yedeğine `recipe_overrides` ve `deleted_seed_*` dahildir. |
-| **Filtreleme, Görünüm & Ölçü** | Çoklu Tat, Alkol Düzeyi, Tür ve Baz Alkol filtreleri; aksan duyarsız Türkçe arama; **ml / cl / Oran (`br`)** ölçü ve ev ölçüsü ipuçları; **Kart / Liste** görünüm geçişi ve canlı ABV önizlemeli özel tarif editörü. |
+| **Filtreleme, Görünüm & Ölçü** | Çoklu Tat, Alkol Düzeyi, Tür ve Baz Alkol filtreleri; aksan duyarsız çift dilli arama; **ml / cl / Oran (`br`)** ölçü ve ev ölçüsü ipuçları; **Kart / Liste** görünüm geçişi ve canlı ABV önizlemeli özel tarif editörü. |
 | **İstatistik & Favoriler** | Profil ekranında KPI özeti, tıklanabilir En Çok Hazırlananlar (Top 5) çubuk grafiği, En Çok Kullanılan Baz İçkiler (veya stoktaki içki dağılımı) ve 4–5★ favori tarifler şeridi. |
 
 ### Rehber, Misafir Menüsü, AI Barmen & Yedekleme
@@ -74,7 +75,7 @@
 | **Tam Sayfa Alışveriş Listesi** | Eksik malzemelerden, tadım kartlarından, güncellenebilir BarOS Önerileri akordeonundan veya **Diptekileri Ekle** ile tek tıkla ekleme; marka duyarlı **Alındı → Barıma Ekle** ile tam eşleşen şişeyi doğrudan stoğa aktarma. |
 | **Misafir Menüsü (`/menu`)** | Restoran tarzı bölümlü düzen, **anlık TR / EN dil geçişi**, 6 tema, 5 hazır + özel kaydedilebilir menü şablonu, Yazdır / PDF çıktısı ve harici API gerektirmeyen SVG QR kod. |
 | **Canlı Sipariş Kuyruğu** | En fazla 20 aktif sipariş limiti, IP bazlı hız koruması, opsiyonel **HA Notify / Webhook** bildirimleri, Bekliyor → Hazırlanıyor → Hazırlandı akışı, misafirler için gizlilik dostu canlı Siparişlerim takibi ve varsayılan **24 saat** (`0/1/7/14/30` gün) otomatik sipariş temizliği. |
-| **Gemini AI Barmen & Vision** | `google-genai` SDK ile canlı model seçici, **Yemek öncesi → Yiyecekle ▾ / Yemeğe uygun şarap ▾ → Yemek sonrası** hızlı öneri akışı, **Defterden Tarif Çıkar / Bar Menüsü Analiz Et / Raftan Stok Tara** fotoğraf tarama ve tek tıkla **Tariflerime Ekle**. API anahtarı boşsa güvenli modda çalışır. |
+| **Gemini AI Barmen & Vision** | `google-genai` SDK ile canlı model seçici, **TR / EN yanıt desteği**, **Yemek öncesi → Yiyecekle ▾ / Yemeğe uygun şarap ▾ → Yemek sonrası** hızlı öneri akışı, **Defterden Tarif Çıkar / Bar Menüsü Analiz Et / Raftan Stok Tara** fotoğraf tarama ve tek tıkla **Tariflerime Ekle**. API anahtarı boşsa güvenli modda çalışır. |
 | **Yedekleme & Veri Dayanıklılığı** | Fotoğraflı **`.zip` Tam Yedek** (`v1.9.x` `.json` uyumlu), **Birleştir (`merge`) / Tam Geri Yükle (`replace`)** kipleri, **Profil'den `backups/` listeleme, indirme, tek tıkla geri yükleme & silme** (son 10 kopya), `quarantine/` uyarı bandı & temizleme ve atomik `.bak` kurtarması. |
 | **Görseller & Temalar** | 12 özel SVG bardak çizimi (zeytin ve çilek garnitürleri dahil), isteğe bağlı WebP fotoğraf yükleme ve Otomatik / Koyu / Açık tema desteği. |
 

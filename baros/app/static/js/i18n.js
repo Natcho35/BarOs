@@ -1576,11 +1576,11 @@
   };
 
   var PRESET_NAME_EN = {
-    "preset-summer": "Summer Terrace",
-    "preset-anatolian": "Rakı & Anatolian Table",
-    "preset-classics": "Classics",
-    "preset-winter": "Winter & Fireside",
-    "preset-mocktails": "Zero-Proof Selection"
+    "preset-yaz-balkonu": "Summer Terrace",
+    "preset-raki-anadolu": "Rakı & Anatolian Table",
+    "preset-speakeasy-klasik": "Classics",
+    "preset-kis-somine": "Winter & Fireside",
+    "preset-alkolsuz-secki": "Zero-Proof Selection"
   };
 
   var API_ERROR_EN = {
@@ -1636,6 +1636,12 @@
       to_name: "Honey Syrup (1:1)",
       label: "Sub: Honey Syrup",
       note: "Adds warm floral sweetness in place of plain simple syrup."
+    },
+    "sub-sugar-agave": {
+      from_name: "Simple Syrup",
+      to_name: "Agave Syrup",
+      label: "Sub: Agave",
+      note: "Uses natural agave syrup in place of refined simple syrup."
     },
     "sub-aq-egg": {
       from_name: "Aquafaba / Vegan Foam",
@@ -1773,6 +1779,16 @@
     if (name && map[name]) return map[name];
     var k = String(key || "").trim().toLowerCase();
     if (k && map[k]) return map[k];
+    if (name && enContentCache.inventory && App.state && App.state.bootstrap && Array.isArray(App.state.bootstrap.inventory)) {
+      var inv = App.state.bootstrap.inventory;
+      for (var i = 0; i < inv.length; i++) {
+        var it = inv[i];
+        if (!it || it.brand === name) continue;
+        if (it.name === name && enContentCache.inventory[it.id] && enContentCache.inventory[it.id].name) {
+          return enContentCache.inventory[it.id].name;
+        }
+      }
+    }
     return name || key || "";
   }
 

@@ -36,7 +36,7 @@
 - **Sunucu Güvenlik Yedekleri (`backups/`):** `Profil → Veri Aktarımı` altından mevcut `pre-restore-*.zip` güvenlik yedeklerini listeleyebilir, indirebilir, satır içi onayla tek tıkla geri yükleyebilir (önce mevcut verinin yeni güvenlik yedeği alınır) veya silebilirsiniz.
 - **Veri Bozulmasına Karşı Koruma:** Her atomik yazmadan önce sağlam `.bak` kopyası tutulur. Bozuk JSON veya şema hatası algılanırsa dosya `quarantine/` klasörüne taşınır, mümkünse `.bak` kopyasından otomatik kurtarılır ve **Profil** düğmesi ile penceresinde temizleme seçenekli uyarı bandı gösterilir.
 - **Sipariş Geçmişi Saklama Süresi:** Misafir siparişlerinin tümü varsayılan olarak **24 saat** sonra otomatik temizlenir (`Profil` ayarlarından `24 saat / 7 / 14 / 30 gün / Sınırsız` olarak değiştirilebilir).
-- **Misafir Menüsü Çoklu Dil:** `/menu` ekranının üst barından anlık `TR / EN` dil geçişi yapılabilir (`?lang=en` ile doğrudan İngilizce bağlantı da paylaşılabilir).
+- **Tam TR / EN Çoklu Dil Desteği:** Üst bardaki `TR | EN` düğmesi veya **Profil → Görünüm & Dil** seçicisi üzerinden yönetim arayüzü, 115 tarif, 296 ürünlük katalog, 8 sekmeli rehber (81 il Türkiye şarap haritası dahil), 323 tadım profili ve AI Barmen anlık olarak İngilizceye geçer (`baros_lang` + `baros_menu_lang` senkronizasyonu; `?lang=en|tr` ile doğrudan dil seçimi ve `/menu?lang=en` paylaşımı).
 - **Gemini Vision (Defter, Menü & Raf Taraması):** AI Barmen çekmecesindeki kamera ikonuyla el yazısı defter sayfalarından tarif çıkarabilir, bar menüsü fotoğrafı analiz ettirebilir veya `Raftan Stok Tara` ile görünen şişelerin stok seviyelerini tek tıkla güncelleyebilirsiniz.
 
 ## Sorun Giderme

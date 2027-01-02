@@ -10,7 +10,7 @@
 
 **A Home Assistant add-on for home bar inventory tracking, 5-axis taste radar, spirit tasting cards, a dynamic Gemini AI bartender, and a live guest menu.**
 
-![Version](https://img.shields.io/badge/version-1.11.0-D99B26?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.12.0-D99B26?style=for-the-badge)
 [![CI](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml/badge.svg?branch=baros-v1)](https://github.com/Natcho35/BarOs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](./LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Add--on-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
@@ -56,17 +56,16 @@
 
 ## Features
 
-> *Note: The in-app UI and cocktail catalog are currently authored in Turkish.*
-
 ### Inventory, Recipes & Taste Analysis
 | Feature | Details |
 | :--- | :--- |
 | **5 Full-Page Views** | Cocktails, My Bar, Guide, Shopping, and Orders open full-page from the desktop top bar and mobile bottom nav; the AI Bartender opens as a right-hand drawer. |
+| **Full TR / EN Support** | Instant **Turkish / English** switching from the top bar or Profile (`?lang=en|tr`, synced with `/menu`): full admin UI, all 115 recipes, 296 catalog items, 8-tab guide, 81-province Turkey wine map, 323 tasting profiles, and the AI Bartender. |
 | **296-Item Catalog** | Vodka (flavored keys separated), Gin (dry / pink / citrus separated), Tequila, Rum, Whiskey, Liqueurs & Aperitifs, separate Red (incl. Papazkarası, Urla Karası, Acıkara) / White (incl. Bornova Misketi, Vasilaki) / Rosé Wine, Sparkling & Vermouth, Bitters, Rakı, expanded Beer (Tuborg, Efes, Swedish & `0.0%` non-alcoholic), Other, Beverages, and Fresh Ingredients. Starts empty (0 / Out) for everyone. |
 | **115 Cocktails & Mocktails** | Turkish & Anatolian signatures, 12 zero-proof (0% ABV) mocktails, Martini/Gibson/Abbey/Piña Colada/Sangria classics, and modern originals; dilution-aware ABV, 5-axis SVG taste radar, 1x–6x scaling, ice/technique pills, related recipes, duplicate variations, and Bartender Mode. |
 | **296/296 Tasting & Bottle Notes** | Click any spirit or ingredient in My Bar for tasting cards, plus personal bottle notes and **Rebuy / Skip** flags (injected into AI Bartender context). |
 | **Substitutions & Warnings** | Clean neutral defaults for new installs; configure via the optional, fully skippable **3-step setup wizard** or one-click presets in Profile (Lime → Lemon, Cranberry / Pomegranate → Sour Cherry, avoid warnings), with `recipe_overrides` and `deleted_seed_*` included in `.zip` / `.json` backups. |
-| **Filtering, Views & Units** | Multi-select Taste, ABV Level, Style, and Base Spirit filters; diacritic-insensitive search; **ml / cl / Ratio (`br`)** units with household hints; **Grid / Compact List** toggle; custom recipe editor with live ABV preview. |
+| **Filtering, Views & Units** | Multi-select Taste, ABV Level, Style, and Base Spirit filters; diacritic-insensitive bilingual search; **ml / cl / Ratio (`br`)** units with household hints; **Grid / Compact List** toggle; custom recipe editor with live ABV preview. |
 | **Profile Stats & Favorites** | Summary KPIs, clickable Top 5 most-made recipes bar chart, most-used base spirits (or stocked spirit distribution), and clickable 4–5★ favorites strip. |
 
 ### Guide, Guest Menu, AI Bartender & Backups
@@ -76,7 +75,7 @@
 | **Smart Shopping List** | One-click add from missing ingredients, tasting cards, updatable suggestions, or **all low-stock items at once** (from My Bar or Shopping); brand-aware **Bought → Add to Bar** restocking. |
 | **Guest Menu (`/menu`)** | Restaurant-style sectioned layout, **instant TR / EN language switcher**, 6 themes, **5 built-in + custom saved menu presets**, Print / PDF support, and offline inline SVG QR code. |
 | **Live Order Queue** | Capped at 20 active orders, IP rate-limiting, optional **HA Notify / Webhook** alerts, Pending → Preparing → Ready workflow, privacy-friendly live order tracking for guests, and automatic **24-hour** (`0/1/7/14/30` days) order pruning. |
-| **Gemini AI Bartender & Vision** | Powered by `google-genai` SDK with live model selector, **Aperitif → Food Pairing ▾ / Wine Pairing ▾ → Digestif** quick-prompt flow, **Notebook Recipe Scanner / Bar Menu Analyzer / Shelf Stock Scanner** vision modes, and one-click **Save Recipe**. Safe mode when no API key is configured. |
+| **Gemini AI Bartender & Vision** | Powered by `google-genai` SDK with live model selector, **TR / EN responses**, **Aperitif → Food Pairing ▾ / Wine Pairing ▾ → Digestif** quick-prompt flow, **Notebook Recipe Scanner / Bar Menu Analyzer / Shelf Stock Scanner** vision modes, and one-click **Save Recipe**. Safe mode when no API key is configured. |
 | **Backup & Data Resilience** | Photo-inclusive **`.zip` Full Backup** (with legacy `v1.9.x` `.json` compatibility), **Merge (`merge`) / Full Restore (`replace`)** modes, **in-Profile `backups/` list, download, one-click rollback & delete** (keeps 10 newest), `quarantine/` alert & clear banner, and atomic `.bak` recovery. |
 | **Visuals & Themes** | 12 custom inline SVG glass illustrations (including olive and strawberry garnishes), optional WebP photo uploads, and Auto / Dark / Light UI themes. |
 

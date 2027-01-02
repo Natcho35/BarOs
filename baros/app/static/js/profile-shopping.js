@@ -244,9 +244,11 @@
     var distHtml = distEntries.length
       ? (function () {
           var maxDist = distEntries[0].count || 1;
-          var unitSuffix = totalMade > 0 ? "×" : t("profDistBottleUnit");
           return '<div class="stat-bar-list">' + distEntries.map(function (d) {
             var pct = Math.max(8, Math.round((d.count / maxDist) * 100));
+            var unitSuffix = totalMade > 0
+              ? "×"
+              : (App.getLang() === "en" ? (d.count === 1 ? " bottle" : " bottles") : t("profDistBottleUnit"));
             return (
               '<div class="stat-bar-row stat-bar-row-static">' +
                 '<span class="stat-bar-label">' + esc(d.label) + "</span>" +
