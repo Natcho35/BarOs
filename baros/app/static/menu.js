@@ -4,6 +4,7 @@
 
   var ORDER_STORAGE_KEY = "baros_guest_orders";
   var LANG_STORAGE_KEY = "baros_menu_lang";
+  var APP_LANG_KEY = "baros_lang";
   var ORDER_TTL_MS = 12 * 60 * 60 * 1000;
 
   var I18N = {
@@ -15,6 +16,9 @@
       themeAuto: "Otomatik",
       themeDark: "Koyu",
       themeLight: "Açık",
+      themeAria: "Tema seçimi",
+      filterAria: "Menü filtresi",
+      closeAria: "Kapat",
       kicker: "Kokteyl Seçkisi",
       defaultTitle: "Bu Akşamın Menüsü",
       defaultSubtitle: "Ev Barı Özel Kokteyl Seçkisi",
@@ -62,6 +66,9 @@
       themeAuto: "Auto",
       themeDark: "Dark",
       themeLight: "Light",
+      themeAria: "Theme selection",
+      filterAria: "Menu filter",
+      closeAria: "Close",
       kicker: "Cocktail Selection",
       defaultTitle: "Tonight's Menu",
       defaultSubtitle: "Curated Home Bar Cocktail Selection",
@@ -179,7 +186,7 @@
       if (ql === "en" || ql === "tr") return ql;
     } catch (e) {}
     try {
-      var saved = localStorage.getItem(LANG_STORAGE_KEY);
+      var saved = localStorage.getItem(APP_LANG_KEY) || localStorage.getItem(LANG_STORAGE_KEY);
       if (saved === "en" || saved === "tr") return saved;
     } catch (e) {}
     return "tr";
@@ -236,11 +243,16 @@
     el = document.getElementById("btnPrintMenu");
     if (el) { el.textContent = dict.print; el.setAttribute("title", dict.printTitle); }
     var sel = document.getElementById("menuThemeSelect");
-    if (sel && sel.options.length >= 3) {
-      sel.options[0].textContent = dict.themeAuto;
-      sel.options[1].textContent = dict.themeDark;
-      sel.options[2].textContent = dict.themeLight;
+    if (sel) {
+      sel.setAttribute("aria-label", dict.themeAria);
+      if (sel.options.length >= 3) {
+        sel.options[0].textContent = dict.themeAuto;
+        sel.options[1].textContent = dict.themeDark;
+        sel.options[2].textContent = dict.themeLight;
+      }
     }
+    el = document.getElementById("guestFilterBar"); if (el) el.setAttribute("aria-label", dict.filterAria);
+    el = document.getElementById("btnCloseOrderModal"); if (el) el.setAttribute("aria-label", dict.closeAria);
     el = document.getElementById("menuKicker"); if (el) el.textContent = dict.kicker;
     el = document.getElementById("menuFooterText"); if (el) el.textContent = dict.footer;
     el = document.getElementById("orderModalTitle"); if (el) el.textContent = dict.orderModalTitle;
@@ -534,7 +546,8 @@
   }
 
   function compareTrAlpha(a, b) {
-    return String((a && a.name) || "").localeCompare(String((b && b.name) || ""), "tr", { sensitivity: "base" });
+    var loc = state.lang === "en" ? "en" : "tr";
+    return String((a && a.name) || "").localeCompare(String((b && b.name) || ""), loc, { sensitivity: "base" });
   }
 
   function renderMenuItems(data) {
@@ -718,9 +731,9 @@
   }
 
   function loadMenu() {
-    fetch("./api/menu")
+    fetch("./api/menu?lang=" + encodeURIComponent(state.lang), { cache: "no-cache" })
       .then(function (r) {
-        if (!r.ok) throw new Error("Menü yüklenemedi");
+        if (!r.ok) throw new Error(t().loadError);
         return r.json();
       })
       .then(renderMenu)
@@ -735,10 +748,14 @@
         var nextLang = btn.getAttribute("data-menu-lang") === "en" ? "en" : "tr";
         if (nextLang === state.lang) return;
         state.lang = nextLang;
-        try { localStorage.setItem(LANG_STORAGE_KEY, nextLang); } catch (e) {}
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+          localStorage.setItem(APP_LANG_KEY, nextLang);
+        } catch (e) {}
         applyStaticLang();
         renderOrderTracker();
         if (state.menu) renderMenu(state.menu);
+        loadMenu();
       });
     });
 

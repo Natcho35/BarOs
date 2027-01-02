@@ -4362,6 +4362,11 @@ html[data-theme="light"] .menu-frame[data-menu-theme="paper"] .menu-entry {
   font-weight: 700;
 }
 
+.topbar-actions .menu-lang-switch {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+
 @media (max-width: 480px) {
   .recipe-list-badges {
     max-width: 36%;

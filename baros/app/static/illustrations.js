@@ -376,7 +376,8 @@
 
     var garnishSvg = renderGarnish(v.garnish || "none", g.gx, g.gy);
     var iceSvg = renderIce(v.ice || "none", g);
-    var ariaLabel = escAttr(title || "Kokteyl");
+    var fallbackLabel = (global.BarOS && typeof global.BarOS.t === "function") ? global.BarOS.t("cocktailFallback") : "Kokteyl";
+    var ariaLabel = escAttr(title || fallbackLabel);
 
     return (
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 156" role="img" aria-label="' + ariaLabel + '">' +

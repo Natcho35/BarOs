@@ -11,6 +11,12 @@
   var normalizeSearchText = App.normalizeSearchText;
   var showToast = App.showToast;
   var state = App.state;
+  var t = App.t;
+  function L(tr, en) { return App.getLang() === "en" ? en : tr; }
+  function isTurkeyName(name) {
+    var low = String(name || "").toLowerCase();
+    return low.indexOf("türkiye") !== -1 || low.indexOf("turkey") !== -1;
+  }
 
   function renderGuideGtResults() {
     var wrap = document.getElementById("guideGtResults");
@@ -21,35 +27,39 @@
       if (!gtQ) return true;
       return normalizeSearchText([p.gin, p.style, p.profile, p.tonic, p.garnish, p.note].join(" ")).indexOf(gtQ) !== -1;
     }).sort(function (a, b) { return compareTr(a.gin, b.gin); });
+    var colTonic = esc(t("guideGtColTonic"));
+    var colGarnish = esc(t("guideGtColGarnish"));
+    var colChar = esc(L("Karakter", "Character"));
+    var colBest = esc(L("En İyi Eşleşme", "Best Match"));
     var gtRows = gtList.map(function (p) {
       return (
         "<tr>" +
           "<td><strong>" + esc(p.gin) + "</strong>" + (p.style ? "<div class='inv-meta'>" + esc(p.style) + "</div>" : "") + "<div class='inv-meta'>" + esc(p.profile || "") + "</div></td>" +
-          '<td data-label="Önerilen Tonik">' + esc(p.tonic || "") + (p.note ? "<div class='inv-meta'>" + esc(p.note) + "</div>" : "") + "</td>" +
-          '<td data-label="Garnitür">' + esc(p.garnish || "") + "</td>" +
+          '<td data-label="' + colTonic + '">' + esc(p.tonic || "") + (p.note ? "<div class='inv-meta'>" + esc(p.note) + "</div>" : "") + "</td>" +
+          '<td data-label="' + colGarnish + '">' + esc(p.garnish || "") + "</td>" +
         "</tr>"
       );
     }).join("");
     var tonicRows = (k.tonic_styles || []).slice().sort(function (a, b) {
       return compareTr(a.style, b.style);
-    }).map(function (t) {
+    }).map(function (tRow) {
       return (
         "<tr>" +
-          "<td><strong>" + esc(t.style) + "</strong><div class='inv-meta'>" + esc(t.brands || "") + "</div></td>" +
-          '<td data-label="Karakter">' + esc(t.profile || "") + "</td>" +
-          '<td data-label="En İyi Eşleşme">' + esc(t.best_for || "") + "</td>" +
+          "<td><strong>" + esc(tRow.style) + "</strong><div class='inv-meta'>" + esc(tRow.brands || "") + "</div></td>" +
+          '<td data-label="' + colChar + '">' + esc(tRow.profile || "") + "</td>" +
+          '<td data-label="' + colBest + '">' + esc(tRow.best_for || "") + "</td>" +
         "</tr>"
       );
     }).join("");
 
     wrap.innerHTML =
-      '<h3 class="guide-section-title">Cin &amp; Tonik Eşleştirme Matrisi (' + gtList.length + ", A → Z)</h3>" +
-      '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Cin</th><th>Önerilen Tonik</th><th>Garnitür</th></tr></thead><tbody>' +
-        (gtRows || '<tr><td colspan="3" class="inv-meta">Eşleşen cin bulunamadı.</td></tr>') +
+      '<h3 class="guide-section-title">' + esc(L("Cin & Tonik Eşleştirme Matrisi", "Gin & Tonic Pairing Matrix")) + " (" + gtList.length + ", A → Z)</h3>" +
+      '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(t("guideGtColGin")) + "</th><th>" + colTonic + "</th><th>" + colGarnish + "</th></tr></thead><tbody>" +
+        (gtRows || '<tr><td colspan="3" class="inv-meta">' + esc(t("guideGtNoMatch")) + "</td></tr>") +
       "</tbody></table></div>" +
       (tonicRows
-        ? '<h3 class="guide-section-title" style="margin-top:18px;">Tonik Türleri Rehberi</h3>' +
-          '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Tonik Stili</th><th>Karakter</th><th>En İyi Eşleşme</th></tr></thead><tbody>' + tonicRows + "</tbody></table></div>"
+        ? '<h3 class="guide-section-title" style="margin-top:18px;">' + esc(t("guideTonicStylesTitle")) + "</h3>" +
+          '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Tonik Stili", "Tonic Style")) + "</th><th>" + colChar + "</th><th>" + colBest + "</th></tr></thead><tbody>" + tonicRows + "</tbody></table></div>"
         : "");
   }
 
@@ -59,19 +69,19 @@
     if (!body) return;
     var k = (state.bootstrap && state.bootstrap.knowledge) || {};
     var tabDefs = [
-      { id: "gintonic", label: "Cin & Tonik" },
-      { id: "wine", label: "Şaraplar" },
-      { id: "anatolian", label: "Anadolu & Türk" },
-      { id: "library", label: "İçki Kütüphanesi" },
-      { id: "balance", label: "Tat & Oranlar" },
-      { id: "diy", label: "Ev Yapımı (DIY)" },
-      { id: "shopping", label: "Alışveriş Önerileri" },
-      { id: "party", label: "Parti Hesaplayıcı" }
+      { id: "gintonic", label: t("guideTabGt") },
+      { id: "wine", label: t("guideTabWine") },
+      { id: "anatolian", label: t("guideTabAnatolian") },
+      { id: "library", label: t("guideTabLibrary") },
+      { id: "balance", label: t("guideTabBalance") },
+      { id: "diy", label: t("guideTabDiy") },
+      { id: "shopping", label: t("guideTabShopping") },
+      { id: "party", label: t("guideTabParty") }
     ];
     var tabsHtml =
-      '<div class="guide-tabs" role="tablist" aria-label="Rehber bölümleri">' +
-        tabDefs.map(function (t) {
-          return '<button type="button" class="guide-tab ' + (state.guideTab === t.id ? "active" : "") + '" data-guide-tab="' + t.id + '">' + esc(t.label) + "</button>";
+      '<div class="guide-tabs" role="tablist" aria-label="' + esc(t("guideTabsAria")) + '">' +
+        tabDefs.map(function (tab) {
+          return '<button type="button" class="guide-tab ' + (state.guideTab === tab.id ? "active" : "") + '" data-guide-tab="' + tab.id + '">' + esc(tab.label) + "</button>";
         }).join("") +
       "</div>";
 
@@ -80,7 +90,7 @@
     if (state.guideTab === "gintonic") {
       bodyHtml =
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">' +
-          '<input id="guideGtSearch" class="search-input" style="padding-left:12px;" type="search" placeholder="Cin, stil veya tonik ara..." value="' + esc(state.guideGtQuery || "") + '">' +
+          '<input id="guideGtSearch" class="search-input" style="padding-left:12px;" type="search" placeholder="' + esc(t("guideGtSearchPh")) + '" value="' + esc(state.guideGtQuery || "") + '">' +
         "</div>" +
         '<div id="guideGtResults"></div>';
     } else if (state.guideTab === "wine") {
@@ -98,11 +108,11 @@
 
       var buildTurkeyWineMapSvg = function () {
         var mapItems = [
-          { id: "marmara", label: "Marmara & Trakya", color: "#3B6FA0" },
-          { id: "ege", label: "Ege", color: "#4B8B55" },
-          { id: "ic-anadolu", label: "İç Anadolu & Kapadokya", color: "#AD8E34" },
-          { id: "akdeniz", label: "Akdeniz", color: "#C47B2B" },
-          { id: "dogu", label: "Doğu & Güneydoğu Anadolu", color: "#9B3F50" }
+          { id: "marmara", label: t("guideWineMapMarmaraFull"), color: "#3B6FA0" },
+          { id: "ege", label: t("guideWineMapAegean"), color: "#4B8B55" },
+          { id: "ic-anadolu", label: t("guideWineMapCentralFull"), color: "#AD8E34" },
+          { id: "akdeniz", label: t("guideWineMapMed"), color: "#C47B2B" },
+          { id: "dogu", label: t("guideWineMapEastFull"), color: "#9B3F50" }
         ];
         var trPaths = {
           karadeniz: "M585,47L589,57L580,69L569,71L564,84L559,81L550,85L548,83L549,76L541,74L549,62L545,58L543,52L550,48L554,43L560,44L564,47L569,43ZM514,66L526,62L530,57L534,57L543,52L545,58L549,62L541,74L530,79L529,82L519,86L519,80ZM473,62L478,63L483,61L490,65L493,65L499,68L502,66L507,69L514,66L519,80L519,86L509,87L503,86L498,83L497,85L493,81L490,84L480,80L477,76L474,76L473,74ZM438,67L450,69L473,62L473,76L469,76L465,79L463,85L464,89L470,92L465,98L466,106L460,107L453,104L450,105L444,101L440,86L436,83L436,72ZM405,59L410,59L418,64L421,63L424,59L427,60L427,63L431,66L438,67L436,72L436,83L440,86L434,88L434,91L426,95L424,93L420,84L415,84L408,79L401,79L390,74L390,72L400,66ZM349,37L353,38L365,33L363,37L365,34L368,35L371,39L371,45L380,54L384,54L387,49L392,50L400,53L401,58L405,59L400,66L390,72L386,70L381,71L374,65L369,72L356,71L348,64L331,62L328,54L336,48L338,52L342,54L349,53L348,43ZM305,23L323,24L328,21L330,17L336,21L339,20L339,21L336,21L335,25L340,32L349,37L348,43L349,53L342,54L338,52L336,48L330,51L326,57L315,53L314,43L318,37L316,34L303,32ZM257,28L275,21L305,23L303,32L316,34L318,37L314,43L314,52L312,52L305,64L307,67L307,69L296,71L291,67L293,63L292,61L278,67L261,59L261,53L264,49L268,48L266,42L263,40L259,42L258,40L257,37L260,36ZM234,39L239,34L256,28L257,28L260,36L257,37L258,40L253,44L251,47L243,51L240,51L240,47L238,42ZM208,59L209,57L210,52L231,40L234,39L238,42L240,47L237,55L235,65L215,63ZM194,62L204,62L208,59L215,63L223,64L221,69L213,71L210,78L204,80L192,78L191,69L194,65ZM247,78L245,80L246,86L241,91L236,90L215,96L210,94L204,94L198,91L196,99L191,103L187,102L183,97L182,90L185,84L190,83L190,79L192,78L208,80L210,78L212,72L221,69L223,64L239,65L239,68L247,71ZM248,75L247,71L239,68L239,65L235,65L237,55L240,51L247,50L258,40L259,42L263,40L266,42L268,48L264,49L261,54L261,59L266,61L265,65L257,67L255,70ZM314,52L326,57L328,54L331,62L335,62L333,74L336,79L347,83L348,86L343,99L339,100L338,105L334,108L330,107L319,110L314,109L300,113L301,107L297,98L301,96L303,91L299,72L307,69L307,67L305,63L312,52ZM335,62L348,64L355,71L367,72L371,70L373,66L376,66L381,71L380,73L383,77L381,82L371,90L361,87L356,95L352,97L349,101L344,101L344,95L348,85L347,83L337,80L335,78L333,74ZM512,107L506,106L498,109L496,103L498,98L497,85L498,83L503,86L509,87L519,86L522,97L529,99L528,103L519,108ZM497,85L498,98L496,103L498,109L495,112L481,114L466,106L465,98L470,92L464,89L463,87L465,79L469,76L476,75L480,80L490,84L493,81Z",
@@ -123,7 +133,7 @@
         }).join("");
         return (
           '<div class="wine-tr-map-wrap">' +
-            '<svg class="wine-tr-map-svg" viewBox="0 0 680 310" role="img" aria-label="Türkiye 5 Şarap Bölgesi Haritası">' +
+            '<svg class="wine-tr-map-svg" viewBox="0 0 680 310" role="img" aria-label="' + esc(t("guideWineMapAria")) + '">' +
               '<path class="wine-map-neutral" fill-rule="nonzero" d="' + trPaths.karadeniz + '" />' +
               '<path class="wine-map-region" data-map-region="marmara" fill="#3B6FA0" stroke="#3B6FA0" fill-rule="nonzero" d="' + trPaths.marmara + '" />' +
               '<path class="wine-map-region" data-map-region="ege" fill="#4B8B55" stroke="#4B8B55" fill-rule="nonzero" d="' + trPaths.ege + '" />' +
@@ -131,20 +141,20 @@
               '<path class="wine-map-region" data-map-region="akdeniz" fill="#C47B2B" stroke="#C47B2B" fill-rule="nonzero" d="' + trPaths.akdeniz + '" />' +
               '<path class="wine-map-region" data-map-region="dogu" fill="#9B3F50" stroke="#9B3F50" fill-rule="nonzero" d="' + trPaths.dogu + '" />' +
               '<path class="wine-map-water" d="' + trPaths.lakes + '" />' +
-              '<text class="wine-map-sea" x="305" y="54" text-anchor="middle">Karadeniz Bölgesi</text>' +
-              '<text class="wine-map-label" x="96" y="42" text-anchor="middle">Marmara</text>' +
-              '<text class="wine-map-sub" x="96" y="54" text-anchor="middle">&amp; Trakya</text>' +
-              '<text class="wine-map-label" x="116" y="180" text-anchor="middle">Ege</text>' +
-              '<text class="wine-map-sub" x="116" y="193" text-anchor="middle">İzmir · Denizli</text>' +
-              '<text class="wine-map-label" x="325" y="140" text-anchor="middle">İç Anadolu</text>' +
-              '<text class="wine-map-sub" x="325" y="153" text-anchor="middle">Kapadokya · Tokat</text>' +
-              '<text class="wine-map-label" x="284" y="250" text-anchor="middle">Akdeniz</text>' +
-              '<text class="wine-map-sub" x="284" y="262" text-anchor="middle">Elmalı · Hatay</text>' +
-              '<text class="wine-map-label" x="502" y="176" text-anchor="middle">Doğu &amp; Güneydoğu</text>' +
-              '<text class="wine-map-sub" x="502" y="189" text-anchor="middle">Elazığ · Mardin</text>' +
+              '<text class="wine-map-sea" x="305" y="54" text-anchor="middle">' + esc(t("guideWineMapBlackSea")) + "</text>" +
+              '<text class="wine-map-label" x="96" y="42" text-anchor="middle">' + esc(t("guideWineMapMarmara")) + "</text>" +
+              '<text class="wine-map-sub" x="96" y="54" text-anchor="middle">' + esc(t("guideWineMapMarmaraSub")) + "</text>" +
+              '<text class="wine-map-label" x="116" y="180" text-anchor="middle">' + esc(t("guideWineMapAegean")) + "</text>" +
+              '<text class="wine-map-sub" x="116" y="193" text-anchor="middle">' + esc(t("guideWineMapAegeanSub")) + "</text>" +
+              '<text class="wine-map-label" x="325" y="140" text-anchor="middle">' + esc(t("guideWineMapCentral")) + "</text>" +
+              '<text class="wine-map-sub" x="325" y="153" text-anchor="middle">' + esc(t("guideWineMapCentralSub")) + "</text>" +
+              '<text class="wine-map-label" x="284" y="250" text-anchor="middle">' + esc(t("guideWineMapMed")) + "</text>" +
+              '<text class="wine-map-sub" x="284" y="262" text-anchor="middle">' + esc(t("guideWineMapMedSub")) + "</text>" +
+              '<text class="wine-map-label" x="502" y="176" text-anchor="middle">' + esc(t("guideWineMapEast")) + "</text>" +
+              '<text class="wine-map-sub" x="502" y="189" text-anchor="middle">' + esc(t("guideWineMapEastSub")) + "</text>" +
             "</svg>" +
             '<div class="wine-tr-map-legend">' + legendHtml + "</div>" +
-            '<p class="wine-note-muted wine-map-caption">Türkiye bağcılık bölgeleri haritası — ilgili bölge kartına gitmek için haritaya veya etiketlere dokunun.</p>' +
+            '<p class="wine-note-muted wine-map-caption">' + esc(t("guideWineMapCaption")) + "</p>" +
           "</div>"
         );
       };
@@ -157,27 +167,27 @@
               '<span class="pill">' + esc(wt.serve_temp || "") + "</span>" +
             "</div>" +
             '<p style="margin:0;font-size:0.84rem;color:var(--text-soft);line-height:1.45;">' + esc(wt.taste_summary || "") + "</p>" +
-            '<div class="inv-meta"><strong>Gövde:</strong> ' + esc(wt.body || "") + "</div>" +
-            '<div class="inv-meta"><strong>Kadeh:</strong> ' + esc(wt.glass || "") + "</div>" +
-            '<div class="inv-meta"><strong>Başlıca Üzümler:</strong> ' + esc(wt.key_grapes || "") + "</div>" +
-            '<div class="inv-meta"><strong>Eşleşme:</strong> ' + esc(wt.food_pairing || "") + "</div>" +
-            (wt.tip ? '<div class="inv-meta" style="color:var(--accent);"><strong>İpucu:</strong> ' + esc(wt.tip) + "</div>" : "") +
+            '<div class="inv-meta"><strong>' + esc(t("guideWineBody")) + "</strong> " + esc(wt.body || "") + "</div>" +
+            '<div class="inv-meta"><strong>' + esc(t("guideWineGlass")) + "</strong> " + esc(wt.glass || "") + "</div>" +
+            '<div class="inv-meta"><strong>' + esc(t("guideWineGrapes")) + "</strong> " + esc(wt.key_grapes || "") + "</div>" +
+            '<div class="inv-meta"><strong>' + esc(t("guideWinePairing")) + "</strong> " + esc(wt.food_pairing || "") + "</div>" +
+            (wt.tip ? '<div class="inv-meta" style="color:var(--accent);"><strong>' + esc(t("guideWineTip")) + "</strong> " + esc(wt.tip) + "</div>" : "") +
           "</article>"
         );
       }).join("");
 
       var rawCountries = (wg.countries || []).slice();
       var trFirst = rawCountries.filter(function (c) {
-        return String(c.country || "").toLowerCase().indexOf("türkiye") !== -1;
+        return isTurkeyName(c.country);
       });
       var others = rawCountries.filter(function (c) {
-        return String(c.country || "").toLowerCase().indexOf("türkiye") === -1;
+        return !isTurkeyName(c.country);
       });
       var orderedCountries = trFirst.concat(others);
 
       var countriesHtml = orderedCountries.map(function (c, idx) {
         var cname = String(c.country || "");
-        var isTr = cname.toLowerCase().indexOf("türkiye") !== -1;
+        var isTr = isTurkeyName(cname);
         var isOpen = Object.prototype.hasOwnProperty.call(state.openWineCountries, cname)
           ? Boolean(state.openWineCountries[cname])
           : idx === 0;
@@ -188,8 +198,8 @@
           return (
             '<div class="wine-region-card"' + rgIdAttr + rgAccentStyle + ">" +
               '<div class="wine-region-head">' + rgDot + "<span>" + esc(rg.region) + "</span></div>" +
-              (rg.climate ? '<div class="inv-meta"><strong>İklim / Teruar:</strong> ' + esc(rg.climate) + "</div>" : "") +
-              '<div class="inv-meta"><strong>Üzümler:</strong> ' + esc(rg.grapes || "") + "</div>" +
+              (rg.climate ? '<div class="inv-meta"><strong>' + esc(t("guideWineClimate")) + "</strong> " + esc(rg.climate) + "</div>" : "") +
+              '<div class="inv-meta"><strong>' + esc(L("Üzümler:", "Grapes:")) + "</strong> " + esc(rg.grapes || "") + "</div>" +
               '<p style="margin:2px 0 0;font-size:0.82rem;color:var(--text-soft);line-height:1.42;">' + esc(rg.style_notes || "") + "</p>" +
             "</div>"
           );
@@ -197,14 +207,18 @@
 
         var trExtraHtml = "";
         if (isTr && tg) {
+          var colStyle = esc(t("guideWineStyleCol"));
+          var colBody = esc(t("guideWineBodyCol"));
+          var colAromas = esc(t("guideWineAromasCol"));
+          var colPair = esc(t("guideWinePairCol"));
           var localRows = (tg.local_grapes_table || []).map(function (row) {
             return (
               "<tr>" +
                 "<td><strong>" + esc(row.grape) + "</strong></td>" +
-                '<td data-label="Stil">' + esc(row.style) + "</td>" +
-                '<td data-label="Gövde / Yapı">' + esc(row.body) + "</td>" +
-                '<td data-label="Öne Çıkan Aromalar">' + esc(row.aromas) + "</td>" +
-                '<td data-label="Önerilen Eşleşme">' + esc(row.pairing) + "</td>" +
+                '<td data-label="' + colStyle + '">' + esc(row.style) + "</td>" +
+                '<td data-label="' + colBody + '">' + esc(row.body) + "</td>" +
+                '<td data-label="' + colAromas + '">' + esc(row.aromas) + "</td>" +
+                '<td data-label="' + colPair + '">' + esc(row.pairing) + "</td>" +
               "</tr>"
             );
           }).join("");
@@ -216,12 +230,14 @@
               "</div>"
             );
           }).join("");
+          var colLogic = esc(L("Birleşimin Mantığı", "Blending Logic"));
+          var colTypProf = esc(L("Tipik Tadım Profili", "Typical Tasting Profile"));
           var blendRows = (tg.blends_table || []).map(function (bl) {
             return (
               "<tr>" +
                 "<td><strong>" + esc(bl.blend) + "</strong></td>" +
-                '<td data-label="Birleşimin Mantığı">' + esc(bl.logic) + "</td>" +
-                '<td data-label="Tipik Tadım Profili">' + esc(bl.profile) + "</td>" +
+                '<td data-label="' + colLogic + '">' + esc(bl.logic) + "</td>" +
+                '<td data-label="' + colTypProf + '">' + esc(bl.profile) + "</td>" +
               "</tr>"
             );
           }).join("");
@@ -233,12 +249,12 @@
             trExtraHtml +=
               '<details class="inv-accordion wine-sub-acc" data-wine-sub="tr-local-grapes"' + (openLocal ? " open" : "") + ">" +
                 '<summary class="inv-accordion-head">' +
-                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Başlıca Yerel Üzümler: Hızlı Bakış</span>' +
-                  '<span class="inv-accordion-meta"><span class="pill">' + (tg.local_grapes_table || []).length + " üzüm</span></span>" +
+                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(L("Başlıca Yerel Üzümler: Hızlı Bakış", "Key Native Grapes: At a Glance")) + "</span>" +
+                  '<span class="inv-accordion-meta"><span class="pill">' + esc(t("guideWineCountGrapes", { n: (tg.local_grapes_table || []).length })) + "</span></span>" +
                 "</summary>" +
                 '<div class="inv-accordion-body">' +
                   (tg.local_grapes_note ? '<p class="wine-note-muted">' + esc(tg.local_grapes_note) + "</p>" : "") +
-                  '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Üzüm</th><th>Stil</th><th>Gövde / Yapı</th><th>Öne Çıkan Aromalar</th><th>Önerilen Eşleşme</th></tr></thead><tbody>' + localRows + "</tbody></table></div>" +
+                  '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(t("guideWineGrapeCol")) + "</th><th>" + colStyle + "</th><th>" + colBody + "</th><th>" + colAromas + "</th><th>" + colPair + "</th></tr></thead><tbody>" + localRows + "</tbody></table></div>" +
                 "</div>" +
               "</details>";
           }
@@ -246,8 +262,8 @@
             trExtraHtml +=
               '<details class="inv-accordion wine-sub-acc" data-wine-sub="tr-international"' + (openIntl ? " open" : "") + ">" +
                 '<summary class="inv-accordion-head">' +
-                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Uluslararası Üzümlerin Anadolu Yorumu</span>' +
-                  '<span class="inv-accordion-meta"><span class="pill">' + (tg.international_grapes || []).length + " çeşit</span></span>" +
+                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(t("guideWineIntlGrapes")) + "</span>" +
+                  '<span class="inv-accordion-meta"><span class="pill">' + esc(t("guideWineCountVars", { n: (tg.international_grapes || []).length })) + "</span></span>" +
                 "</summary>" +
                 '<div class="inv-accordion-body">' +
                   (tg.international_intro ? '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);line-height:1.48;">' + esc(tg.international_intro) + "</p>" : "") +
@@ -259,19 +275,19 @@
             trExtraHtml +=
               '<details class="inv-accordion wine-sub-acc" data-wine-sub="tr-blends"' + (openBlends ? " open" : "") + ">" +
                 '<summary class="inv-accordion-head">' +
-                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Köprü Kuranlar: Yerel ve Karma Kupajlar</span>' +
-                  '<span class="inv-accordion-meta"><span class="pill">' + (tg.blends_table || []).length + " kupaj</span></span>" +
+                  '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(L("Köprü Kuranlar: Yerel ve Karma Kupajlar", "Bridging Worlds: Native & Blended Wines")) + "</span>" +
+                  '<span class="inv-accordion-meta"><span class="pill">' + esc(t("guideWineCountBlends", { n: (tg.blends_table || []).length })) + "</span></span>" +
                 "</summary>" +
                 '<div class="inv-accordion-body">' +
                   (tg.blends_intro ? '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);line-height:1.48;">' + esc(tg.blends_intro) + "</p>" : "") +
-                  '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Kupaj</th><th>Birleşimin Mantığı</th><th>Tipik Tadım Profili</th></tr></thead><tbody>' + blendRows + "</tbody></table></div>" +
+                  '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Kupaj", "Blend")) + "</th><th>" + colLogic + "</th><th>" + colTypProf + "</th></tr></thead><tbody>" + blendRows + "</tbody></table></div>" +
                 "</div>" +
               "</details>";
           }
         }
 
         var trHeaderIntro = isTr && tg
-          ? '<div class="ratio-hero wine-tr-hero"><strong>' + esc(tg.title || "Anadolu'dan Kadehe: Türkiye Şarapları Rehberi") + "</strong>" +
+          ? '<div class="ratio-hero wine-tr-hero"><strong>' + esc(tg.title || L("Anadolu'dan Kadehe: Türkiye Şarapları Rehberi", "From Anatolia to the Glass: Turkish Wine Guide")) + "</strong>" +
             (c.intro ? "<p>" + esc(c.intro) + "</p>" : "") +
             "</div>" +
             buildTurkeyWineMapSvg()
@@ -281,7 +297,7 @@
           '<details class="inv-accordion wine-country-acc" data-wine-country="' + esc(cname) + '"' + (isOpen ? " open" : "") + ">" +
             '<summary class="inv-accordion-head">' +
               '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(cname) + "</span>" +
-              '<span class="inv-accordion-meta"><span class="pill">' + (c.regions || []).length + " bölge</span></span>" +
+              '<span class="inv-accordion-meta"><span class="pill">' + esc(t("guideWineRegionsCount", { n: (c.regions || []).length })) + "</span></span>" +
             "</summary>" +
             '<div class="inv-accordion-body">' +
               trHeaderIntro +
@@ -306,6 +322,7 @@
           );
         }).join("");
 
+        var colPairRec = esc(L("Önerilen Şarap & Uyum", "Recommended Wine & Pairing"));
         var catAccHtml = (tg.pairing_categories || []).map(function (cat, cidx) {
           var subKey = "pair-" + (cat.id || cidx);
           var isCatOpen = Object.prototype.hasOwnProperty.call(openSubs, subKey) ? Boolean(openSubs[subKey]) : cidx < 2;
@@ -313,7 +330,7 @@
             return (
               "<tr>" +
                 "<td><strong>" + esc(it.dish) + "</strong></td>" +
-                '<td data-label="Önerilen Şarap &amp; Uyum">' + esc(it.wines) + "</td>" +
+                '<td data-label="' + colPairRec + '">' + esc(it.wines) + "</td>" +
               "</tr>"
             );
           }).join("");
@@ -321,49 +338,52 @@
             '<details class="inv-accordion wine-sub-acc" data-wine-sub="' + esc(subKey) + '"' + (isCatOpen ? " open" : "") + ">" +
               '<summary class="inv-accordion-head">' +
                 '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(cat.category) + "</span>" +
-                '<span class="inv-accordion-meta"><span class="pill">' + (cat.items || []).length + " eşleşme</span></span>" +
+                '<span class="inv-accordion-meta"><span class="pill">' + esc(t("guideWineCountPairs", { n: (cat.items || []).length })) + "</span></span>" +
               "</summary>" +
               '<div class="inv-accordion-body">' +
-                '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Yemek / Sofralık</th><th>Önerilen Şarap &amp; Uyum</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+                '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Yemek / Sofralık", "Dish / Course")) + "</th><th>" + colPairRec + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
               "</div>" +
             "</details>"
           );
         }).join("");
 
+        var colTemp = esc(L("Önerilen Sıcaklık", "Recommended Temp"));
         var tempRows = (tg.serve_temps || []).map(function (st) {
           return (
             "<tr>" +
               "<td><strong>" + esc(st.style) + "</strong></td>" +
-              '<td data-label="Önerilen Sıcaklık"><span class="pill wine-temp-pill">' + esc(st.temp) + "</span></td>" +
+              '<td data-label="' + colTemp + '"><span class="pill wine-temp-pill">' + esc(st.temp) + "</span></td>" +
             "</tr>"
           );
         }).join("");
 
         pairingsSectionHtml =
-          '<h3 class="guide-section-title" style="margin-top:16px;">Türk Mutfağıyla Şarap Eşleştirme Rehberi</h3>' +
+          '<h3 class="guide-section-title" style="margin-top:16px;">' + esc(t("guideWinePairPrinciples")) + "</h3>" +
           (tg.pairing_intro ? '<p style="margin:0 0 10px;font-size:0.85rem;color:var(--text-soft);line-height:1.48;">' + esc(tg.pairing_intro) + "</p>" : "") +
           (principlesHtml ? '<div class="wine-principles-grid">' + principlesHtml + "</div>" : "") +
           catAccHtml +
           (tempRows
-            ? '<h3 class="guide-section-title" style="margin-top:16px;">Servis Sıcaklığı Kılavuzu</h3>' +
+            ? '<h3 class="guide-section-title" style="margin-top:16px;">' + esc(t("guideWineServeTemps")) + "</h3>" +
               (tg.serve_temp_intro ? '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);line-height:1.48;">' + esc(tg.serve_temp_intro) + "</p>" : "") +
-              '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Şarap Stili</th><th>Önerilen Sıcaklık</th></tr></thead><tbody>' + tempRows + "</tbody></table></div>"
+              '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Şarap Stili", "Wine Style")) + "</th><th>" + colTemp + "</th></tr></thead><tbody>" + tempRows + "</tbody></table></div>"
             : "") +
           (tg.closing_note ? '<div class="ratio-hero" style="margin-top:12px;">' + esc(tg.closing_note) + "</div>" : "");
       } else {
+        var colDish = esc(L("Yemek / Meze", "Dish / Meze"));
+        var colWhy = esc(L("Neden Uyumlu?", "Why It Works"));
         var pairingRows = (wg.turkish_pairings || []).map(function (p) {
           return (
             "<tr>" +
               "<td><strong>" + esc(p.wine) + "</strong></td>" +
-              '<td data-label="Yemek / Meze">' + esc(p.dish) + "</td>" +
-              '<td data-label="Neden Uyumlu?">' + esc(p.why) + "</td>" +
+              '<td data-label="' + colDish + '">' + esc(p.dish) + "</td>" +
+              '<td data-label="' + colWhy + '">' + esc(p.why) + "</td>" +
             "</tr>"
           );
         }).join("");
         if (pairingRows) {
           pairingsSectionHtml =
-            '<h3 class="guide-section-title" style="margin-top:16px;">Türk Mutfağı &amp; Şarap Eşleşmeleri</h3>' +
-            '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Şarap / Üzüm</th><th>Yemek / Meze</th><th>Neden Uyumlu?</th></tr></thead><tbody>' + pairingRows + "</tbody></table></div>";
+            '<h3 class="guide-section-title" style="margin-top:16px;">' + esc(L("Türk Mutfağı & Şarap Eşleşmeleri", "Turkish Cuisine & Wine Pairings")) + "</h3>" +
+            '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Şarap / Üzüm", "Wine / Grape")) + "</th><th>" + colDish + "</th><th>" + colWhy + "</th></tr></thead><tbody>" + pairingRows + "</tbody></table></div>";
         }
       }
 
@@ -374,9 +394,9 @@
           return (
             '<div class="guide-card">' +
               '<span class="guide-card-title">' + esc(st.title || "") + "</span>" +
-              '<div class="inv-meta"><strong>Şarap Seçimi:</strong> ' + esc(st.wine_choice || "") + "</div>" +
-              '<div class="inv-meta"><strong>Meyve &amp; Aroma:</strong> ' + esc(st.fruits_and_notes || "") + "</div>" +
-              (st.serve_tip ? '<div class="inv-meta" style="color:var(--accent);margin-top:4px;"><strong>Servis İpucu:</strong> ' + esc(st.serve_tip) + "</div>" : "") +
+              '<div class="inv-meta"><strong>' + esc(L("Şarap Seçimi:", "Wine Choice:")) + "</strong> " + esc(st.wine_choice || "") + "</div>" +
+              '<div class="inv-meta"><strong>' + esc(L("Meyve & Aroma:", "Fruit & Notes:")) + "</strong> " + esc(st.fruits_and_notes || "") + "</div>" +
+              (st.serve_tip ? '<div class="inv-meta" style="color:var(--accent);margin-top:4px;"><strong>' + esc(L("Servis İpucu:", "Serving Tip:")) + "</strong> " + esc(st.serve_tip) + "</div>" : "") +
             "</div>"
           );
         }).join("");
@@ -384,7 +404,7 @@
           return "<li>" + esc(tp) + "</li>";
         }).join("");
         sangriaHtml =
-          '<h3 class="guide-section-title" style="margin-top:16px;">Sangria Rehberi (Kırmızı &amp; Beyaz Şarap Kokteylleri)</h3>' +
+          '<h3 class="guide-section-title" style="margin-top:16px;">' + esc(t("guideWineSangriaTitle")) + " (" + esc(L("Kırmızı & Beyaz Şarap Kokteylleri", "Red & White Wine Punches")) + ")</h3>" +
           (sg.intro ? '<div class="ratio-hero" style="margin-bottom:10px;">' + esc(sg.intro) + "</div>" : "") +
           (sgStyles ? '<div class="guide-grid">' + sgStyles + "</div>" : "") +
           (sgTips ? '<ul class="guide-step-list">' + sgTips + "</ul>" : "");
@@ -400,14 +420,14 @@
       }).join("");
 
       bodyHtml =
-        '<h3 class="guide-section-title">Şarap Türleri (Kırmızı → Beyaz → Pembe → Köpüklü)</h3>' +
+        '<h3 class="guide-section-title">' + esc(t("guideWineTypesTitle")) + "</h3>" +
         '<div class="wine-type-grid">' + typeCardsHtml + "</div>" +
-        '<h3 class="guide-section-title">Ülkeler, Bölgeler &amp; Yerel Üzümler</h3>' +
+        '<h3 class="guide-section-title">' + esc(t("guideWineCountriesTitle")) + "</h3>" +
         countriesHtml +
         pairingsSectionHtml +
         sangriaHtml +
         (glossaryCards
-          ? '<h3 class="guide-section-title" style="margin-top:16px;">Kısa Şarap Sözlüğü</h3>' +
+          ? '<h3 class="guide-section-title" style="margin-top:16px;">' + esc(t("guideWineGlossary")) + "</h3>" +
             '<div class="wine-glossary-grid">' + glossaryCards + "</div>"
           : "");
     } else if (state.guideTab === "anatolian") {
@@ -418,16 +438,18 @@
             '<span class="guide-card-title">' + esc(fp.title) + "</span>" +
             '<span class="guide-card-effect">' + esc(fp.ingredients || "") + "</span>" +
             "<p>" + esc(fp.profile || "") + "</p>" +
-            (fp.examples ? '<div class="inv-meta"><strong>Örnekler:</strong> ' + esc(fp.examples) + "</div>" : "") +
+            (fp.examples ? '<div class="inv-meta"><strong>' + esc(L("Örnekler:", "Examples:")) + "</strong> " + esc(fp.examples) + "</div>" : "") +
           "</div>"
         );
       }).join("");
+      var colMeze = esc(L("Meze / Yemek", "Meze / Dish"));
+      var colWhyAn = esc(L("Neden Uyumlu?", "Why It Works"));
       var mezeRows = (an.meze_pairings || []).map(function (mp) {
         return (
           "<tr>" +
             "<td><strong>" + esc(mp.cocktail) + "</strong></td>" +
-            '<td data-label="Meze / Yemek">' + esc(mp.meze) + "</td>" +
-            '<td data-label="Neden Uyumlu?">' + esc(mp.why) + "</td>" +
+            '<td data-label="' + colMeze + '">' + esc(mp.meze) + "</td>" +
+            '<td data-label="' + colWhyAn + '">' + esc(mp.why) + "</td>" +
           "</tr>"
         );
       }).join("");
@@ -437,23 +459,25 @@
 
       bodyHtml =
         (an.philosophy ? '<div class="ratio-hero">' + esc(an.philosophy) + "</div>" : "") +
-        '<h3 class="guide-section-title">6 Anadolu &amp; Ege Lezzet Ekseni</h3>' +
+        '<h3 class="guide-section-title">' + esc(t("guideAnatolianPillars")) + "</h3>" +
         '<div class="guide-grid">' + pillarCards + "</div>" +
-        '<h3 class="guide-section-title">Meze &amp; Yemek Eşleştirme Rehberi</h3>' +
-        '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Kokteyl / Mocktail</th><th>Meze / Yemek</th><th>Neden Uyumlu?</th></tr></thead><tbody>' + mezeRows + "</tbody></table></div>" +
+        '<h3 class="guide-section-title">' + esc(t("guideAnatolianMeze")) + "</h3>" +
+        '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Kokteyl / Mocktail", "Cocktail / Mocktail")) + "</th><th>" + colMeze + "</th><th>" + colWhyAn + "</th></tr></thead><tbody>" + mezeRows + "</tbody></table></div>" +
         (rbTips
-          ? '<h3 class="guide-section-title" style="margin-top:16px;">Rakı &amp; Bira Servis İpuçları</h3>' +
+          ? '<h3 class="guide-section-title" style="margin-top:16px;">' + esc(t("guideAnatolianRakiBeer")) + "</h3>" +
             '<ul class="guide-step-list">' + rbTips + "</ul>"
           : "");
     } else if (state.guideTab === "library") {
       var families = k.spirits_library || [];
+      var colProfBrands = esc(L("Profil & Markalar", "Profile & Brands"));
+      var colUse = esc(L("Kullanım Alanı", "Best Use"));
       bodyHtml = families.map(function (fam, idx) {
         var stylesRows = (fam.styles || []).map(function (s) {
           return (
             "<tr>" +
               "<td><strong>" + esc(s.name) + "</strong></td>" +
-              '<td data-label="Profil & Markalar">' + esc(s.profile || "") + "<div class='inv-meta'><strong>Markalar:</strong> " + esc(s.brands || "") + "</div></td>" +
-              '<td data-label="Kullanım Alanı">' + esc(s.best_for || "") + "</td>" +
+              '<td data-label="' + colProfBrands + '">' + esc(s.profile || "") + "<div class='inv-meta'><strong>" + esc(L("Markalar:", "Brands:")) + "</strong> " + esc(s.brands || "") + "</div></td>" +
+              '<td data-label="' + colUse + '">' + esc(s.best_for || "") + "</td>" +
             "</tr>"
           );
         }).join("");
@@ -464,11 +488,11 @@
           '<details class="inv-accordion"' + (idx === 0 ? " open" : "") + ">" +
             '<summary class="inv-accordion-head">' +
               '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(fam.title) + "</span>" +
-              '<span class="inv-accordion-meta"><span class="pill">' + (fam.styles || []).length + " tür</span></span>" +
+              '<span class="inv-accordion-meta"><span class="pill">' + esc(L((fam.styles || []).length + " tür", (fam.styles || []).length + " styles")) + "</span></span>" +
             "</summary>" +
             '<div class="inv-accordion-body">' +
               '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-soft);">' + esc(fam.summary || "") + "</p>" +
-              '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>Tür / Stil</th><th>Profil &amp; Popüler Markalar</th><th>Kullanım Alanı</th></tr></thead><tbody>' + stylesRows + "</tbody></table></div>" +
+              '<div class="table-scroll"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Tür / Stil", "Type / Style")) + "</th><th>" + colProfBrands + "</th><th>" + colUse + "</th></tr></thead><tbody>" + stylesRows + "</tbody></table></div>" +
               tipsHtml +
             "</div>" +
           "</details>"
@@ -496,8 +520,9 @@
           "</div>"
         );
       }).join("");
+      var colFix = esc(L("Hızlı Çözüm", "Quick Fix"));
       var troubleRows = (tb.troubleshooting || []).map(function (tr) {
-        return "<tr><td><strong>" + esc(tr.problem) + '</strong></td><td data-label="Hızlı Çözüm">' + esc(tr.fix) + "</td></tr>";
+        return "<tr><td><strong>" + esc(tr.problem) + '</strong></td><td data-label="' + colFix + '">' + esc(tr.fix) + "</td></tr>";
       }).join("");
       var techCards = (tb.techniques || []).map(function (tc) {
         return (
@@ -514,7 +539,7 @@
           '<div class="guide-card">' +
             '<span class="guide-card-title">' + esc(ic.name) + "</span>" +
             '<span class="guide-card-effect">' + esc(ic.dilution || "") + "</span>" +
-            '<div class="inv-meta"><strong>İdeal:</strong> ' + esc(ic.best_for || "") + "</div>" +
+            '<div class="inv-meta"><strong>' + esc(L("İdeal:", "Best for:")) + "</strong> " + esc(ic.best_for || "") + "</div>" +
             "<p>" + esc(ic.tip || "") + "</p>" +
           "</div>"
         );
@@ -524,7 +549,7 @@
           '<div class="guide-card">' +
             '<span class="guide-card-title">' + esc(rm.name) + "</span>" +
             '<span class="guide-card-effect">' + esc(rm.ingredients || "") + "</span>" +
-            '<div class="inv-meta"><strong>İdeal:</strong> ' + esc(rm.best_for || "") + "</div>" +
+            '<div class="inv-meta"><strong>' + esc(L("İdeal:", "Best for:")) + "</strong> " + esc(rm.best_for || "") + "</div>" +
             "<p>" + esc(rm.tip || "") + "</p>" +
           "</div>"
         );
@@ -532,27 +557,27 @@
 
       bodyHtml =
         (tb.golden_ratio ? '<div class="ratio-hero">' + esc(tb.golden_ratio) + "</div>" : "") +
-        '<h3 class="guide-section-title">Şeker, Limon &amp; Şurup Oranı Tadı Nasıl Etkiler?</h3>' +
+        '<h3 class="guide-section-title">' + esc(t("guideBalEffects")) + "</h3>" +
         '<div class="guide-grid">' + effectsHtml + "</div>" +
-        '<h3 class="guide-section-title">Klasik Kokteyl Oran Şablonları</h3>' +
+        '<h3 class="guide-section-title">' + esc(t("guideBalTemplates")) + "</h3>" +
         '<div class="guide-grid">' + templatesHtml + "</div>" +
-        '<h3 class="guide-section-title">Tadı Bozuldu, Nasıl Düzeltirim?</h3>' +
-        '<div class="table-scroll" style="margin-bottom:14px;"><table class="knowledge-table responsive-cards"><thead><tr><th>Durum</th><th>Hızlı Çözüm</th></tr></thead><tbody>' + troubleRows + "</tbody></table></div>" +
+        '<h3 class="guide-section-title">' + esc(t("guideBalTrouble")) + "</h3>" +
+        '<div class="table-scroll" style="margin-bottom:14px;"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Durum", "Issue")) + "</th><th>" + colFix + "</th></tr></thead><tbody>" + troubleRows + "</tbody></table></div>" +
         (iceCards
           ? '<details class="inv-accordion" open>' +
-              '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Buz Tipleri Rehberi</span><span class="pill">' + (tb.ice_guide || []).length + " tip</span></summary>" +
+              '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(t("guideBalIce")) + '</span><span class="pill">' + esc(L((tb.ice_guide || []).length + " tip", (tb.ice_guide || []).length + " types")) + "</span></summary>" +
               '<div class="inv-accordion-body"><div class="guide-grid" style="margin-bottom:0;">' + iceCards + "</div></div>" +
             "</details>"
           : "") +
         (rimCards
           ? '<details class="inv-accordion" open>' +
-              '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Kadeh Kenarı (Rim) &amp; Garnitür Rehberi</span><span class="pill">' + (tb.rim_guide || []).length + " teknik</span></summary>" +
+              '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(t("guideBalRim")) + '</span><span class="pill">' + esc(L((tb.rim_guide || []).length + " teknik", (tb.rim_guide || []).length + " styles")) + "</span></summary>" +
               '<div class="inv-accordion-body"><div class="guide-grid" style="margin-bottom:0;">' + rimCards + "</div></div>" +
             "</details>"
           : "") +
         (techCards
           ? '<details class="inv-accordion">' +
-              '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Barmen Teknikleri &amp; Buz Bilimi</span><span class="pill">' + (tb.techniques || []).length + " teknik</span></summary>" +
+              '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(t("guideBalTech")) + '</span><span class="pill">' + esc(L((tb.techniques || []).length + " teknik", (tb.techniques || []).length + " techniques")) + "</span></summary>" +
               '<div class="inv-accordion-body"><div class="guide-grid" style="margin-bottom:0;">' + techCards + "</div></div>" +
             "</details>"
           : "");
@@ -566,16 +591,18 @@
               '<span class="pill pill-ok">' + esc(sy.shelf_life || "") + "</span>" +
             "</div>" +
             '<div class="guide-card-effect">' + esc(sy.ratio || "") + "</div>" +
-            '<div class="inv-meta"><strong>Malzemeler:</strong> ' + (sy.ingredients || []).map(esc).join(", ") + "</div>" +
+            '<div class="inv-meta"><strong>' + esc(L("Malzemeler:", "Ingredients:")) + "</strong> " + (sy.ingredients || []).map(esc).join(", ") + "</div>" +
             '<ol class="guide-step-list">' + (sy.steps || []).map(function (st) { return "<li>" + esc(st) + "</li>"; }).join("") + "</ol>" +
-            (sy.tip ? '<div class="inv-meta" style="margin-top:4px;"><strong>İpucu:</strong> ' + esc(sy.tip) + "</div>" : "") +
+            (sy.tip ? '<div class="inv-meta" style="margin-top:4px;"><strong>' + esc(t("guideWineTip")) + "</strong> " + esc(sy.tip) + "</div>" : "") +
           "</div>"
         );
       }).join("");
 
       var inf = diy.infusions || {};
+      var colDur = esc(L("İdeal Süre", "Ideal Duration"));
+      var colNote = esc(L("Not", "Note"));
       var infTimingRows = (inf.timing_table || []).map(function (row) {
-        return "<tr><td><strong>" + esc(row.category) + "</strong><div class='inv-meta'>" + esc(row.examples || "") + '</div></td><td data-label="İdeal Süre">' + esc(row.duration) + '</td><td data-label="Not">' + esc(row.note) + "</td></tr>";
+        return "<tr><td><strong>" + esc(row.category) + "</strong><div class='inv-meta'>" + esc(row.examples || "") + '</div></td><td data-label="' + colDur + '">' + esc(row.duration) + '</td><td data-label="' + colNote + '">' + esc(row.note) + "</td></tr>";
       }).join("");
       var infCards = (inf.recipes || []).map(function (r) {
         return (
@@ -598,21 +625,22 @@
         );
       }).join("");
 
+      var diyCountLabel = function (n) { return L(n + " tarif", n + " recipes"); };
       bodyHtml =
         '<details class="inv-accordion" open>' +
-          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Şeker, Şerbet &amp; Aromalı Şurup Yapımı</span><span class="pill">' + (diy.syrups || []).length + " tarif</span></summary>" +
+          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(t("guideDiySyrups")) + '</span><span class="pill">' + esc(diyCountLabel((diy.syrups || []).length)) + "</span></summary>" +
           '<div class="inv-accordion-body"><div class="guide-grid" style="margin-bottom:0;">' + syrupCards + "</div></div>" +
         "</details>" +
         '<details class="inv-accordion">' +
-          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>İnfüzyon Yapımı (Aromalı İçki)</span><span class="pill">' + (inf.recipes || []).length + " tarif</span></summary>" +
+          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(t("guideDiyInfusions")) + '</span><span class="pill">' + esc(diyCountLabel((inf.recipes || []).length)) + "</span></summary>" +
           '<div class="inv-accordion-body">' +
             '<ul class="guide-step-list" style="margin-bottom:12px;">' + (inf.rules || []).map(function (rl) { return "<li>" + esc(rl) + "</li>"; }).join("") + "</ul>" +
-            '<div class="table-scroll" style="margin-bottom:12px;"><table class="knowledge-table responsive-cards"><thead><tr><th>Kategori</th><th>İdeal Süre</th><th>Not</th></tr></thead><tbody>' + infTimingRows + "</tbody></table></div>" +
+            '<div class="table-scroll" style="margin-bottom:12px;"><table class="knowledge-table responsive-cards"><thead><tr><th>' + esc(L("Kategori", "Category")) + "</th><th>" + colDur + "</th><th>" + colNote + "</th></tr></thead><tbody>" + infTimingRows + "</tbody></table></div>" +
             '<div class="guide-grid" style="margin-bottom:0;">' + infCards + "</div>" +
           "</div>" +
         "</details>" +
         '<details class="inv-accordion">' +
-          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>Ev Yapımı Likör Rehberi</span><span class="pill">' + (liq.recipes || []).length + " tarif</span></summary>" +
+          '<summary class="inv-accordion-head"><span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(t("guideDiyLiqueurs")) + '</span><span class="pill">' + esc(diyCountLabel((liq.recipes || []).length)) + "</span></summary>" +
           '<div class="inv-accordion-body">' +
             '<div class="ratio-hero" style="margin-bottom:12px;">' +
               '<ul class="guide-step-list" style="margin:0;">' + (liq.steps_overview || []).map(function (st) { return "<li>" + esc(st) + "</li>"; }).join("") + "</ul>" +
@@ -626,17 +654,19 @@
       if (topImpact.length) {
         impactHtml =
           '<div class="ratio-hero" style="margin-bottom:14px;">' +
-            '<h3 class="guide-section-title" style="margin:0 0 8px;">Senin Barına Göre En Çok Tarif Açanlar</h3>' +
+            '<h3 class="guide-section-title" style="margin:0 0 8px;">' + esc(L("Senin Barına Göre En Çok Tarif Açanlar", "Highest-Impact Additions for Your Bar")) + "</h3>" +
+            '<p class="inv-meta" style="margin:0 0 8px;">' + esc(t("guideShopIntro")) + "</p>" +
             topImpact.map(function (g) {
-              var inList = isInShoppingList(g.ingredient_key, g.ingredient_name);
+              var dispName = App.ingName(g.ingredient_name, g.ingredient_key);
+              var inList = isInShoppingList(g.ingredient_key, g.ingredient_name) || isInShoppingList(g.ingredient_key, dispName);
               return (
                 '<div class="guide-shop-row" style="margin-bottom:6px;background:var(--surface);">' +
                   '<div style="min-width:0;flex:1;">' +
-                    '<div style="font-weight:700;font-size:0.9rem;">' + esc(g.ingredient_name) + "</div>" +
-                    '<div class="inv-meta">+' + esc(g.unlock_count) + " yeni tarif açar</div>" +
+                    '<div style="font-weight:700;font-size:0.9rem;">' + esc(dispName) + "</div>" +
+                    '<div class="inv-meta">' + esc(t("guideShopUnlock", { n: g.unlock_count })) + "</div>" +
                   "</div>" +
                   '<button type="button" class="btn btn-sm ' + (inList ? "" : "btn-primary") + '" data-guide-shop-name="' + esc(g.ingredient_name) + '" data-guide-shop-key="' + esc(g.ingredient_key || "") + '" data-guide-shop-cat="" ' + (inList ? "disabled" : "") + ">" +
-                    (inList ? "✓ Listede" : "+ Listeye Ekle") +
+                    esc(inList ? t("barInList") : L("+ Listeye Ekle", "+ Add to List")) +
                   "</button>" +
                 "</div>"
               );
@@ -649,7 +679,7 @@
       var tierOrder = [];
       list.forEach(function (entry) {
         var isObj = entry && typeof entry === "object";
-        var tier = isObj && entry.tier ? entry.tier : "Genel Öneriler";
+        var tier = isObj && entry.tier ? entry.tier : L("Genel Öneriler", "General Picks");
         if (!byTier[tier]) {
           byTier[tier] = [];
           tierOrder.push(tier);
@@ -661,15 +691,16 @@
         var rowsHtml = byTier[tier].slice().sort(function (a, b) {
           return compareTr(a.name, b.name);
         }).map(function (item) {
+          var dispCat = item.category ? App.trCat(item.category) : "";
           var inList = isInShoppingList(item.ingredient_key, item.name);
           return (
             '<div class="guide-shop-row">' +
               '<div style="min-width:0;flex:1;">' +
                 '<div style="font-weight:700;font-size:0.9rem;">' + esc(item.name) + "</div>" +
-                '<div class="inv-meta">' + (item.category ? esc(item.category) + " · " : "") + esc(item.reason || "") + "</div>" +
+                '<div class="inv-meta">' + (dispCat ? esc(dispCat) + " · " : "") + esc(item.reason || "") + "</div>" +
               "</div>" +
               '<button type="button" class="btn btn-sm ' + (inList ? "" : "btn-primary") + '" data-guide-shop-name="' + esc(item.name) + '" data-guide-shop-key="' + esc(item.ingredient_key || "") + '" data-guide-shop-cat="' + esc(item.category || "") + '" ' + (inList ? "disabled" : "") + ">" +
-                (inList ? "✓ Listede" : "+ Listeye Ekle") +
+                esc(inList ? t("barInList") : L("+ Listeye Ekle", "+ Add to List")) +
               "</button>" +
             "</div>"
           );
@@ -678,7 +709,7 @@
       }).join("");
     } else if (state.guideTab === "party") {
       var allRecs = ((state.bootstrap && state.bootstrap.recipes) || []).slice().sort(function (a, b) {
-        return compareTr(a.name, b.name);
+        return compareTr(App.recName(a), App.recName(b));
       });
       var menuIds = (state.bootstrap && state.bootstrap.menu && state.bootstrap.menu.recipe_ids) || [];
       if (!Array.isArray(state.partyRecipeIds)) {
@@ -700,14 +731,16 @@
           if (ing.optional) return;
           var isSub = Boolean(ing.used_substitution || ing.substitution_configured);
           var key = String(ing.effective_key || ing.ingredient_key || ing.name || "").toLowerCase();
-          var effName = (isSub && (ing.effective_name || ing.substitution_target))
+          var rawEffName = (isSub && (ing.effective_name || ing.substitution_target))
             ? (ing.effective_name || ing.substitution_target)
             : (ing.name || key);
+          var effName = App.ingName(rawEffName, ing.effective_key || ing.ingredient_key);
           if (!key) return;
           if (!aggMap[key]) {
             aggMap[key] = {
               key: key,
               name: effName,
+              rawName: rawEffName,
               totalMl: 0,
               countUses: 0,
               hasAbv: Number(ing.default_abv || 0) > 0,
@@ -731,23 +764,23 @@
       var missingForShop = [];
       var ingRowsHtml = aggKeysSorted.map(function (kId) {
         var entry = aggMap[kId];
-        var inList = isInShoppingList(entry.key, entry.name);
+        var inList = isInShoppingList(entry.key, entry.rawName) || isInShoppingList(entry.key, entry.name);
         if (!entry.inStock && !inList) missingForShop.push(entry);
         var amtText = "";
         if (entry.totalMl > 0) {
           var roundedMl = Math.round(entry.totalMl);
           amtText = state.unit === "cl" ? (formatNumber(roundedMl / 10) + " cl") : (roundedMl + " ml");
           if (entry.hasAbv && roundedMl >= 200) {
-            amtText += " (~" + Math.ceil(roundedMl / 700) + " şişe 700ml)";
+            amtText += " (~" + Math.ceil(roundedMl / 700) + " " + t("guidePartyUnitBottle") + ")";
           } else if ((kId === "limon_suyu" || kId === "lime_suyu") && roundedMl > 0) {
-            amtText += " (~" + Math.ceil(roundedMl / 30) + " limon)";
+            amtText += " (~" + Math.ceil(roundedMl / 30) + " " + t("guidePartyUnitLemon") + ")";
           }
         } else {
-          amtText = entry.countUses + " porsiyon";
+          amtText = entry.countUses + " " + App.trUnit("porsiyon");
         }
         var statusPill = entry.inStock
-          ? '<span class="pill pill-ok">Stokta</span>'
-          : (inList ? '<span class="pill">Listede ✓</span>' : '<span class="pill pill-warn">Eksik</span>');
+          ? '<span class="pill pill-ok">' + esc(t("guidePartyInStock")) + "</span>"
+          : (inList ? '<span class="pill">' + esc(t("barInList")) + "</span>" : '<span class="pill pill-warn">' + esc(t("guidePartyMissing")) + "</span>");
         return (
           '<div class="party-ing-row ' + (entry.inStock ? "" : "missing") + '">' +
             '<div style="min-width:0;flex:1;"><strong>' + esc(entry.name) + '</strong><div class="inv-meta">' + esc(amtText) + "</div></div>" +
@@ -759,40 +792,42 @@
       var pq = normalizeSearchText((state.partySearch || "").trim());
       var pickerHtml = allRecs.map(function (rec) {
         var checked = state.partyRecipeIds.indexOf(rec.id) !== -1;
-        var hiddenAttr = (pq && normalizeSearchText(rec.name).indexOf(pq) === -1) ? ' style="display:none;"' : "";
+        var dispName = App.recName(rec);
+        var searchHay = normalizeSearchText(dispName + " " + (rec.name || ""));
+        var hiddenAttr = (pq && searchHay.indexOf(pq) === -1) ? ' style="display:none;"' : "";
         return (
-          '<label class="menu-picker-item" data-party-item-name="' + esc(normalizeSearchText(rec.name)) + '"' + hiddenAttr + ">" +
+          '<label class="menu-picker-item" data-party-item-name="' + esc(searchHay) + '"' + hiddenAttr + ">" +
             '<input type="checkbox" data-party-rid="' + esc(rec.id) + '" ' + (checked ? "checked" : "") + ">" +
-            '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(rec.name) + "</span>" +
+            '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(dispName) + "</span>" +
           "</label>"
         );
       }).join("");
 
       bodyHtml =
         '<div class="party-controls-grid">' +
-          '<label class="field"><span>Misafir Sayısı (2–50): <strong id="partyGuestsVal">' + guests + '</strong></span><input id="partyGuestsInput" type="range" min="2" max="50" step="1" value="' + guests + '" style="accent-color:var(--accent);"></label>' +
-          '<label class="field"><span>Etkinlik Süresi (1–6 saat): <strong id="partyHoursVal">' + hours + '</strong></span><input id="partyHoursInput" type="range" min="1" max="6" step="1" value="' + hours + '" style="accent-color:var(--accent);"></label>' +
+          '<label class="field"><span>' + esc(t("guidePartyGuests")) + ' (2–50): <strong id="partyGuestsVal">' + guests + '</strong></span><input id="partyGuestsInput" type="range" min="2" max="50" step="1" value="' + guests + '" style="accent-color:var(--accent);"></label>' +
+          '<label class="field"><span>' + esc(t("guidePartyHours")) + ' (1–6): <strong id="partyHoursVal">' + hours + '</strong></span><input id="partyHoursInput" type="range" min="1" max="6" step="1" value="' + hours + '" style="accent-color:var(--accent);"></label>' +
         "</div>" +
         '<div class="party-kpi-strip">' +
-          '<div class="bar-stat-tile"><span class="bar-stat-val">' + totalDrinks + '</span><span class="bar-stat-label">Tahmini Toplam Kokteyl</span></div>' +
-          '<div class="bar-stat-tile"><span class="bar-stat-val">' + iceKg + ' kg</span><span class="bar-stat-label">Önerilen Buz</span></div>' +
-          '<div class="bar-stat-tile"><span class="bar-stat-val">' + selectedRecs.length + '</span><span class="bar-stat-label">Seçili Tarif (' + perRecipe + '/adet)</span></div>' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + totalDrinks + '</span><span class="bar-stat-label">' + esc(t("guidePartyDrinksKpi")) + "</span></div>" +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + iceKg + " " + esc(t("guidePartyUnitKg")) + '</span><span class="bar-stat-label">' + esc(t("guidePartyIceKpi")) + "</span></div>" +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + selectedRecs.length + '</span><span class="bar-stat-label">' + esc(L("Seçili Tarif (" + perRecipe + "/adet)", "Selected Recipes (" + perRecipe + " each)")) + "</span></div>" +
         "</div>" +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-          '<h3 class="guide-section-title" style="margin:0;">Kokteyl Seçkisi (A → Z)</h3>' +
+          '<h3 class="guide-section-title" style="margin:0;">' + esc(t("guidePartyPickTitle")) + " (A → Z)</h3>" +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            (menuIds.length ? '<button id="btnPartyUseMenu" class="btn btn-sm" type="button">Menüdeki Tarifleri Yükle (' + menuIds.length + ")</button>" : "") +
-            '<button id="btnPartyPushToMenu" class="btn btn-sm btn-primary" type="button"' + (selectedRecs.length === 0 ? " disabled" : "") + ">Seçilenleri Misafir Menüsü Yap →</button>" +
+            (menuIds.length ? '<button id="btnPartyUseMenu" class="btn btn-sm" type="button">' + esc(t("guidePartyUseMenu")) + " (" + menuIds.length + ")</button>" : "") +
+            '<button id="btnPartyPushToMenu" class="btn btn-sm btn-primary" type="button"' + (selectedRecs.length === 0 ? " disabled" : "") + ">" + esc(L("Seçilenleri Misafir Menüsü Yap →", "Send to Guest Menu →")) + "</button>" +
           "</div>" +
         "</div>" +
-        '<div class="picker-search-wrap"><input id="partyRecipeSearch" class="search-input" type="search" placeholder="Kokteyl seçkisinde ara..." value="' + esc(state.partySearch || "") + '"></div>' +
+        '<div class="picker-search-wrap"><input id="partyRecipeSearch" class="search-input" type="search" placeholder="' + esc(t("guidePartyPickPh")) + '" value="' + esc(state.partySearch || "") + '"></div>' +
         '<div class="party-recipe-picker">' + pickerHtml + "</div>" +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
-          '<h3 class="guide-section-title" style="margin:0;">Toplam Malzeme İhtiyacı</h3>' +
-          '<button id="btnPartyAddMissing" class="btn btn-primary btn-sm" type="button"' + (missingForShop.length === 0 ? " disabled" : "") + ">Eksikleri Alışveriş Listesine Ekle (" + missingForShop.length + ")</button>" +
+          '<h3 class="guide-section-title" style="margin:0;">' + esc(t("guidePartyListTitle")) + "</h3>" +
+          '<button id="btnPartyAddMissing" class="btn btn-primary btn-sm" type="button"' + (missingForShop.length === 0 ? " disabled" : "") + ">" + esc(t("guidePartyAddAll")) + " (" + missingForShop.length + ")</button>" +
         "</div>" +
         '<div class="party-ing-list">' +
-          (ingRowsHtml || '<div class="empty-state">Hesaplamak için en az bir kokteyl seçin.</div>') +
+          (ingRowsHtml || '<div class="empty-state">' + esc(t("guidePartyEmpty")) + "</div>") +
         "</div>";
     }
 
@@ -904,7 +939,7 @@
         var mIds = (state.bootstrap && state.bootstrap.menu && state.bootstrap.menu.recipe_ids) || [];
         if (mIds.length) {
           state.partyRecipeIds = mIds.slice();
-          showToast("Menüdeki " + mIds.length + " tarif seçildi");
+          showToast(L("Menüdeki " + mIds.length + " tarif seçildi", "Loaded " + mIds.length + " recipes from Guest Menu"));
           renderGuidePage();
         }
       });
@@ -914,7 +949,7 @@
       pPushBtn.addEventListener("click", function () {
         var ids = (state.partyRecipeIds || []).slice();
         if (!ids.length) {
-          showToast("Önce en az bir kokteyl seçin.");
+          showToast(t("guidePartyEmpty"));
           return;
         }
         var curMenu = (state.bootstrap && state.bootstrap.menu) || {};
@@ -925,6 +960,8 @@
           body: JSON.stringify({
             title: curMenu.title || "Bu Akşamın Menüsü",
             subtitle: curMenu.subtitle || "",
+            title_en: curMenu.title_en || "",
+            subtitle_en: curMenu.subtitle_en || "",
             theme_style: curMenu.theme_style || "speakeasy",
             custom_guest_url: curMenu.custom_guest_url || "",
             ordering_enabled: curMenu.ordering_enabled !== false,
@@ -935,7 +972,7 @@
           state.bootstrap.guest_menu_url = res.guest_menu_url;
           state.bootstrap.qr_svg = res.qr_svg;
           pPushBtn.disabled = false;
-          showToast(ids.length + " kokteyl Misafir Menüsüne aktarıldı!");
+          showToast(L(ids.length + " kokteyl Misafir Menüsüne aktarıldı!", ids.length + " cocktails sent to Guest Menu!"));
           App.openMenuModal();
         }).catch(function (e) {
           pPushBtn.disabled = false;
@@ -983,7 +1020,7 @@
           });
         });
         chain.then(function () {
-          showToast(toAdd.length + " eksik malzeme alışveriş listesine eklendi");
+          showToast(t("guidePartyAddedToast", { n: toAdd.length }));
           return App.loadBootstrap();
         }).catch(function (e) {
           pAddMissing.disabled = false;

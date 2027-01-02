@@ -290,14 +290,31 @@
     "hiddenItemsOverlay"
   ];
 
+  function _lang() {
+    return typeof App.getLang === "function" ? App.getLang() : "tr";
+  }
+
+  function _tr(key, fallback, vars) {
+    if (typeof App.t === "function") return App.t(key, vars);
+    var out = fallback;
+    if (vars && typeof out === "string") {
+      Object.keys(vars).forEach(function (vk) {
+        out = out.split("{" + vk + "}").join(String(vars[vk]));
+      });
+    }
+    return out;
+  }
+
   function compareTr(a, b) {
-    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "tr", { sensitivity: "base" });
+    var loc = _lang() === "en" ? "en" : "tr";
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), loc, { sensitivity: "base" });
   }
 
   function itemDisplayTitle(item) {
     var brand = ((item && item.brand) || "").trim();
-    var name = ((item && item.name) || "").trim();
-    if (brand && brand.toLowerCase() !== name.toLowerCase()) return brand;
+    var rawName = ((item && item.name) || "").trim();
+    var name = typeof App.invName === "function" ? App.invName(item) : rawName;
+    if (brand && brand.toLowerCase() !== rawName.toLowerCase() && brand.toLowerCase() !== String(name || "").toLowerCase()) return brand;
     return name || brand;
   }
 
@@ -399,7 +416,11 @@
     return fetch(path, options).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) {
-          var err = new Error(data.detail || ("İstek hatası (" + res.status + ")"));
+          var rawDetail = data && data.detail;
+          var detail = rawDetail
+            ? (typeof App.trApiError === "function" ? App.trApiError(rawDetail) : rawDetail)
+            : _tr("reqError", "İstek hatası (" + res.status + ")", { status: res.status });
+          var err = new Error(detail);
           err.status = res.status;
           throw err;
         }
@@ -418,14 +439,14 @@
     if (totalMl <= 0) return "";
     if (totalMl >= 1 && totalMl <= 3.5) {
       var dashes = Math.max(1, Math.round(totalMl));
-      return "≈ " + dashes + " dash";
+      return _tr("hhDash", "≈ " + dashes + " dash", { n: dashes });
     }
-    if (Math.abs(totalMl - 5) <= 0.8) return "≈ 1 tatlı kaşığı";
-    if (Math.abs(totalMl - 10) <= 1.2) return "≈ 2 tatlı kaşığı";
-    if (Math.abs(totalMl - 15) <= 1.5) return "≈ 1 yemek kaşığı";
-    if (Math.abs(totalMl - 20) <= 1.5) return "≈ 1.3 yemek kaşığı";
-    if (Math.abs(totalMl - 30) <= 2.5) return "≈ 1 limon / 2 yk";
-    if (Math.abs(totalMl - 45) <= 2.5) return "≈ 3 yemek kaşığı";
+    if (Math.abs(totalMl - 5) <= 0.8) return _tr("hhTsp1", "≈ 1 tatlı kaşığı");
+    if (Math.abs(totalMl - 10) <= 1.2) return _tr("hhTsp2", "≈ 2 tatlı kaşığı");
+    if (Math.abs(totalMl - 15) <= 1.5) return _tr("hhTbsp1", "≈ 1 yemek kaşığı");
+    if (Math.abs(totalMl - 20) <= 1.5) return _tr("hhTbsp13", "≈ 1.3 yemek kaşığı");
+    if (Math.abs(totalMl - 30) <= 2.5) return _tr("hhLemon2Tbsp", "≈ 1 limon / 2 yk");
+    if (Math.abs(totalMl - 45) <= 2.5) return _tr("hhTbsp3", "≈ 3 yemek kaşığı");
     return "";
   }
 
@@ -461,12 +482,12 @@
         var scaledMl = ing.amount_cl * mult * 10;
         if (minCl > 0 && ing.amount_cl >= 0.5) {
           var ratio = Math.round((ing.amount_cl / minCl) * 2) / 2;
-          return formatNumber(ratio) + " br (" + formatNumber(scaledMl) + " ml)";
+          return formatNumber(ratio) + " " + _tr("ratioUnit", "br") + " (" + formatNumber(scaledMl) + " ml)";
         }
         return formatNumber(scaledMl) + " ml";
       }
       if (ing.top_up_cl > 0) {
-        return "Top up (~" + formatNumber(ing.top_up_cl * mult * 10) + " ml)";
+        return _tr("topUpCap", "Top up") + " (~" + formatNumber(ing.top_up_cl * mult * 10) + " ml)";
       }
       if (ing.display_amount) {
         return mult > 1 ? mult + "× " + ing.display_amount : ing.display_amount;
@@ -480,8 +501,9 @@
     }
     if (ing.top_up_cl > 0) {
       var top = ing.top_up_cl * mult;
-      if (unit === "ml") return formatNumber(top * 10) + " ml (top up)";
-      return formatNumber(top) + " cl (top up)";
+      var tu = _tr("topUp", "top up");
+      if (unit === "ml") return formatNumber(top * 10) + " ml (" + tu + ")";
+      return formatNumber(top) + " cl (" + tu + ")";
     }
     if (ing.display_amount) {
       return mult > 1 ? mult + "× " + ing.display_amount : ing.display_amount;
@@ -491,8 +513,9 @@
 
   function formatAbv(val) {
     var v = Number(val || 0);
-    if (v === 0) return "Alkolsüz (%0)";
-    return "~%" + (v % 1 === 0 ? String(v) : v.toFixed(1)) + " ABV";
+    if (v === 0) return _tr("abvNone", "Alkolsüz (%0)");
+    var num = v % 1 === 0 ? String(v) : v.toFixed(1);
+    return _lang() === "en" ? ("~" + num + "% ABV") : ("~%" + num + " ABV");
   }
 
   function isItemStocked(item) {
@@ -530,7 +553,7 @@
         category: category || ""
       })
     }).then(function () {
-      showToast(name + " alışveriş listesine eklendi");
+      showToast(_tr("addedToShopping", name + " alışveriş listesine eklendi", { name: name }));
       return App.loadBootstrap();
     }).then(function () {
       if (state.activeRecipeId && !document.getElementById("recipeModalOverlay").classList.contains("hidden")) {
@@ -551,7 +574,11 @@
     });
     var meta = document.getElementById("shoppingPageMeta");
     if (meta) {
-      meta.textContent = pending + " alınacak · " + (state.shopping || []).length + " toplam";
+      meta.textContent = _tr(
+        "shoppingMeta",
+        pending + " alınacak · " + (state.shopping || []).length + " toplam",
+        { pending: pending, total: (state.shopping || []).length }
+      );
     }
   }
 
@@ -600,11 +627,12 @@
         var added = Number(res.added_count || 0);
         var skipped = Number(res.skipped_count || 0);
         if (added > 0) {
-          showToast(added + " dipte ürün alışveriş listesine eklendi" + (skipped > 0 ? " (" + skipped + " zaten listede)" : ""));
+          var already = skipped > 0 ? _tr("lowStockAlreadyNote", " (" + skipped + " zaten listede)", { n: skipped }) : "";
+          showToast(_tr("lowStockAdded", added + " dipte ürün alışveriş listesine eklendi", { n: added }) + already);
         } else if (Number(res.low_stock_total || 0) === 0) {
-          showToast("Dipte veya azalan ürün bulunmuyor");
+          showToast(_tr("lowStockNone", "Dipte veya azalan ürün bulunmuyor"));
         } else {
-          showToast("Tüm dipte ürünler zaten alışveriş listesinde");
+          showToast(_tr("lowStockAllInList", "Tüm dipte ürünler zaten alışveriş listesinde"));
         }
         return App.loadBootstrap();
       })
@@ -704,7 +732,7 @@
         var ok = document.execCommand("copy");
         document.body.removeChild(ta);
         if (ok) resolve();
-        else reject(new Error("Panoya kopyalanamadı."));
+        else reject(new Error(_tr("copyFailed", "Panoya kopyalanamadı.")));
       } catch (err) {
         reject(err);
       }

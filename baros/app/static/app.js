@@ -42,14 +42,14 @@
     if (!state.bootstrap) return;
     opts = opts || {};
     document.getElementById("ownerBadge").textContent =
-      (state.bootstrap.profile && state.bootstrap.profile.owner_name) || "Ev Barım";
+      (state.bootstrap.profile && state.bootstrap.profile.owner_name) || App.t("ownerDefault");
     var btnProfile = document.getElementById("btnProfile");
     if (btnProfile) {
       var qCount = Number(state.bootstrap.quarantine_count || 0);
       btnProfile.classList.toggle("has-quarantine-alert", qCount > 0);
       btnProfile.title = qCount > 0
-        ? ("Profil & Ayarlar — " + qCount + " karantina dosyası inceleme bekliyor")
-        : "Profil, tema, veri aktarımı ve kurallar";
+        ? App.t("navProfileAlertTitle", { n: qCount })
+        : App.t("navProfileTitle");
     }
     state.shopping = state.bootstrap.shopping || [];
     App.updateOrdersBadge(state.bootstrap.active_order_count || 0);
@@ -86,15 +86,22 @@
   }
 
   function ensureKnowledgeLoaded() {
-    if (state.knowledgeCache) {
+    var lang = App.getLang();
+    if (state.knowledgeCache && state.knowledgeLang === lang) {
       if (state.bootstrap && !state.bootstrap.knowledge) {
         state.bootstrap.knowledge = state.knowledgeCache;
       }
       return Promise.resolve(state.knowledgeCache);
     }
-    if (state.knowledgePromise) return state.knowledgePromise;
-    state.knowledgePromise = apiFetch("./api/knowledge").then(function (data) {
+    if (state.knowledgePromise && state.knowledgePromiseLang === lang) return state.knowledgePromise;
+    state.knowledgePromiseLang = lang;
+    state.knowledgePromise = apiFetch("./api/knowledge?lang=" + encodeURIComponent(lang)).then(function (data) {
+      if (App.getLang() !== lang) {
+        state.knowledgePromise = null;
+        return ensureKnowledgeLoaded();
+      }
       state.knowledgeCache = data;
+      state.knowledgeLang = lang;
       if (state.bootstrap) state.bootstrap.knowledge = data;
       state.knowledgePromise = null;
       return data;
@@ -105,11 +112,79 @@
     return state.knowledgePromise;
   }
 
+  function rerenderOpenOverlays() {
+    var isVisible = function (id) {
+      var el = document.getElementById(id);
+      return el && !el.classList.contains("hidden");
+    };
+    if (state.bootstrap) {
+      if (state.activeRecipeId && isVisible("recipeModalOverlay")) {
+        var r = (state.bootstrap.recipes || []).find(function (x) { return x.id === state.activeRecipeId; });
+        if (r) App.renderRecipeModal(r);
+      }
+      if (state.activeDrinkId && isVisible("drinkDetailOverlay") && typeof App.openDrinkDetailModal === "function") {
+        var dItem = (state.bootstrap.inventory || []).find(function (x) { return x.id === state.activeDrinkId; });
+        if (dItem) App.openDrinkDetailModal(dItem);
+      }
+      if (isVisible("profileModalOverlay")) {
+        App.openProfileModal();
+      }
+      if (isVisible("menuModalOverlay")) {
+        App.openMenuModal();
+      }
+      if (isVisible("hiddenItemsOverlay")) {
+        App.openHiddenItemsModal(state.hiddenModalTab || "recipes");
+      }
+    }
+    if (isVisible("aiDrawerOverlay")) {
+      App.loadAiModels();
+      App.renderAiMessages();
+    }
+  }
+
+  function switchAppLanguage(nextLang) {
+    var lang = App.setLang(nextLang);
+    App.applyStaticLang();
+    state.knowledgeCache = null;
+    state.knowledgeLang = null;
+    state.knowledgePromise = null;
+    state.modelsLoaded = false;
+    if (state.bootstrap) state.bootstrap.knowledge = null;
+
+    var tasks = [];
+    if (lang === "en") {
+      tasks.push(App.ensureEnContent().catch(function (e) {
+        showToast(App.t("loadEnErr", { msg: e.message }));
+      }));
+    }
+    if (state.page === "guide" || state.page === "shopping" || state.activeDrinkId) {
+      if (state.page === "guide") {
+        var gBody = document.getElementById("guidePageBody");
+        if (gBody) gBody.innerHTML = '<div class="empty-state">' + App.esc(App.t("loadingGuide")) + "</div>";
+      }
+      tasks.push(ensureKnowledgeLoaded().catch(function (e) {
+        if (state.page === "guide") showToast(App.t("loadGuideErr", { msg: e.message }));
+      }));
+    }
+    if (state.bootstrap) renderAll();
+    rerenderOpenOverlays();
+    if (tasks.length) {
+      Promise.all(tasks).then(function () {
+        if (state.bootstrap) renderAll();
+        rerenderOpenOverlays();
+      });
+    }
+  }
+
   function loadBootstrap(opts) {
     var url = "./api/bootstrap?include_knowledge=0";
     state.lastOrderPollAt = Date.now();
-    return apiFetch(url).then(function (data) {
-      if (state.knowledgeCache) {
+    var enTask = App.getLang() === "en"
+      ? App.ensureEnContent().catch(function () { return null; })
+      : Promise.resolve(null);
+    return Promise.all([apiFetch(url), enTask]).then(function (results) {
+      var data = results[0];
+      if (state.knowledgeCache && state.knowledgeLang === App.getLang()) {
         data.knowledge = state.knowledgeCache;
       }
       state.bootstrap = data;
@@ -126,7 +201,7 @@
         });
       }
     }).catch(function (e) {
-      showToast("Veri yüklenemedi: " + e.message);
+      showToast(App.t("loadDataErr", { msg: e.message }));
     });
   }
 
@@ -182,20 +257,20 @@
         state.dirty.bar = false;
       }
     } else if (pageName === "guide") {
-      if (!state.knowledgeCache) {
+      if (!state.knowledgeCache || state.knowledgeLang !== App.getLang()) {
         var gBody = document.getElementById("guidePageBody");
-        if (gBody) gBody.innerHTML = '<div class="empty-state">Rehber yükleniyor...</div>';
+        if (gBody) gBody.innerHTML = '<div class="empty-state">' + App.esc(App.t("loadingGuide")) + "</div>";
         ensureKnowledgeLoaded().then(function () {
           if (state.page === "guide") App.renderGuidePage();
         }).catch(function (e) {
-          showToast("Rehber yüklenemedi: " + e.message);
+          showToast(App.t("loadGuideErr", { msg: e.message }));
         });
       } else {
         App.renderGuidePage();
       }
     } else if (pageName === "shopping") {
       App.renderShoppingPage();
-      if (!state.knowledgeCache) {
+      if (!state.knowledgeCache || state.knowledgeLang !== App.getLang()) {
         ensureKnowledgeLoaded().then(function () {
           if (state.page === "shopping") App.renderShoppingPage();
         }).catch(function () {});
@@ -223,6 +298,23 @@
   }
 
   function bindGlobalEvents() {
+    document.querySelectorAll("[data-app-lang]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-app-lang") === "en" ? "en" : "tr";
+        if (next === App.getLang()) return;
+        switchAppLanguage(next);
+      });
+    });
+
+    var langSel = document.getElementById("langSelect");
+    if (langSel) {
+      langSel.addEventListener("change", function (ev) {
+        var next = ev.target.value === "en" ? "en" : "tr";
+        if (next === App.getLang()) return;
+        switchAppLanguage(next);
+      });
+    }
+
     document.getElementById("searchInput").addEventListener("input", function (ev) {
       var val = ev.target.value.trim();
       clearTimeout(state.searchTimer);
@@ -358,7 +450,7 @@
         list = all.filter(App.matchesFilters);
       }
       if (!list.length) {
-        showToast("Filtreye uyan kokteyl bulunamadı.");
+        showToast(App.t("randomEmpty"));
         return;
       }
       var pick = list[Math.floor(Math.random() * list.length)];
@@ -375,7 +467,7 @@
     });
     document.getElementById("btnClearCheckedShopping").addEventListener("click", function () {
       apiFetch("./api/shopping/clear-checked", { method: "POST" }).then(function (res) {
-        showToast(res.removed + " alınan madde temizlendi");
+        showToast(App.t("shopClearedToast", { n: res.removed }));
         return loadBootstrap();
       }).catch(function (e) { showToast(e.message); });
     });
@@ -398,7 +490,7 @@
 
     document.getElementById("btnClearCompletedOrders").addEventListener("click", function () {
       apiFetch("./api/orders/clear-completed", { method: "POST" }).then(function (res) {
-        showToast(res.removed + " kayıt temizlendi");
+        showToast(App.t("ordersClearedToast", { n: res.removed }));
         return App.fetchOrders(true);
       }).catch(function (e) { showToast(e.message); });
     });
@@ -437,8 +529,8 @@
       state.aiFoodPickerMode = mode;
       if (aiFoodLabel) {
         aiFoodLabel.textContent = mode === "wine"
-          ? "Ne yiyorsunuz? Şarap eşleştirmesi için seçin:"
-          : "Ne yiyorsunuz? Kokteyl eşleştirmesi için seçin:";
+          ? App.t("aiWinePickerPrompt")
+          : App.t("aiFoodPickerPrompt");
       }
       aiFoodPicker.hidden = false;
       if (activeBtn) {
@@ -464,9 +556,9 @@
     }
     var buildFoodPrompt = function (food) {
       if (state.aiFoodPickerMode === "wine") {
-        return food + " yanına en uygun şarabı öner. Öncelikle stoktaki şaraplarımdan seç; stokta uygun yoksa Anadolu'dan Kadehe rehberindeki Türk üzümleri ve uluslararası çeşitlerden ideal 2 öneri ile servis sıcaklığını ver.";
+        return App.t("aiWineSendPrompt", { food: food });
       }
-      return food + " yanına gidecek, elimdeki içkilerle uyumlu ve dengeli 2-3 kokteyl öner.";
+      return App.t("aiFoodSendPrompt", { food: food });
     };
     var aiFoodCloseBtn = document.getElementById("btnCloseAiFoodPicker");
     if (aiFoodCloseBtn) {
@@ -602,12 +694,14 @@
   App.updateNavCounters = updateNavCounters;
   App.renderAll = renderAll;
   App.ensureKnowledgeLoaded = ensureKnowledgeLoaded;
+  App.switchAppLanguage = switchAppLanguage;
   App.loadBootstrap = loadBootstrap;
   App.syncPageAndTabDom = syncPageAndTabDom;
   App.switchPage = switchPage;
   App.switchTab = switchTab;
   App.bindGlobalEvents = bindGlobalEvents;
 
+  App.applyStaticLang();
   initTheme();
   syncUnitUi();
   initViewportSync();

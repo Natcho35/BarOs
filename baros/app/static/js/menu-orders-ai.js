@@ -10,22 +10,26 @@
   var showToast = App.showToast;
   var state = App.state;
   var updateOverlayScrollLock = App.updateOverlayScrollLock;
+  var t = App.t;
+  function L(tr, en) { return App.getLang() === "en" ? en : tr; }
 
   /* Guest Menu Management Modal */
   function openMenuModal() {
     var m = state.bootstrap.menu || {};
     var selected = (m.recipe_ids || []).slice();
     var recipes = (state.bootstrap.recipes || []).slice().sort(function (a, b) {
-      return compareTr(a.name, b.name);
+      return compareTr(App.recName(a), App.recName(b));
     });
     var body = document.getElementById("menuModalBody");
 
     var pickerHtml = recipes.map(function (r) {
       var checked = selected.indexOf(r.id) !== -1;
+      var dispName = App.recName(r);
+      var searchHay = normalizeSearchText(dispName + " " + (r.name || ""));
       return (
-        '<label class="menu-picker-item" data-menu-item-name="' + esc(normalizeSearchText(r.name)) + '">' +
+        '<label class="menu-picker-item" data-menu-item-name="' + esc(searchHay) + '">' +
           '<input type="checkbox" data-menu-rid="' + esc(r.id) + '" ' + (checked ? "checked" : "") + ">" +
-          '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.name) + (r.can_make ? "" : " (eksik)") + "</span>" +
+          '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(dispName) + (r.can_make ? "" : t("menuPickMissing")) + "</span>" +
         "</label>"
       );
     }).join("");
@@ -33,37 +37,38 @@
     var rawTheme = String(m.theme_style || "speakeasy").toLowerCase();
     var themeStyle = rawTheme === "mediterranean" ? "coastal" : rawTheme;
     var themeOptions = [
-      { id: "speakeasy", label: "Klasik (Altın Çerçeve)" },
-      { id: "paper", label: "Kağıt / Vintage Menü (Dokulu)" },
-      { id: "coastal", label: "Ege / Deniz (Mavi & Kum)" },
-      { id: "summer", label: "Yaz / Narenciye (Mercan & Adaçayı)" },
-      { id: "winter", label: "Kış / Şömine (Bordo & Bakır)" },
-      { id: "minimal", label: "Minimalist Modern (Sade)" }
+      { id: "speakeasy", label: t("menuThemeSpeakeasy") },
+      { id: "paper", label: t("menuThemePaper") },
+      { id: "coastal", label: t("menuThemeCoastal") },
+      { id: "summer", label: t("menuThemeSummer") },
+      { id: "winter", label: t("menuThemeWinter") },
+      { id: "minimal", label: t("menuThemeMinimal") }
     ];
-    if (!themeOptions.some(function (t) { return t.id === themeStyle; })) themeStyle = "speakeasy";
+    if (!themeOptions.some(function (opt) { return opt.id === themeStyle; })) themeStyle = "speakeasy";
 
     var themeShort = {
-      speakeasy: "Klasik",
-      paper: "Kağıt",
-      coastal: "Ege",
-      summer: "Yaz",
-      winter: "Kış",
-      minimal: "Minimal",
-      mediterranean: "Ege"
+      speakeasy: L("Klasik", "Classic"),
+      paper: L("Kağıt", "Paper"),
+      coastal: L("Ege", "Coastal"),
+      summer: L("Yaz", "Summer"),
+      winter: L("Kış", "Winter"),
+      minimal: L("Minimal", "Minimal"),
+      mediterranean: L("Ege", "Coastal")
     };
     var presets = (state.bootstrap && state.bootstrap.menu_presets) || [];
     var presetsHtml = presets.map(function (p) {
       var isActive = (m.title === p.title && themeStyle === (p.theme_style === "mediterranean" ? "coastal" : p.theme_style));
       var count = (p.recipe_ids || []).length;
       var tLabel = themeShort[p.theme_style] || p.theme_style || "";
+      var pName = App.trPresetName(p);
       return (
         '<div class="menu-preset-chip' + (isActive ? " active" : "") + '">' +
-          '<button type="button" class="menu-preset-apply" data-preset-apply="' + esc(p.id) + '" title="' + esc(p.subtitle || p.name) + '">' +
-            '<span class="menu-preset-name">' + esc(p.name) + "</span>" +
-            '<span class="menu-preset-meta">' + count + " tarif" + (tLabel ? " · " + esc(tLabel) : "") + (p.built_in ? " · Hazır" : "") + "</span>" +
+          '<button type="button" class="menu-preset-apply" data-preset-apply="' + esc(p.id) + '" title="' + esc(App.getLang() === "en" && p.subtitle_en ? p.subtitle_en : (p.subtitle || pName)) + '">' +
+            '<span class="menu-preset-name">' + esc(pName) + "</span>" +
+            '<span class="menu-preset-meta">' + esc(t("menuPresetCount", { n: count })) + (tLabel ? " · " + esc(tLabel) : "") + (p.built_in ? " · " + esc(t("menuPresetBuiltIn")) : "") + "</span>" +
           "</button>" +
           (!p.built_in
-            ? '<button type="button" class="menu-preset-del" data-preset-del="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' şablonunu sil" title="Şablonu sil">×</button>'
+            ? '<button type="button" class="menu-preset-del" data-preset-del="' + esc(p.id) + '" aria-label="' + esc(L(pName + " şablonunu sil", "Delete preset " + pName)) + '" title="' + esc(t("menuPresetDelTitle")) + '">×</button>'
             : "") +
         "</div>"
       );
@@ -72,59 +77,60 @@
     body.innerHTML =
       '<div class="menu-presets-box">' +
         '<div class="menu-presets-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-          '<div><strong>Menü Şablonları</strong> <span class="inv-meta">Tek tıkla başlık, tema ve kokteyl seçkisini uygula</span></div>' +
-          '<button id="btnClearMenuPreset" class="btn btn-sm" type="button">Şablonu Temizle</button>' +
+          '<div><strong>' + esc(t("menuPresetsTitle")) + '</strong> <span class="inv-meta">' + esc(t("menuPresetsSub")) + "</span></div>" +
+          '<button id="btnClearMenuPreset" class="btn btn-sm" type="button">' + esc(t("menuClearPresetBtn")) + "</button>" +
         "</div>" +
         '<div class="menu-preset-chips">' +
-          (presetsHtml || '<span class="inv-meta">Henüz kayıtlı şablon yok.</span>') +
+          (presetsHtml || '<span class="inv-meta">' + esc(t("menuNoPresets")) + "</span>") +
         "</div>" +
       "</div>" +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:start;">' +
         '<form id="formGuestMenu" style="display:flex;flex-direction:column;gap:10px;">' +
-          '<label class="field"><span>Menü Başlığı</span><input id="menuTitleInput" type="text" maxlength="100" value="' + esc(m.title || "Bu Akşamın Menüsü") + '"></label>' +
-          '<label class="field"><span>Alt Başlık</span><input id="menuSubtitleInput" type="text" maxlength="160" value="' + esc(m.subtitle || "") + '"></label>' +
-          '<label class="field"><span>İngilizce Başlık (opsiyonel)</span><input id="menuTitleEnInput" type="text" maxlength="100" placeholder="Otomatik veya özel EN başlık" value="' + esc(m.title_en || "") + '"></label>' +
-          '<label class="field"><span>İngilizce Alt Başlık (opsiyonel)</span><input id="menuSubtitleEnInput" type="text" maxlength="160" placeholder="Otomatik veya özel EN alt başlık" value="' + esc(m.subtitle_en || "") + '"></label>' +
-          '<label class="field"><span>Menü Teması</span>' +
+          '<label class="field"><span>' + esc(t("menuTitleLabel")) + '</span><input id="menuTitleInput" type="text" maxlength="100" value="' + esc(m.title || "Bu Akşamın Menüsü") + '"></label>' +
+          '<label class="field"><span>' + esc(t("menuSubtitleLabel")) + '</span><input id="menuSubtitleInput" type="text" maxlength="160" value="' + esc(m.subtitle || "") + '"></label>' +
+          '<label class="field"><span>' + esc(t("menuTitleEnLabel")) + '</span><input id="menuTitleEnInput" type="text" maxlength="100" placeholder="' + esc(t("menuTitleEnPh")) + '" value="' + esc(m.title_en || "") + '"></label>' +
+          '<label class="field"><span>' + esc(t("menuSubtitleEnLabel")) + '</span><input id="menuSubtitleEnInput" type="text" maxlength="160" placeholder="' + esc(t("menuSubtitleEnPh")) + '" value="' + esc(m.subtitle_en || "") + '"></label>' +
+          '<label class="field"><span>' + esc(t("menuThemeLabel")) + '</span>' +
             '<select id="menuThemeStyleSelect">' +
               themeOptions.map(function (opt) {
                 return '<option value="' + opt.id + '"' + (themeStyle === opt.id ? " selected" : "") + ">" + esc(opt.label) + "</option>";
               }).join("") +
             "</select>" +
           "</label>" +
-          '<label class="field"><span>QR Menü Adresi (opsiyonel LAN URL)</span><input id="menuUrlInput" type="text" maxlength="250" placeholder="http://192.168.1.50:8080/menu" value="' + esc(m.custom_guest_url || "") + '"></label>' +
+          '<label class="field"><span>' + esc(t("menuCustomUrlLabel")) + '</span><input id="menuUrlInput" type="text" maxlength="250" placeholder="' + esc(t("menuCustomUrlPh")) + '" value="' + esc(m.custom_guest_url || "") + '"></label>' +
           '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.88rem;">' +
             '<input id="menuOrderingToggle" type="checkbox" ' + (m.ordering_enabled !== false ? "checked" : "") + ">" +
-            "<span>Misafir siparişlerini aç (maks. " + state.bootstrap.max_active_orders + " aktif)</span>" +
+            "<span>" + esc(t("menuOrderingToggle")) + " (" + esc(L("maks. " + state.bootstrap.max_active_orders + " aktif", "max " + state.bootstrap.max_active_orders + " active")) + ")</span>" +
           "</label>" +
           '<div>' +
-            '<div class="inv-meta" style="margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;"><span>Menüde görünecek kokteyller (A → Z, öneri: 4–6 adet)</span><strong id="menuSelectedCount">Seçili: ' + selected.length + "</strong></div>" +
-            '<div class="picker-search-wrap"><input id="menuPickerSearch" class="search-input" type="search" placeholder="Kokteyl ara..." value="' + esc(state.menuPickerSearch || "") + '"></div>' +
+            '<div class="inv-meta" style="margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;"><span>' + esc(t("menuPickRecipesTitle", { n: selected.length })) + '</span><strong id="menuSelectedCount">' + esc(L("Seçili: ", "Selected: ")) + selected.length + "</strong></div>" +
+            '<div class="picker-search-wrap"><input id="menuPickerSearch" class="search-input" type="search" placeholder="' + esc(t("menuPickSearchPh")) + '" value="' + esc(state.menuPickerSearch || "") + '"></div>' +
             '<div class="menu-picker-list">' + pickerHtml + "</div>" +
           "</div>" +
           '<div class="menu-preset-save-row">' +
-            '<input id="presetNameInput" type="text" maxlength="80" placeholder="Mevcut seçimi şablon kaydet (ör. Hafta Sonu Teras)" aria-label="Şablon adı">' +
-            '<button id="btnSaveMenuPreset" class="btn btn-sm" type="button">Şablon Kaydet</button>' +
+            '<input id="presetNameInput" type="text" maxlength="80" placeholder="' + esc(t("menuPresetNamePh")) + '" aria-label="' + esc(L("Şablon adı", "Preset name")) + '">' +
+            '<button id="btnSaveMenuPreset" class="btn btn-sm" type="button">' + esc(t("menuSavePresetBtn")) + "</button>" +
           "</div>" +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-            '<button class="btn btn-primary" type="submit">Menüyü Kaydet</button>' +
-            '<button id="btnMenuOpenPartyCalc" class="btn" type="button">Parti Hesaplayıcı</button>' +
-            '<a class="btn" href="./menu" target="_blank" rel="noopener">Menüyü Önizle ↗</a>' +
+            '<button class="btn btn-primary" type="submit">' + esc(t("menuSaveBtn")) + "</button>" +
+            '<button id="btnMenuOpenPartyCalc" class="btn" type="button">' + esc(t("guideTabParty")) + "</button>" +
+            '<a class="btn" href="./menu' + (App.getLang() === "en" ? "?lang=en" : "") + '" target="_blank" rel="noopener">' + esc(t("menuOpenBtn")) + " ↗</a>" +
           "</div>" +
         "</form>" +
         '<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">' +
+          '<div class="inv-meta" style="font-weight:600;">' + esc(t("menuQrTitle")) + "</div>" +
           '<div id="qrBox" class="qr-preview-box">' + (state.bootstrap.qr_svg || "") + "</div>" +
           '<div class="inv-meta" style="word-break:break-all;" id="qrUrlLabel">' + esc(state.bootstrap.guest_menu_url || "./menu") + "</div>" +
-          '<button id="btnRefreshQr" class="btn btn-sm" type="button">QR Kodunu Güncelle</button>' +
+          '<button id="btnRefreshQr" class="btn btn-sm" type="button">' + esc(t("menuQrRefresh")) + "</button>" +
           (state.bootstrap.is_ha_mode
-            ? '<div class="inv-meta" style="max-width:240px;">Misafirlerin Wi-Fi\'dan açabilmesi için HA Eklenti → Ağ sekmesinden 8080 portunu açın.</div>'
+            ? '<div class="inv-meta" style="max-width:240px;">' + esc(t("menuQrPortNote")) + "</div>"
             : "") +
         "</div>" +
       "</div>";
 
     var updateSelCount = function () {
       var cntEl = document.getElementById("menuSelectedCount");
-      if (cntEl) cntEl.textContent = "Seçili: " + body.querySelectorAll("[data-menu-rid]:checked").length;
+      if (cntEl) cntEl.textContent = L("Seçili: ", "Selected: ") + body.querySelectorAll("[data-menu-rid]:checked").length;
     };
     body.querySelectorAll("[data-menu-rid]").forEach(function (cb) {
       cb.addEventListener("change", updateSelCount);
@@ -151,7 +157,7 @@
           state.bootstrap.menu = res.menu;
           state.bootstrap.guest_menu_url = res.guest_menu_url;
           state.bootstrap.qr_svg = res.qr_svg;
-          showToast("Şablon ve menü seçimi temizlendi");
+          showToast(t("menuPresetClearedToast"));
           openMenuModal();
         }).catch(function (e) {
           clearPresetBtn.disabled = false;
@@ -169,7 +175,8 @@
           state.bootstrap.menu = res.menu;
           state.bootstrap.guest_menu_url = res.guest_menu_url;
           state.bootstrap.qr_svg = res.qr_svg;
-          showToast("Şablon uygulandı: " + ((res.preset && res.preset.name) || "Menü"));
+          var pLabel = res.preset ? App.trPresetName(res.preset) : L("Menü", "Menu");
+          showToast(t("menuPresetAppliedToast", { name: pLabel }));
           openMenuModal();
         }).catch(function (e) { showToast(e.message); });
       });
@@ -184,7 +191,7 @@
           state.bootstrap.menu_presets = (state.bootstrap.menu_presets || []).filter(function (x) {
             return x.id !== pid;
           });
-          showToast("Şablon silindi");
+          showToast(t("menuPresetDeletedToast"));
           openMenuModal();
         }).catch(function (e) { showToast(e.message); });
       });
@@ -196,7 +203,7 @@
         var nameInput = document.getElementById("presetNameInput");
         var presetName = nameInput ? nameInput.value.trim() : "";
         if (!presetName) {
-          showToast("Lütfen bir şablon adı yazın.");
+          showToast(L("Lütfen bir şablon adı yazın.", "Please enter a preset name."));
           if (nameInput) nameInput.focus();
           return;
         }
@@ -205,7 +212,7 @@
           checkedIds.push(cb.getAttribute("data-menu-rid"));
         });
         if (!checkedIds.length) {
-          showToast("En az 1 kokteyl seçmelisiniz.");
+          showToast(L("En az 1 kokteyl seçmelisiniz.", "Select at least 1 cocktail."));
           return;
         }
         savePresetBtn.disabled = true;
@@ -223,7 +230,7 @@
           })
         }).then(function (created) {
           state.bootstrap.menu_presets = (state.bootstrap.menu_presets || []).concat([created]);
-          showToast("Şablon kaydedildi: " + created.name);
+          showToast(t("menuPresetSavedToast", { name: created.name }));
           openMenuModal();
         }).catch(function (e) {
           savePresetBtn.disabled = false;
@@ -264,7 +271,7 @@
         .then(function (res) {
           document.getElementById("qrBox").innerHTML = res.qr_svg;
           document.getElementById("qrUrlLabel").textContent = res.url;
-          showToast("QR güncellendi");
+          showToast(L("QR güncellendi", "QR code refreshed"));
         }).catch(function (e) { showToast(e.message); });
     });
 
@@ -293,7 +300,7 @@
         state.bootstrap.qr_svg = res.qr_svg;
         document.getElementById("qrBox").innerHTML = res.qr_svg;
         document.getElementById("qrUrlLabel").textContent = res.guest_menu_url;
-        showToast("Misafir menüsü kaydedildi");
+        showToast(t("menuSavedToast"));
       }).catch(function (e) { showToast(e.message); });
     });
 
@@ -321,8 +328,8 @@
       var meta = document.getElementById("ordersPageMeta");
       if (meta) {
         var notif = (state.bootstrap && state.bootstrap.notifications) || {};
-        var notifSuffix = (notif.webhook_configured || notif.notify_service_configured) ? " · Bildirim aktif" : "";
-        meta.textContent = (data.active_count || 0) + " / " + (data.max_active_orders || 20) + " aktif sipariş" + notifSuffix;
+        var notifSuffix = (notif.webhook_configured || notif.notify_service_configured) ? (" · " + L("Bildirim aktif", "Notifications active")) : "";
+        meta.textContent = t("ordersMeta", { active: data.active_count || 0, max: data.max_active_orders || 20 }) + notifSuffix;
       }
       if (renderIfOpen || state.page === "orders") {
         renderOrdersPage();
@@ -334,35 +341,47 @@
     var body = document.getElementById("ordersPageBody");
     if (!body) return;
     if (!state.orders.length) {
-      body.innerHTML = '<div class="empty-state">Henüz misafir siparişi yok. Misafirleriniz <code>./menu</code> üzerinden sipariş verebilir.</div>';
+      body.innerHTML = '<div class="empty-state"><strong>' + esc(t("ordersEmptyTitle")) + '</strong><div class="inv-meta" style="margin-top:4px;">' + esc(t("ordersEmptySub")) + "</div></div>";
       return;
     }
-    var statusLabel = { pending: "Bekliyor", preparing: "Hazırlanıyor", done: "Hazırlandı", cancelled: "İptal" };
+    var statusLabel = {
+      pending: t("ordersStatusPending"),
+      preparing: t("ordersStatusPreparing"),
+      done: t("ordersStatusDone"),
+      cancelled: t("ordersStatusCancelled")
+    };
+    var recById = {};
+    ((state.bootstrap && state.bootstrap.recipes) || []).forEach(function (r) { recById[r.id] = r; });
+    var orderRecName = function (o) {
+      var rec = recById[o.recipe_id];
+      return rec ? App.recName(rec) : (o.recipe_name || "");
+    };
     var sortedOrders = state.orders.slice().sort(function (a, b) {
       var actA = (a.status === "pending" || a.status === "preparing") ? 0 : 1;
       var actB = (b.status === "pending" || b.status === "preparing") ? 0 : 1;
       if (actA !== actB) return actA - actB;
-      var nc = compareTr(a.recipe_name, b.recipe_name);
+      var nc = compareTr(orderRecName(a), orderRecName(b));
       return nc !== 0 ? nc : compareTr(a.guest_name, b.guest_name);
     });
+    var loc = App.getLang() === "en" ? "en-GB" : "tr-TR";
 
     body.innerHTML = '<div class="orders-list-grid">' + sortedOrders.map(function (o) {
       var active = o.status === "pending" || o.status === "preparing";
-      var timeStr = o.created_at ? new Date(o.created_at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+      var timeStr = o.created_at ? new Date(o.created_at).toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" }) : "";
       var pillCls = o.status === "pending" ? "pill-warn" : (o.status === "preparing" ? "pill-sub" : (o.status === "done" ? "pill-ok" : "pill-danger"));
       return (
         '<div class="order-card ' + (active ? "" : "done") + '">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
-            "<strong>" + esc(o.recipe_name) + "</strong>" +
+            "<strong>" + esc(orderRecName(o)) + "</strong>" +
             '<span class="pill ' + pillCls + '">' + esc(statusLabel[o.status] || o.status) + "</span>" +
           "</div>" +
           '<div class="inv-meta"><strong>' + esc(o.guest_name) + "</strong> · " + esc(timeStr) + "</div>" +
           (o.note ? '<div style="font-size:0.82rem;font-style:italic;">“' + esc(o.note) + "”</div>" : "") +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-            '<button class="btn btn-sm" type="button" data-open-order-recipe="' + esc(o.recipe_id) + '">Tarifi Aç</button>' +
-            (o.status === "pending" ? '<button class="btn btn-sm" type="button" data-order-status="preparing" data-order-id="' + esc(o.id) + '">Hazırlanıyor</button>' : "") +
-            (active ? '<button class="btn btn-sm btn-primary" type="button" data-order-status="done" data-order-id="' + esc(o.id) + '">Hazırlandı ✓</button>' : "") +
-            (active ? '<button class="btn btn-sm btn-danger" type="button" data-order-status="cancelled" data-order-id="' + esc(o.id) + '">İptal</button>' : "") +
+            '<button class="btn btn-sm" type="button" data-open-order-recipe="' + esc(o.recipe_id) + '">' + esc(L("Tarifi Aç", "Open Recipe")) + "</button>" +
+            (o.status === "pending" ? '<button class="btn btn-sm" type="button" data-order-status="preparing" data-order-id="' + esc(o.id) + '">' + esc(t("ordersBtnPreparing")) + "</button>" : "") +
+            (active ? '<button class="btn btn-sm btn-primary" type="button" data-order-status="done" data-order-id="' + esc(o.id) + '">' + esc(t("ordersBtnDone")) + "</button>" : "") +
+            (active ? '<button class="btn btn-sm btn-danger" type="button" data-order-status="cancelled" data-order-id="' + esc(o.id) + '">' + esc(t("ordersBtnCancel")) + "</button>" : "") +
           "</div>" +
         "</div>"
       );
@@ -377,7 +396,9 @@
       btn.addEventListener("click", function () {
         var oid = btn.getAttribute("data-order-id");
         var st = btn.getAttribute("data-order-status");
-        var msg = st === "done" ? "Sipariş hazırlandı" : (st === "preparing" ? "Sipariş hazırlanıyor" : "Sipariş iptal edildi");
+        var msg = st === "done"
+          ? L("Sipariş hazırlandı", "Order marked done")
+          : (st === "preparing" ? L("Sipariş hazırlanıyor", "Order marked preparing") : L("Sipariş iptal edildi", "Order cancelled"));
         apiFetch("./api/orders/" + encodeURIComponent(oid), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -392,9 +413,12 @@
 
   /* AI Bartender Drawer */
   function loadAiModels() {
-    if (state.modelsLoaded) return;
-    apiFetch("./api/models").then(function (data) {
+    var lang = App.getLang();
+    if (state.modelsLoaded && state.modelsLang === lang) return;
+    apiFetch("./api/models?lang=" + encodeURIComponent(lang)).then(function (data) {
+      if (App.getLang() !== lang) return;
       state.modelsLoaded = true;
+      state.modelsLang = lang;
       var sel = document.getElementById("aiModelSelect");
       var models = data.models || [];
       var savedModel = "";
@@ -407,17 +431,21 @@
       }).join("");
       var sub = document.getElementById("aiStatusSub");
       if (!data.configured) {
-        sub.textContent = "Güvenli mod (API anahtarı tanımlanmadı)";
+        sub.textContent = t("aiStatusSafeMode");
         if (!state.aiHistory.length) {
           state.aiHistory.push({
             role: "model",
-            text: "Merhaba! Şu an Gemini API anahtarı ayarlanmadığı için güvenli moddayım. Anahtar eklemek için Home Assistant eklenti yapılandırmasına `gemini_api_key` (veya lokal `.env` dosyasına `GEMINI_API_KEY`) girin. Yine de üstteki model listesini inceleyebilir ve hızlı çipleri test edebilirsiniz.",
+            isSafeModeWelcome: true,
+            text: t("aiWelcomeSafe"),
             suggested_recipe: null
           });
           renderAiMessages();
+        } else if (state.aiHistory.length === 1 && state.aiHistory[0].isSafeModeWelcome) {
+          state.aiHistory[0].text = t("aiWelcomeSafe");
+          renderAiMessages();
         }
       } else {
-        sub.textContent = "Hazır · Bağlam: envanter, Dipte stok, notlar";
+        sub.textContent = t("aiStatusReady", { n: models.length });
       }
     }).catch(function () {});
   }
@@ -448,7 +476,7 @@
     var foodSend = document.getElementById("btnAiFoodCustomSend");
     if (sendBtn) {
       sendBtn.disabled = state.aiBusy;
-      sendBtn.textContent = state.aiBusy ? "..." : "Gönder";
+      sendBtn.textContent = state.aiBusy ? "..." : t("aiSend");
     }
     if (input) input.disabled = state.aiBusy;
     if (modelSel) modelSel.disabled = state.aiBusy;
@@ -480,12 +508,12 @@
     }
     box.hidden = false;
     box.innerHTML =
-      '<img class="ai-preview-thumb" src="' + esc(state.aiImagePreviewUrl) + '" alt="Ekli fotoğraf">' +
+      '<img class="ai-preview-thumb" src="' + esc(state.aiImagePreviewUrl) + '" alt="' + esc(L("Ekli fotoğraf", "Attached photo")) + '">' +
       '<div class="ai-preview-meta">' +
-        '<strong>' + esc(state.aiImageName || "Seçili fotoğraf") + "</strong>" +
-        '<span class="inv-meta">Analiz için hazır · mesaj ekleyip Gönder\'e basın</span>' +
+        '<strong>' + esc(state.aiImageName || L("Seçili fotoğraf", "Selected photo")) + "</strong>" +
+        '<span class="inv-meta">' + esc(t("aiImageReady")) + "</span>" +
       "</div>" +
-      '<button id="btnClearAiImage" class="btn btn-sm btn-icon" type="button" aria-label="Fotoğrafı kaldır">✕</button>';
+      '<button id="btnClearAiImage" class="btn btn-sm btn-icon" type="button" aria-label="' + esc(L("Fotoğrafı kaldır", "Remove photo")) + '">✕</button>';
     var rm = document.getElementById("btnClearAiImage");
     if (rm) rm.addEventListener("click", clearAiImage);
   }
@@ -493,7 +521,7 @@
   function compressImageFile(file) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
-      reader.onerror = function () { reject(new Error("Görsel okunamadı.")); };
+      reader.onerror = function () { reject(new Error(L("Görsel okunamadı.", "Could not read image."))); };
       reader.onload = function (ev) {
         var dataUrl = String((ev.target && ev.target.result) || "");
         var img = new Image();
@@ -502,7 +530,7 @@
           if (parts.length === 2) {
             resolve({ base64: parts[1], mimeType: file.type || "image/jpeg", previewUrl: dataUrl });
           } else {
-            reject(new Error("Görsel işlenemedi."));
+            reject(new Error(L("Görsel işlenemedi.", "Could not process image.")));
           }
         };
         img.onload = function () {
@@ -538,14 +566,14 @@
   function handleAiImageSelected(file) {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      showToast("Fotoğraf en fazla 10 MB olabilir.");
+      showToast(L("Fotoğraf en fazla 10 MB olabilir.", "Image may be at most 10 MB."));
       return;
     }
     compressImageFile(file).then(function (res) {
       state.aiImageData = res.base64;
       state.aiImageMime = res.mimeType;
       state.aiImagePreviewUrl = res.previewUrl;
-      state.aiImageName = file.name || "fotoğraf.jpg";
+      state.aiImageName = file.name || L("fotoğraf.jpg", "photo.jpg");
       renderAiImagePreview();
       if (state.aiPendingVisionPrompt) {
         var inp = document.getElementById("aiChatInput");
@@ -557,17 +585,15 @@
       var inputEl = document.getElementById("aiChatInput");
       if (inputEl) inputEl.focus();
     }).catch(function (e) {
-      showToast((e && e.message) || "Görsel eklenemedi.");
+      showToast((e && e.message) || L("Görsel eklenemedi.", "Could not attach image."));
     });
   }
 
   function triggerAiVisionMode(mode) {
     closeAiFoodPicker();
     var promptText = mode === "menu"
-      ? "Bu bar menüsünü analiz et: kaçındığım malzemeleri ele, bana en uygun 2-3 kokteyli öner ve birini evdeki şişelerime uyarlayıp JSON tarif olarak ver."
-      : (mode === "shelf"
-        ? "Bu bar rafı / şişe fotoğrafında net gördüğün şişeleri BarOS katalog referansındaki inventory_id değerleriyle eşleştir, doluluk seviyesini (Dolu | Yarım | Dipte) tahmin et ve JSON stock_updates dizisi olarak ver."
-        : "Bu el yazısı tarif sayfasındaki okunabilen tüm kokteylleri çıkar, ölçüleri ml/cl olarak yaz ve hepsini JSON recipes dizisi olarak ekle.");
+      ? t("aiVisionMenuPrompt")
+      : (mode === "shelf" ? t("aiVisionShelfPrompt") : t("aiVisionNotebookPrompt"));
     var inputEl = document.getElementById("aiChatInput");
     if (inputEl) inputEl.value = promptText;
     if (state.aiImageData) {
@@ -596,7 +622,7 @@
     renderAiMessages();
     var inp = document.getElementById("aiChatInput");
     if (inp) {
-      inp.value = recipe.name + " tarifini elimdeki şişelere ve düşük şeker tercihime göre uyarla; alternatif önerip JSON tarif olarak ver.";
+      inp.value = t("aiAdaptRecipePrompt", { name: App.recName(recipe) });
       inp.focus();
     }
   }
@@ -616,7 +642,7 @@
       body: JSON.stringify({
         ingredient_key: upd.ingredient_key || "diger",
         brand: upd.brand || "",
-        name: upd.name || upd.brand || "Yeni Şişe",
+        name: upd.name || upd.brand || L("Yeni Şişe", "New Bottle"),
         category: upd.category || "Diğer",
         track_mode: "level",
         status: upd.status || "Dolu",
@@ -631,7 +657,7 @@
     state.pendingAiShopping = [];
     state.pendingAiStockUpdates = [];
     if (!state.aiHistory.length && !state.aiBusy) {
-      body.innerHTML = '<div class="empty-state">Stok durumunuza, dipte kalan şişelere ve tadım notlarınıza göre kokteyl sorun. Defter veya bar menüsü fotoğrafı ekleyip tek tıkla analiz edebilirsiniz.</div>';
+      body.innerHTML = '<div class="empty-state">' + esc(t("aiWelcomeReady")) + "</div>";
       return;
     }
     var html = state.aiHistory.map(function (msg, idx) {
@@ -648,24 +674,24 @@
           '<div class="ai-recipe-card">' +
             "<strong>" + esc(rec.name) + "</strong>" +
             '<div class="inv-meta">' + esc(rec.description || "") + "</div>" +
-            '<button class="btn btn-primary btn-sm" style="margin-top:8px;" type="button" data-save-ai-recipe="' + rIdx + '">+ Tariflerime Ekle</button>' +
+            '<button class="btn btn-primary btn-sm" style="margin-top:8px;" type="button" data-save-ai-recipe="' + rIdx + '">' + esc(t("aiSaveRecipeBtn")) + "</button>" +
           "</div>"
         );
       }).join("");
       var imgHtml = msg.image_preview
-        ? '<div class="chat-msg-thumb-wrap"><img class="chat-msg-thumb" src="' + esc(msg.image_preview) + '" alt="Gönderilen fotoğraf"></div>'
+        ? '<div class="chat-msg-thumb-wrap"><img class="chat-msg-thumb" src="' + esc(msg.image_preview) + '" alt="' + esc(L("Gönderilen fotoğraf", "Sent photo")) + '"></div>'
         : "";
       var retryHtml = "";
       if (msg.isError && msg.retryText) {
         retryHtml =
           '<div style="margin-top:8px;">' +
-            '<button class="btn btn-sm" type="button" data-retry-ai="' + idx + '">Tekrar Dene</button>' +
+            '<button class="btn btn-sm" type="button" data-retry-ai="' + idx + '">' + esc(L("Tekrar Dene", "Retry")) + "</button>" +
           "</div>";
       }
       var shopList = Array.isArray(msg.suggested_shopping) ? msg.suggested_shopping : [];
       var shopHtml = shopList.length
         ? '<div class="ai-cards-group">' +
-            '<div class="inv-meta" style="font-weight:700;margin-bottom:4px;">Önerilen Alışverişler</div>' +
+            '<div class="inv-meta" style="font-weight:700;margin-bottom:4px;">' + esc(L("Önerilen Alışverişler", "Suggested Shopping")) + "</div>" +
             shopList.map(function (sh) {
               var sIdx = state.pendingAiShopping.push(sh) - 1;
               var inList = App.isInShoppingList && App.isInShoppingList(sh.ingredient_key || "", sh.name || "");
@@ -673,11 +699,11 @@
                 '<div class="ai-shop-card">' +
                   '<div style="min-width:0;flex:1;">' +
                     "<strong>" + esc(sh.name) + "</strong>" +
-                    (sh.category ? ' <span class="pill" style="font-size:0.68rem;padding:1px 6px;">' + esc(sh.category) + "</span>" : "") +
+                    (sh.category ? ' <span class="pill" style="font-size:0.68rem;padding:1px 6px;">' + esc(App.trCat(sh.category)) + "</span>" : "") +
                     (sh.reason ? '<div class="inv-meta">' + esc(sh.reason) + "</div>" : "") +
                   "</div>" +
                   '<button class="btn btn-primary btn-sm" type="button" data-ai-add-shop="' + sIdx + '" ' + (inList ? "disabled" : "") + ">" +
-                    (inList ? "✓ Listede" : "+ Alışverişe Ekle") +
+                    esc(inList ? t("barInList") : t("aiAddShopBtn")) +
                   "</button>" +
                 "</div>"
               );
@@ -693,10 +719,10 @@
               groupIdxs.push(stIdx);
               var label = st.brand && st.brand !== st.name ? (st.brand + " · " + st.name) : (st.name || st.brand);
               var stateBadge = st.is_new
-                ? '<span class="pill pill-sub" style="font-size:0.66rem;padding:1px 6px;">Yeni şişe</span>'
-                : '<span class="pill" style="font-size:0.66rem;padding:1px 6px;">Mevcut: ' + esc(st.current_status || "-") + "</span>";
+                ? '<span class="pill pill-sub" style="font-size:0.66rem;padding:1px 6px;">' + esc(L("Yeni şişe", "New bottle")) + "</span>"
+                : '<span class="pill" style="font-size:0.66rem;padding:1px 6px;">' + esc(L("Mevcut: ", "Current: ") + (st.current_status ? App.trStatus(st.current_status) : "-")) + "</span>";
               var segBtns = ["Dolu", "Yarım", "Dipte"].map(function (lv) {
-                return '<button type="button" class="' + ((st.status || "Dolu") === lv ? "active" : "") + '" data-ai-stock-lvl="' + stIdx + '" data-lvl="' + lv + '">' + lv + "</button>";
+                return '<button type="button" class="' + ((st.status || "Dolu") === lv ? "active" : "") + '" data-ai-stock-lvl="' + stIdx + '" data-lvl="' + lv + '">' + esc(App.trStatus(lv)) + "</button>";
               }).join("");
               return (
                 '<div class="ai-stock-row">' +
@@ -704,7 +730,7 @@
                     '<div style="min-width:0;flex:1;"><strong>' + esc(label) + "</strong> " + stateBadge +
                       (st.note ? '<div class="inv-meta">' + esc(st.note) + "</div>" : "") +
                     "</div>" +
-                    '<button class="btn btn-sm btn-primary" type="button" data-ai-apply-stock="' + stIdx + '">Uygula</button>' +
+                    '<button class="btn btn-sm btn-primary" type="button" data-ai-apply-stock="' + stIdx + '">' + esc(t("btnApply")) + "</button>" +
                   "</div>" +
                   '<div class="ai-stock-seg">' + segBtns + "</div>" +
                 "</div>"
@@ -713,8 +739,8 @@
             return (
               '<div class="ai-cards-group">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;">' +
-                  '<span class="inv-meta" style="font-weight:700;">Raf Taraması Sonuçları (' + stockList.length + ")</span>" +
-                  '<button class="btn btn-sm btn-primary" type="button" data-ai-apply-all-stock="' + groupIdxs.join(",") + '">Tümünü Uygula</button>' +
+                  '<span class="inv-meta" style="font-weight:700;">' + esc(L("Raf Taraması Sonuçları", "Shelf Scan Results")) + " (" + stockList.length + ")</span>" +
+                  '<button class="btn btn-sm btn-primary" type="button" data-ai-apply-all-stock="' + groupIdxs.join(",") + '">' + esc(t("aiApplyStockBtn", { n: stockList.length })) + "</button>" +
                 "</div>" +
                 rows +
               "</div>"
@@ -729,7 +755,7 @@
     }).join("");
 
     if (state.aiBusy) {
-      html += '<div class="chat-msg model chat-loading">Barmen hazırlıyor<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>';
+      html += '<div class="chat-msg model chat-loading">' + esc(t("aiThinking")) + '<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>';
     }
 
     body.innerHTML = html;
@@ -746,8 +772,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(rec)
         }).then(function () {
-          btn.textContent = "✓ Eklendi";
-          showToast(rec.name + " tariflerinize eklendi!");
+          btn.textContent = t("aiRecipeSavedBtn");
+          showToast(t("aiRecipeSavedToast", { name: rec.name }));
           return App.loadBootstrap();
         }).catch(function (e) {
           btn.disabled = false;
@@ -763,7 +789,7 @@
         if (!sh) return;
         btn.disabled = true;
         App.addToShoppingList(sh.ingredient_key || "", sh.name || "", sh.category || "", sh.reason || "").then(function () {
-          btn.textContent = "✓ Listede";
+          btn.textContent = t("barInList");
         }).catch(function () { btn.disabled = false; });
       });
     });
@@ -788,8 +814,8 @@
         if (!item) return;
         btn.disabled = true;
         applySingleStockUpdate(item).then(function () {
-          btn.textContent = "✓ Kaydedildi";
-          showToast((item.brand || item.name) + ": " + item.status);
+          btn.textContent = L("✓ Kaydedildi", "✓ Saved");
+          showToast((item.brand || item.name) + ": " + App.trStatus(item.status));
           return App.loadBootstrap();
         }).catch(function (e) {
           btn.disabled = false;
@@ -813,8 +839,8 @@
           });
         });
         chain.then(function () {
-          btn.textContent = "✓ Tümü Uygulandı";
-          showToast(applied + " şişe güncellendi!");
+          btn.textContent = L("✓ Tümü Uygulandı", "✓ All Applied");
+          showToast(t("aiStockAppliedToast", { n: applied }));
           return App.loadBootstrap();
         }).catch(function (e) {
           btn.disabled = false;
@@ -848,7 +874,7 @@
     var hasImage = Boolean(state.aiImageData);
     var msg = String(text || "").trim();
     if (!msg && !hasImage) return;
-    if (!msg && hasImage) msg = "Bu fotoğrafı analiz et.";
+    if (!msg && hasImage) msg = L("Bu fotoğrafı analiz et.", "Analyze this photo.");
     closeAiFoodPicker();
 
     var imgPayload = hasImage ? {
@@ -879,7 +905,8 @@
       message: msg,
       model: document.getElementById("aiModelSelect").value || null,
       active_recipe_id: state.activeRecipeId,
-      history: priorHistory
+      history: priorHistory,
+      lang: App.getLang()
     };
     if (imgPayload) {
       reqBody.image_base64 = imgPayload.base64;
@@ -900,9 +927,9 @@
       if (res.latency_ms != null) {
         var modelLabel = res.model || "";
         if (res.fallback_from) {
-          modelLabel += " (" + res.fallback_from + " yerine otomatik geçiş)";
+          modelLabel += " " + t("aiFallbackNote", { model: res.fallback_from });
         }
-        metaStr = modelLabel + " · " + (res.latency_ms / 1000).toFixed(1) + " sn";
+        metaStr = modelLabel + " · " + (res.latency_ms / 1000).toFixed(1) + " " + t("aiLatencySuffix");
       }
       var listRecs = Array.isArray(res.suggested_recipes) && res.suggested_recipes.length
         ? res.suggested_recipes
@@ -921,8 +948,8 @@
       if (timer) clearTimeout(timer);
       setAiBusy(false);
       var errText = e && e.name === "AbortError"
-        ? "Yanıt zaman aşımına uğradı. Lütfen tekrar deneyin."
-        : "Bağlantı kesildi (" + ((e && e.message) || "Bilinmeyen hata") + "). Tekrar deneyebilirsiniz.";
+        ? L("Yanıt zaman aşımına uğradı. Lütfen tekrar deneyin.", "Request timed out. Please try again.")
+        : L("Bağlantı kesildi (", "Connection lost (") + ((e && e.message) || L("Bilinmeyen hata", "Unknown error")) + L("). Tekrar deneyebilirsiniz.", "). You can retry.");
       state.aiHistory.push({
         role: "model",
         isError: true,

@@ -25,6 +25,8 @@
   var state = App.state;
   var updateOverlayScrollLock = App.updateOverlayScrollLock;
   var updateShoppingBadge = App.updateShoppingBadge;
+  var t = App.t;
+  function L(tr, en) { return App.getLang() === "en" ? en : tr; }
 
   var importMode = "merge";
   var pendingReplaceFile = null;
@@ -40,8 +42,9 @@
     var n = Number(bytes || 0);
     if (isNaN(n) || n < 0) n = 0;
     if (n < 1024) return n + " B";
-    if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace(".", ",") + " KB";
-    return (n / (1024 * 1024)).toFixed(2).replace(".", ",") + " MB";
+    var dec = App.getLang() === "en" ? "." : ",";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace(".", dec) + " KB";
+    return (n / (1024 * 1024)).toFixed(2).replace(".", dec) + " MB";
   }
 
   function formatBackupDate(iso) {
@@ -49,7 +52,7 @@
     var ms = Date.parse(iso);
     if (isNaN(ms)) return String(iso);
     try {
-      return new Date(ms).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
+      return new Date(ms).toLocaleString(App.getLang() === "en" ? "en-GB" : "tr-TR", { dateStyle: "short", timeStyle: "short" });
     } catch (e) {
       return String(iso).slice(0, 16).replace("T", " ");
     }
@@ -60,8 +63,8 @@
     if (!btnProfile) return;
     btnProfile.classList.toggle("has-quarantine-alert", qCount > 0);
     btnProfile.title = qCount > 0
-      ? ("Profil & Ayarlar — " + qCount + " karantina dosyası inceleme bekliyor")
-      : "Profil, tema, veri aktarımı ve kurallar";
+      ? t("navProfileAlertTitle", { n: qCount })
+      : t("navProfileTitle");
   }
 
   function loadServerBackups() {
@@ -100,7 +103,7 @@
 
   function renderProfileModal() {
     if (!state.bootstrap) return;
-    var profile = state.bootstrap.profile || { owner_name: "Ev Barım", preferences_note: "", substitutions: [], avoid_rules: [], order_retention_days: 1 };
+    var profile = state.bootstrap.profile || { owner_name: t("ownerDefault"), preferences_note: "", substitutions: [], avoid_rules: [], order_retention_days: 1 };
     var retentionDays = profile.order_retention_days != null ? Number(profile.order_retention_days) : 1;
     var sel = document.getElementById("themeSelect");
     if (sel) {
@@ -108,6 +111,8 @@
       try { saved = localStorage.getItem("baros_theme") || "auto"; } catch (e) {}
       sel.value = saved;
     }
+    var langSel = document.getElementById("langSelect");
+    if (langSel) langSel.value = App.getLang();
 
     var existingSubList = profile.substitutions || [];
     var subsHtml = existingSubList.length
@@ -120,20 +125,21 @@
                   (sub.note ? '<div class="inv-meta">' + esc(sub.note) + "</div>" : "") +
                 "</span>" +
               "</label>" +
-              '<button class="btn btn-sm btn-danger" type="button" data-del-sub="' + esc(sub.id) + '">Sil</button>' +
+              '<button class="btn btn-sm btn-danger" type="button" data-del-sub="' + esc(sub.id) + '">' + esc(t("profBackupDelete")) + "</button>" +
             "</div>"
           );
         }).join("")
-      : '<div class="inv-meta">Henüz aktif ikame kuralı yok. Aşağıdaki önerilerden tek tıkla ekleyebilir veya kendiniz oluşturabilirsiniz.</div>';
+      : '<div class="inv-meta">' + esc(t("profSubsEmpty")) + "</div>";
 
-    var availPresetSubs = QUICK_SETUP_SUBSTITUTIONS.filter(function (preset) {
+    var localizedSubs = App.getQuickSetupSubs(QUICK_SETUP_SUBSTITUTIONS);
+    var availPresetSubs = localizedSubs.filter(function (preset) {
       return !existingSubList.some(function (s) {
         return s.id === preset.id || (s.from_key === preset.from_key && s.to_key === preset.to_key);
       });
     });
     var subPresetsHtml = availPresetSubs.length
       ? '<div class="profile-preset-strip">' +
-          '<span class="profile-preset-label">Önerilen İkameler (Tek Tıkla Ekle):</span>' +
+          '<span class="profile-preset-label">' + esc(t("profSubsQuick")) + "</span>" +
           availPresetSubs.map(function (preset) {
             return '<button type="button" class="chip btn-sm" data-quick-add-sub="' + esc(preset.id) + '">+ ' + esc(preset.from_name) + " → " + esc(preset.to_name) + "</button>";
           }).join("") +
@@ -148,18 +154,19 @@
               '<div><span class="pill pill-danger">⚠ ' + esc(rule.label) + '</span> <strong>' + esc(rule.ingredient_key) + "</strong>" +
                 (rule.reason ? '<div class="inv-meta">' + esc(rule.reason) + "</div>" : "") +
               "</div>" +
-              '<button class="btn btn-sm btn-danger" type="button" data-del-avoid="' + esc(rule.id) + '">Sil</button>' +
+              '<button class="btn btn-sm btn-danger" type="button" data-del-avoid="' + esc(rule.id) + '">' + esc(t("profBackupDelete")) + "</button>" +
             "</div>"
           );
         }).join("")
-      : '<div class="inv-meta">Henüz kaçınılan malzeme uyarısı yok. Aşağıdaki önerilerden tek tıkla ekleyebilir veya kendiniz oluşturabilirsiniz.</div>';
+      : '<div class="inv-meta">' + esc(t("profAvoidEmpty")) + "</div>";
 
-    var availPresetAvoids = QUICK_SETUP_AVOIDS.filter(function (preset) {
+    var localizedAvoids = App.getQuickSetupAvoids(QUICK_SETUP_AVOIDS);
+    var availPresetAvoids = localizedAvoids.filter(function (preset) {
       return !existingAvoidList.some(function (a) { return a.ingredient_key === preset.ingredient_key; });
     });
     var avoidPresetsHtml = availPresetAvoids.length
       ? '<div class="profile-preset-strip">' +
-          '<span class="profile-preset-label">Sık Kaçınılanlar (Tek Tıkla Ekle):</span>' +
+          '<span class="profile-preset-label">' + esc(t("profAvoidQuick")) + "</span>" +
           availPresetAvoids.map(function (preset) {
             return '<button type="button" class="chip btn-sm" data-quick-add-avoid="' + esc(preset.ingredient_key) + '">+ ' + esc(preset.name) + "</button>";
           }).join("") +
@@ -176,22 +183,22 @@
     var topMadeList = recsAll.slice().filter(function (r) { return Number(r.made_count || 0) > 0; })
       .sort(function (a, b) {
         var diff = Number(b.made_count || 0) - Number(a.made_count || 0);
-        return diff !== 0 ? diff : compareTr(a.name, b.name);
+        return diff !== 0 ? diff : compareTr(App.recName(a), App.recName(b));
       }).slice(0, 5);
     var topMade = topMadeList[0] || null;
     var topRated = recsAll.slice().filter(function (r) { return Number(r.rating || 0) > 0; })
       .sort(function (a, b) {
         var diff = Number(b.rating || 0) - Number(a.rating || 0);
-        return diff !== 0 ? diff : compareTr(a.name, b.name);
+        return diff !== 0 ? diff : compareTr(App.recName(a), App.recName(b));
       })[0] || null;
     var topOrdered = recsAll.slice().filter(function (r) { return Number(r.order_count || 0) > 0; })
       .sort(function (a, b) { return Number(b.order_count || 0) - Number(a.order_count || 0); })[0] || null;
 
     var highlights = [];
-    if (topMade) highlights.push('<span class="pill pill-sub">En Çok Hazırlanan: ' + esc(topMade.name) + " (" + topMade.made_count + "×)</span>");
-    if (topRated) highlights.push('<span class="pill pill-ok">En Yüksek Puan: ' + esc(topRated.name) + " (" + topRated.rating + "★)</span>");
-    if (topOrdered) highlights.push('<span class="pill">En Çok Sipariş: ' + esc(topOrdered.name) + " (" + topOrdered.order_count + "×)</span>");
-    if (lowSpirits > 0) highlights.push('<span class="pill pill-warn">Dipte Şişe: ' + lowSpirits + "</span>");
+    if (topMade) highlights.push('<span class="pill pill-sub">' + esc(t("profTopMadeTag", { name: App.recName(topMade), n: topMade.made_count })) + "</span>");
+    if (topRated) highlights.push('<span class="pill pill-ok">' + esc(t("profTopRatedTag", { name: App.recName(topRated), n: topRated.rating })) + "</span>");
+    if (topOrdered) highlights.push('<span class="pill">' + esc(t("profTopOrderedTag", { name: App.recName(topOrdered), n: topOrdered.order_count })) + "</span>");
+    if (lowSpirits > 0) highlights.push('<span class="pill pill-warn">' + esc(t("profLowBottlesTag", { n: lowSpirits })) + "</span>");
 
     var topMadeHtml = topMadeList.length
       ? (function () {
@@ -201,16 +208,16 @@
             var pct = Math.max(8, Math.round((cnt / maxMade) * 100));
             return (
               '<button type="button" class="stat-bar-row" data-stat-recipe="' + esc(r.id) + '">' +
-                '<span class="stat-bar-label">' + esc(r.name) + "</span>" +
+                '<span class="stat-bar-label">' + esc(App.recName(r)) + "</span>" +
                 '<span class="stat-bar-track"><span class="stat-bar-fill" style="width:' + pct + '%;"></span></span>' +
                 '<span class="stat-bar-val">' + cnt + "×</span>" +
               "</button>"
             );
           }).join("") + "</div>";
         })()
-      : '<div class="inv-meta">Henüz hazırlama kaydı yok. Bir tarifte <strong>Hazırladım (+1)</strong> tuşunu kullandıkça burada sıralanır.</div>';
+      : '<div class="inv-meta">' + t("profTopMadeEmpty") + "</div>";
 
-    var distTitle = totalMade > 0 ? "En Çok Kullanılan Baz İçkiler" : "Stoktaki İçki Dağılımı";
+    var distTitle = totalMade > 0 ? t("profDistMadeTitle") : t("profDistStockTitle");
     var distCounts = {};
     if (totalMade > 0) {
       recsAll.forEach(function (r) {
@@ -229,7 +236,7 @@
       });
     }
     var distEntries = Object.keys(distCounts).map(function (k) {
-      return { label: k, count: distCounts[k] };
+      return { label: App.trCat(k), count: distCounts[k] };
     }).sort(function (a, b) {
       var diff = b.count - a.count;
       return diff !== 0 ? diff : compareTr(a.label, b.label);
@@ -237,7 +244,7 @@
     var distHtml = distEntries.length
       ? (function () {
           var maxDist = distEntries[0].count || 1;
-          var unitSuffix = totalMade > 0 ? "×" : " şişe";
+          var unitSuffix = totalMade > 0 ? "×" : t("profDistBottleUnit");
           return '<div class="stat-bar-list">' + distEntries.map(function (d) {
             var pct = Math.max(8, Math.round((d.count / maxDist) * 100));
             return (
@@ -249,33 +256,33 @@
             );
           }).join("") + "</div>";
         })()
-      : '<div class="inv-meta">Stokta henüz alkollü şişe görünmüyor.</div>';
+      : '<div class="inv-meta">' + esc(t("profDistEmpty")) + "</div>";
 
     var favList = recsAll.slice().filter(function (r) { return Number(r.rating || 0) >= 4; })
       .sort(function (a, b) {
         var diff = Number(b.rating || 0) - Number(a.rating || 0);
-        return diff !== 0 ? diff : compareTr(a.name, b.name);
+        return diff !== 0 ? diff : compareTr(App.recName(a), App.recName(b));
       }).slice(0, 6);
     var favHtml = favList.length
-      ? '<div class="bar-fav-wrap"><div class="bar-stats-subhead">Favori Tarifler (4–5 ★)</div><div class="bar-fav-strip">' +
+      ? '<div class="bar-fav-wrap"><div class="bar-stats-subhead">' + esc(t("profFavTitle")) + '</div><div class="bar-fav-strip">' +
           favList.map(function (r) {
-            return '<button type="button" class="chip" data-stat-recipe="' + esc(r.id) + '">' + esc(r.name) + ' <span style="color:var(--accent);font-weight:700;">' + r.rating + "★</span></button>";
+            return '<button type="button" class="chip" data-stat-recipe="' + esc(r.id) + '">' + esc(App.recName(r)) + ' <span style="color:var(--accent);font-weight:700;">' + r.rating + "★</span></button>";
           }).join("") +
         "</div></div>"
       : "";
 
     var statsHtml =
       '<div class="panel" style="margin-bottom:14px;">' +
-        '<div class="panel-head" style="margin-bottom:10px;"><div><h3 class="panel-title">Ev Barı Özeti</h3><p class="panel-sub">Stok, hazırlama ve favori istatistiklerin</p></div></div>' +
+        '<div class="panel-head" style="margin-bottom:10px;"><div><h3 class="panel-title">' + esc(t("profStatsTitle")) + '</h3><p class="panel-sub">' + esc(t("profStatsSub")) + "</p></div></div>" +
         '<div class="bar-stats-grid">' +
-          '<div class="bar-stat-tile"><span class="bar-stat-val">' + stockedSpirits + '</span><span class="bar-stat-label">Alkollü Şişe</span></div>' +
-          '<div class="bar-stat-tile"><span class="bar-stat-val">' + stockedNonSpirits + '</span><span class="bar-stat-label">Mikser &amp; Malzeme</span></div>' +
-          '<div class="bar-stat-tile"><span class="bar-stat-val">' + makeableCount + "/" + recsAll.length + '</span><span class="bar-stat-label">Hazır Tarif</span></div>' +
-          '<div class="bar-stat-tile"><span class="bar-stat-val">' + totalMade + '</span><span class="bar-stat-label">Toplam Hazırlama</span></div>' +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + stockedSpirits + '</span><span class="bar-stat-label">' + esc(t("profStatSpirits")) + "</span></div>" +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + stockedNonSpirits + '</span><span class="bar-stat-label">' + esc(t("profStatMixers")) + "</span></div>" +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + makeableCount + "/" + recsAll.length + '</span><span class="bar-stat-label">' + esc(t("profStatReady")) + "</span></div>" +
+          '<div class="bar-stat-tile"><span class="bar-stat-val">' + totalMade + '</span><span class="bar-stat-label">' + esc(t("profStatMade")) + "</span></div>" +
         "</div>" +
         (highlights.length ? '<div class="bar-stats-highlights">' + highlights.join("") + "</div>" : "") +
         '<div class="bar-stats-breakdown">' +
-          '<div class="bar-stats-col"><div class="bar-stats-subhead">En Çok Hazırlananlar (Top 5)</div>' + topMadeHtml + "</div>" +
+          '<div class="bar-stats-col"><div class="bar-stats-subhead">' + esc(t("profTopMadeHead")) + "</div>" + topMadeHtml + "</div>" +
           '<div class="bar-stats-col"><div class="bar-stats-subhead">' + esc(distTitle) + "</div>" + distHtml + "</div>" +
         "</div>" +
         favHtml +
@@ -286,65 +293,63 @@
       var localBackup = localStorage.getItem("baros_last_backup_at") || "";
       if (localBackup && (!lastBackupRaw || localBackup > lastBackupRaw)) lastBackupRaw = localBackup;
     } catch (e) {}
-    var backupLabel = "Henüz yedek alınmadı";
+    var backupLabel = t("profBackupNone");
     var backupCls = "pill-warn";
     if (lastBackupRaw) {
       var backupMs = Date.parse(lastBackupRaw);
       if (!isNaN(backupMs)) {
         var diffDays = Math.max(0, Math.floor((Date.now() - backupMs) / 86400000));
-        backupLabel = diffDays === 0 ? "Son yedek: Bugün" : ("Son yedek: " + diffDays + " gün önce");
+        backupLabel = diffDays === 0 ? t("profBackupToday") : t("profBackupDays", { n: diffDays });
         backupCls = diffDays >= 30 ? "pill-warn" : "pill-ok";
       }
     }
 
-    var importHint = importMode === "replace"
-      ? "Tam Geri Yükle: Mevcut tarifler, listeler, menü şablonları ve fotoğraflar yedekteki hâline bire bir döner. İşlem öncesi otomatik güvenlik yedeği (backups/) alınır."
-      : "Birleştir: Mevcut özel kayıtlar korunur; yedekteki envanter, tarif ve notlar üzerine eklenir.";
+    var importHint = importMode === "replace" ? t("profHintReplace") : t("profHintMerge");
 
     var showReplaceConfirm = importMode === "replace" && Boolean(pendingReplaceFile);
     var confirmHtml = showReplaceConfirm
       ? '<div id="importReplaceConfirmBox" class="import-confirm-box" role="alert">' +
-          '<div class="import-confirm-title">Tam Geri Yükleme Onayı</div>' +
-          '<p class="inv-meta" style="margin:4px 0 8px;">Seçili dosya: <strong>' + esc(pendingReplaceFile.name) + '</strong>. Mevcut özel tarifler, alışveriş listesi, menü şablonları ve fotoğraflar bu yedekle değiştirilecek. Başlamadan önce mevcut verinin otomatik güvenlik yedeği <code>backups/</code> klasörüne alınır.</p>' +
+          '<div class="import-confirm-title">' + esc(t("profReplaceTitle")) + "</div>" +
+          '<p class="inv-meta" style="margin:4px 0 8px;">' + t("profReplaceBodyHtml", { name: esc(pendingReplaceFile.name) }) + "</p>" +
           '<div class="import-confirm-actions">' +
-            '<button id="btnCancelReplaceImport" class="btn btn-sm" type="button">Vazgeç</button>' +
-            '<button id="btnConfirmReplaceImport" class="btn btn-sm btn-danger" type="button">Evet, Tam Geri Yükle</button>' +
+            '<button id="btnCancelReplaceImport" class="btn btn-sm" type="button">' + esc(t("profCancel")) + "</button>" +
+            '<button id="btnConfirmReplaceImport" class="btn btn-sm btn-danger" type="button">' + esc(t("profConfirmReplace")) + "</button>" +
           "</div>" +
         "</div>"
       : '<div id="importReplaceConfirmBox" class="import-confirm-box" hidden></div>';
 
     var safetyBackupNote = lastSafetyBackup
-      ? '<div class="inv-meta" style="margin-top:6px;">Son güvenlik yedeği: <code>backups/' + esc(lastSafetyBackup) + "</code></div>"
+      ? '<div class="inv-meta" style="margin-top:6px;">' + esc(t("profLastSafety")) + " <code>backups/" + esc(lastSafetyBackup) + "</code></div>"
       : "";
 
     var notif = (state.bootstrap && state.bootstrap.notifications) || {};
     var notifParts = [];
     if (notif.notify_service_configured) {
-      notifParts.push(notif.supervisor_api_ready ? "HA Notify (hazır)" : "HA Notify (Supervisor token yok)");
+      notifParts.push(notif.supervisor_api_ready ? t("profNotifReady") : t("profNotifNoToken"));
     }
-    if (notif.webhook_configured) notifParts.push("Webhook");
+    if (notif.webhook_configured) notifParts.push(t("profNotifWebhook"));
     var hasNotif = Boolean(notif.notify_service_configured || notif.webhook_configured);
     var notifHtml =
       '<div class="panel" style="margin-bottom:14px;">' +
         '<div class="panel-head" style="margin-bottom:0;">' +
           '<div>' +
-            '<h3 class="panel-title">Home Assistant Sipariş Bildirimleri</h3>' +
+            '<h3 class="panel-title">' + esc(t("profNotifTitle")) + "</h3>" +
             '<p class="panel-sub">' +
               (hasNotif
-                ? ("Aktif kanallar: <strong>" + esc(notifParts.join(" · ")) + "</strong>. Yeni misafir siparişi geldiğinde bildirim gönderilir.")
-                : 'Yapılandırılmadı. İsteğe bağlı olarak HA eklenti ayarlarından <code>order_notify_service</code> veya <code>order_webhook_url</code> girebilirsiniz.') +
+                ? t("profNotifActive", { ch: esc(notifParts.join(" · ")) })
+                : t("profNotifNoneHtml")) +
             "</p>" +
           "</div>" +
-          (hasNotif ? '<button id="btnTestNotification" class="btn btn-sm btn-primary" type="button">Test Bildirimi Gönder</button>' : '<span class="pill">Opsiyonel</span>') +
+          (hasNotif ? '<button id="btnTestNotification" class="btn btn-sm btn-primary" type="button">' + esc(t("profNotifTestBtn")) + "</button>" : '<span class="pill">' + esc(t("profNotifOptional")) + "</span>") +
         "</div>" +
       "</div>";
 
     var retentionOpts = [
-      { v: 1, label: "24 saat (Varsayılan)" },
-      { v: 7, label: "7 gün" },
-      { v: 14, label: "14 gün" },
-      { v: 30, label: "30 gün" },
-      { v: 0, label: "Sınırsız (Kapalı)" }
+      { v: 1, label: t("profRet1") },
+      { v: 7, label: t("profRet7") },
+      { v: 14, label: t("profRet14") },
+      { v: 30, label: t("profRet30") },
+      { v: 0, label: t("profRet0") }
     ].map(function (opt) {
       return '<option value="' + opt.v + '"' + (retentionDays === opt.v ? " selected" : "") + ">" + esc(opt.label) + "</option>";
     }).join("");
@@ -355,15 +360,15 @@
         return '<code class="quarantine-file-chip">' + esc(qf.filename) + "</code>";
       }).join("");
       var qMore = quarantineFiles.length > 6
-        ? '<span class="inv-meta">+' + (quarantineFiles.length - 6) + " dosya daha</span>"
+        ? '<span class="inv-meta">' + esc(t("profQMore", { n: quarantineFiles.length - 6 })) + "</span>"
         : "";
       var qConfirmHtml = pendingClearQuarantine
         ? '<div class="import-confirm-box" role="alert" style="margin-top:10px;">' +
-            '<div class="import-confirm-title">Karantina Temizleme Onayı</div>' +
-            '<p class="inv-meta" style="margin:4px 0 8px;"><code>quarantine/</code> klasöründeki ' + quarantineFiles.length + ' bozuk dosya kopyası kalıcı olarak silinecek.</p>' +
+            '<div class="import-confirm-title">' + esc(t("profQConfirmTitle")) + "</div>" +
+            '<p class="inv-meta" style="margin:4px 0 8px;">' + t("profQConfirmBodyHtml", { n: quarantineFiles.length }) + "</p>" +
             '<div class="import-confirm-actions">' +
-              '<button id="btnCancelClearQuarantine" class="btn btn-sm" type="button">Vazgeç</button>' +
-              '<button id="btnConfirmClearQuarantine" class="btn btn-sm btn-danger" type="button">Evet, Temizle</button>' +
+              '<button id="btnCancelClearQuarantine" class="btn btn-sm" type="button">' + esc(t("profCancel")) + "</button>" +
+              '<button id="btnConfirmClearQuarantine" class="btn btn-sm btn-danger" type="button">' + esc(t("profQConfirmBtn")) + "</button>" +
             "</div>" +
           "</div>"
         : "";
@@ -371,12 +376,12 @@
         '<div class="panel quarantine-alert-panel" role="alert">' +
           '<div class="panel-head" style="margin-bottom:0;">' +
             '<div style="min-width:0;flex:1;">' +
-              '<h3 class="panel-title quarantine-alert-title">Karantina Uyarısı (' + quarantineFiles.length + " dosya)</h3>" +
-              '<p class="panel-sub">Bozuk JSON veya şema hatası algılanan veri dosyaları <code>quarantine/</code> klasörüne taşındı ve varsa <code>.bak</code> kopyasından kurtarıldı. İnceledikten sonra güncel bir <code>.zip</code> yedeği alıp temizleyebilirsiniz.</p>' +
+              '<h3 class="panel-title quarantine-alert-title">' + esc(t("profQAlertTitle", { n: quarantineFiles.length })) + "</h3>" +
+              '<p class="panel-sub">' + t("profQAlertBodyHtml") + "</p>" +
               '<div class="quarantine-file-list">' + qChips + qMore + "</div>" +
             "</div>" +
             (!pendingClearQuarantine
-              ? '<button id="btnClearQuarantine" class="btn btn-sm btn-danger" type="button">Karantina Kayıtlarını Temizle</button>'
+              ? '<button id="btnClearQuarantine" class="btn btn-sm btn-danger" type="button">' + esc(t("profQClearBtn")) + "</button>"
               : "") +
           "</div>" +
           qConfirmHtml +
@@ -388,24 +393,24 @@
       var isRestore = pendingBackupAction.type === "restore";
       backupConfirmHtml =
         '<div id="serverBackupConfirmBox" class="import-confirm-box" role="alert">' +
-          '<div class="import-confirm-title">' + (isRestore ? "Güvenlik Yedeğine Dönme Onayı" : "Güvenlik Yedeğini Silme Onayı") + "</div>" +
+          '<div class="import-confirm-title">' + esc(isRestore ? t("profBackupRestoreTitle") : t("profBackupDeleteTitle")) + "</div>" +
           '<p class="inv-meta" style="margin:4px 0 8px;">' +
             (isRestore
-              ? ('<code>backups/' + esc(pendingBackupAction.filename) + '</code> geri yüklenecek. Mevcut verinin önce yeni bir güvenlik yedeği otomatik olarak alınır.')
-              : ('<code>backups/' + esc(pendingBackupAction.filename) + '</code> kalıcı olarak silinecek.')) +
+              ? t("profBackupRestoreBodyHtml", { name: esc(pendingBackupAction.filename) })
+              : t("profBackupDeleteBodyHtml", { name: esc(pendingBackupAction.filename) })) +
           "</p>" +
           '<div class="import-confirm-actions">' +
-            '<button id="btnCancelBackupAction" class="btn btn-sm" type="button">Vazgeç</button>' +
-            '<button id="btnConfirmBackupAction" class="btn btn-sm btn-danger" type="button">' + (isRestore ? "Evet, Geri Yükle" : "Evet, Sil") + "</button>" +
+            '<button id="btnCancelBackupAction" class="btn btn-sm" type="button">' + esc(t("profCancel")) + "</button>" +
+            '<button id="btnConfirmBackupAction" class="btn btn-sm btn-danger" type="button">' + esc(isRestore ? t("profBackupRestoreConfirm") : t("profBackupDeleteConfirm")) + "</button>" +
           "</div>" +
         "</div>";
     }
 
     var backupRowsHtml = "";
     if (backupsLoading && !backupsLoaded) {
-      backupRowsHtml = '<div class="inv-meta">Sunucu güvenlik yedekleri yükleniyor...</div>';
+      backupRowsHtml = '<div class="inv-meta">' + esc(t("profBackupsLoading")) + "</div>";
     } else if (serverBackups.length === 0) {
-      backupRowsHtml = '<div class="inv-meta">Henüz otomatik güvenlik yedeği yok. Her <strong>Tam Geri Yükle (replace)</strong> işleminden önce otomatik oluşturulur (en yeni 10 kopya tutulur).</div>';
+      backupRowsHtml = '<div class="inv-meta">' + t("profBackupsEmptyHtml") + "</div>";
     } else {
       backupRowsHtml = '<div class="server-backup-list">' + serverBackups.map(function (b) {
         var metaParts = [];
@@ -418,9 +423,9 @@
               '<span class="inv-meta">' + esc(metaParts.join(" · ")) + "</span>" +
             "</div>" +
             '<div class="server-backup-actions">' +
-              '<button class="btn btn-sm" type="button" data-backup-download="' + esc(b.filename) + '">İndir</button>' +
-              '<button class="btn btn-sm" type="button" data-backup-restore="' + esc(b.filename) + '">Geri Yükle</button>' +
-              '<button class="btn btn-sm btn-danger" type="button" data-backup-delete="' + esc(b.filename) + '">Sil</button>' +
+              '<button class="btn btn-sm" type="button" data-backup-download="' + esc(b.filename) + '">' + esc(t("profBackupDownload")) + "</button>" +
+              '<button class="btn btn-sm" type="button" data-backup-restore="' + esc(b.filename) + '">' + esc(t("profBackupRestore")) + "</button>" +
+              '<button class="btn btn-sm btn-danger" type="button" data-backup-delete="' + esc(b.filename) + '">' + esc(t("profBackupDelete")) + "</button>" +
             "</div>" +
           "</div>"
         );
@@ -431,10 +436,10 @@
       '<div class="server-backups-box">' +
         '<div class="server-backups-head">' +
           '<div class="server-backups-title-row">' +
-            '<span class="server-backups-title">Sunucu Güvenlik Yedekleri (<code>backups/</code>)</span>' +
+            '<span class="server-backups-title">' + t("profBackupsTitleHtml") + "</span>" +
             '<span class="pill">' + serverBackups.length + " / 10</span>" +
           "</div>" +
-          '<span class="inv-meta">Her Tam Geri Yükle öncesi otomatik alınır</span>' +
+          '<span class="inv-meta">' + esc(t("profBackupsSub")) + "</span>" +
         "</div>" +
         backupConfirmHtml +
         backupRowsHtml +
@@ -447,22 +452,22 @@
       '<div class="panel" style="margin-bottom:14px;">' +
         '<div class="panel-head">' +
           '<div>' +
-            '<h3 class="panel-title">Profil &amp; Veri Aktarımı</h3>' +
-            '<p class="panel-sub">Fotoğraflı tam yedek (.zip) veya yalnızca profil JSON dosyası indirin; eski v1.9.x JSON yedekleri de içe aktarılabilir.</p>' +
+            '<h3 class="panel-title">' + esc(t("profDataTitle")) + "</h3>" +
+            '<p class="panel-sub">' + esc(t("profDataSub")) + "</p>" +
             '<div style="margin-top:6px;"><span id="backupStatusPill" class="pill ' + backupCls + '">' + esc(backupLabel) + "</span></div>" +
           "</div>" +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;">' +
-            '<button id="btnExportZip" class="btn btn-sm btn-primary" type="button">Tam Yedek (.zip)</button>' +
-            '<button id="btnExportProfile" class="btn btn-sm" type="button">JSON İndir</button>' +
+            '<button id="btnExportZip" class="btn btn-sm btn-primary" type="button">' + esc(t("profExportZip")) + "</button>" +
+            '<button id="btnExportProfile" class="btn btn-sm" type="button">' + esc(t("profExportJson")) + "</button>" +
           "</div>" +
         "</div>" +
         '<div class="import-controls-box">' +
           '<div class="import-mode-row">' +
-            '<div class="seg-tabs" role="group" aria-label="İçe aktarma kipi">' +
-              '<button type="button" data-import-mode="merge" class="' + (importMode === "merge" ? "active" : "") + '">Birleştir</button>' +
-              '<button type="button" data-import-mode="replace" class="' + (importMode === "replace" ? "active" : "") + '">Tam Geri Yükle</button>' +
+            '<div class="seg-tabs" role="group" aria-label="' + esc(t("profImportModeAria")) + '">' +
+              '<button type="button" data-import-mode="merge" class="' + (importMode === "merge" ? "active" : "") + '">' + esc(t("profModeMerge")) + "</button>" +
+              '<button type="button" data-import-mode="replace" class="' + (importMode === "replace" ? "active" : "") + '">' + esc(t("profModeReplace")) + "</button>" +
             "</div>" +
-            '<label class="btn btn-sm" style="cursor:pointer;">Yedek Yükle (.zip / .json)<input id="inputImportProfile" type="file" accept=".zip,.json,application/zip,application/json" hidden></label>' +
+            '<label class="btn btn-sm" style="cursor:pointer;">' + esc(t("profUploadBackup")) + '<input id="inputImportProfile" type="file" accept=".zip,.json,application/zip,application/json" hidden></label>' +
           "</div>" +
           '<div id="importModeHint" class="import-mode-hint">' + esc(importHint) + "</div>" +
           confirmHtml +
@@ -470,10 +475,10 @@
         "</div>" +
         serverBackupsHtml +
         '<form id="formOwnerProfile" class="form-grid" style="margin-top:12px;">' +
-          '<label class="field"><span>Profil Adı</span><input id="ownerNameInput" type="text" maxlength="80" value="' + esc(profile.owner_name) + '"></label>' +
-          '<label class="field"><span>Genel Tercih Notu</span><input id="ownerPrefInput" type="text" maxlength="600" value="' + esc(profile.preferences_note || "") + '"></label>' +
-          '<label class="field"><span>Sipariş Geçmişi Saklama</span><select id="ownerOrderRetentionSelect">' + retentionOpts + "</select></label>" +
-          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">Profili Kaydet</button></div>' +
+          '<label class="field"><span>' + esc(t("profOwnerName")) + '</span><input id="ownerNameInput" type="text" maxlength="80" value="' + esc(profile.owner_name) + '"></label>' +
+          '<label class="field"><span>' + esc(t("profPrefNote")) + '</span><input id="ownerPrefInput" type="text" maxlength="600" value="' + esc(profile.preferences_note || "") + '"></label>' +
+          '<label class="field"><span>' + esc(t("profRetention")) + '</span><select id="ownerOrderRetentionSelect">' + retentionOpts + "</select></label>" +
+          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">' + esc(t("profSaveBtn")) + "</button></div>" +
         "</form>" +
       "</div>" +
       notifHtml +
@@ -487,14 +492,14 @@
           '<div class="panel" style="margin-bottom:14px;">' +
             '<div class="panel-head" style="margin-bottom:0;">' +
               '<div>' +
-                '<h3 class="panel-title">Gizlenen Öğeler</h3>' +
+                '<h3 class="panel-title">' + esc(t("profHiddenTitle")) + "</h3>" +
                 '<p class="panel-sub">' +
                   (hTot > 0
-                    ? (hRec + " kokteyl · " + hInv + " bar ürünü · " + hSug + " alışveriş önerisi gizli")
-                    : "Şu an gizlenmiş kokteyl, bar ürünü veya alışveriş önerisi yok.") +
+                    ? esc(t("profHiddenCount", { r: hRec, i: hInv, s: hSug }))
+                    : esc(t("profHiddenNone"))) +
                 "</p>" +
               "</div>" +
-              '<button id="btnProfileManageHidden" class="btn btn-sm" type="button">Gizlenenleri Yönet / Geri Getir' + (hTot > 0 ? " (" + hTot + ")" : "") + "</button>" +
+              '<button id="btnProfileManageHidden" class="btn btn-sm" type="button">' + esc(t("profHiddenManageBtn")) + (hTot > 0 ? " (" + hTot + ")" : "") + "</button>" +
             "</div>" +
           "</div>"
         );
@@ -504,12 +509,12 @@
         var keyMap = {};
         invAll.forEach(function (it) {
           var k = String(it.ingredient_key || "").trim().toLowerCase();
-          if (k && !keyMap[k]) keyMap[k] = it.name || k;
+          if (k && !keyMap[k]) keyMap[k] = App.invName(it) || k;
         });
         recsAll.forEach(function (r) {
           (r.ingredients || []).forEach(function (ing) {
             var k = String(ing.ingredient_key || "").trim().toLowerCase();
-            if (k && !keyMap[k]) keyMap[k] = ing.name || k;
+            if (k && !keyMap[k]) keyMap[k] = App.ingName(ing.name, ing.ingredient_key) || k;
           });
         });
         var opts = Object.keys(keyMap).sort(compareTr).map(function (k) {
@@ -519,28 +524,28 @@
       })() +
 
       '<div class="panel" style="margin-bottom:14px;">' +
-        '<div class="panel-head"><div><h3 class="panel-title">Aktif İkame Kuralları</h3><p class="panel-sub">Eksik malzeme yerine elinizdeki alternatifi otomatik eşleştirir.</p></div></div>' +
+        '<div class="panel-head"><div><h3 class="panel-title">' + esc(t("profSubsTitle")) + '</h3><p class="panel-sub">' + esc(t("profSubsSub")) + "</p></div></div>" +
         '<div class="rule-list">' + subsHtml + "</div>" +
         subPresetsHtml +
         '<form id="formAddSub" class="form-grid">' +
-          '<label class="field"><span>Kaynak Anahtar</span><input name="from_key" list="barosKeyOptions" required placeholder="lime_suyu"></label>' +
-          '<label class="field"><span>Kaynak Adı</span><input name="from_name" required placeholder="Lime Suyu"></label>' +
-          '<label class="field"><span>Hedef Anahtar</span><input name="to_key" list="barosKeyOptions" required placeholder="limon_suyu"></label>' +
-          '<label class="field"><span>Hedef Adı</span><input name="to_name" required placeholder="Limon"></label>' +
-          '<label class="field"><span>Rozet Etiketi</span><input name="label" required placeholder="İkame: Limon"></label>' +
-          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">+ Kural Ekle</button></div>' +
+          '<label class="field"><span>' + esc(t("profSubFromKey")) + '</span><input name="from_key" list="barosKeyOptions" required placeholder="lime_suyu"></label>' +
+          '<label class="field"><span>' + esc(t("profSubFromName")) + '</span><input name="from_name" required placeholder="' + esc(L("Lime Suyu", "Lime Juice")) + '"></label>' +
+          '<label class="field"><span>' + esc(t("profSubToKey")) + '</span><input name="to_key" list="barosKeyOptions" required placeholder="limon_suyu"></label>' +
+          '<label class="field"><span>' + esc(t("profSubToName")) + '</span><input name="to_name" required placeholder="' + esc(L("Limon", "Lemon")) + '"></label>' +
+          '<label class="field"><span>' + esc(t("profSubLabel")) + '</span><input name="label" required placeholder="' + esc(L("İkame: Limon", "Sub: Lemon")) + '"></label>' +
+          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">' + esc(t("profSubAddBtn")) + "</button></div>" +
         "</form>" +
       "</div>" +
 
       '<div class="panel" style="margin-bottom:0;">' +
-        '<div class="panel-head"><div><h3 class="panel-title">Kaçınılan Malzeme Uyarıları</h3><p class="panel-sub">Tarifleri gizlemez; konuklar isteyebileceği için kartlarda uyarı rozeti çıkarır.</p></div></div>' +
+        '<div class="panel-head"><div><h3 class="panel-title">' + esc(t("profAvoidTitle")) + '</h3><p class="panel-sub">' + esc(t("profAvoidSub")) + "</p></div></div>" +
         '<div class="rule-list">' + avoidHtml + "</div>" +
         avoidPresetsHtml +
         '<form id="formAddAvoid" class="form-grid">' +
-          '<label class="field"><span>Malzeme Anahtarı</span><input name="ingredient_key" list="barosKeyOptions" required placeholder="campari"></label>' +
-          '<label class="field"><span>Uyarı Etiketi</span><input name="label" required placeholder="Ev sahibi sevmiyor"></label>' +
-          '<label class="field"><span>Sebep (opsiyonel)</span><input name="reason" placeholder="Yoğun bitter tadı tercih edilmiyor"></label>' +
-          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">+ Uyarı Ekle</button></div>' +
+          '<label class="field"><span>' + esc(t("profAvoidKey")) + '</span><input name="ingredient_key" list="barosKeyOptions" required placeholder="campari"></label>' +
+          '<label class="field"><span>' + esc(t("profAvoidLabel")) + '</span><input name="label" required placeholder="' + esc(t("profAvoidHostDislikes")) + '"></label>' +
+          '<label class="field"><span>' + esc(t("profAvoidReason")) + '</span><input name="reason" placeholder="' + esc(L("Yoğun bitter tadı tercih edilmiyor", "Strong bitter taste not preferred")) + '"></label>' +
+          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">' + esc(t("profAvoidAddBtn")) + "</button></div>" +
         "</form>" +
       "</div>";
 
@@ -570,11 +575,11 @@
         var bp = document.getElementById("backupStatusPill");
         if (bp) {
           bp.className = "pill pill-ok";
-          bp.textContent = "Son yedek: Bugün";
+          bp.textContent = t("profBackupToday");
         }
         showToast(toastMsg);
       })
-      .catch(function () { showToast("Dışa aktarma başarısız"); });
+      .catch(function () { showToast(t("profExportFail")); });
   }
 
   function performProfileImport(file, mode) {
@@ -586,12 +591,14 @@
     }).then(function (res) {
       pendingReplaceFile = null;
       if (res.backup_file) lastSafetyBackup = res.backup_file;
-      var parts = [res.inventory_count + " ürün"];
+      var parts = [t("profImportPartsItem", { n: res.inventory_count })];
       if (Number(res.images_restored_count || 0) > 0) {
-        parts.push(res.images_restored_count + " fotoğraf");
+        parts.push(t("profImportPartsImg", { n: res.images_restored_count }));
       }
-      var msg = (mode === "replace" ? "Tam geri yükleme tamamlandı (" : "Profil içe aktarıldı (") + parts.join(", ") + ")";
-      if (res.backup_file) msg += " · Güvenlik yedeği: " + res.backup_file;
+      var msg = mode === "replace"
+        ? t("profImportReplaced", { parts: parts.join(", ") })
+        : t("profImportMerged", { parts: parts.join(", ") });
+      if (res.backup_file) msg += " · " + t("profLastSafety") + " " + res.backup_file;
       showToast(msg);
       return App.loadBootstrap();
     }).then(function () {
@@ -603,7 +610,7 @@
       }
       return undefined;
     }).catch(function (e) {
-      showToast("İçe aktarma hatası: " + e.message);
+      showToast(t("profImportErr", { msg: e.message }));
     });
   }
 
@@ -622,10 +629,10 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(objUrl);
-        showToast("Güvenlik yedeği indirildi: " + filename);
+        showToast(t("profBackupDlToast", { name: filename }));
       })
       .catch(function () {
-        showToast("Güvenlik yedeği indirilemedi");
+        showToast(t("profBackupDlFail"));
       });
   }
 
@@ -635,22 +642,22 @@
       var retEl = document.getElementById("ownerOrderRetentionSelect");
       var retVal = retEl ? Number(retEl.value) : 1;
       var p = Object.assign({}, state.bootstrap.profile, {
-        owner_name: document.getElementById("ownerNameInput").value.trim() || "Ev Barım",
+        owner_name: document.getElementById("ownerNameInput").value.trim() || t("ownerDefault"),
         preferences_note: document.getElementById("ownerPrefInput").value.trim(),
         order_retention_days: isNaN(retVal) ? 1 : retVal
       });
-      saveProfile(p, "Profil kaydedildi");
+      saveProfile(p, t("profSavedToast"));
     });
 
     var expZipBtn = document.getElementById("btnExportZip");
     if (expZipBtn) {
       expZipBtn.addEventListener("click", function () {
-        downloadBackup("./api/profile/export?format=zip", "baros-backup.zip", "Tam yedek (.zip) indirildi");
+        downloadBackup("./api/profile/export?format=zip", "baros-backup.zip", t("profExportZipToast"));
       });
     }
 
     document.getElementById("btnExportProfile").addEventListener("click", function () {
-      downloadBackup("./api/profile/export?format=json", "baros-profile.json", "Profil JSON indirildi");
+      downloadBackup("./api/profile/export?format=json", "baros-profile.json", t("profExportJsonToast"));
     });
 
     box.querySelectorAll("[data-import-mode]").forEach(function (btn) {
@@ -733,14 +740,14 @@
           }).then(function (res) {
             pendingBackupAction = null;
             if (res && res.backup_file) lastSafetyBackup = res.backup_file;
-            var msg = "Güvenlik yedeğine dönüldü";
-            if (res && res.backup_file) msg += " (önceki durum yedeklendi)";
+            var msg = t("profBackupRestoredToast");
+            if (res && res.backup_file) msg += t("profBackupRestoredNew");
             showToast(msg);
             return App.loadBootstrap();
           }).then(function () {
             return loadServerBackups();
           }).catch(function (e) {
-            showToast("Geri yükleme hatası: " + e.message);
+            showToast(t("profBackupRestoreErr", { msg: e.message }));
           }).finally(function () {
             confirmBackupActionBtn.disabled = false;
           });
@@ -749,10 +756,10 @@
             method: "DELETE"
           }).then(function () {
             pendingBackupAction = null;
-            showToast("Güvenlik yedeği silindi: " + action.filename);
+            showToast(t("profBackupDelToast", { name: action.filename }));
             return loadServerBackups();
           }).catch(function (e) {
-            showToast("Silme hatası: " + e.message);
+            showToast(t("profBackupDelErr", { msg: e.message }));
           }).finally(function () {
             confirmBackupActionBtn.disabled = false;
           });
@@ -788,14 +795,14 @@
             quarantineFiles = [];
             if (state.bootstrap) state.bootstrap.quarantine_count = 0;
             syncProfileAlertButton(0);
-            showToast("Karantina temizlendi (" + Number((res && res.cleared) || 0) + " dosya)");
+            showToast(t("profQClearedToast", { n: Number((res && res.cleared) || 0) }));
             return App.loadBootstrap();
           })
           .then(function () {
             return loadServerBackups();
           })
           .catch(function (e) {
-            showToast("Karantina temizlenemedi: " + e.message);
+            showToast(t("profQClearErr", { msg: e.message }));
           })
           .finally(function () {
             confirmQBtn.disabled = false;
@@ -810,10 +817,10 @@
         apiFetch("./api/notifications/test", { method: "POST" })
           .then(function (res) {
             if (res.ok) {
-              showToast("Test bildirimi gönderildi!");
+              showToast(t("profNotifSentToast"));
             } else {
               var fails = (res.channels || []).filter(function (c) { return !c.ok; }).map(function (c) { return c.channel + ": " + c.detail; }).join(", ");
-              showToast("Bildirim hatası: " + (fails || "bilinmiyor"));
+              showToast(t("profNotifErrToast", { msg: fails || L("bilinmiyor", "unknown") }));
             }
           })
           .catch(function (e) { showToast(e.message); })
@@ -838,7 +845,7 @@
         var id = cb.getAttribute("data-sub-toggle");
         var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
         p.substitutions.forEach(function (s) { if (s.id === id) s.enabled = cb.checked; });
-        saveProfile(p, "İkame kuralı güncellendi");
+        saveProfile(p, t("profSubUpdatedToast"));
       });
     });
 
@@ -847,7 +854,7 @@
         var id = btn.getAttribute("data-del-sub");
         var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
         p.substitutions = p.substitutions.filter(function (s) { return s.id !== id; });
-        saveProfile(p, "İkame kuralı silindi");
+        saveProfile(p, t("profSubDeletedToast"));
       });
     });
 
@@ -872,7 +879,7 @@
         note: "",
         enabled: true
       });
-      saveProfile(p, "İkame kuralı eklendi");
+      saveProfile(p, t("profSubAddedToast"));
     });
 
     box.querySelectorAll("[data-del-avoid]").forEach(function (btn) {
@@ -880,7 +887,7 @@
         var id = btn.getAttribute("data-del-avoid");
         var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
         p.avoid_rules = (p.avoid_rules || []).filter(function (a) { return a.id !== id; });
-        saveProfile(p, "Uyarı kuralı silindi");
+        saveProfile(p, t("profAvoidDeletedToast"));
       });
     });
 
@@ -897,13 +904,13 @@
         label: String(fd.get("label")).trim(),
         reason: String(fd.get("reason") || "").trim()
       });
-      saveProfile(p, "Uyarı kuralı eklendi");
+      saveProfile(p, t("profAvoidAddedToast"));
     });
 
     box.querySelectorAll("[data-quick-add-sub]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var sid = btn.getAttribute("data-quick-add-sub");
-        var preset = QUICK_SETUP_SUBSTITUTIONS.find(function (s) { return s.id === sid; });
+        var preset = App.getQuickSetupSubs(QUICK_SETUP_SUBSTITUTIONS).find(function (s) { return s.id === sid; });
         if (!preset) return;
         var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
         p.substitutions = Array.isArray(p.substitutions) ? p.substitutions : [];
@@ -912,7 +919,7 @@
         });
         if (!exists) {
           p.substitutions.push(Object.assign({ enabled: true }, preset));
-          saveProfile(p, "İkame kuralı eklendi");
+          saveProfile(p, t("profSubAddedToast"));
         }
       });
     });
@@ -920,22 +927,23 @@
     box.querySelectorAll("[data-quick-add-avoid]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var key = btn.getAttribute("data-quick-add-avoid");
-        var preset = QUICK_SETUP_AVOIDS.find(function (a) { return a.ingredient_key === key; });
+        var preset = App.getQuickSetupAvoids(QUICK_SETUP_AVOIDS).find(function (a) { return a.ingredient_key === key; });
         if (!preset) return;
         var p = JSON.parse(JSON.stringify(state.bootstrap.profile));
         p.avoid_rules = Array.isArray(p.avoid_rules) ? p.avoid_rules : [];
         var exists = p.avoid_rules.some(function (a) { return a.ingredient_key === preset.ingredient_key; });
         if (!exists) {
-          var labelBase = (p.owner_name && p.owner_name !== "Ev Barım")
-            ? (p.owner_name + " sevmiyor")
-            : "Ev sahibi sevmiyor";
+          var isDefaultOwner = !p.owner_name || p.owner_name === "Ev Barım" || p.owner_name === "My Home Bar";
+          var labelBase = isDefaultOwner
+            ? t("profAvoidHostDislikes")
+            : t("profAvoidOwnerDislikes", { owner: p.owner_name });
           p.avoid_rules.push({
             id: "avoid-" + preset.ingredient_key + "-" + Date.now(),
             ingredient_key: preset.ingredient_key,
             label: labelBase,
             reason: preset.reason || ""
           });
-          saveProfile(p, "Uyarı kuralı eklendi");
+          saveProfile(p, t("profAvoidAddedToast"));
         }
       });
     });
@@ -981,7 +989,7 @@
     if (p.hidden_recipe_ids.indexOf(recipeId) === -1) {
       p.hidden_recipe_ids.push(recipeId);
     }
-    return saveProfile(p, "Tarif gizlendi. Gizlenenler'den geri getirebilirsiniz.");
+    return saveProfile(p, L("Tarif gizlendi. Gizlenenler'den geri getirebilirsiniz.", "Recipe hidden. You can restore it from Hidden Items."));
   }
 
   function hideInventoryItem(itemId) {
@@ -991,7 +999,7 @@
     if (p.hidden_inventory_ids.indexOf(itemId) === -1) {
       p.hidden_inventory_ids.push(itemId);
     }
-    return saveProfile(p, "Ürün Barım'dan gizlendi. Gizlenenler'den geri getirebilirsiniz.");
+    return saveProfile(p, L("Ürün Barım'dan gizlendi. Gizlenenler'den geri getirebilirsiniz.", "Item hidden from My Bar. You can restore it from Hidden Items."));
   }
 
   function hideSuggestion(sugKey) {
@@ -1002,7 +1010,7 @@
     if (p.hidden_suggestion_keys.indexOf(k) === -1) {
       p.hidden_suggestion_keys.push(k);
     }
-    return saveProfile(p, "Öneri gizlendi. Gizlenenler'den geri getirebilirsiniz.");
+    return saveProfile(p, t("shopSugHiddenToast"));
   }
 
   function resolveHiddenSuggestionMeta(sugKey) {
@@ -1013,7 +1021,7 @@
       if (c && typeof c === "object") {
         var ck = normalizeSuggestionKey(c.ingredient_key, c.name);
         if (ck === k) {
-          return { title: c.name || k, sub: c.category || "BarOS Seçkisi" };
+          return { title: c.name || k, sub: c.category ? App.trCat(c.category) : L("BarOS Seçkisi", "BarOS Pick") };
         }
       }
     }
@@ -1021,23 +1029,23 @@
     for (var j = 0; j < custom.length; j++) {
       var cu = custom[j];
       if (normalizeSuggestionKey(cu.ingredient_key, cu.name) === k) {
-        return { title: cu.name || k, sub: "Özel Öneri" };
+        return { title: cu.name || k, sub: L("Özel Öneri", "Custom Pick") };
       }
     }
     var oneMiss = (state.bootstrap && state.bootstrap.one_missing) || [];
     for (var m = 0; m < oneMiss.length; m++) {
       if (String(oneMiss[m].ingredient_key || "").toLowerCase() === k) {
-        return { title: oneMiss[m].ingredient_name || k, sub: "1 Eksik Analizi" };
+        return { title: App.ingName(oneMiss[m].ingredient_name, oneMiss[m].ingredient_key) || k, sub: L("1 Eksik Analizi", "1-Missing Analysis") };
       }
     }
     var inv = (state.bootstrap && state.bootstrap.inventory) || [];
     for (var n = 0; n < inv.length; n++) {
       if (String(inv[n].ingredient_key || "").toLowerCase() === k) {
-        return { title: itemDisplayTitle(inv[n]), sub: inv[n].category || "Bar Ürünü" };
+        return { title: itemDisplayTitle(inv[n]), sub: inv[n].category ? App.trCat(inv[n].category) : L("Bar Ürünü", "Bar Item") };
       }
     }
     var cleanLabel = k.indexOf("name:") === 0 ? k.slice(5) : k.replace(/_/g, " ");
-    return { title: cleanLabel, sub: "Gizlenen Öneri" };
+    return { title: cleanLabel, sub: L("Gizlenen Öneri", "Hidden Suggestion") };
   }
 
   function openHiddenItemsModal(tab) {
@@ -1063,7 +1071,7 @@
     } else {
       p.hidden_suggestion_keys = (p.hidden_suggestion_keys || []).filter(function (id) { return !removeSet[String(id)]; });
     }
-    return saveProfile(p, idsToRestore.length + " öğe geri getirildi").then(function () {
+    return saveProfile(p, L(idsToRestore.length + " öğe geri getirildi", "Restored " + idsToRestore.length + " item(s)")).then(function () {
       if (!document.getElementById("hiddenItemsOverlay").classList.contains("hidden")) {
         var si = document.getElementById("hiddenSearchInput");
         renderHiddenItemsModal(si ? si.value : "");
@@ -1092,8 +1100,8 @@
         var r = recipesById[id];
         return {
           id: id,
-          title: r ? r.name : id,
-          sub: r ? (r.category + " · " + (r.style || "Klasik")) : "Tarif"
+          title: r ? App.recName(r) : id,
+          sub: r ? (App.trCat(r.category) + " · " + App.trStyle(r.style || "Klasik")) : L("Tarif", "Recipe")
         };
       });
     } else if (tab === "inventory") {
@@ -1102,7 +1110,7 @@
         return {
           id: id,
           title: it ? itemDisplayTitle(it) : id,
-          sub: it ? (it.category + (it.track_mode !== "count" ? " · %" + it.abv + " ABV" : "")) : "Bar Ürünü"
+          sub: it ? (App.trCat(it.category) + (it.track_mode !== "count" ? " · " + App.formatAbv(it.abv) : "")) : L("Bar Ürünü", "Bar Item")
         };
       });
     } else {
@@ -1117,13 +1125,14 @@
       : entries;
 
     var tabBtns = [
-      { id: "recipes", label: "Kokteyller (" + hRecIds.length + ")" },
-      { id: "inventory", label: "Barım (" + hInvIds.length + ")" },
-      { id: "suggestions", label: "Öneriler (" + hSugKeys.length + ")" }
-    ].map(function (t) {
-      return '<button type="button" class="' + (tab === t.id ? "active" : "") + '" data-hidden-tab="' + t.id + '">' + esc(t.label) + "</button>";
+      { id: "recipes", label: t("hiddenTabRecipes", { n: hRecIds.length }) },
+      { id: "inventory", label: t("hiddenTabBar", { n: hInvIds.length }) },
+      { id: "suggestions", label: t("hiddenTabSug", { n: hSugKeys.length }) }
+    ].map(function (tabDef) {
+      return '<button type="button" class="' + (tab === tabDef.id ? "active" : "") + '" data-hidden-tab="' + tabDef.id + '">' + esc(tabDef.label) + "</button>";
     }).join("");
 
+    var emptyTabMsg = tab === "recipes" ? t("hiddenEmptyRecipes") : (tab === "inventory" ? t("hiddenEmptyBar") : t("hiddenEmptySug"));
     var rowsHtml = visible.length
       ? visible.map(function (e) {
           return (
@@ -1135,19 +1144,19 @@
                   '<div class="inv-meta">' + esc(e.sub) + "</div>" +
                 "</span>" +
               "</label>" +
-              '<button class="btn btn-sm" type="button" data-restore-one="' + esc(e.id) + '">Geri Getir</button>' +
+              '<button class="btn btn-sm" type="button" data-restore-one="' + esc(e.id) + '">' + esc(t("hiddenRestoreBtn")) + "</button>" +
             "</div>"
           );
         }).join("")
-      : '<div class="empty-state" style="padding:18px;">' + (entries.length ? "Aramaya uyan gizli öğe bulunamadı." : "Bu sekmede gizlenmiş öğe yok.") + "</div>";
+      : '<div class="empty-state" style="padding:18px;">' + esc(entries.length ? L("Aramaya uyan gizli öğe bulunamadı.", "No hidden items match your search.") : emptyTabMsg) + "</div>";
 
     body.innerHTML =
       '<div class="seg-tabs hidden-modal-tabs" role="tablist">' + tabBtns + "</div>" +
-      '<input id="hiddenSearchInput" class="search-input" style="padding-left:12px;margin:10px 0;" type="search" placeholder="Gizlenenler içinde ara..." value="' + esc(queryText || "") + '">' +
+      '<input id="hiddenSearchInput" class="search-input" style="padding-left:12px;margin:10px 0;" type="search" placeholder="' + esc(L("Gizlenenler içinde ara...", "Search hidden items...")) + '" value="' + esc(queryText || "") + '">' +
       '<div class="hidden-items-list">' + rowsHtml + "</div>" +
       '<div class="hidden-modal-foot">' +
-        '<button id="btnRestoreSelected" class="btn btn-primary btn-sm" type="button" disabled>Seçilenleri Geri Getir (0)</button>' +
-        '<button id="btnRestoreAllTab" class="btn btn-sm" type="button"' + (entries.length ? "" : " disabled") + ">Bu Sekmedekilerin Tümünü Geri Getir</button>" +
+        '<button id="btnRestoreSelected" class="btn btn-primary btn-sm" type="button" disabled>' + esc(L("Seçilenleri Geri Getir (0)", "Restore Selected (0)")) + "</button>" +
+        '<button id="btnRestoreAllTab" class="btn btn-sm" type="button"' + (entries.length ? "" : " disabled") + ">" + esc(t("hiddenRestoreAll")) + "</button>" +
       "</div>";
 
     body.querySelectorAll("[data-hidden-tab]").forEach(function (btn) {
@@ -1173,7 +1182,7 @@
       var checked = body.querySelectorAll(".hidden-restore-cb:checked").length;
       if (selBtn) {
         selBtn.disabled = checked === 0;
-        selBtn.textContent = "Seçilenleri Geri Getir (" + checked + ")";
+        selBtn.textContent = L("Seçilenleri Geri Getir (", "Restore Selected (") + checked + ")";
       }
     }
     body.querySelectorAll(".hidden-restore-cb").forEach(function (cb) {
@@ -1207,41 +1216,48 @@
   /* Copy Shopping List */
   function getShoppingBroadGroup(cat) {
     var c = String(cat || "").trim();
-    if (!c) return "Diğer";
+    if (!c) return "other";
     var spiritCats = ["Votka", "Cin", "Tekila", "Rom", "Viski", "Likör & Aperatif", "Şarap (Kırmızı)", "Şarap (Beyaz)", "Şarap (Pembe / Roze)", "Köpüklü & Vermut", "Bitterler", "Rakı", "Bira"];
     var bevCats = ["Meyve Suyu", "Gazoz", "Tonik", "Maden Suyu", "Soda", "Kola & Enerji", "Şurup", "Kahve & Çay", "Su / Buz"];
     var freshCats = ["Meyve", "Sebze", "Ot", "Baharat", "Sos & Süt Ürünleri"];
-    if (spiritCats.indexOf(c) !== -1) return "İçkiler";
-    if (bevCats.indexOf(c) !== -1) return "İçecekler & Mikserler";
-    if (freshCats.indexOf(c) !== -1) return "Taze Malzeme & Diğer";
-    return "Diğer";
+    if (spiritCats.indexOf(c) !== -1) return "spirits";
+    if (bevCats.indexOf(c) !== -1) return "bevs";
+    if (freshCats.indexOf(c) !== -1) return "fresh";
+    return "other";
   }
 
   function copyShoppingList() {
     var items = (state.shopping || []).filter(function (s) { return !s.checked; });
     if (!items.length) {
-      showToast("Kopyalanacak bekleyen ürün yok");
+      showToast(t("shopCopyEmpty"));
       return;
     }
-    var groupOrder = ["İçkiler", "İçecekler & Mikserler", "Taze Malzeme & Diğer", "Diğer"];
+    var groupDefs = [
+      { key: "spirits", label: L("İçkiler", "Spirits") },
+      { key: "bevs", label: L("İçecekler & Mikserler", "Beverages & Mixers") },
+      { key: "fresh", label: L("Taze Malzeme & Diğer", "Fresh Ingredients & Produce") },
+      { key: "other", label: L("Diğer", "Other") }
+    ];
     var buckets = {};
-    groupOrder.forEach(function (g) { buckets[g] = []; });
-    items.slice().sort(function (a, b) { return compareTr(a.name, b.name); }).forEach(function (it) {
+    groupDefs.forEach(function (g) { buckets[g.key] = []; });
+    items.slice().sort(function (a, b) {
+      return compareTr(App.ingName(a.name, a.ingredient_key), App.ingName(b.name, b.ingredient_key));
+    }).forEach(function (it) {
       buckets[getShoppingBroadGroup(it.category)].push(it);
     });
-    var lines = ["BarOS Alışveriş Listesi (" + items.length + " ürün)"];
-    groupOrder.forEach(function (g) {
-      if (!buckets[g].length) return;
+    var lines = [t("shopCopyHeader") + " (" + items.length + ")"];
+    groupDefs.forEach(function (g) {
+      if (!buckets[g.key].length) return;
       lines.push("");
-      lines.push(g + ":");
-      buckets[g].forEach(function (it) {
-        lines.push("- " + it.name + (it.note ? " (" + it.note + ")" : ""));
+      lines.push(g.label + ":");
+      buckets[g.key].forEach(function (it) {
+        lines.push("- " + App.ingName(it.name, it.ingredient_key) + (it.note ? " (" + it.note + ")" : ""));
       });
     });
     copyTextToClipboard(lines.join("\n")).then(function () {
-      showToast(items.length + " ürün panoya kopyalandı!");
+      showToast(t("shopCopiedToast", { n: items.length }));
     }).catch(function () {
-      showToast("Panoya kopyalama desteklenmiyor.");
+      showToast(t("copyFailed"));
     });
   }
 
@@ -1255,28 +1271,36 @@
     var showStocked = Boolean(state.showStockedSuggestions);
     var hiddenStockedCount = 0;
 
+    var recById = {};
+    ((state.bootstrap && state.bootstrap.recipes) || []).forEach(function (r) { recById[r.id] = r; });
+
     // Group 1: En Çok Tarif Açan Eksikler (computed live excluding hidden recipes)
     var topMissingRows = [];
     oneMissing.forEach(function (grp) {
       var key = String(grp.ingredient_key || "").trim().toLowerCase();
-      var name = String(grp.ingredient_name || key).trim();
-      var sugKey = normalizeSuggestionKey(key, name);
+      var rawName = String(grp.ingredient_name || key).trim();
+      var name = App.ingName(rawName, key);
+      var sugKey = normalizeSuggestionKey(key, rawName);
       if (isSuggestionHidden(sugKey)) return;
       var activeRecs = (grp.recipes || []).filter(function (r) { return !isRecipeHidden(r.id); });
       if (!activeRecs.length) return;
-      var stocked = isIngredientAdequatelyStocked(key, name);
+      var stocked = isIngredientAdequatelyStocked(key, rawName);
       if (stocked && !showStocked) {
         hiddenStockedCount += 1;
         return;
       }
-      var recNames = activeRecs.slice(0, 3).map(function (r) { return r.name; }).join(", ");
+      var recNames = activeRecs.slice(0, 3).map(function (r) {
+        var fullRec = recById[r.id];
+        return fullRec ? App.recName(fullRec) : r.name;
+      }).join(", ");
       topMissingRows.push({
         name: name,
+        rawName: rawName,
         key: key,
         sugKey: sugKey,
         cat: "",
-        desc: recNames + (activeRecs.length > 3 ? " +" + (activeRecs.length - 3) + " daha" : ""),
-        badge: "+" + activeRecs.length + " tarif",
+        desc: recNames + (activeRecs.length > 3 ? " +" + (activeRecs.length - 3) + L(" daha", " more") : ""),
+        badge: "+" + activeRecs.length + L(" tarif", " recipes"),
         badgeCls: "pill-ok",
         stocked: stocked,
         unlockCount: activeRecs.length,
@@ -1303,14 +1327,17 @@
       var dedup = it.id;
       if (seenLow[dedup]) return;
       seenLow[dedup] = true;
-      var badge = it.track_mode === "count" ? "Azaldı" : (isLow ? "Dipte" : "★ Tekrar Al");
+      var badge = it.track_mode === "count" ? t("barLowBadge") : (isLow ? App.trStatus("Dipte") : t("barRebuyBadge"));
       var badgeCls = isLow ? "pill-warn" : "pill-ok";
       var desc = it.track_mode === "count"
-        ? (it.quantity + " " + (it.unit || "adet") + " kaldı")
-        : (it.rebuy_flag === "rebuy" && isLow ? "Dipte · ★ Tekrar Al işaretli" : (isLow ? "Şişe dipte" : "Stokta yok · ★ Tekrar Al işaretli"));
+        ? (it.quantity + " " + App.trUnit(it.unit || "adet") + L(" kaldı", " left"))
+        : (it.rebuy_flag === "rebuy" && isLow
+          ? L("Dipte · ★ Tekrar Al işaretli", "Low · ★ Rebuy flagged")
+          : (isLow ? L("Şişe dipte", "Bottle running low") : L("Stokta yok · ★ Tekrar Al işaretli", "Out of stock · ★ Rebuy flagged")));
       if (it.personal_note) desc += " · " + it.personal_note.slice(0, 50);
       lowAndRebuyRows.push({
         name: title,
+        rawName: title,
         key: it.ingredient_key || "",
         sugKey: sugKey,
         cat: it.category || "",
@@ -1338,11 +1365,12 @@
       curatedRows.push({
         customId: entry.id,
         name: name,
+        rawName: name,
         key: key,
         sugKey: sugKey,
         cat: entry.category || "",
         desc: entry.reason || "",
-        badge: "Özel",
+        badge: L("Özel", "Custom"),
         badgeCls: "pill-sub",
         stocked: stocked,
         isCustom: true
@@ -1364,6 +1392,7 @@
       }
       curatedRows.push({
         name: name,
+        rawName: name,
         key: key,
         sugKey: sugKey,
         cat: cat,
@@ -1377,9 +1406,9 @@
 
     return {
       groups: [
-        { title: "En Çok Tarif Açan Eksikler", rows: topMissingRows },
-        { title: "Dipte & Tekrar Alınacaklar", rows: lowAndRebuyRows },
-        { title: "BarOS Seçkisi & Özel Öneriler", rows: curatedRows }
+        { title: L("En Çok Tarif Açan Eksikler", "Highest-Impact Missing Items"), rows: topMissingRows },
+        { title: L("Dipte & Tekrar Alınacaklar", "Low Stock & Rebuy Picks"), rows: lowAndRebuyRows },
+        { title: L("BarOS Seçkisi & Özel Öneriler", "BarOS Picks & Custom Ideas"), rows: curatedRows }
       ],
       hiddenStockedCount: hiddenStockedCount,
       hiddenSuggestionsCount: (prof.hidden_suggestion_keys || []).length,
@@ -1391,17 +1420,17 @@
     updateShoppingBadge();
     var items = state.shopping || [];
     var pending = items.filter(function (s) { return !s.checked; }).sort(function (a, b) {
-      return compareTr(a.name, b.name);
+      return compareTr(App.ingName(a.name, a.ingredient_key), App.ingName(b.name, b.ingredient_key));
     });
     var checked = items.filter(function (s) { return s.checked; }).sort(function (a, b) {
-      return compareTr(a.name, b.name);
+      return compareTr(App.ingName(a.name, a.ingredient_key), App.ingName(b.name, b.ingredient_key));
     });
 
     var lowBtn = document.getElementById("btnAddLowStockShopping");
     if (lowBtn) {
       var lowCount = getLowStockItems().length;
       lowBtn.hidden = lowCount === 0;
-      lowBtn.textContent = "Diptekileri Ekle (" + lowCount + ")";
+      lowBtn.textContent = t("btnAddLowStock", { n: lowCount });
     }
     var copyBtn = document.getElementById("btnCopyShoppingList");
     if (copyBtn) {
@@ -1412,20 +1441,22 @@
     if (!body) return;
 
     function rowHtml(it) {
+      var dispName = App.ingName(it.name, it.ingredient_key);
+      var dispCat = it.category ? App.trCat(it.category) : "";
       return (
         '<div class="shopping-item ' + (it.checked ? "checked" : "") + '">' +
           '<div class="shopping-item-top">' +
             '<label class="shopping-check-label">' +
               '<input type="checkbox" data-shop-toggle="' + esc(it.id) + '" ' + (it.checked ? "checked" : "") + ">" +
               '<span style="min-width:0;">' +
-                '<div class="shopping-name" style="font-weight:700;font-size:0.9rem;">' + esc(it.name) + "</div>" +
-                (it.category || it.note ? '<div class="inv-meta">' + [it.category, it.note].filter(Boolean).map(esc).join(" · ") + "</div>" : "") +
+                '<div class="shopping-name" style="font-weight:700;font-size:0.9rem;">' + esc(dispName) + "</div>" +
+                (dispCat || it.note ? '<div class="inv-meta">' + [dispCat, it.note].filter(Boolean).map(esc).join(" · ") + "</div>" : "") +
               "</span>" +
             "</label>" +
-            '<button class="btn btn-sm btn-danger" type="button" data-shop-del="' + esc(it.id) + '" aria-label="Sil">Sil</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" data-shop-del="' + esc(it.id) + '" aria-label="' + esc(t("profBackupDelete")) + '">' + esc(t("profBackupDelete")) + "</button>" +
           "</div>" +
           (!it.checked
-            ? '<div class="shopping-actions"><button class="btn btn-sm btn-primary" type="button" data-shop-restock="' + esc(it.id) + '">Alındı → Barıma Ekle</button></div>'
+            ? '<div class="shopping-actions"><button class="btn btn-sm btn-primary" type="button" data-shop-restock="' + esc(it.id) + '">' + esc(L("Alındı → ", "Bought → ") + t("shopRestockBtn")) + "</button></div>"
             : "") +
         "</div>"
       );
@@ -1434,25 +1465,26 @@
     var smart = buildSmartSuggestionGroups();
     var suggestGroupsHtml = smart.groups.filter(function (g) { return g.rows.length > 0; }).map(function (grp) {
       var rowsHtml = grp.rows.map(function (s) {
-        var inList = isInShoppingList(s.key, s.name);
+        var inList = isInShoppingList(s.key, s.rawName || s.name) || isInShoppingList(s.key, s.name);
+        var dispCat = s.cat ? App.trCat(s.cat) : "";
         var badgeHtml = s.badge
           ? ' <span class="pill ' + esc(s.badgeCls || "") + ' suggest-pill">' + esc(s.badge) + "</span>"
           : "";
         var stockedPill = s.stocked
-          ? ' <span class="pill pill-ok suggest-pill">Stokta ✓</span>'
+          ? ' <span class="pill pill-ok suggest-pill">' + esc(t("guidePartyInStock")) + " ✓</span>"
           : "";
         var actionBtn = s.isCustom
-          ? '<button class="btn btn-sm btn-danger" type="button" data-del-custom-sug="' + esc(s.customId) + '">Sil</button>'
-          : '<button class="btn btn-sm" type="button" data-hide-sug="' + esc(s.sugKey) + '" title="Bu öneriyi gizle">Gizle</button>';
+          ? '<button class="btn btn-sm btn-danger" type="button" data-del-custom-sug="' + esc(s.customId) + '">' + esc(t("profBackupDelete")) + "</button>"
+          : '<button class="btn btn-sm" type="button" data-hide-sug="' + esc(s.sugKey) + '" title="' + esc(L("Bu öneriyi gizle", "Hide this suggestion")) + '">' + esc(t("shopSugHideBtn")) + "</button>";
         return (
           '<div class="shopping-suggest-row">' +
             '<span style="min-width:0;flex:1;">' +
               "<strong>" + esc(s.name) + "</strong>" + badgeHtml + stockedPill +
-              (s.desc ? '<div class="inv-meta">' + (s.cat ? esc(s.cat) + " · " : "") + esc(s.desc) + "</div>" : "") +
+              (s.desc ? '<div class="inv-meta">' + (dispCat ? esc(dispCat) + " · " : "") + esc(s.desc) + "</div>" : "") +
             "</span>" +
             '<div class="shopping-suggest-actions">' +
-              '<button class="btn btn-sm" type="button" data-shop-quick="' + esc(s.name) + '" data-shop-quick-key="' + esc(s.key) + '" data-shop-quick-cat="' + esc(s.cat) + '" ' + (inList ? "disabled" : "") + ">" +
-                (inList ? "✓ Listede" : "+ Ekle") +
+              '<button class="btn btn-sm" type="button" data-shop-quick="' + esc(s.rawName || s.name) + '" data-shop-quick-key="' + esc(s.key) + '" data-shop-quick-cat="' + esc(s.cat) + '" ' + (inList ? "disabled" : "") + ">" +
+                esc(inList ? t("barInList") : t("btnAdd")) +
               "</button>" +
               actionBtn +
             "</div>" +
@@ -1463,32 +1495,32 @@
     }).join("");
 
     if (!suggestGroupsHtml) {
-      suggestGroupsHtml = '<div class="inv-meta" style="padding:10px 4px;">Gösterilecek yeni öneri kalmadı. Stoktaki önerileri görmek için yukarıdaki anahtarı açabilirsiniz.</div>';
+      suggestGroupsHtml = '<div class="inv-meta" style="padding:10px 4px;">' + esc(L("Gösterilecek yeni öneri kalmadı. Stoktaki önerileri görmek için yukarıdaki anahtarı açabilirsiniz.", "No new suggestions left. Toggle the switch above to show items already in stock.")) + "</div>";
     }
 
     var stockedBtnLabel = state.showStockedSuggestions
-      ? "Stoktakileri Gizle"
-      : ("Stoktakileri Göster" + (smart.hiddenStockedCount > 0 ? " (" + smart.hiddenStockedCount + ")" : ""));
+      ? L("Stoktakileri Gizle", "Hide Stocked")
+      : (t("shopSugShowStocked") + (smart.hiddenStockedCount > 0 ? " (" + smart.hiddenStockedCount + ")" : ""));
 
     var hiddenSugBtn = smart.hiddenSuggestionsCount > 0
-      ? '<button id="btnShopHiddenSuggestions" class="btn btn-sm" type="button">Gizlenenler (' + smart.hiddenSuggestionsCount + ")</button>"
+      ? '<button id="btnShopHiddenSuggestions" class="btn btn-sm" type="button">' + esc(t("btnHiddenCount", { n: smart.hiddenSuggestionsCount })) + "</button>"
       : "";
 
     var customFormHtml =
       '<details class="custom-sug-form-box">' +
-        '<summary>+ Özel Öneri Ekle</summary>' +
+        '<summary>' + esc(L("+ Özel Öneri Ekle", "+ Add Custom Suggestion")) + "</summary>" +
         '<form id="formAddCustomSuggestion" class="form-grid" style="margin-top:8px;">' +
-          '<label class="field"><span>Ürün Adı</span><input name="name" required maxlength="120" placeholder="Örn: Maraschino Likörü"></label>' +
-          '<label class="field"><span>Tür Anahtarı (opsiyonel)</span><input name="ingredient_key" maxlength="60" placeholder="maraschino"></label>' +
-          '<label class="field"><span>Kategori (opsiyonel)</span><input name="category" maxlength="50" placeholder="Likör & Aperatif"></label>' +
-          '<label class="field"><span>Neden / Not (opsiyonel)</span><input name="reason" maxlength="300" placeholder="Last Word için gerekli"></label>' +
-          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary btn-sm" type="submit">Öneriye Kaydet</button></div>' +
+          '<label class="field"><span>' + esc(t("barFormName")) + '</span><input name="name" required maxlength="120" placeholder="' + esc(L("Örn: Maraschino Likörü", "e.g., Maraschino Liqueur")) + '"></label>' +
+          '<label class="field"><span>' + esc(t("barFormKey")) + '</span><input name="ingredient_key" maxlength="60" placeholder="maraschino"></label>' +
+          '<label class="field"><span>' + esc(t("barFormCat")) + '</span><input name="category" maxlength="50" placeholder="' + esc(L("Likör & Aperatif", "Liqueur & Aperitif")) + '"></label>' +
+          '<label class="field"><span>' + esc(L("Neden / Not (opsiyonel)", "Reason / Note (optional)")) + '</span><input name="reason" maxlength="300" placeholder="' + esc(L("Last Word için gerekli", "Needed for Last Word")) + '"></label>' +
+          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary btn-sm" type="submit">' + esc(L("Öneriye Kaydet", "Save Suggestion")) + "</button></div>" +
         "</form>" +
       "</details>";
 
     var suggestToolbarHtml =
       '<div class="shopping-suggest-toolbar">' +
-        '<button id="btnRefreshSuggestions" class="btn btn-sm" type="button">↻ Güncelle</button>' +
+        '<button id="btnRefreshSuggestions" class="btn btn-sm" type="button">' + esc(L("↻ Güncelle", "↻ Refresh")) + "</button>" +
         '<button id="btnToggleStockedSuggestions" class="chip ' + (state.showStockedSuggestions ? "active" : "") + '" type="button" aria-pressed="' + (state.showStockedSuggestions ? "true" : "false") + '">' + esc(stockedBtnLabel) + "</button>" +
         hiddenSugBtn +
       "</div>";
@@ -1496,22 +1528,22 @@
     var suggestOpen = state.shoppingSuggestOpen === null ? !items.length : Boolean(state.shoppingSuggestOpen);
     var suggestHtml =
       '<details class="shopping-suggest-box"' + (suggestOpen ? " open" : "") + ">" +
-        '<summary>BarOS Önerileri (' + smart.totalVisible + ") ▸</summary>" +
+        "<summary>" + esc(t("shopSugTitle")) + " (" + smart.totalVisible + ") ▸</summary>" +
         '<div class="shopping-suggest-list">' + suggestToolbarHtml + customFormHtml + suggestGroupsHtml + "</div>" +
       "</details>";
 
     var html = "";
     if (!items.length) {
-      html = '<div class="empty-state">Alışveriş listeniz boş. Eksik Malzemeli sekmesinden, Barım detaylarından veya yukarıdaki kutudan ekleme yapabilirsiniz.</div>';
+      html = '<div class="empty-state"><strong>' + esc(t("shopEmptyTitle")) + '</strong><div class="inv-meta" style="margin-top:4px;">' + esc(t("shopEmptySub")) + "</div></div>";
     } else {
       if (pending.length) {
-        html += '<div class="shopping-section-head">Alınacaklar (' + pending.length + ')</div>' +
+        html += '<div class="shopping-section-head">' + esc(t("shopPendingHead", { n: pending.length })) + "</div>" +
           '<div class="shopping-list-grid">' + pending.map(rowHtml).join("") + "</div>";
       } else {
-        html += '<div class="inv-meta" style="text-align:center;padding:8px;">Tüm ürünler işaretlendi!</div>';
+        html += '<div class="inv-meta" style="text-align:center;padding:8px;">' + esc(L("Tüm ürünler işaretlendi!", "All items checked off!")) + "</div>";
       }
       if (checked.length) {
-        html += '<div class="shopping-section-head" style="margin-top:12px;">Alınanlar (' + checked.length + ")</div>" +
+        html += '<div class="shopping-section-head" style="margin-top:12px;">' + esc(t("shopCheckedHead", { n: checked.length })) + "</div>" +
           '<div class="shopping-list-grid">' + checked.map(rowHtml).join("") + "</div>";
       }
     }
@@ -1566,7 +1598,7 @@
             state.dirty.all = true;
             state.dirty.makeable = true;
             state.dirty.missing = true;
-            showToast("Listeden silindi");
+            showToast(t("shopRemovedToast"));
             renderShoppingPage();
           })
           .catch(function (e) { showToast(e.message); });
@@ -1578,8 +1610,8 @@
         var id = btn.getAttribute("data-shop-restock");
         apiFetch("./api/shopping/" + encodeURIComponent(id) + "/restock", { method: "POST" })
           .then(function (res) {
-            var invName = (res.inventory_item && (res.inventory_item.brand || res.inventory_item.name)) || "Ürün";
-            showToast(invName + " barınıza eklendi!");
+            var invDisp = res.inventory_item ? itemDisplayTitle(res.inventory_item) : L("Ürün", "Item");
+            showToast(t("shopRestockedToast", { name: invDisp }));
             return App.loadBootstrap();
           })
           .catch(function (e) { showToast(e.message); });
@@ -1611,7 +1643,7 @@
         p.custom_shopping_suggestions = (p.custom_shopping_suggestions || []).filter(function (x) {
           return x.id !== cid;
         });
-        saveProfile(p, "Özel öneri silindi");
+        saveProfile(p, L("Özel öneri silindi", "Custom suggestion deleted"));
       });
     });
 
@@ -1620,7 +1652,7 @@
       refreshBtn.addEventListener("click", function () {
         state.shoppingSuggestOpen = true;
         App.loadBootstrap().then(function () {
-          showToast("Öneriler güncellendi");
+          showToast(L("Öneriler güncellendi", "Suggestions refreshed"));
         });
       });
     }
@@ -1658,7 +1690,7 @@
           category: String(fd.get("category") || "").trim(),
           reason: String(fd.get("reason") || "").trim()
         });
-        saveProfile(p, "Özel öneri eklendi");
+        saveProfile(p, L("Özel öneri eklendi", "Custom suggestion added"));
       });
     }
   }

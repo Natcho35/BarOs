@@ -31,6 +31,10 @@
     }, 450);
   }
 
+  function L(tr, en) {
+    return App.getLang() === "en" ? en : tr;
+  }
+
   function updateBarCountersInPlace(accEl) {
     if (!state.bootstrap) return;
     var rawInv = state.bootstrap.inventory || [];
@@ -62,27 +66,38 @@
         var stCount = catItems.filter(isItemStocked).length;
         var pill = accEl.querySelector(".inv-accordion-meta .pill");
         if (pill) {
-          pill.textContent = stCount + " / " + catItems.length + " stokta";
+          pill.textContent = App.t("barInStockCount", { s: stCount, t: catItems.length });
           pill.classList.toggle("pill-ok", stCount > 0);
         }
       }
     }
   }
 
+  function dispItemTitle(item) {
+    var brand = ((item && item.brand) || "").trim();
+    var name = App.invName(item).trim();
+    if (brand && brand.toLowerCase() !== String((item && item.name) || "").trim().toLowerCase()) return brand;
+    return name || brand;
+  }
+
   /* Barım Tab (3 Sections + Collapsible Category Accordions) */
   function renderInvRowHtml(item) {
     var brand = (item.brand || "").trim();
-    var name = (item.name || "").trim();
-    var hasDistinctBrand = brand && brand.toLowerCase() !== name.toLowerCase();
-    var title = hasDistinctBrand ? brand : name;
+    var rawName = (item.name || "").trim();
+    var dispName = App.invName(item).trim();
+    var dispNote = App.invNote(item);
+    var hasDistinctBrand = brand && brand.toLowerCase() !== rawName.toLowerCase();
+    var title = hasDistinctBrand ? brand : dispName;
     var metaParts = [];
-    if (hasDistinctBrand) metaParts.push(esc(name));
-    if (item.track_mode !== "count") metaParts.push("%" + esc(item.abv) + " ABV");
-    if (item.notes) metaParts.push(esc(item.notes));
+    if (hasDistinctBrand) metaParts.push(esc(dispName));
+    if (item.track_mode !== "count") {
+      metaParts.push(App.getLang() === "en" ? (esc(item.abv) + "% ABV") : ("%" + esc(item.abv) + " ABV"));
+    }
+    if (dispNote) metaParts.push(esc(dispNote));
     var rebuyBadge = "";
-    if (item.rebuy_flag === "rebuy") rebuyBadge = ' <span class="pill pill-ok" style="padding:1px 6px;font-size:0.68rem;">★ Tekrar Al</span>';
-    else if (item.rebuy_flag === "avoid") rebuyBadge = ' <span class="pill pill-danger" style="padding:1px 6px;font-size:0.68rem;">✗ Tekrar Alma</span>';
-    if (item.personal_note) metaParts.push("<em>Not: " + esc(item.personal_note.slice(0, 60)) + (item.personal_note.length > 60 ? "…" : "") + "</em>");
+    if (item.rebuy_flag === "rebuy") rebuyBadge = ' <span class="pill pill-ok" style="padding:1px 6px;font-size:0.68rem;">' + esc(App.t("barRebuyBadge")) + "</span>";
+    else if (item.rebuy_flag === "avoid") rebuyBadge = ' <span class="pill pill-danger" style="padding:1px 6px;font-size:0.68rem;">' + esc(App.t("barAvoidBadge")) + "</span>";
+    if (item.personal_note) metaParts.push("<em>" + esc(App.t("barNotePrefix")) + " " + esc(item.personal_note.slice(0, 60)) + (item.personal_note.length > 60 ? "…" : "") + "</em>");
     var inList = isInShoppingList(item.ingredient_key, title);
 
     if (item.track_mode === "count") {
@@ -90,30 +105,30 @@
       var low = qty > 0 && qty <= (item.low_threshold || 1);
       var cls = qty === 0 ? "out" : (low ? "low" : "");
       var badgeCls = qty === 0 ? "pill-danger" : (low ? "pill-warn" : "pill-ok");
-      var badgeText = qty === 0 ? "Yok (0)" : (low ? "Azaldı" : "Stokta");
+      var badgeText = qty === 0 ? App.t("barNoneCount") : (low ? App.t("barLowBadge") : App.t("barStockedBadge"));
       var shopBtn = (qty <= (item.low_threshold || 1))
-        ? '<button class="btn btn-sm" type="button" data-bar-shop-key="' + esc(item.ingredient_key) + '" data-bar-shop-name="' + esc(title) + '" data-bar-shop-cat="' + esc(item.category) + '" ' + (inList ? "disabled" : "") + ">" + (inList ? "✓ Listede" : "+ Alışveriş") + "</button>"
+        ? '<button class="btn btn-sm" type="button" data-bar-shop-key="' + esc(item.ingredient_key) + '" data-bar-shop-name="' + esc(itemDisplayTitle(item)) + '" data-bar-shop-cat="' + esc(item.category) + '" ' + (inList ? "disabled" : "") + ">" + esc(inList ? App.t("barInList") : App.t("barAddShop")) + "</button>"
         : "";
       return (
         '<div class="inv-row ' + cls + '">' +
           '<div class="inv-row-top">' +
             '<div style="min-width:0;">' +
-              '<div class="inv-brand"><button type="button" class="inv-brand-btn" data-drink-detail="' + esc(item.id) + '" title="Tadım profilini gör">' + esc(title) + "</button>" + rebuyBadge + "</div>" +
+              '<div class="inv-brand"><button type="button" class="inv-brand-btn" data-drink-detail="' + esc(item.id) + '" title="' + esc(L("Tadım profilini gör", "View tasting profile")) + '">' + esc(title) + "</button>" + rebuyBadge + "</div>" +
               (metaParts.length ? '<div class="inv-meta">' + metaParts.join(" · ") + "</div>" : "") +
             "</div>" +
             '<div style="display:flex;gap:5px;flex-shrink:0;align-items:center;">' +
               shopBtn +
-              '<button class="btn btn-sm" type="button" data-hide-inv="' + esc(item.id) + '" title="Barım\'dan gizle">Gizle</button>' +
-              '<button class="btn btn-sm btn-danger" type="button" data-del-inv="' + esc(item.id) + '" title="Sil">Sil</button>' +
+              '<button class="btn btn-sm" type="button" data-hide-inv="' + esc(item.id) + '" title="' + esc(App.t("barHideTitle")) + '">' + esc(App.t("cardHideBtn")) + "</button>" +
+              '<button class="btn btn-sm btn-danger" type="button" data-del-inv="' + esc(item.id) + '" title="' + esc(App.t("barDeleteTitle")) + '">' + esc(App.t("ordersBtnDelete")) + "</button>" +
             "</div>" +
           "</div>" +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
             '<div class="counter-ctrl">' +
-              '<button class="counter-btn" type="button" data-cnt-id="' + esc(item.id) + '" data-delta="-1" aria-label="Azalt">−</button>' +
-              '<span class="counter-val">' + qty + " " + esc(item.unit || "adet") + "</span>" +
-              '<button class="counter-btn" type="button" data-cnt-id="' + esc(item.id) + '" data-delta="1" aria-label="Artır">+</button>' +
+              '<button class="counter-btn" type="button" data-cnt-id="' + esc(item.id) + '" data-delta="-1" aria-label="' + esc(App.t("barQtyDecAria")) + '">−</button>' +
+              '<span class="counter-val">' + qty + " " + esc(App.trUnit(item.unit || "adet")) + "</span>" +
+              '<button class="counter-btn" type="button" data-cnt-id="' + esc(item.id) + '" data-delta="1" aria-label="' + esc(App.t("barQtyIncAria")) + '">+</button>' +
             "</div>" +
-            '<span class="pill ' + badgeCls + '">' + badgeText + "</span>" +
+            '<span class="pill ' + badgeCls + '">' + esc(badgeText) + "</span>" +
           "</div>" +
         "</div>"
       );
@@ -121,22 +136,22 @@
 
     var sCls = item.status === "Bitti" ? "out" : (item.status === "Dipte" ? "low" : "");
     var segs = STATUS_LIST.map(function (st) {
-      return '<button type="button" data-inv-id="' + esc(item.id) + '" data-status="' + st + '" class="' + (item.status === st ? "active" : "") + '">' + st + "</button>";
+      return '<button type="button" data-inv-id="' + esc(item.id) + '" data-status="' + st + '" class="' + (item.status === st ? "active" : "") + '">' + esc(App.trStatus(st)) + "</button>";
     }).join("");
     var sShopBtn = (item.status === "Bitti" || item.status === "Dipte")
-      ? '<button class="btn btn-sm" type="button" data-bar-shop-key="' + esc(item.ingredient_key) + '" data-bar-shop-name="' + esc(title) + '" data-bar-shop-cat="' + esc(item.category) + '" ' + (inList ? "disabled" : "") + ">" + (inList ? "✓ Listede" : "+ Alışveriş") + "</button>"
+      ? '<button class="btn btn-sm" type="button" data-bar-shop-key="' + esc(item.ingredient_key) + '" data-bar-shop-name="' + esc(itemDisplayTitle(item)) + '" data-bar-shop-cat="' + esc(item.category) + '" ' + (inList ? "disabled" : "") + ">" + esc(inList ? App.t("barInList") : App.t("barAddShop")) + "</button>"
       : "";
     return (
       '<div class="inv-row ' + sCls + '">' +
         '<div class="inv-row-top">' +
           '<div style="min-width:0;">' +
-            '<div class="inv-brand"><button type="button" class="inv-brand-btn" data-drink-detail="' + esc(item.id) + '" title="Tadım profilini gör">' + esc(title) + "</button>" + rebuyBadge + "</div>" +
+            '<div class="inv-brand"><button type="button" class="inv-brand-btn" data-drink-detail="' + esc(item.id) + '" title="' + esc(L("Tadım profilini gör", "View tasting profile")) + '">' + esc(title) + "</button>" + rebuyBadge + "</div>" +
             (metaParts.length ? '<div class="inv-meta">' + metaParts.join(" · ") + "</div>" : "") +
           "</div>" +
           '<div style="display:flex;gap:5px;flex-shrink:0;align-items:center;">' +
             sShopBtn +
-            '<button class="btn btn-sm" type="button" data-hide-inv="' + esc(item.id) + '" title="Barım\'dan gizle">Gizle</button>' +
-            '<button class="btn btn-sm btn-danger" type="button" data-del-inv="' + esc(item.id) + '" title="Sil">Sil</button>' +
+            '<button class="btn btn-sm" type="button" data-hide-inv="' + esc(item.id) + '" title="' + esc(App.t("barHideTitle")) + '">' + esc(App.t("cardHideBtn")) + "</button>" +
+            '<button class="btn btn-sm btn-danger" type="button" data-del-inv="' + esc(item.id) + '" title="' + esc(App.t("barDeleteTitle")) + '">' + esc(App.t("ordersBtnDelete")) + "</button>" +
           "</div>" +
         "</div>" +
         '<div class="status-seg">' + segs + "</div>" +
@@ -184,40 +199,46 @@
     }
     if (ik && byKey[ik]) return byKey[ik];
     return byKey._default || {
-      taste_desc: "Bu ürün için özel tadım notu henüz eklenmedi. Kokteyllerde dengeli karakter sunması için küçük ölçüyle tadarak kullanabilirsiniz.",
-      aroma_notes: [item.category || "Bar Malzemesi"],
+      taste_desc: App.t("drinkDefaultDesc"),
+      aroma_notes: [item.category ? App.trCat(item.category) : App.t("drinkFallbackCat")],
       mode: item.track_mode === "count" ? "mixer" : "spirit",
       bars: { Sertlik: item.abv > 0 ? Math.min(5, Math.max(1, Math.round(item.abv / 10))) : 1, Tatlılık: 2, Aromatiklik: 3, Yumuşaklık: 3 },
-      serve_tip: "Temel tariflerde soğutulmuş kadeh ve taze buzla servis edin."
+      serve_tip: App.t("drinkDefaultTip")
     };
   }
 
   function openDrinkDetailModal(item) {
     if (!item) return;
-    if (!state.knowledgeCache && App.ensureKnowledgeLoaded) {
+    state.activeDrinkId = item.id;
+    if ((!state.knowledgeCache || state.knowledgeLang !== App.getLang()) && App.ensureKnowledgeLoaded) {
       App.ensureKnowledgeLoaded().then(function () {
         var fresh = (state.bootstrap && state.bootstrap.inventory || []).find(function (x) { return x.id === item.id; }) || item;
         openDrinkDetailModal(fresh);
       }).catch(function () {});
       return;
     }
-    var title = itemDisplayTitle(item);
+    var title = dispItemTitle(item);
+    var rawTitle = itemDisplayTitle(item);
+    var dispName = App.invName(item);
+    var dispNote = App.invNote(item);
     var prof = resolveTastingProfile(item);
     var hasDistinct = item.brand && item.name && item.brand.toLowerCase() !== item.name.toLowerCase();
     var subParts = [];
-    if (item.category) subParts.push(item.category);
-    if (hasDistinct) subParts.push(item.name);
-    if (item.track_mode !== "count") subParts.push("%" + item.abv + " ABV");
-    else subParts.push((item.quantity || 0) + " " + (item.unit || "adet"));
+    if (item.category) subParts.push(App.trCat(item.category));
+    if (hasDistinct) subParts.push(dispName);
+    if (item.track_mode !== "count") subParts.push(App.getLang() === "en" ? (item.abv + "% ABV") : ("%" + item.abv + " ABV"));
+    else subParts.push((item.quantity || 0) + " " + App.trUnit(item.unit || "adet"));
 
     document.getElementById("drinkDetailTitle").textContent = title;
     document.getElementById("drinkDetailSubtitle").textContent = subParts.join(" · ");
 
     var stocked = isItemStocked(item);
-    var inList = isInShoppingList(item.ingredient_key, title);
+    var inList = isInShoppingList(item.ingredient_key, rawTitle);
     var stockBadge = item.track_mode === "count"
-      ? (stocked ? '<span class="pill pill-ok">Stokta (' + esc(item.quantity || 0) + " " + esc(item.unit || "adet") + ")</span>" : '<span class="pill pill-danger">Yok (0)</span>')
-      : ('<span class="pill ' + (item.status === "Bitti" ? "pill-danger" : (item.status === "Dipte" ? "pill-warn" : "pill-ok")) + '">' + esc(item.status || "Bitti") + "</span>");
+      ? (stocked
+          ? '<span class="pill pill-ok">' + esc(App.t("barStockedBadge") + " (" + (item.quantity || 0) + " " + App.trUnit(item.unit || "adet") + ")") + "</span>"
+          : '<span class="pill pill-danger">' + esc(App.t("barNoneCount")) + "</span>")
+      : ('<span class="pill ' + (item.status === "Bitti" ? "pill-danger" : (item.status === "Dipte" ? "pill-warn" : "pill-ok")) + '">' + esc(App.trStatus(item.status || "Bitti")) + "</span>");
 
     var notesHtml = (prof.aroma_notes || []).map(function (n) {
       return '<span class="pill">' + esc(n) + "</span>";
@@ -231,7 +252,7 @@
           var pct = Math.round((v / 5) * 100);
           return (
             '<div class="drink-bar-row">' +
-              '<div class="drink-bar-meta"><span>' + esc(label) + "</span><span>" + v + "/5</span></div>" +
+              '<div class="drink-bar-meta"><span>' + esc(App.trTastingAxis(label)) + "</span><span>" + v + "/5</span></div>" +
               '<div class="drink-bar-track"><div class="drink-bar-fill" style="width:' + pct + '%;"></div></div>' +
             "</div>"
           );
@@ -245,29 +266,29 @@
       return (r.ingredients || []).some(function (ing) {
         return matchKeys.indexOf(String(ing.ingredient_key || "").toLowerCase()) !== -1;
       });
-    }).sort(function (a, b) { return compareTr(a.name, b.name); });
+    }).sort(function (a, b) { return compareTr(App.recName(a), App.recName(b)); });
 
     var relatedHtml = related.length
       ? '<div style="margin-top:12px;">' +
-          '<div class="filter-section-title" style="margin-bottom:4px;">Bu İçkiyle Yapılan Kokteyller (' + related.length + ")</div>" +
+          '<div class="filter-section-title" style="margin-bottom:4px;">' + esc(App.t("drinkUsedInTitle", { n: related.length })) + "</div>" +
           '<div class="drink-recipes-list">' +
             related.slice(0, 18).map(function (r) {
-              return '<button type="button" class="drink-recipe-chip" data-dd-recipe="' + esc(r.id) + '">' + esc(r.name) + (r.can_make ? " ✓" : "") + "</button>";
+              return '<button type="button" class="drink-recipe-chip" data-dd-recipe="' + esc(r.id) + '">' + esc(App.recName(r)) + (r.can_make ? " ✓" : "") + "</button>";
             }).join("") +
           "</div>" +
         "</div>"
-      : '<div class="inv-meta" style="margin-top:10px;">Henüz bu anahtarla eşleşen kokteyl tarifi bulunmuyor.</div>';
+      : '<div class="inv-meta" style="margin-top:10px;">' + esc(App.t("drinkUsedInEmpty")) + "</div>";
 
-    var hideBtnHtml = '<button type="button" id="btnHideDrinkDetail" class="btn btn-sm">Barım\'dan Gizle</button>';
+    var hideBtnHtml = '<button type="button" id="btnHideDrinkDetail" class="btn btn-sm">' + esc(App.t("drinkHideFromBar")) + "</button>";
     var shopBtnHtml = (!stocked || item.status === "Dipte" || (item.track_mode === "count" && Number(item.quantity || 0) <= (item.low_threshold || 1)))
-      ? '<button type="button" id="btnDrinkDetailShop" class="btn btn-sm btn-primary"' + (inList ? " disabled" : "") + ">" + (inList ? "✓ Alışveriş Listesinde" : "+ Alışveriş Listesine Ekle") + "</button>"
+      ? '<button type="button" id="btnDrinkDetailShop" class="btn btn-sm btn-primary"' + (inList ? " disabled" : "") + ">" + esc(inList ? L("✓ Alışveriş Listesinde", "✓ On Shopping List") : L("+ Alışveriş Listesine Ekle", "+ Add to Shopping List")) + "</button>"
       : "";
 
     var currentRebuy = item.rebuy_flag || "none";
     var rebuySegHtml = [
-      { v: "none", lbl: "Belirsiz" },
-      { v: "rebuy", lbl: "★ Tekrar Al" },
-      { v: "avoid", lbl: "✗ Tekrar Alma" }
+      { v: "none", lbl: App.t("drinkRebuyUnset") },
+      { v: "rebuy", lbl: App.t("drinkRebuyYes") },
+      { v: "avoid", lbl: App.t("drinkRebuyNo") }
     ].map(function (opt) {
       return '<button type="button" data-rebuy-val="' + opt.v + '" class="' + (currentRebuy === opt.v ? "active" : "") + '">' + esc(opt.lbl) + "</button>";
     }).join("");
@@ -275,12 +296,12 @@
     var personalNoteFormHtml =
       '<form id="formBottlePersonalNote" class="bottle-personal-box">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-          '<span class="filter-section-title" style="margin:0;">Kişisel Şişe Notu</span>' +
+          '<span class="filter-section-title" style="margin:0;">' + esc(App.t("drinkPersonalNoteHeading")) + "</span>" +
           '<div class="rebuy-seg" id="rebuySeg">' + rebuySegHtml + "</div>" +
         "</div>" +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          '<input id="bottlePersonalNoteInput" class="search-input" style="padding-left:10px;flex:1 1 180px;" type="text" maxlength="300" placeholder="Örn: Tonikle harika, bir daha al..." value="' + esc(item.personal_note || "") + '">' +
-          '<button type="submit" class="btn btn-primary btn-sm">Kaydet</button>' +
+          '<input id="bottlePersonalNoteInput" class="search-input" style="padding-left:10px;flex:1 1 180px;" type="text" maxlength="300" placeholder="' + esc(App.t("drinkPersonalNotePh")) + '" value="' + esc(item.personal_note || "") + '">' +
+          '<button type="submit" class="btn btn-primary btn-sm">' + esc(App.t("drinkSaveNote")) + "</button>" +
         "</div>" +
       "</form>";
 
@@ -290,12 +311,12 @@
         stockBadge +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + shopBtnHtml + hideBtnHtml + "</div>" +
       "</div>" +
-      '<div class="filter-section-title" style="margin-bottom:6px;">Tadı Neye Benzer?</div>' +
+      '<div class="filter-section-title" style="margin-bottom:6px;">' + esc(App.t("drinkTasteHeading")) + "</div>" +
       '<div class="drink-taste-box">' + esc(prof.taste_desc || "") + "</div>" +
       (notesHtml ? '<div class="drink-notes-row">' + notesHtml + "</div>" : "") +
       barsHtml +
-      (prof.serve_tip ? '<div class="ratio-hero" style="margin-bottom:10px;"><strong>Servis İpucu:</strong> ' + esc(prof.serve_tip) + "</div>" : "") +
-      (item.notes ? '<div class="inv-meta" style="margin-bottom:8px;"><strong>Katalog Notu:</strong> ' + esc(item.notes) + "</div>" : "") +
+      (prof.serve_tip ? '<div class="ratio-hero" style="margin-bottom:10px;"><strong>' + esc(App.t("drinkServeTipHeading")) + "</strong> " + esc(prof.serve_tip) + "</div>" : "") +
+      (dispNote ? '<div class="inv-meta" style="margin-bottom:8px;"><strong>' + esc(App.t("drinkCatalogNote")) + "</strong> " + esc(dispNote) + "</div>" : "") +
       personalNoteFormHtml +
       relatedHtml;
 
@@ -324,7 +345,7 @@
             fresh.personal_note = noteText;
             fresh.rebuy_flag = selectedRebuy;
           }
-          showToast("Şişe notu kaydedildi");
+          showToast(App.t("drinkNoteSaved"));
           if (fresh && !document.getElementById("drinkDetailOverlay").classList.contains("hidden")) {
             openDrinkDetailModal(fresh);
           }
@@ -338,6 +359,7 @@
     if (hideDetailBtn) {
       hideDetailBtn.addEventListener("click", function () {
         document.getElementById("drinkDetailOverlay").classList.add("hidden");
+        state.activeDrinkId = null;
         updateOverlayScrollLock();
         if (App.hideInventoryItem) App.hideInventoryItem(item.id);
       });
@@ -346,9 +368,9 @@
     var shopBtn = document.getElementById("btnDrinkDetailShop");
     if (shopBtn) {
       shopBtn.addEventListener("click", function () {
-        addToShoppingList(item.ingredient_key || "", title, item.category || "").then(function () {
+        addToShoppingList(item.ingredient_key || "", rawTitle, item.category || "").then(function () {
           shopBtn.disabled = true;
-          shopBtn.textContent = "✓ Alışveriş Listesinde";
+          shopBtn.textContent = L("✓ Alışveriş Listesinde", "✓ On Shopping List");
         });
       });
     }
@@ -356,6 +378,7 @@
     body.querySelectorAll("[data-dd-recipe]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.getElementById("drinkDetailOverlay").classList.add("hidden");
+        state.activeDrinkId = null;
         App.openRecipeModal(btn.getAttribute("data-dd-recipe"));
       });
     });
@@ -370,7 +393,7 @@
     secItems.forEach(function (it) {
       if (state.barStockedOnly && !isItemStocked(it)) return;
       if (q) {
-        var hay = normalizeSearchText([it.name, it.brand, it.category, it.ingredient_key, it.notes].join(" "));
+        var hay = normalizeSearchText(App.getSearchableInvText(it));
         if (hay.indexOf(q) === -1) return;
       }
       var cat = it.category || activeSec.categories[activeSec.categories.length - 1];
@@ -393,7 +416,7 @@
           var sb = isItemStocked(b) ? 0 : 1;
           if (sa !== sb) return sa - sb;
         }
-        return compareTr(itemDisplayTitle(a), itemDisplayTitle(b));
+        return compareTr(dispItemTitle(a), dispItemTitle(b));
       });
       var stCount = list.filter(isItemStocked).length;
       var accKey = state.barSection + ":" + cat;
@@ -410,8 +433,8 @@
       return (
         '<details class="inv-accordion" data-acc-key="' + esc(accKey) + '"' + (isOpen ? " open" : "") + ">" +
           '<summary class="inv-accordion-head">' +
-            '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(cat) + "</span>" +
-            '<span class="inv-accordion-meta"><span class="pill ' + (stCount > 0 ? "pill-ok" : "") + '">' + stCount + " / " + list.length + " stokta</span></span>" +
+            '<span class="inv-accordion-title"><span class="inv-accordion-chevron" aria-hidden="true">▸</span>' + esc(App.trCat(cat)) + "</span>" +
+            '<span class="inv-accordion-meta"><span class="pill ' + (stCount > 0 ? "pill-ok" : "") + '">' + esc(App.t("barInStockCount", { s: stCount, t: list.length })) + "</span></span>" +
           "</summary>" +
           '<div class="inv-accordion-body"><div class="inv-list">' +
             list.map(renderInvRowHtml).join("") +
@@ -431,12 +454,12 @@
     var activeSec = BAR_SECTIONS[state.barSection] || BAR_SECTIONS.spirits;
     var built = buildBarAccordionsHtml(secItems, activeSec);
     accState.keys = built.accKeys;
-    wrap.innerHTML = built.html || '<div class="empty-state">Bu bölümde filtreye uyan malzeme bulunamadı.</div>';
+    wrap.innerHTML = built.html || '<div class="empty-state">' + esc(App.t("barEmptySection")) + "</div>";
 
     var toggleAllBtn = document.getElementById("btnToggleAllAccordions");
     if (toggleAllBtn) {
       var allOpen = built.accKeys.length > 0 && built.accKeys.every(function (k) { return state.openAccordions[k] === true; });
-      toggleAllBtn.textContent = allOpen ? "Tümünü Kapat" : "Tümünü Aç";
+      toggleAllBtn.textContent = allOpen ? App.t("barCollapseAll") : App.t("barExpandAll");
     }
 
     bindBarAccordionEvents(wrap);
@@ -477,7 +500,7 @@
           });
         }
         updateBarCountersInPlace(btn.closest("details.inv-accordion"));
-        showToast("Stok güncellendi: " + status);
+        showToast(App.t("barStatusUpdated", { name: dispItemTitle(item), status: App.trStatus(status) }));
 
         apiFetch("./api/inventory/" + encodeURIComponent(id), {
           method: "PATCH",
@@ -508,22 +531,23 @@
         barReqSeq[id] = seq;
 
         item.quantity = nextQty;
+        var unitDisp = App.trUnit(item.unit || "adet");
         var row = btn.closest(".inv-row");
         if (row) {
           var low = nextQty > 0 && nextQty <= (item.low_threshold || 1);
           row.classList.toggle("out", nextQty === 0);
           row.classList.toggle("low", low);
           var valEl = row.querySelector(".counter-val");
-          if (valEl) valEl.textContent = nextQty + " " + (item.unit || "adet");
+          if (valEl) valEl.textContent = nextQty + " " + unitDisp;
           var pills = row.querySelectorAll(".pill");
           var badgeEl = pills.length ? pills[pills.length - 1] : null;
           if (badgeEl && !badgeEl.closest(".inv-brand")) {
             badgeEl.className = "pill " + (nextQty === 0 ? "pill-danger" : (low ? "pill-warn" : "pill-ok"));
-            badgeEl.textContent = nextQty === 0 ? "Yok (0)" : (low ? "Azaldı" : "Stokta");
+            badgeEl.textContent = nextQty === 0 ? App.t("barNoneCount") : (low ? App.t("barLowBadge") : App.t("barStockedBadge"));
           }
         }
         updateBarCountersInPlace(btn.closest("details.inv-accordion"));
-        showToast((item.brand || item.name) + ": " + nextQty + " " + (item.unit || "adet"));
+        showToast(App.t("barQtyUpdated", { name: dispItemTitle(item), qty: nextQty, unit: unitDisp }));
 
         apiFetch("./api/inventory/" + encodeURIComponent(id), {
           method: "PATCH",
@@ -551,7 +575,7 @@
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-del-inv");
         apiFetch("./api/inventory/" + encodeURIComponent(id), { method: "DELETE" })
-          .then(function () { showToast("Ürün silindi"); return App.loadBootstrap(); })
+          .then(function () { showToast(App.t("barDeletedToast")); return App.loadBootstrap(); })
           .catch(function (e) { showToast(e.message); });
       });
     });
@@ -585,7 +609,7 @@
       var stCount = list.filter(isItemStocked).length;
       return (
         '<button type="button" class="bar-subtab ' + (state.barSection === secKey ? "active" : "") + '" data-bar-sec="' + secKey + '">' +
-          esc(BAR_SECTIONS[secKey].label) +
+          esc(App.getBarSectionLabel(secKey)) +
           ' <span class="tab-pill">' + stCount + "/" + list.length + "</span>" +
         "</button>"
       );
@@ -598,18 +622,18 @@
     var allOpen = built.accKeys.length > 0 && built.accKeys.every(function (k) { return state.openAccordions[k] === true; });
 
     var addFormTitle = state.barSection === "spirits"
-      ? "+ Yeni Alkollü Şişe Ekle"
-      : (state.barSection === "beverages" ? "+ Yeni İçecek / Şurup Ekle" : "+ Yeni Malzeme Ekle");
+      ? App.t("barAddSpiritTitle")
+      : App.t("barAddOtherTitle");
 
     var addFormBody = state.barSection === "spirits"
       ? (
         '<form id="formAddBarItem" class="form-grid">' +
-          '<label class="field"><span>Tür Anahtarı (örn: votka, beyaz_rom)</span><input name="ingredient_key" list="barosSpiritKeys" required placeholder="beyaz_rom"></label>' +
-          '<label class="field"><span>Marka (opsiyonel)</span><input name="brand" list="barosSpiritBrands" placeholder="Örn: Marka adı"></label>' +
-          '<label class="field"><span>Ürün Adı</span><input name="name" required placeholder="Beyaz Rom"></label>' +
-          '<label class="field"><span>Kategori</span><select name="category">' + activeSec.categories.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></label>" +
-          '<label class="field"><span>ABV (%)</span><input name="abv" type="number" step="0.5" min="0" max="100" value="40"></label>' +
-          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">Şişe Ekle</button></div>' +
+          '<label class="field"><span>' + esc(L("Tür Anahtarı (örn: votka, beyaz_rom)", "Ingredient Key (e.g. votka, beyaz_rom)")) + '</span><input name="ingredient_key" list="barosSpiritKeys" required placeholder="beyaz_rom"></label>' +
+          '<label class="field"><span>' + esc(L("Marka (opsiyonel)", "Brand (optional)")) + '</span><input name="brand" list="barosSpiritBrands" placeholder="' + esc(App.t("barFormBrandPh")) + '"></label>' +
+          '<label class="field"><span>' + esc(App.t("barFormName")) + '</span><input name="name" required placeholder="' + esc(App.t("barFormNamePh")) + '"></label>' +
+          '<label class="field"><span>' + esc(App.t("barFormCat")) + '</span><select name="category">' + activeSec.categories.map(function (c) { return '<option value="' + esc(c) + '">' + esc(App.trCat(c)) + "</option>"; }).join("") + "</select></label>" +
+          '<label class="field"><span>' + esc(App.t("barFormAbv")) + '</span><input name="abv" type="number" step="0.5" min="0" max="100" value="40"></label>' +
+          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">' + esc(App.t("barFormSave")) + "</button></div>" +
           '<datalist id="barosSpiritKeys">' +
             '<option value="votka"><option value="armutlu_votka"><option value="ahududulu_votka"><option value="narenciye_votka"><option value="vanilyali_votka">' +
             '<option value="cin"><option value="pembe_cin"><option value="narenciye_cin"><option value="tekila"><option value="mezcal">' +
@@ -635,38 +659,38 @@
       )
       : (
         '<form id="formAddBarItem" class="form-grid">' +
-          '<label class="field"><span>Tür Anahtarı (örn: tonik, salatalik)</span><input name="ingredient_key" required placeholder="tonik"></label>' +
-          '<label class="field"><span>Marka / Çeşit (opsiyonel)</span><input name="brand" placeholder="Örn: Niğde Gazozu"></label>' +
-          '<label class="field"><span>Malzeme Adı</span><input name="name" required placeholder="Frambuazlı Gazoz"></label>' +
-          '<label class="field"><span>Kategori</span><select name="category">' + activeSec.categories.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></label>" +
-          '<label class="field"><span>Adet</span><input name="quantity" type="number" min="0" max="999" value="1"></label>' +
-          '<label class="field"><span>Birim</span><input name="unit" value="şişe" placeholder="şişe / adet / kutu"></label>' +
-          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">Malzeme Ekle</button></div>' +
+          '<label class="field"><span>' + esc(L("Tür Anahtarı (örn: tonik, salatalik)", "Ingredient Key (e.g. tonik, salatalik)")) + '</span><input name="ingredient_key" required placeholder="tonik"></label>' +
+          '<label class="field"><span>' + esc(L("Marka / Çeşit (opsiyonel)", "Brand / Variety (optional)")) + '</span><input name="brand" placeholder="' + esc(L("Örn: Schweppes", "e.g. Fever-Tree")) + '"></label>' +
+          '<label class="field"><span>' + esc(App.t("barFormName")) + '</span><input name="name" required placeholder="' + esc(App.t("barFormNameOtherPh")) + '"></label>' +
+          '<label class="field"><span>' + esc(App.t("barFormCat")) + '</span><select name="category">' + activeSec.categories.map(function (c) { return '<option value="' + esc(c) + '">' + esc(App.trCat(c)) + "</option>"; }).join("") + "</select></label>" +
+          '<label class="field"><span>' + esc(App.t("barFormQty")) + '</span><input name="quantity" type="number" min="0" max="999" value="1"></label>' +
+          '<label class="field"><span>' + esc(App.t("barFormUnit")) + '</span><input name="unit" value="şişe" placeholder="şişe / adet / kutu"></label>' +
+          '<div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">' + esc(App.t("barFormSave")) + "</button></div>" +
         "</form>"
       );
 
     var lowCount = getLowStockItems().length;
     var lowBtnHtml = lowCount > 0
-      ? '<button id="btnBarAddLowStock" class="btn btn-sm btn-warn-outline" type="button">Diptekileri Listeye Ekle (' + lowCount + ")</button>"
+      ? '<button id="btnBarAddLowStock" class="btn btn-sm btn-warn-outline" type="button">' + esc(App.t("btnAddLowStock", { n: lowCount })) + "</button>"
       : "";
 
     container.innerHTML =
-      '<div class="page-head-row" style="margin-bottom:10px;"><div><h1 class="page-title">Barım</h1><p class="panel-sub">Tadım profilini ve eşleşen kokteylleri görmek için herhangi bir içki adına dokunun. Liste varsayılan olarak A → Z sıralıdır.</p></div></div>' +
-      '<div class="bar-subtabs" role="tablist" aria-label="Barım kategorileri">' + subTabsHtml + "</div>" +
+      '<div class="page-head-row" style="margin-bottom:10px;"><div><h1 class="page-title">' + esc(App.t("barHeaderTitle")) + '</h1><p class="panel-sub">' + esc(App.t("barHeaderSub")) + "</p></div></div>" +
+      '<div class="bar-subtabs" role="tablist" aria-label="' + esc(L("Barım kategorileri", "My Bar sections")) + '">' + subTabsHtml + "</div>" +
       '<div class="bar-toolbar">' +
-        '<input id="barSearchInput" class="search-input" type="search" placeholder="Envanterde ara..." value="' + esc(state.barSearch) + '">' +
-        '<button id="btnBarStockedOnly" class="chip ' + (state.barStockedOnly ? "active" : "") + '" type="button" aria-pressed="' + (state.barStockedOnly ? "true" : "false") + '">Sadece Stoktakiler</button>' +
-        '<button id="btnBarStockedFirst" class="chip ' + (state.barStockedFirst ? "active" : "") + '" type="button" aria-pressed="' + (state.barStockedFirst ? "true" : "false") + '">Stoktakiler Üstte</button>' +
-        '<button id="btnBarShelfScan" class="btn btn-sm btn-shelf-scan" type="button">📷 Raftan Stok Tara</button>' +
-        (hiddenInvCount > 0 ? '<button id="btnBarHiddenItems" class="btn btn-sm" type="button">Gizlenenler (' + hiddenInvCount + ")</button>" : "") +
+        '<input id="barSearchInput" class="search-input" type="search" placeholder="' + esc(App.t("barSearchPh")) + '" value="' + esc(state.barSearch) + '">' +
+        '<button id="btnBarStockedOnly" class="chip ' + (state.barStockedOnly ? "active" : "") + '" type="button" aria-pressed="' + (state.barStockedOnly ? "true" : "false") + '">' + esc(App.t("barStockedOnly")) + "</button>" +
+        '<button id="btnBarStockedFirst" class="chip ' + (state.barStockedFirst ? "active" : "") + '" type="button" aria-pressed="' + (state.barStockedFirst ? "true" : "false") + '">' + esc(App.t("barStockedFirst")) + "</button>" +
+        '<button id="btnBarShelfScan" class="btn btn-sm btn-shelf-scan" type="button">📷 ' + esc(App.t("barScanShelf")) + "</button>" +
+        (hiddenInvCount > 0 ? '<button id="btnBarHiddenItems" class="btn btn-sm" type="button">' + esc(App.t("btnHiddenCount", { n: hiddenInvCount })) + "</button>" : "") +
         lowBtnHtml +
-        '<button id="btnToggleAllAccordions" class="btn btn-sm" type="button">' + (allOpen ? "Tümünü Kapat" : "Tümünü Aç") + "</button>" +
+        '<button id="btnToggleAllAccordions" class="btn btn-sm" type="button">' + esc(allOpen ? App.t("barCollapseAll") : App.t("barExpandAll")) + "</button>" +
       "</div>" +
       '<div id="barAccordionWrap">' +
-        (built.html || '<div class="empty-state">Bu bölümde filtreye uyan malzeme bulunamadı.</div>') +
+        (built.html || '<div class="empty-state">' + esc(App.t("barEmptySection")) + "</div>") +
       "</div>" +
       '<details class="add-form-accordion">' +
-        "<summary>" + esc(addFormTitle) + ' <span aria-hidden="true">▸</span></summary>' +
+        "<summary>+ " + esc(addFormTitle) + ' <span aria-hidden="true">▸</span></summary>' +
         '<div class="add-form-accordion-body">' + addFormBody + "</div>" +
       "</details>";
 
@@ -778,7 +802,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         }).then(function () {
-          showToast("Ürün eklendi");
+          showToast(App.t("barCreatedToast", { name: payload.brand || payload.name }));
           return App.loadBootstrap();
         }).catch(function (e) { showToast(e.message); });
       });

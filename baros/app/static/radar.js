@@ -3,12 +3,19 @@
   "use strict";
 
   var AXES = [
-    { key: "tatli", label: "Tatlı" },
-    { key: "eksi", label: "Ekşi" },
-    { key: "aci", label: "Acı/Bitter" },
-    { key: "sertlik", label: "Sertlik" },
-    { key: "ferahlik", label: "Ferahlık" }
+    { key: "tatli", i18nKey: "radarSweet", label: "Tatlı" },
+    { key: "eksi", i18nKey: "radarSour", label: "Ekşi" },
+    { key: "aci", i18nKey: "radarBitter", label: "Acı/Bitter" },
+    { key: "sertlik", i18nKey: "radarStrong", label: "Sertlik" },
+    { key: "ferahlik", i18nKey: "radarFresh", label: "Ferahlık" }
   ];
+
+  function tr(key, fallback) {
+    if (global.BarOS && typeof global.BarOS.t === "function") {
+      return global.BarOS.t(key);
+    }
+    return fallback;
+  }
 
   function pointFor(index, value, radius, cx, cy) {
     var angle = (-Math.PI / 2) + (index * 2 * Math.PI) / AXES.length;
@@ -53,7 +60,7 @@
       var anchor = "middle";
       if (lblPt[0] < cx - 14) anchor = "end";
       else if (lblPt[0] > cx + 14) anchor = "start";
-      labels += '<text x="' + lblPt[0].toFixed(1) + '" y="' + (lblPt[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '" fill="var(--text-soft)" font-size="11" font-weight="600">' + AXES[i].label + '</text>';
+      labels += '<text x="' + lblPt[0].toFixed(1) + '" y="' + (lblPt[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '" fill="var(--text-soft)" font-size="11" font-weight="600">' + tr(AXES[i].i18nKey, AXES[i].label) + '</text>';
     }
 
     var dataPts = polygonPoints(vals, radius, cx, cy);
@@ -65,7 +72,7 @@
       .join("");
 
     return (
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-width:' + w + 'px;height:auto;display:block;" role="img" aria-label="5 eksenli tat radarı">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-width:' + w + 'px;height:auto;display:block;" role="img" aria-label="' + tr("radarAria", "5 eksenli tat radarı") + '">' +
         grid +
         spokes +
         '<polygon points="' + dataPts + '" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>' +

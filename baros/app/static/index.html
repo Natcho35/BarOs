@@ -12,18 +12,23 @@
           document.documentElement.setAttribute("data-theme", t);
         }
       } catch (e) {}
+      try {
+        var ql = (new URLSearchParams(window.location.search || "").get("lang") || "").toLowerCase();
+        var l = (ql === "en" || ql === "tr") ? ql : (localStorage.getItem("baros_lang") || localStorage.getItem("baros_menu_lang") || "tr");
+        if (l === "en" || l === "tr") document.documentElement.setAttribute("lang", l);
+      } catch (e) {}
     })();
   </script>
-  <link rel="icon" type="image/png" href="./static/icon.png?v=1.11.0">
-  <link rel="apple-touch-icon" href="./static/icon.png?v=1.11.0">
-  <link rel="stylesheet" href="./static/style.css?v=1.11.0">
+  <link rel="icon" type="image/png" href="./static/icon.png?v=1.12.0">
+  <link rel="apple-touch-icon" href="./static/icon.png?v=1.12.0">
+  <link rel="stylesheet" href="./static/style.css?v=1.12.0">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="./">
         <span class="brand-mark" aria-hidden="true">
-          <img class="brand-mark-img" src="./static/icon.png?v=1.11.0" alt="" width="36" height="36">
+          <img class="brand-mark-img" src="./static/icon.png?v=1.12.0" alt="" width="36" height="36">
         </span>
         <span>
           <div class="brand-title">BarOS</div>
@@ -35,90 +40,94 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
         </svg>
-        <input id="searchInput" class="search-input" type="search" placeholder="Kokteyl, marka veya malzeme ara..." aria-label="Tarif ara">
+        <input id="searchInput" class="search-input" type="search" placeholder="Kokteyl, marka veya malzeme ara..." aria-label="Tarif ara" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchAria">
       </div>
 
       <div class="topbar-actions">
-        <button id="btnMenuModal" class="btn" type="button">Misafir Menüsü</button>
-        <button id="btnRandom" class="btn" type="button" title="Rastgele kokteyl öner">Bana Seç</button>
-        <button id="btnProfile" class="btn" type="button" title="Profil, tema, veri aktarımı ve kurallar">Profil</button>
-        <button id="btnAiDrawer" class="btn btn-primary" type="button">AI Barmen</button>
+        <div id="appLangSwitch" class="unit-switch menu-lang-switch" role="group" aria-label="Dil / Language" data-i18n-aria="langSwitchAria">
+          <button type="button" data-app-lang="tr" class="active">TR</button>
+          <button type="button" data-app-lang="en">EN</button>
+        </div>
+        <button id="btnMenuModal" class="btn" type="button" data-i18n="navGuestMenu">Misafir Menüsü</button>
+        <button id="btnRandom" class="btn" type="button" title="Rastgele kokteyl öner" data-i18n="navRandom" data-i18n-title="navRandomTitle">Bana Seç</button>
+        <button id="btnProfile" class="btn" type="button" title="Profil, tema, veri aktarımı ve kurallar" data-i18n="navProfile" data-i18n-title="navProfileTitle">Profil</button>
+        <button id="btnAiDrawer" class="btn btn-primary" type="button" data-i18n="navAi">AI Barmen</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <nav id="primaryNav" class="primary-nav" aria-label="Ana gezinme">
+    <nav id="primaryNav" class="primary-nav" aria-label="Ana gezinme" data-i18n-aria="primaryNavAria">
       <button type="button" class="primary-nav-btn active" data-page-nav="cocktails" aria-current="page">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M12 11v11M19 3H5l7 8Z"/></svg>
-        <span>Kokteyller</span>
+        <span data-i18n="navCocktails">Kokteyller</span>
         <span id="countAll" class="tab-pill">0</span>
       </button>
       <button type="button" class="primary-nav-btn" data-page-nav="bar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v4l2 3v11H7V10l2-3V3z"/><path d="M9 7h6"/></svg>
-        <span>Barım</span>
+        <span data-i18n="navBar">Barım</span>
         <span id="countInventory" class="tab-pill">0</span>
       </button>
       <button type="button" class="primary-nav-btn" data-page-nav="guide">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Rehber</span>
+        <span data-i18n="navGuide">Rehber</span>
       </button>
       <button type="button" class="primary-nav-btn" data-page-nav="shopping">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        <span>Alışveriş</span>
+        <span data-i18n="navShopping">Alışveriş</span>
         <span id="shoppingBadge" class="badge-count zero">0</span>
       </button>
       <button type="button" class="primary-nav-btn" data-page-nav="orders">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span>Siparişler</span>
+        <span data-i18n="navOrders">Siparişler</span>
         <span id="ordersBadge" class="badge-count zero">0</span>
       </button>
     </nav>
 
-    <section id="pageCocktails" class="app-page" aria-label="Kokteyller">
-      <section id="cocktailFilterBar" class="filter-bar" aria-label="Filtre ve sıralama araçları">
+    <section id="pageCocktails" class="app-page" aria-label="Kokteyller" data-i18n-aria="navCocktails">
+      <section id="cocktailFilterBar" class="filter-bar" aria-label="Filtre ve sıralama araçları" data-i18n-aria="filterBarAria">
         <button id="btnOpenFilters" class="btn" type="button" aria-haspopup="dialog" aria-controls="filterModalOverlay">
-          Filtreler <span id="filterCountBadge" class="badge-count zero">0</span>
+          <span data-i18n="btnFilters">Filtreler</span> <span id="filterCountBadge" class="badge-count zero">0</span>
         </button>
 
-        <select id="sortSelect" class="theme-select" aria-label="Sıralama">
-          <option value="alpha_asc" selected>Alfabetik (A → Z)</option>
-          <option value="alpha_desc">Alfabetik (Z → A)</option>
-          <option value="popular">Çok Tercih Edilen</option>
-          <option value="abv_asc">Alkol Oranı (Düşük → Yüksek)</option>
-          <option value="abv_desc">Alkol Oranı (Yüksek → Düşük)</option>
-          <option value="default">Sırala: Varsayılan</option>
+        <select id="sortSelect" class="theme-select" aria-label="Sıralama" data-i18n-aria="sortAria">
+          <option value="alpha_asc" selected data-i18n="sortAlphaAsc">Alfabetik (A → Z)</option>
+          <option value="alpha_desc" data-i18n="sortAlphaDesc">Alfabetik (Z → A)</option>
+          <option value="popular" data-i18n="sortPopular">Çok Tercih Edilen</option>
+          <option value="abv_asc" data-i18n="sortAbvAsc">Alkol Oranı (Düşük → Yüksek)</option>
+          <option value="abv_desc" data-i18n="sortAbvDesc">Alkol Oranı (Yüksek → Düşük)</option>
+          <option value="default" data-i18n="sortDefaultOption">Sırala: Varsayılan</option>
         </select>
 
-        <button id="btnClearFilters" class="btn btn-sm" type="button" hidden>Temizle</button>
+        <button id="btnClearFilters" class="btn btn-sm" type="button" hidden data-i18n="btnClear">Temizle</button>
 
         <button id="btnShowHiddenRecipes" class="btn btn-sm" type="button" hidden>Gizlenenler (0)</button>
 
-        <button id="btnNewRecipe" class="btn btn-primary btn-sm" type="button">+ Yeni Tarif</button>
+        <button id="btnNewRecipe" class="btn btn-primary btn-sm" type="button" data-i18n="btnNewRecipe">+ Yeni Tarif</button>
 
-        <div class="unit-switch" role="group" aria-label="Ölçü birimi">
+        <div class="unit-switch" role="group" aria-label="Ölçü birimi" data-i18n-aria="unitAria">
           <button type="button" data-unit="ml" class="active">ml</button>
           <button type="button" data-unit="cl">cl</button>
-          <button type="button" data-unit="br" title="Oran / Birim görünümü">Oran</button>
+          <button type="button" data-unit="br" title="Oran / Birim görünümü" data-i18n="unitRatio" data-i18n-title="unitRatioTitle">Oran</button>
         </div>
 
-        <div id="viewModeSwitch" class="unit-switch" role="group" aria-label="Görünüm modu">
-          <button type="button" data-view-mode="grid" class="active" title="Kart görünümü">Kart</button>
-          <button type="button" data-view-mode="list" title="Kompakt liste görünümü">Liste</button>
+        <div id="viewModeSwitch" class="unit-switch" role="group" aria-label="Görünüm modu" data-i18n-aria="viewModeAria">
+          <button type="button" data-view-mode="grid" class="active" title="Kart görünümü" data-i18n="viewGrid" data-i18n-title="viewGridTitle">Kart</button>
+          <button type="button" data-view-mode="list" title="Kompakt liste görünümü" data-i18n="viewList" data-i18n-title="viewListTitle">Liste</button>
         </div>
       </section>
 
-      <div id="activeFilterPills" class="active-filter-pills" hidden aria-label="Aktif filtreler"></div>
+      <div id="activeFilterPills" class="active-filter-pills" hidden aria-label="Aktif filtreler" data-i18n-aria="activeFiltersAria"></div>
 
-      <nav class="tabs cocktail-subtabs" role="tablist" aria-label="Kokteyl görünümleri">
+      <nav class="tabs cocktail-subtabs" role="tablist" aria-label="Kokteyl görünümleri" data-i18n-aria="cocktailViewsAria">
         <button class="tab-btn" type="button" role="tab" data-tab="all" aria-selected="false">
-          Tümü <span id="subCountAll" class="tab-pill">0</span>
+          <span data-i18n="tabAll">Tümü</span> <span id="subCountAll" class="tab-pill">0</span>
         </button>
         <button class="tab-btn active" type="button" role="tab" data-tab="makeable" aria-selected="true">
-          Yapılabilecekler <span id="countMakeable" class="tab-pill">0</span>
+          <span data-i18n="tabMakeable">Yapılabilecekler</span> <span id="countMakeable" class="tab-pill">0</span>
         </button>
         <button class="tab-btn" type="button" role="tab" data-tab="missing" aria-selected="false">
-          Eksik Malzemeli <span id="countMissing" class="tab-pill">0</span>
+          <span data-i18n="tabMissing">Eksik Malzemeli</span> <span id="countMissing" class="tab-pill">0</span>
         </button>
       </nav>
 
@@ -127,79 +136,79 @@
       <section id="tabMissing" role="tabpanel" hidden></section>
     </section>
 
-    <section id="pageBar" class="app-page" aria-label="Barım" hidden>
+    <section id="pageBar" class="app-page" aria-label="Barım" data-i18n-aria="navBar" hidden>
       <div id="tabBar"></div>
     </section>
 
-    <section id="pageGuide" class="app-page" aria-label="Rehber" hidden>
+    <section id="pageGuide" class="app-page" aria-label="Rehber" data-i18n-aria="navGuide" hidden>
       <div class="page-head-row">
         <div>
-          <h1 class="page-title">İçki Kütüphanesi &amp; Rehber</h1>
-          <p class="panel-sub">Cin–Tonik, şaraplar, Anadolu miksolojisi, tat &amp; teknikler, ev yapımı DIY, alışveriş önerileri ve parti hesaplayıcı</p>
+          <h1 class="page-title" data-i18n="guideTitle">İçki Kütüphanesi &amp; Rehber</h1>
+          <p class="panel-sub" data-i18n="guideSubtitle">Cin–Tonik, şaraplar, Anadolu miksolojisi, tat &amp; teknikler, ev yapımı DIY, alışveriş önerileri ve parti hesaplayıcı</p>
         </div>
       </div>
       <div id="guidePageBody" class="page-body"></div>
     </section>
 
-    <section id="pageShopping" class="app-page" aria-label="Alışveriş Listesi" hidden>
+    <section id="pageShopping" class="app-page" aria-label="Alışveriş Listesi" data-i18n-aria="shoppingTitle" hidden>
       <div class="page-head-row">
         <div>
-          <h1 class="page-title">Alışveriş Listesi</h1>
+          <h1 class="page-title" data-i18n="shoppingTitle">Alışveriş Listesi</h1>
           <div id="shoppingPageMeta" class="panel-sub">0 alınacak</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <button id="btnCopyShoppingList" class="btn btn-sm" type="button" hidden>Listeyi Kopyala</button>
+          <button id="btnCopyShoppingList" class="btn btn-sm" type="button" hidden data-i18n="btnCopyList">Listeyi Kopyala</button>
           <button id="btnAddLowStockShopping" class="btn btn-sm btn-warn-outline" type="button" hidden>Diptekileri Ekle (0)</button>
-          <button id="btnClearCheckedShopping" class="btn btn-sm" type="button">Alınanları Sil</button>
+          <button id="btnClearCheckedShopping" class="btn btn-sm" type="button" data-i18n="btnClearChecked">Alınanları Sil</button>
         </div>
       </div>
       <form id="shoppingAddForm" class="page-add-form">
-        <input id="shoppingAddInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Kızılcık suyu, Ginger Ale, Öküzgözü..." maxlength="120" required>
-        <button class="btn btn-primary btn-sm" type="submit">+ Ekle</button>
+        <input id="shoppingAddInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Kızılcık suyu, Ginger Ale, Öküzgözü..." data-i18n-placeholder="shoppingAddPh" maxlength="120" required>
+        <button class="btn btn-primary btn-sm" type="submit" data-i18n="btnAdd">+ Ekle</button>
       </form>
       <div id="shoppingPageBody" class="page-body"></div>
     </section>
 
-    <section id="pageOrders" class="app-page" aria-label="Misafir Siparişleri" hidden>
+    <section id="pageOrders" class="app-page" aria-label="Misafir Siparişleri" data-i18n-aria="ordersTitle" hidden>
       <div class="page-head-row">
         <div>
-          <h1 class="page-title">Misafir Siparişleri</h1>
+          <h1 class="page-title" data-i18n="ordersTitle">Misafir Siparişleri</h1>
           <div id="ordersPageMeta" class="panel-sub">0 / 20 aktif sipariş</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <button id="btnClearCompletedOrders" class="btn btn-sm" type="button">Tamamlananı Sil</button>
+          <button id="btnClearCompletedOrders" class="btn btn-sm" type="button" data-i18n="btnClearCompleted">Tamamlananı Sil</button>
         </div>
       </div>
       <div id="ordersPageBody" class="page-body"></div>
     </section>
   </main>
 
-  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Hızlı gezinme">
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Hızlı gezinme" data-i18n-aria="quickNavAria">
     <button type="button" class="mob-nav-btn active" data-mob-nav="cocktails">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22h8M12 11v11M19 3H5l7 8Z"/></svg>
-      <span>Kokteyller</span>
+      <span data-i18n="navCocktails">Kokteyller</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-nav="bar">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v4l2 3v11H7V10l2-3V3z"/><path d="M9 7h6"/></svg>
-      <span>Barım</span>
+      <span data-i18n="navBar">Barım</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-nav="guide">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span>Rehber</span>
+      <span data-i18n="navGuide">Rehber</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-nav="shopping">
       <span class="mob-nav-icon-wrap">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span id="mobShoppingBadge" class="mob-nav-badge zero">0</span>
       </span>
-      <span>Alışveriş</span>
+      <span data-i18n="navShopping">Alışveriş</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-nav="orders">
       <span class="mob-nav-icon-wrap">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span id="mobOrdersBadge" class="mob-nav-badge zero">0</span>
       </span>
-      <span>Siparişler</span>
+      <span data-i18n="navOrders">Siparişler</span>
     </button>
   </nav>
 
@@ -208,47 +217,47 @@
     <div class="modal modal-narrow">
       <div class="modal-head">
         <div>
-          <h2 id="filterModalTitle">Filtreler</h2>
-          <div class="panel-sub">Her bölümde birden fazla seçim yapabilirsiniz.</div>
+          <h2 id="filterModalTitle" data-i18n="filtersModalTitle">Filtreler</h2>
+          <div class="panel-sub" data-i18n="filtersModalSub">Her bölümde birden fazla seçim yapabilirsiniz.</div>
         </div>
-        <button id="btnCloseFilterModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        <button id="btnCloseFilterModal" class="btn btn-icon" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
       </div>
       <div class="modal-body filter-modal-body">
         <div class="filter-section">
-          <div class="filter-section-title">Tat Profili <span class="inv-meta">(hepsi birden)</span></div>
+          <div class="filter-section-title"><span data-i18n="filterTasteTitle">Tat Profili</span> <span class="inv-meta" data-i18n="filterAllHint">(hepsi birden)</span></div>
           <div class="filter-chip-grid">
-            <button class="chip" type="button" data-taste-filter="Ferah" aria-pressed="false">Ferah</button>
-            <button class="chip" type="button" data-taste-filter="Ekşi" aria-pressed="false">Ekşi</button>
-            <button class="chip" type="button" data-taste-filter="Tatlı" aria-pressed="false">Tatlı</button>
-            <button class="chip" type="button" data-taste-filter="Tropikal" aria-pressed="false">Tropikal</button>
-            <button class="chip" type="button" data-taste-filter="Baharatlı" aria-pressed="false">Baharatlı</button>
-            <button class="chip" type="button" data-taste-filter="Acı/Bitter" aria-pressed="false">Acı/Bitter</button>
-            <button class="chip" type="button" data-taste-filter="Sert" aria-pressed="false">Sert</button>
-            <button class="chip" type="button" data-taste-filter="Anadolu" aria-pressed="false">Anadolu / Türk</button>
+            <button class="chip" type="button" data-taste-filter="Ferah" aria-pressed="false" data-i18n-tag="Ferah">Ferah</button>
+            <button class="chip" type="button" data-taste-filter="Ekşi" aria-pressed="false" data-i18n-tag="Ekşi">Ekşi</button>
+            <button class="chip" type="button" data-taste-filter="Tatlı" aria-pressed="false" data-i18n-tag="Tatlı">Tatlı</button>
+            <button class="chip" type="button" data-taste-filter="Tropikal" aria-pressed="false" data-i18n-tag="Tropikal">Tropikal</button>
+            <button class="chip" type="button" data-taste-filter="Baharatlı" aria-pressed="false" data-i18n-tag="Baharatlı">Baharatlı</button>
+            <button class="chip" type="button" data-taste-filter="Acı/Bitter" aria-pressed="false" data-i18n-tag="Acı/Bitter">Acı/Bitter</button>
+            <button class="chip" type="button" data-taste-filter="Sert" aria-pressed="false" data-i18n-tag="Sert">Sert</button>
+            <button class="chip" type="button" data-taste-filter="Anadolu" aria-pressed="false" data-i18n="tagAnatolianFull">Anadolu / Türk</button>
           </div>
         </div>
 
         <div class="filter-section">
-          <div class="filter-section-title">Alkol Düzeyi <span class="inv-meta">(herhangi biri)</span></div>
+          <div class="filter-section-title"><span data-i18n="filterAbvTitle">Alkol Düzeyi</span> <span class="inv-meta" data-i18n="filterAnyHint">(herhangi biri)</span></div>
           <div class="filter-chip-grid">
-            <button class="chip abv-chip" type="button" data-abv-filter="none" aria-pressed="false">Alkolsüz (%0)</button>
-            <button class="chip abv-chip" type="button" data-abv-filter="light" aria-pressed="false">Hafif (&lt;%12)</button>
-            <button class="chip abv-chip" type="button" data-abv-filter="medium" aria-pressed="false">Orta (%12–20)</button>
-            <button class="chip abv-chip" type="button" data-abv-filter="strong" aria-pressed="false">Sert (&gt;%20)</button>
+            <button class="chip abv-chip" type="button" data-abv-filter="none" aria-pressed="false" data-i18n="abvNone">Alkolsüz (%0)</button>
+            <button class="chip abv-chip" type="button" data-abv-filter="light" aria-pressed="false" data-i18n="abvLight">Hafif (&lt;%12)</button>
+            <button class="chip abv-chip" type="button" data-abv-filter="medium" aria-pressed="false" data-i18n="abvMedium">Orta (%12–20)</button>
+            <button class="chip abv-chip" type="button" data-abv-filter="strong" aria-pressed="false" data-i18n="abvStrong">Sert (&gt;%20)</button>
           </div>
         </div>
 
         <div class="filter-section">
-          <div class="filter-section-title">Tarif Türü <span class="inv-meta">(herhangi biri)</span></div>
+          <div class="filter-section-title"><span data-i18n="filterStyleTitle">Tarif Türü</span> <span class="inv-meta" data-i18n="filterAnyHint">(herhangi biri)</span></div>
           <div class="filter-chip-grid">
-            <button class="chip style-chip" type="button" data-style-filter="Klasik" aria-pressed="false">Klasik</button>
-            <button class="chip style-chip" type="button" data-style-filter="İmza" aria-pressed="false">İmza</button>
-            <button class="chip style-chip" type="button" data-style-filter="Deneysel" aria-pressed="false">Deneysel</button>
+            <button class="chip style-chip" type="button" data-style-filter="Klasik" aria-pressed="false" data-i18n-style="Klasik">Klasik</button>
+            <button class="chip style-chip" type="button" data-style-filter="İmza" aria-pressed="false" data-i18n-style="İmza">İmza</button>
+            <button class="chip style-chip" type="button" data-style-filter="Deneysel" aria-pressed="false" data-i18n-style="Deneysel">Deneysel</button>
           </div>
         </div>
 
         <div class="filter-section">
-          <div class="filter-section-title">Baz Alkol <span class="inv-meta">(herhangi biri)</span></div>
+          <div class="filter-section-title"><span data-i18n="filterSpiritTitle">Baz Alkol</span> <span class="inv-meta" data-i18n="filterAnyHint">(herhangi biri)</span></div>
           <div class="filter-chip-grid">
             <button class="chip spirit-chip" type="button" data-spirit-filter="votka" aria-pressed="false">Votka</button>
             <button class="chip spirit-chip" type="button" data-spirit-filter="cin" aria-pressed="false">Cin</button>
@@ -267,16 +276,16 @@
         </div>
 
         <div class="filter-section">
-          <div class="filter-section-title">Tercih Filtresi</div>
+          <div class="filter-section-title" data-i18n="filterPrefTitle">Tercih Filtresi</div>
           <div class="filter-chip-grid">
-            <button id="btnToggleHideAvoid" class="chip" type="button" aria-pressed="false">Kaçınılanları Gizle</button>
-            <button id="btnToggleLowSugar" class="chip" type="button" aria-pressed="false">Düşük Şeker / Şekersiz</button>
+            <button id="btnToggleHideAvoid" class="chip" type="button" aria-pressed="false" data-i18n="filterHideAvoid">Kaçınılanları Gizle</button>
+            <button id="btnToggleLowSugar" class="chip" type="button" aria-pressed="false" data-i18n="filterLowSugar">Düşük Şeker / Şekersiz</button>
           </div>
         </div>
       </div>
       <div class="modal-foot">
-        <button id="btnResetFiltersInModal" class="btn" type="button">Tümünü Temizle</button>
-        <button id="btnApplyFilters" class="btn btn-primary" type="button">Uygula</button>
+        <button id="btnResetFiltersInModal" class="btn" type="button" data-i18n="btnResetAll">Tümünü Temizle</button>
+        <button id="btnApplyFilters" class="btn btn-primary" type="button" data-i18n="btnApply">Uygula</button>
       </div>
     </div>
   </div>
@@ -286,23 +295,29 @@
     <div class="modal">
       <div class="modal-head">
         <div>
-          <h2 id="profileModalTitle">Profil &amp; Ayarlar</h2>
-          <div class="panel-sub">Profil bilgileri, tema, ZIP/JSON veri aktarımı, ikame ve kaçınma kuralları</div>
+          <h2 id="profileModalTitle" data-i18n="profileModalTitle">Profil &amp; Ayarlar</h2>
+          <div class="panel-sub" data-i18n="profileModalSub">Profil bilgileri, dil, tema, ZIP/JSON veri aktarımı, ikame ve kaçınma kuralları</div>
         </div>
-        <button id="btnCloseProfileModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        <button id="btnCloseProfileModal" class="btn btn-icon" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
       </div>
       <div id="profileModalBody" class="modal-body">
         <div class="panel" style="margin-bottom:14px;">
-          <div class="panel-head" style="margin-bottom:8px;">
+          <div class="panel-head" style="margin-bottom:8px;flex-wrap:wrap;gap:10px;">
             <div>
-              <h3 class="panel-title">Görünüm / Tema</h3>
-              <p class="panel-sub">Otomatik mod cihazınızın açık/koyu tercihini izler.</p>
+              <h3 class="panel-title" data-i18n="appearanceTitle">Görünüm &amp; Dil</h3>
+              <p class="panel-sub" data-i18n="appearanceSub">Otomatik mod cihazınızın açık/koyu tercihini izler.</p>
             </div>
-            <select id="themeSelect" class="theme-select" aria-label="Tema seçimi">
-              <option value="auto">Otomatik</option>
-              <option value="dark">Koyu</option>
-              <option value="light">Açık</option>
-            </select>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="langSelect" class="theme-select" aria-label="Uygulama dili" data-i18n-aria="langSelectAria">
+                <option value="tr">Türkçe (TR)</option>
+                <option value="en">English (EN)</option>
+              </select>
+              <select id="themeSelect" class="theme-select" aria-label="Tema seçimi" data-i18n-aria="themeSelectAria">
+                <option value="auto" data-i18n="themeAuto">Otomatik</option>
+                <option value="dark" data-i18n="themeDark">Koyu</option>
+                <option value="light" data-i18n="themeLight">Açık</option>
+              </select>
+            </div>
           </div>
         </div>
         <div id="profileDynamicContent"></div>
@@ -315,10 +330,10 @@
     <div class="modal">
       <div class="modal-head">
         <div>
-          <h2 id="recipeModalTitle">Tarif</h2>
+          <h2 id="recipeModalTitle" data-i18n="recipeModalDefaultTitle">Tarif</h2>
           <div id="recipeModalSubtitle" class="panel-sub"></div>
         </div>
-        <button id="btnCloseRecipeModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        <button id="btnCloseRecipeModal" class="btn btn-icon" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
       </div>
       <div id="recipeModalBody" class="modal-body"></div>
     </div>
@@ -329,10 +344,10 @@
     <div class="modal modal-narrow">
       <div class="modal-head">
         <div>
-          <h2 id="drinkDetailTitle">İçki Detayı</h2>
+          <h2 id="drinkDetailTitle" data-i18n="drinkModalDefaultTitle">İçki Detayı</h2>
           <div id="drinkDetailSubtitle" class="panel-sub"></div>
         </div>
-        <button id="btnCloseDrinkDetail" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        <button id="btnCloseDrinkDetail" class="btn btn-icon" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
       </div>
       <div id="drinkDetailBody" class="modal-body"></div>
     </div>
@@ -343,10 +358,10 @@
     <div class="modal">
       <div class="modal-head">
         <div>
-          <h2 id="recipeEditorTitle">Yeni Tarif Ekle</h2>
-          <div class="panel-sub">Malzemeler, canlı ABV hesabı, 5 eksenli tat profili ve sunum detayları</div>
+          <h2 id="recipeEditorTitle" data-i18n="recipeEditorTitleNew">Yeni Tarif Ekle</h2>
+          <div class="panel-sub" data-i18n="recipeEditorSub">Malzemeler, canlı ABV hesabı, 5 eksenli tat profili ve sunum detayları</div>
         </div>
-        <button id="btnCloseRecipeEditor" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        <button id="btnCloseRecipeEditor" class="btn btn-icon" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
       </div>
       <div id="recipeEditorBody" class="modal-body"></div>
     </div>
@@ -357,10 +372,10 @@
     <div class="modal">
       <div class="modal-head">
         <div>
-          <h2 id="menuModalTitle">Misafir Menüsü Yönetimi</h2>
-          <div class="panel-sub">Seçtiğiniz kokteyller <code>./menu</code> adresinde butik akşam menüsü olarak yayınlanır.</div>
+          <h2 id="menuModalTitle" data-i18n="menuModalTitle">Misafir Menüsü Yönetimi</h2>
+          <div class="panel-sub" data-i18n-html="menuModalSubHtml">Seçtiğiniz kokteyller <code>./menu</code> adresinde butik akşam menüsü olarak yayınlanır.</div>
         </div>
-        <button id="btnCloseMenuModal" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        <button id="btnCloseMenuModal" class="btn btn-icon" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
       </div>
       <div id="menuModalBody" class="modal-body"></div>
     </div>
@@ -371,45 +386,45 @@
     <div class="drawer">
       <div class="drawer-head">
         <div>
-          <h2 id="aiDrawerTitle">AI Barmen</h2>
-          <div id="aiStatusSub" class="panel-sub">Gemini bağlam destekli öneri asistanı</div>
+          <h2 id="aiDrawerTitle" data-i18n="aiTitle">AI Barmen</h2>
+          <div id="aiStatusSub" class="panel-sub" data-i18n="aiStatusDefault">Gemini bağlam destekli öneri asistanı</div>
         </div>
-        <button id="btnCloseAiDrawer" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        <button id="btnCloseAiDrawer" class="btn btn-icon" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
       </div>
       <div class="drawer-controls">
         <label class="field" style="gap:3px;">
-          <span>Gemini Modeli</span>
-          <select id="aiModelSelect" aria-label="Gemini Modeli"></select>
+          <span data-i18n="aiModelLabel">Gemini Modeli</span>
+          <select id="aiModelSelect" aria-label="Gemini Modeli" data-i18n-aria="aiModelLabel"></select>
         </label>
         <div class="ai-chips-row">
-          <button class="chip btn-sm" type="button" data-ai-chip="Yemek öncesi (aperatif) olarak iştah açıcı, hafif ve ferah bir başlangıç kokteyli öner.">Yemek öncesi (Aperatif)</button>
-          <button id="btnAiFoodPairing" class="chip btn-sm" type="button" aria-expanded="false" aria-controls="aiFoodPicker">Yiyecekle ▾</button>
-          <button id="btnAiWinePairing" class="chip btn-sm" type="button" aria-expanded="false" aria-controls="aiFoodPicker">Yemeğe uygun şarap ▾</button>
-          <button class="chip btn-sm" type="button" data-ai-chip="Yemek sonrası (digestif) için elimdeki şişelerden hazmı kolaylaştıran dengeli bir öneri ver.">Yemek sonrası (Digestif)</button>
-          <button class="chip btn-sm" type="button" data-ai-chip="Dipte kalan şişelerimi ve azalan mikserlerimi eritmek için en iyi kokteylleri öner.">Dipte kalan şişeleri erit</button>
-          <button class="chip btn-sm" type="button" data-ai-chip="Mevcut bar stoğuma, dipte kalan şişelerime ve favori notlarıma göre 4-5 hedefli alışveriş önerisi ver ve yanıtın sonuna JSON shopping_suggestions dizisi ekle.">Alışveriş önerisi iste</button>
-          <button class="chip btn-sm chip-vision" type="button" data-ai-vision-mode="notebook">Defterden Tarif Çıkar</button>
-          <button class="chip btn-sm chip-vision" type="button" data-ai-vision-mode="menu">Bar Menüsü Analiz Et</button>
-          <button class="chip btn-sm chip-vision" type="button" data-ai-vision-mode="shelf">Raftan Stok Tara</button>
+          <button class="chip btn-sm" type="button" data-ai-chip="Yemek öncesi (aperatif) olarak iştah açıcı, hafif ve ferah bir başlangıç kokteyli öner." data-ai-chip-key="aiChipAperitifPrompt" data-i18n="aiChipAperitif">Yemek öncesi (Aperatif)</button>
+          <button id="btnAiFoodPairing" class="chip btn-sm" type="button" aria-expanded="false" aria-controls="aiFoodPicker" data-i18n="aiChipFood">Yiyecekle ▾</button>
+          <button id="btnAiWinePairing" class="chip btn-sm" type="button" aria-expanded="false" aria-controls="aiFoodPicker" data-i18n="aiChipWine">Yemeğe uygun şarap ▾</button>
+          <button class="chip btn-sm" type="button" data-ai-chip="Yemek sonrası (digestif) için elimdeki şişelerden hazmı kolaylaştıran dengeli bir öneri ver." data-ai-chip-key="aiChipDigestifPrompt" data-i18n="aiChipDigestif">Yemek sonrası (Digestif)</button>
+          <button class="chip btn-sm" type="button" data-ai-chip="Dipte kalan şişelerimi ve azalan mikserlerimi eritmek için en iyi kokteylleri öner." data-ai-chip-key="aiChipFinishLowPrompt" data-i18n="aiChipFinishLow">Dipte kalan şişeleri erit</button>
+          <button class="chip btn-sm" type="button" data-ai-chip="Mevcut bar stoğuma, dipte kalan şişelerime ve favori notlarıma göre 4-5 hedefli alışveriş önerisi ver ve yanıtın sonuna JSON shopping_suggestions dizisi ekle." data-ai-chip-key="aiChipShoppingPrompt" data-i18n="aiChipShopping">Alışveriş önerisi iste</button>
+          <button class="chip btn-sm chip-vision" type="button" data-ai-vision-mode="notebook" data-i18n="aiChipNotebook">Defterden Tarif Çıkar</button>
+          <button class="chip btn-sm chip-vision" type="button" data-ai-vision-mode="menu" data-i18n="aiChipMenuScan">Bar Menüsü Analiz Et</button>
+          <button class="chip btn-sm chip-vision" type="button" data-ai-vision-mode="shelf" data-i18n="aiChipShelfScan">Raftan Stok Tara</button>
         </div>
         <div id="aiFoodPicker" class="ai-food-picker" hidden>
           <div class="ai-food-picker-head">
-            <span id="aiFoodPickerLabel">Ne yiyorsunuz? Yiyecek türünü seçin:</span>
-            <button id="btnCloseAiFoodPicker" class="btn btn-sm" type="button" aria-label="Kapat">✕</button>
+            <span id="aiFoodPickerLabel" data-i18n="aiFoodPickerPrompt">Ne yiyorsunuz? Yiyecek türünü seçin:</span>
+            <button id="btnCloseAiFoodPicker" class="btn btn-sm" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
           </div>
           <div class="ai-food-chips">
-            <button class="chip btn-sm" type="button" data-ai-food="Meze ve zeytinyağlılar">Meze &amp; Zeytinyağlı</button>
-            <button class="chip btn-sm" type="button" data-ai-food="Kanepe ve hafif atıştırmalıklar">Kanepe &amp; Atıştırmalık</button>
-            <button class="chip btn-sm" type="button" data-ai-food="Peynir ve şarküteri tabağı">Peynir &amp; Şarküteri</button>
-            <button class="chip btn-sm" type="button" data-ai-food="Izgara ve et yemekleri">Izgara &amp; Et</button>
-            <button class="chip btn-sm" type="button" data-ai-food="Ağır ve baharatlı yemekler">Ağır / Baharatlı Yemek</button>
-            <button class="chip btn-sm" type="button" data-ai-food="Balık ve deniz ürünleri">Balık &amp; Deniz Ürünleri</button>
-            <button class="chip btn-sm" type="button" data-ai-food="Pizza ve makarna">Pizza &amp; Makarna</button>
-            <button class="chip btn-sm" type="button" data-ai-food="Tatlı ve meyve tabağı">Tatlı &amp; Meyve</button>
+            <button class="chip btn-sm" type="button" data-ai-food="Meze ve zeytinyağlılar" data-ai-food-key="aiFoodMezeVal" data-i18n="aiFoodMeze">Meze &amp; Zeytinyağlı</button>
+            <button class="chip btn-sm" type="button" data-ai-food="Kanepe ve hafif atıştırmalıklar" data-ai-food-key="aiFoodCanapeVal" data-i18n="aiFoodCanape">Kanepe &amp; Atıştırmalık</button>
+            <button class="chip btn-sm" type="button" data-ai-food="Peynir ve şarküteri tabağı" data-ai-food-key="aiFoodCheeseVal" data-i18n="aiFoodCheese">Peynir &amp; Şarküteri</button>
+            <button class="chip btn-sm" type="button" data-ai-food="Izgara ve et yemekleri" data-ai-food-key="aiFoodGrillVal" data-i18n="aiFoodGrill">Izgara &amp; Et</button>
+            <button class="chip btn-sm" type="button" data-ai-food="Ağır ve baharatlı yemekler" data-ai-food-key="aiFoodSpicyVal" data-i18n="aiFoodSpicy">Ağır / Baharatlı Yemek</button>
+            <button class="chip btn-sm" type="button" data-ai-food="Balık ve deniz ürünleri" data-ai-food-key="aiFoodSeafoodVal" data-i18n="aiFoodSeafood">Balık &amp; Deniz Ürünleri</button>
+            <button class="chip btn-sm" type="button" data-ai-food="Pizza ve makarna" data-ai-food-key="aiFoodPastaVal" data-i18n="aiFoodPasta">Pizza &amp; Makarna</button>
+            <button class="chip btn-sm" type="button" data-ai-food="Tatlı ve meyve tabağı" data-ai-food-key="aiFoodDessertVal" data-i18n="aiFoodDessert">Tatlı &amp; Meyve</button>
           </div>
           <div class="ai-food-custom-row">
-            <input id="aiFoodCustomInput" class="search-input" style="padding-left:10px;" type="text" maxlength="120" placeholder="Farklı yemek yaz (örn: suşi, burger)...">
-            <button id="btnAiFoodCustomSend" class="btn btn-sm btn-primary" type="button">Öner</button>
+            <input id="aiFoodCustomInput" class="search-input" style="padding-left:10px;" type="text" maxlength="120" placeholder="Farklı yemek yaz (örn: suşi, burger)..." data-i18n-placeholder="aiFoodCustomPh">
+            <button id="btnAiFoodCustomSend" class="btn btn-sm btn-primary" type="button" data-i18n="aiFoodCustomSend">Öner</button>
           </div>
         </div>
       </div>
@@ -417,11 +432,11 @@
       <div id="aiImagePreview" class="ai-image-preview" hidden></div>
       <form id="aiChatForm" class="drawer-foot">
         <input id="aiImageInput" type="file" accept="image/*" hidden>
-        <button id="btnAiAttachImage" class="btn btn-ai-photo" type="button" title="Defter veya menü fotoğrafı ekle" aria-label="Fotoğraf ekle">
+        <button id="btnAiAttachImage" class="btn btn-ai-photo" type="button" title="Defter veya menü fotoğrafı ekle" aria-label="Fotoğraf ekle" data-i18n-title="aiAttachTitle" data-i18n-aria="aiAttachAria">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
-        <input id="aiChatInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Şekersiz, ekşi bir cin kokteyli öner..." maxlength="1000">
-        <button id="btnAiSend" class="btn btn-primary" type="submit">Gönder</button>
+        <input id="aiChatInput" class="search-input" style="padding-left:12px;" type="text" placeholder="Örn: Şekersiz, ekşi bir cin kokteyli öner..." data-i18n-placeholder="aiChatPh" maxlength="1000">
+        <button id="btnAiSend" class="btn btn-primary" type="submit" data-i18n="aiSend">Gönder</button>
       </form>
     </div>
   </div>
@@ -431,10 +446,10 @@
     <div class="modal modal-narrow">
       <div class="modal-head">
         <div>
-          <h2 id="hiddenItemsTitle">Gizlenen Öğeler</h2>
-          <div class="panel-sub">Gizlediğiniz kokteylleri, bar ürünlerini veya alışveriş önerilerini seçerek geri getirebilirsiniz.</div>
+          <h2 id="hiddenItemsTitle" data-i18n="hiddenModalTitle">Gizlenen Öğeler</h2>
+          <div class="panel-sub" data-i18n="hiddenModalSub">Gizlediğiniz kokteylleri, bar ürünlerini veya alışveriş önerilerini seçerek geri getirebilirsiniz.</div>
         </div>
-        <button id="btnCloseHiddenItems" class="btn btn-icon" type="button" aria-label="Kapat">✕</button>
+        <button id="btnCloseHiddenItems" class="btn btn-icon" type="button" aria-label="Kapat" data-i18n-aria="closeAria">✕</button>
       </div>
       <div id="hiddenItemsBody" class="modal-body"></div>
     </div>
@@ -442,15 +457,16 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script defer src="./static/illustrations.js?v=1.11.0"></script>
-  <script defer src="./static/radar.js?v=1.11.0"></script>
-  <script defer src="./static/js/core.js?v=1.11.0"></script>
-  <script defer src="./static/js/recipes.js?v=1.11.0"></script>
-  <script defer src="./static/js/bar.js?v=1.11.0"></script>
-  <script defer src="./static/js/recipe-modal.js?v=1.11.0"></script>
-  <script defer src="./static/js/guide.js?v=1.11.0"></script>
-  <script defer src="./static/js/profile-shopping.js?v=1.11.0"></script>
-  <script defer src="./static/js/menu-orders-ai.js?v=1.11.0"></script>
-  <script defer src="./static/app.js?v=1.11.0"></script>
+  <script defer src="./static/js/i18n.js?v=1.12.0"></script>
+  <script defer src="./static/illustrations.js?v=1.12.0"></script>
+  <script defer src="./static/radar.js?v=1.12.0"></script>
+  <script defer src="./static/js/core.js?v=1.12.0"></script>
+  <script defer src="./static/js/recipes.js?v=1.12.0"></script>
+  <script defer src="./static/js/bar.js?v=1.12.0"></script>
+  <script defer src="./static/js/recipe-modal.js?v=1.12.0"></script>
+  <script defer src="./static/js/guide.js?v=1.12.0"></script>
+  <script defer src="./static/js/profile-shopping.js?v=1.12.0"></script>
+  <script defer src="./static/js/menu-orders-ai.js?v=1.12.0"></script>
+  <script defer src="./static/app.js?v=1.12.0"></script>
 </body>
 </html>

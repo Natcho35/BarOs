@@ -2,13 +2,10 @@
 (function (App) {
   "use strict";
 
-  var ABV_LABELS = App.ABV_LABELS;
   var LIQUEUR_KEYS = App.LIQUEUR_KEYS;
   var QUICK_SETUP_GROUPS = App.QUICK_SETUP_GROUPS;
   var QUICK_SETUP_SUBSTITUTIONS = App.QUICK_SETUP_SUBSTITUTIONS;
   var QUICK_SETUP_AVOIDS = App.QUICK_SETUP_AVOIDS;
-  var SORT_LABELS = App.SORT_LABELS;
-  var SPIRIT_LABELS = App.SPIRIT_LABELS;
   var addToShoppingList = App.addToShoppingList;
   var apiFetch = App.apiFetch;
   var compareTr = App.compareTr;
@@ -21,6 +18,10 @@
   var normalizeSearchText = App.normalizeSearchText;
   var showToast = App.showToast;
   var state = App.state;
+
+  function L(tr, en) {
+    return App.getLang() === "en" ? en : tr;
+  }
 
   function hasIngredientKey(recipe, keys) {
     return (recipe.ingredients || []).some(function (i) {
@@ -94,14 +95,17 @@
     if (state.search) {
       var q = normalizeSearchText(state.search);
       var hay = [
-        recipe.name,
-        recipe.category,
+        App.getSearchableRecipeText(recipe),
         recipe.style || "",
-        recipe.description,
+        App.trStyle(recipe.style || ""),
         recipe.garnish || "",
+        App.recField(recipe, "garnish"),
         recipe.story || "",
+        App.recField(recipe, "story"),
         recipe.pairing || "",
+        App.recField(recipe, "pairing"),
         (recipe.tags || []).join(" "),
+        (recipe.tags || []).map(App.trTag).join(" "),
         (recipe.brand_summary || []).join(" ")
       ];
       (recipe.ingredients || []).forEach(function (i) {
@@ -131,23 +135,25 @@
       return orders * 3 + made * 2 + rating * 2 + inMenu;
     }
     out.sort(function (a, b) {
+      var an = App.recName(a);
+      var bn = App.recName(b);
       if (sortBy === "popular") {
         var diff = popScore(b) - popScore(a);
-        return diff !== 0 ? diff : compareTr(a.name, b.name);
+        return diff !== 0 ? diff : compareTr(an, bn);
       }
       if (sortBy === "abv_asc") {
         var ad = Number(a.estimated_abv || 0) - Number(b.estimated_abv || 0);
-        return ad !== 0 ? ad : compareTr(a.name, b.name);
+        return ad !== 0 ? ad : compareTr(an, bn);
       }
       if (sortBy === "abv_desc") {
         var dd = Number(b.estimated_abv || 0) - Number(a.estimated_abv || 0);
-        return dd !== 0 ? dd : compareTr(a.name, b.name);
+        return dd !== 0 ? dd : compareTr(an, bn);
       }
       if (sortBy === "alpha_asc") {
-        return compareTr(a.name, b.name);
+        return compareTr(an, bn);
       }
       if (sortBy === "alpha_desc") {
-        return compareTr(b.name, a.name);
+        return compareTr(bn, an);
       }
       return 0;
     });
@@ -159,7 +165,7 @@
     var cls = "pill-style-klasik";
     if (s === "İmza") cls = "pill-style-imza";
     else if (s === "Deneysel") cls = "pill-style-deneysel";
-    return '<span class="pill ' + cls + '">' + esc(s) + "</span>";
+    return '<span class="pill ' + cls + '">' + esc(App.trStyle(s)) + "</span>";
   }
 
   function hasAnyFilterActive() {
@@ -212,7 +218,7 @@
     if (hiddenRecBtn) {
       var hiddenRecCount = ((state.bootstrap && state.bootstrap.profile && state.bootstrap.profile.hidden_recipe_ids) || []).length;
       hiddenRecBtn.hidden = hiddenRecCount === 0;
-      hiddenRecBtn.textContent = "Gizlenenler (" + hiddenRecCount + ")";
+      hiddenRecBtn.textContent = App.t("btnHiddenCount", { n: hiddenRecCount });
     }
 
     var modalFilterCount =
@@ -233,7 +239,7 @@
     var clearBtn = document.getElementById("btnClearFilters");
     if (clearBtn) {
       clearBtn.hidden = totalCount === 0;
-      clearBtn.textContent = totalCount > 0 ? ("Temizle (" + totalCount + ")") : "Temizle";
+      clearBtn.textContent = totalCount > 0 ? (App.t("btnClear") + " (" + totalCount + ")") : App.t("btnClear");
     }
 
     var applyBtn = document.getElementById("btnApplyFilters");
@@ -245,7 +251,7 @@
         pool = pool.filter(function (r) { return !r.can_make; });
       }
       var matchCount = pool.filter(matchesFilters).length;
-      applyBtn.textContent = "Uygula (" + matchCount + ")";
+      applyBtn.textContent = App.t("btnApply") + " (" + matchCount + ")";
     }
 
     renderActiveFilterPills();
@@ -256,22 +262,22 @@
     if (!box) return;
     var pills = [];
     state.tasteFilters.forEach(function (v) {
-      pills.push({ group: "taste", val: v, label: v });
+      pills.push({ group: "taste", val: v, label: App.trTag(v) });
     });
     state.abvLevels.forEach(function (v) {
-      pills.push({ group: "abv", val: v, label: ABV_LABELS[v] || v });
+      pills.push({ group: "abv", val: v, label: App.getAbvLabel(v) });
     });
     state.styleFilters.forEach(function (v) {
-      pills.push({ group: "style", val: v, label: v });
+      pills.push({ group: "style", val: v, label: App.trStyle(v) });
     });
     state.spiritFilters.forEach(function (v) {
-      pills.push({ group: "spirit", val: v, label: SPIRIT_LABELS[v] || v });
+      pills.push({ group: "spirit", val: v, label: App.getSpiritLabel(v) });
     });
     if (state.hideAvoid) {
-      pills.push({ group: "hideAvoid", val: "1", label: "Kaçınılanlar gizli" });
+      pills.push({ group: "hideAvoid", val: "1", label: App.t("pillAvoidOff") });
     }
     if (state.lowSugar) {
-      pills.push({ group: "lowSugar", val: "1", label: "Düşük Şeker / Şekersiz" });
+      pills.push({ group: "lowSugar", val: "1", label: App.t("pillLowSugar") });
     }
 
     if (!pills.length) {
@@ -284,7 +290,7 @@
       return (
         '<span class="active-filter-pill">' +
           esc(p.label) +
-          '<button type="button" data-rm-group="' + esc(p.group) + '" data-rm-val="' + esc(p.val) + '" aria-label="' + esc(p.label) + ' kaldır">×</button>' +
+          '<button type="button" data-rm-group="' + esc(p.group) + '" data-rm-val="' + esc(p.val) + '" aria-label="' + esc(p.label + " · " + App.t("removeFilterAria")) + '">×</button>' +
         "</span>"
       );
     }).join("");
@@ -350,52 +356,60 @@
     }
   }
 
-
   /* Recipe Card & Compact List Rendering */
+  function trAvoidLabel(lbl) {
+    if (App.getLang() === "en" && lbl === "Ev sahibi sevmiyor") return App.t("profAvoidHostDislikes");
+    return lbl;
+  }
+
   function renderRecipeCardHtml(r, opts) {
     var showAvailability = opts && opts.showAvailability;
+    var rName = App.recName(r);
+    var rDesc = App.recField(r, "description");
     var stars = r.rating ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "";
     var brandsLine = (r.brand_summary && r.brand_summary.length)
-      ? '<div class="card-brands"><strong>Stokta:</strong> ' + r.brand_summary.map(esc).join(" · ") + "</div>"
+      ? '<div class="card-brands"><strong>' + esc(App.t("cardInStock")) + "</strong> " + r.brand_summary.map(function (b) { return esc(App.ingName(b)); }).join(" · ") + "</div>"
       : "";
     var badges = [];
     if (showAvailability) {
       if (r.can_make) {
-        badges.push('<span class="pill pill-ready">Hazır</span>');
+        badges.push('<span class="pill pill-ready">' + esc(App.t("cardReady")) + "</span>");
       } else {
-        badges.push('<span class="pill pill-missing-count">' + (r.missing_ingredients || []).length + " eksik</span>");
+        badges.push('<span class="pill pill-missing-count">' + esc(App.t("cardMissingCount", { n: (r.missing_ingredients || []).length })) + "</span>");
       }
     }
     badges.push(stylePillHtml(r.style));
     if (r.has_low_stock) {
-      badges.push('<span class="pill pill-warn">Stok Dipte: ' + esc((r.low_stock_items || []).slice(0, 2).join(", ")) + "</span>");
+      var lowNames = (r.low_stock_items || []).slice(0, 2).map(function (nm) { return App.ingName(nm); });
+      badges.push('<span class="pill pill-warn">' + esc(App.t("cardLowPrefix")) + " " + esc(lowNames.join(", ")) + "</span>");
     }
     (r.substitutions_used || []).forEach(function (s) {
       badges.push('<span class="pill pill-sub">' + esc(s.badge_label) + "</span>");
     });
     (r.avoid_warnings || []).forEach(function (w) {
-      badges.push('<span class="pill pill-danger">⚠ ' + esc(w.label) + " (" + esc(w.ingredient_name) + ")</span>");
+      badges.push('<span class="pill pill-danger">⚠ ' + esc(trAvoidLabel(w.label)) + " (" + esc(App.ingName(w.ingredient_name, w.ingredient_key)) + ")</span>");
     });
     if (r.techniques && r.techniques.length) {
-      badges.push('<span class="pill pill-tech">' + esc(r.techniques[0]) + "</span>");
+      badges.push('<span class="pill pill-tech">' + esc(App.trTechnique(r.techniques[0])) + "</span>");
     }
-    (r.tags || []).slice(0, 2).forEach(function (t) {
-      badges.push('<span class="pill">' + esc(t) + "</span>");
+    (r.tags || []).slice(0, 2).forEach(function (tg) {
+      badges.push('<span class="pill">' + esc(App.trTag(tg)) + "</span>");
     });
 
+    var visualRecipe = App.getLang() === "en" ? Object.assign({}, r, { name: rName }) : r;
     return (
       '<article class="recipe-card" data-recipe-id="' + esc(r.id) + '" tabindex="0" role="button">' +
         '<div class="card-visual">' +
-          '<span class="cat-pill">' + esc(r.category) + "</span>" +
+          '<span class="cat-pill">' + esc(App.trCat(r.category)) + "</span>" +
           '<span class="abv-pill ' + (r.estimated_abv < 12 ? "light" : "") + '">' + esc(formatAbv(r.estimated_abv)) + "</span>" +
-          window.BarOSVisuals.renderCocktailVisual(r) +
+          window.BarOSVisuals.renderCocktailVisual(visualRecipe) +
         "</div>" +
         '<div class="card-body">' +
           '<div class="card-title-row">' +
-            '<h3 class="card-title">' + esc(r.name) + "</h3>" +
-            (stars ? '<span class="card-rating" title="Puanın">' + stars + "</span>" : "") +
+            '<h3 class="card-title">' + esc(rName) + "</h3>" +
+            (stars ? '<span class="card-rating" title="' + esc(L("Puanın", "Your rating")) + '">' + stars + "</span>" : "") +
           "</div>" +
-          '<p class="card-desc">' + esc(r.description) + "</p>" +
+          '<p class="card-desc">' + esc(rDesc) + "</p>" +
           brandsLine +
           '<div class="card-badges">' + badges.join("") + "</div>" +
         "</div>" +
@@ -405,27 +419,29 @@
 
   function renderRecipeListRowHtml(r, opts) {
     var showAvailability = opts && opts.showAvailability;
+    var rName = App.recName(r);
     var badges = [];
     if (showAvailability) {
-      if (r.can_make) badges.push('<span class="pill pill-ready">Hazır</span>');
-      else badges.push('<span class="pill pill-missing-count">' + (r.missing_ingredients || []).length + " eksik</span>");
+      if (r.can_make) badges.push('<span class="pill pill-ready">' + esc(App.t("cardReady")) + "</span>");
+      else badges.push('<span class="pill pill-missing-count">' + esc(App.t("cardMissingCount", { n: (r.missing_ingredients || []).length })) + "</span>");
     }
-    if (r.has_low_stock) badges.push('<span class="pill pill-warn">Dipte</span>');
+    if (r.has_low_stock) badges.push('<span class="pill pill-warn">' + esc(L("Dipte", "Low")) + "</span>");
     (r.substitutions_used || []).slice(0, 2).forEach(function (s) {
       badges.push('<span class="pill pill-sub">' + esc(s.badge_label) + "</span>");
     });
     (r.avoid_warnings || []).slice(0, 1).forEach(function (w) {
-      badges.push('<span class="pill pill-danger">⚠ ' + esc(w.ingredient_name) + "</span>");
+      badges.push('<span class="pill pill-danger">⚠ ' + esc(App.ingName(w.ingredient_name, w.ingredient_key)) + "</span>");
     });
     if (r.rating) badges.push('<span class="card-rating">' + r.rating + "★</span>");
 
+    var visualRecipe = App.getLang() === "en" ? Object.assign({}, r, { name: rName }) : r;
     return (
       '<div class="recipe-list-row" data-recipe-id="' + esc(r.id) + '" tabindex="0" role="button">' +
-        '<div class="recipe-list-art">' + window.BarOSVisuals.renderCocktailVisual(r) + "</div>" +
+        '<div class="recipe-list-art">' + window.BarOSVisuals.renderCocktailVisual(visualRecipe) + "</div>" +
         '<div class="recipe-list-main">' +
-          '<div class="recipe-list-title">' + esc(r.name) + "</div>" +
-          '<div class="inv-meta">' + esc(r.category) + " · " + esc(r.style || "Klasik") + " · " + esc(formatAbv(r.estimated_abv)) +
-            (r.techniques && r.techniques.length ? " · " + esc(r.techniques[0]) : "") +
+          '<div class="recipe-list-title">' + esc(rName) + "</div>" +
+          '<div class="inv-meta">' + esc(App.trCat(r.category)) + " · " + esc(App.trStyle(r.style || "Klasik")) + " · " + esc(formatAbv(r.estimated_abv)) +
+            (r.techniques && r.techniques.length ? " · " + esc(App.trTechnique(r.techniques[0])) : "") +
           "</div>" +
         "</div>" +
         '<div class="recipe-list-badges">' + badges.join("") + "</div>" +
@@ -466,7 +482,7 @@
     var filtered = sortRecipes(allRecipes.filter(matchesFilters));
 
     if (!filtered.length) {
-      container.innerHTML = '<div class="empty-state">Seçili filtrelere uyan kokteyl bulunamadı.</div>';
+      container.innerHTML = '<div class="empty-state">' + esc(App.t("noFilterMatchTitle")) + "</div>";
       return;
     }
 
@@ -474,20 +490,20 @@
     if (stockedTotal === 0 && !hasAnyFilterActive()) {
       bannerHtml =
         '<div class="welcome-banner">' +
-          '<div class="welcome-banner-text"><strong>Barın henüz boş görünüyor.</strong> Elindeki şişeleri ve mikserleri seçerek anında yapabileceğin kokteylleri gör.</div>' +
+          '<div class="welcome-banner-text"><strong>' + esc(L("Barın henüz boş görünüyor.", "Your bar looks empty so far.")) + "</strong> " + esc(L("Elindeki şişeleri ve mikserleri seçerek anında yapabileceğin kokteylleri gör.", "Pick the bottles and mixers you own to immediately see what you can craft.")) + "</div>" +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            '<button class="btn btn-primary btn-sm" type="button" id="btnBannerQuickSetup">1 Dakikada Bar Kur</button>' +
-            '<button class="btn btn-sm" type="button" id="btnBannerImportProfile">Profil İçe Aktar</button>' +
+            '<button class="btn btn-primary btn-sm" type="button" id="btnBannerQuickSetup">' + esc(App.t("quickStartBtn")) + "</button>" +
+            '<button class="btn btn-sm" type="button" id="btnBannerImportProfile">' + esc(L("Profil İçe Aktar", "Import Profile")) + "</button>" +
           "</div>" +
         "</div>";
     }
 
-    var sortLabel = SORT_LABELS[state.sortBy] || "Varsayılan";
+    var sortLabel = App.getSortLabel(state.sortBy);
     container.innerHTML =
       bannerHtml +
       '<div class="section-meta">' +
-        "<span>" + filtered.length + " / " + allRecipes.length + " kokteyl listeleniyor</span>" +
-        "<span>Sıralama: " + esc(sortLabel) + "</span>" +
+        "<span>" + esc(L(filtered.length + " / " + allRecipes.length + " kokteyl listeleniyor", "Showing " + filtered.length + " / " + allRecipes.length + " cocktails")) + "</span>" +
+        "<span>" + esc(App.t("summarySort", { label: sortLabel })) + "</span>" +
       "</div>" +
       renderRecipeCollectionHtml(filtered, { showAvailability: true });
 
@@ -512,11 +528,14 @@
         var selSubCount = state.quickSetupSubs.length;
         var selAvoidCount = state.quickSetupAvoids.length;
         var totalChoices = selStockCount + selSubCount + selAvoidCount;
+        var setupGroups = App.getQuickSetupGroups(QUICK_SETUP_GROUPS);
+        var setupSubs = App.getQuickSetupSubs(QUICK_SETUP_SUBSTITUTIONS);
+        var setupAvoids = App.getQuickSetupAvoids(QUICK_SETUP_AVOIDS);
 
         var stepTabs = [
-          { n: 1, label: "1. Şişe & Mikserler", count: selStockCount },
-          { n: 2, label: "2. İkame Önerileri", count: selSubCount },
-          { n: 3, label: "3. Sevmediklerim", count: selAvoidCount }
+          { n: 1, label: L("1. Şişe & Mikserler", "1. Bottles & Mixers"), count: selStockCount },
+          { n: 2, label: L("2. İkame Önerileri", "2. Substitutions"), count: selSubCount },
+          { n: 3, label: L("3. Sevmediklerim", "3. Avoided"), count: selAvoidCount }
         ].map(function (st) {
           return (
             '<button type="button" class="quick-step-btn ' + (step === st.n ? "active" : "") + '" data-quick-step="' + st.n + '">' +
@@ -529,9 +548,9 @@
         var actionsHtml = "";
 
         if (step === 1) {
-          var groupsHtml = QUICK_SETUP_GROUPS.map(function (grp, gIdx) {
+          var groupsHtml = setupGroups.map(function (grp, gIdx) {
             var helperBtn = gIdx === 1
-              ? '<button id="btnQuickSelectMixers" class="btn btn-sm" type="button">Temel Mikserleri Seç</button>'
+              ? '<button id="btnQuickSelectMixers" class="btn btn-sm" type="button">' + esc(L("Temel Mikserleri Seç", "Select Core Mixers")) + "</button>"
               : "";
             var chipsHtml = grp.items.map(function (it) {
               var active = state.quickSetupSelected.indexOf(it.key) !== -1;
@@ -554,12 +573,12 @@
 
           stepBodyHtml = groupsHtml;
           actionsHtml =
-            '<button class="btn btn-primary" type="button" id="btnQuickNextStep">İleri: İkame Önerileri →' + (selStockCount > 0 ? " (" + selStockCount + " seçili)" : "") + "</button>" +
-            '<button class="btn" type="button" id="btnQuickSkipStep">Bu Adımı Atla</button>' +
-            '<button class="btn" type="button" id="btnEmptyGoBar">Barım\'dan Detaylı Seç</button>' +
-            '<button class="btn" type="button" id="btnEmptyImportProfile">Profil JSON İçe Aktar</button>';
+            '<button class="btn btn-primary" type="button" id="btnQuickNextStep">' + esc(L("İleri: İkame Önerileri →", "Next: Substitutions →") + (selStockCount > 0 ? " (" + App.t("quickSelectedCount", { n: selStockCount }) + ")" : "")) + "</button>" +
+            '<button class="btn" type="button" id="btnQuickSkipStep">' + esc(App.t("quickSkip")) + "</button>" +
+            '<button class="btn" type="button" id="btnEmptyGoBar">' + esc(L("Barım'dan Detaylı Seç", "Pick in My Bar")) + "</button>" +
+            '<button class="btn" type="button" id="btnEmptyImportProfile">' + esc(L("Profil JSON İçe Aktar", "Import Profile JSON")) + "</button>";
         } else if (step === 2) {
-          var subCardsHtml = QUICK_SETUP_SUBSTITUTIONS.map(function (sub) {
+          var subCardsHtml = setupSubs.map(function (sub) {
             var active = state.quickSetupSubs.indexOf(sub.id) !== -1;
             return (
               '<button type="button" class="quick-sub-card ' + (active ? "active" : "") + '" data-quick-sub="' + esc(sub.id) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
@@ -575,20 +594,20 @@
           stepBodyHtml =
             '<div class="quick-setup-group">' +
               '<div class="quick-setup-group-head">' +
-                '<span class="quick-setup-group-title">Opsiyonel İkame Önerileri</span>' +
-                '<button id="btnQuickSelectPopularSubs" class="btn btn-sm" type="button">Popülerleri Seç</button>' +
+                '<span class="quick-setup-group-title">' + esc(App.t("quickStep2Title")) + "</span>" +
+                '<button id="btnQuickSelectPopularSubs" class="btn btn-sm" type="button">' + esc(L("Popülerleri Seç", "Select Popular")) + "</button>" +
               "</div>" +
-              '<p class="inv-meta" style="margin:0;">Elinizde olmayan bir malzeme yerine başka bir malzemeyi otomatik eşleştirmek isterseniz seçin. Varsayılan olarak hiçbiri seçili değildir.</p>' +
+              '<p class="inv-meta" style="margin:0;">' + esc(App.t("quickStep2Sub")) + "</p>" +
               '<div class="quick-sub-list">' + subCardsHtml + "</div>" +
             "</div>";
 
           actionsHtml =
-            '<button class="btn" type="button" id="btnQuickPrevStep">← Geri</button>' +
-            '<button class="btn btn-primary" type="button" id="btnQuickNextStep">İleri: Sevmediklerim →' + (selSubCount > 0 ? " (" + selSubCount + " seçili)" : "") + "</button>" +
-            '<button class="btn" type="button" id="btnQuickSkipStep">Bu Adımı Atla</button>';
+            '<button class="btn" type="button" id="btnQuickPrevStep">' + esc(App.t("quickBack")) + "</button>" +
+            '<button class="btn btn-primary" type="button" id="btnQuickNextStep">' + esc(L("İleri: Sevmediklerim →", "Next: Avoided →") + (selSubCount > 0 ? " (" + App.t("quickSelectedCount", { n: selSubCount }) + ")" : "")) + "</button>" +
+            '<button class="btn" type="button" id="btnQuickSkipStep">' + esc(App.t("quickSkip")) + "</button>";
         } else {
-          var presetAvoidKeys = QUICK_SETUP_AVOIDS.map(function (a) { return a.ingredient_key; });
-          var avoidChipsHtml = QUICK_SETUP_AVOIDS.map(function (av) {
+          var presetAvoidKeys = setupAvoids.map(function (a) { return a.ingredient_key; });
+          var avoidChipsHtml = setupAvoids.map(function (av) {
             var active = state.quickSetupAvoids.some(function (x) { return x.ingredient_key === av.ingredient_key; });
             return (
               '<button type="button" class="quick-chip ' + (active ? "active" : "") + '" data-quick-avoid="' + esc(av.ingredient_key) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
@@ -606,40 +625,40 @@
           }).join("");
 
           var finishLabel = totalChoices > 0
-            ? ("Kurulumu Tamamla & Başla (" + totalChoices + ")")
-            : "Kurulumu Tamamla (Boş Geç)";
+            ? (App.t("quickFinish") + " (" + totalChoices + ")")
+            : L("Kurulumu Tamamla (Boş Geç)", "Finish Setup (Skip)");
 
           stepBodyHtml =
             '<div class="quick-setup-group">' +
               '<div class="quick-setup-group-head">' +
-                '<span class="quick-setup-group-title">Sevmediğin veya Kaçındığın Malzemeler</span>' +
+                '<span class="quick-setup-group-title">' + esc(App.t("quickStep3Title")) + "</span>" +
               "</div>" +
-              '<p class="inv-meta" style="margin:0;">Bu seçimler tarifleri gizlemez; yalnızca kartlarda uyarı rozeti çıkarır. Konuklarınız isterse yine görebilir ve hazırlayabilirsiniz.</p>' +
+              '<p class="inv-meta" style="margin:0;">' + esc(App.t("quickStep3Sub")) + "</p>" +
               '<label class="field" style="max-width:340px;">' +
-                "<span>Adın / Profil Adı (opsiyonel)</span>" +
-                '<input id="quickSetupOwnerInput" type="text" maxlength="80" placeholder="Örn: Ev Sahibi (boş bırakılabilir)" value="' + esc(state.quickSetupOwnerName || "") + '">' +
+                "<span>" + esc(App.t("quickOwnerNameLabel")) + "</span>" +
+                '<input id="quickSetupOwnerInput" type="text" maxlength="80" placeholder="' + esc(App.t("quickOwnerNamePh")) + '" value="' + esc(state.quickSetupOwnerName || "") + '">' +
               "</label>" +
               '<div class="quick-setup-chips">' + avoidChipsHtml + customAvoidChips + "</div>" +
               '<div class="quick-custom-avoid-row">' +
-                '<input id="quickCustomAvoidInput" class="search-input" style="padding-left:10px;" type="text" maxlength="60" placeholder="Farklı malzeme ekle (örn: tarçın, anason)...">' +
-                '<button id="btnQuickAddCustomAvoid" class="btn btn-sm" type="button">+ Ekle</button>' +
+                '<input id="quickCustomAvoidInput" class="search-input" style="padding-left:10px;" type="text" maxlength="60" placeholder="' + esc(App.t("quickCustomAvoidPh")) + '">' +
+                '<button id="btnQuickAddCustomAvoid" class="btn btn-sm" type="button">' + esc(App.t("quickAvoidAdd")) + "</button>" +
               "</div>" +
             "</div>";
 
           actionsHtml =
-            '<button class="btn" type="button" id="btnQuickPrevStep">← Geri</button>' +
+            '<button class="btn" type="button" id="btnQuickPrevStep">' + esc(App.t("quickBack")) + "</button>" +
             '<button class="btn btn-primary" type="button" id="btnQuickSetupFinish">' + esc(finishLabel) + "</button>" +
-            '<button class="btn" type="button" id="btnEmptyGoAll">Tamamını Atla → Tüm Tarifler</button>';
+            '<button class="btn" type="button" id="btnEmptyGoAll">' + esc(L("Tamamını Atla → Tüm Tarifler", "Skip All → All Recipes")) + "</button>";
         }
 
         container.innerHTML =
           '<div class="quick-setup-card">' +
             '<div class="quick-setup-top-row">' +
               '<div class="quick-setup-head" style="text-align:left;">' +
-                '<h2 class="quick-setup-title">Barını 1 Dakikada Kur</h2>' +
-                '<p class="quick-setup-sub" style="margin:0;">Tüm aşamalar tamamen isteğe bağlıdır; dilediğiniz adımı veya kurulumun tamamını atlayabilirsiniz.</p>' +
+                '<h2 class="quick-setup-title">' + esc(App.t("quickStep1Title")) + "</h2>" +
+                '<p class="quick-setup-sub" style="margin:0;">' + esc(L("Tüm aşamalar tamamen isteğe bağlıdır; dilediğiniz adımı veya kurulumun tamamını atlayabilirsiniz.", "Every step is optional; skip any step or the entire wizard anytime.")) + "</p>" +
               "</div>" +
-              '<button class="btn btn-sm" type="button" id="btnQuickSkipAllTop">Kurulumu Atla</button>' +
+              '<button class="btn btn-sm" type="button" id="btnQuickSkipAllTop">' + esc(L("Kurulumu Atla", "Skip Setup")) + "</button>" +
             "</div>" +
             '<div class="quick-setup-stepper">' + stepTabs + "</div>" +
             stepBodyHtml +
@@ -746,7 +765,7 @@
             var key = btn.getAttribute("data-quick-avoid");
             var idx = state.quickSetupAvoids.findIndex(function (x) { return x.ingredient_key === key; });
             if (idx === -1) {
-              var preset = QUICK_SETUP_AVOIDS.find(function (a) { return a.ingredient_key === key; });
+              var preset = setupAvoids.find(function (a) { return a.ingredient_key === key; });
               if (preset) state.quickSetupAvoids.push(Object.assign({}, preset));
             } else {
               state.quickSetupAvoids.splice(idx, 1);
@@ -798,7 +817,7 @@
 
             if (!keys.length && !subIds.length && !avoids.length && !ownerName) {
               resetQuickWizard();
-              showToast("Kurulum atlandı, tüm tariflere göz atabilirsin");
+              showToast(L("Kurulum atlandı, tüm tariflere göz atabilirsin", "Setup skipped — browse all recipes anytime"));
               App.switchTab("all");
               return;
             }
@@ -826,16 +845,16 @@
                 prof.substitutions = Array.isArray(prof.substitutions) ? prof.substitutions : [];
                 prof.avoid_rules = Array.isArray(prof.avoid_rules) ? prof.avoid_rules : [];
                 subIds.forEach(function (sid) {
-                  var preset = QUICK_SETUP_SUBSTITUTIONS.find(function (s) { return s.id === sid; });
+                  var preset = setupSubs.find(function (s) { return s.id === sid; });
                   if (!preset) return;
                   var exists = prof.substitutions.some(function (s) {
                     return s.id === preset.id || (s.from_key === preset.from_key && s.to_key === preset.to_key);
                   });
                   if (!exists) prof.substitutions.push(Object.assign({ enabled: true }, preset));
                 });
-                var labelBase = (prof.owner_name && prof.owner_name !== "Ev Barım")
-                  ? (prof.owner_name + " sevmiyor")
-                  : "Ev sahibi sevmiyor";
+                var labelBase = (prof.owner_name && prof.owner_name !== "Ev Barım" && prof.owner_name !== "My Home Bar")
+                  ? App.t("profAvoidOwnerDislikes", { owner: prof.owner_name })
+                  : App.t("profAvoidHostDislikes");
                 avoids.forEach(function (av) {
                   var exists = prof.avoid_rules.some(function (a) { return a.ingredient_key === av.ingredient_key; });
                   if (!exists) {
@@ -860,10 +879,10 @@
               return App.loadBootstrap();
             }).then(function () {
               var parts = [];
-              if (addedStock > 0) parts.push(addedStock + " malzeme");
-              if (subIds.length > 0) parts.push(subIds.length + " ikame");
-              if (avoids.length > 0) parts.push(avoids.length + " uyarı");
-              showToast("Kurulum kaydedildi" + (parts.length ? ": " + parts.join(", ") : "!"));
+              if (addedStock > 0) parts.push(L(addedStock + " malzeme", addedStock + " items"));
+              if (subIds.length > 0) parts.push(L(subIds.length + " ikame", subIds.length + " swaps"));
+              if (avoids.length > 0) parts.push(L(avoids.length + " uyarı", avoids.length + " warnings"));
+              showToast(App.t("quickSavedEmptyToast") + (parts.length ? ": " + parts.join(", ") : "!"));
               var unlocked = (state.bootstrap.recipes || []).some(function (r) { return r.can_make; });
               App.switchTab(unlocked ? "makeable" : "all");
             }).catch(function (e) {
@@ -889,11 +908,11 @@
 
       container.innerHTML =
         '<div class="empty-state">' +
-          '<div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:6px;">Mevcut stokla tam eşleşen tarif henüz yok</div>' +
-          '<p style="margin:0 0 14px;font-size:0.86rem;">Eksik Malzemeli sekmesinden 1 eksikle açılan tariflere bakabilir veya Barım sekmesinden malzeme ekleyebilirsiniz.</p>' +
+          '<div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:6px;">' + esc(App.t("emptyMakeableTitle")) + "</div>" +
+          '<p style="margin:0 0 14px;font-size:0.86rem;">' + esc(App.t("emptyMakeableSub")) + "</p>" +
           '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">' +
-            '<button class="btn btn-primary" type="button" id="btnEmptyGoMissing">Eksik Malzemeliye Bak</button>' +
-            '<button class="btn" type="button" id="btnEmptyGoBar">Barım\'a Git</button>' +
+            '<button class="btn btn-primary" type="button" id="btnEmptyGoMissing">' + esc(L("Eksik Malzemeliye Bak", "Browse Missing Items")) + "</button>" +
+            '<button class="btn" type="button" id="btnEmptyGoBar">' + esc(App.t("quickGoBarBtn")) + "</button>" +
           "</div>" +
         "</div>";
       var goMiss = document.getElementById("btnEmptyGoMissing");
@@ -905,15 +924,15 @@
 
     var filtered = sortRecipes(allMakeable.filter(matchesFilters));
     if (!filtered.length) {
-      container.innerHTML = '<div class="empty-state">Seçili filtrelere uyan hazır kokteyl bulunamadı.</div>';
+      container.innerHTML = '<div class="empty-state">' + esc(App.t("noFilterMatchTitle")) + "</div>";
       return;
     }
 
-    var sortLabel = SORT_LABELS[state.sortBy] || "Varsayılan";
+    var sortLabel = App.getSortLabel(state.sortBy);
     container.innerHTML =
       '<div class="section-meta">' +
-        "<span>" + filtered.length + " kokteyl hazır (mevcut stok + aktif ikamelerle)</span>" +
-        "<span>Sıralama: " + esc(sortLabel) + "</span>" +
+        "<span>" + esc(App.t("summaryMakeable", { n: filtered.length })) + "</span>" +
+        "<span>" + esc(App.t("summarySort", { label: sortLabel })) + "</span>" +
       "</div>" +
       renderRecipeCollectionHtml(filtered, { showAvailability: false });
     bindRecipeCardClicks(container);
@@ -931,18 +950,18 @@
     document.getElementById("countMissing").textContent = String(allMissing.length);
 
     if (!allMissing.length) {
-      container.innerHTML = '<div class="empty-state">Harika! Tüm kokteylleri mevcut stokla yapabiliyorsunuz.</div>';
+      container.innerHTML = '<div class="empty-state">' + esc(App.t("emptyMissingTitle")) + "</div>";
       return;
     }
 
     var modeBarHtml =
       '<div class="missing-mode-bar">' +
-        '<div class="seg-tabs" role="group" aria-label="Eksik malzeme sayısı filtresi">' +
-          '<button type="button" data-missing-mode="all" class="' + (state.missingMode === "all" ? "active" : "") + '">Tümü (' + allMissing.length + ")</button>" +
-          '<button type="button" data-missing-mode="one" class="' + (state.missingMode === "one" ? "active" : "") + '">1 Eksik (' + oneCount + ")</button>" +
-          '<button type="button" data-missing-mode="multi" class="' + (state.missingMode === "multi" ? "active" : "") + '">2+ Eksik (' + multiCount + ")</button>" +
+        '<div class="seg-tabs" role="group" aria-label="' + esc(L("Eksik malzeme sayısı filtresi", "Missing count filter")) + '">' +
+          '<button type="button" data-missing-mode="all" class="' + (state.missingMode === "all" ? "active" : "") + '">' + esc(App.t("missingFilterAll", { n: allMissing.length })) + "</button>" +
+          '<button type="button" data-missing-mode="one" class="' + (state.missingMode === "one" ? "active" : "") + '">' + esc(App.t("missingFilterOne", { n: oneCount })) + "</button>" +
+          '<button type="button" data-missing-mode="multi" class="' + (state.missingMode === "multi" ? "active" : "") + '">' + esc(App.t("missingFilterMulti", { n: multiCount })) + "</button>" +
         "</div>" +
-        '<span class="inv-meta">Eksik malzemeye tıklayarak alışveriş listesine ekleyebilirsiniz.</span>' +
+        '<span class="inv-meta">' + esc(App.t("missingHint")) + "</span>" +
       "</div>";
 
     var bodyHtml = "";
@@ -950,37 +969,42 @@
 
     if (state.missingMode === "one") {
       var sortedGroups = oneMissingGroups.slice().sort(function (a, b) {
-        if (state.sortBy === "alpha_desc") return compareTr(b.ingredient_name, a.ingredient_name);
+        var an = App.ingName(a.ingredient_name, a.ingredient_key);
+        var bn = App.ingName(b.ingredient_name, b.ingredient_key);
+        if (state.sortBy === "alpha_desc") return compareTr(bn, an);
         if (state.sortBy === "popular" || state.sortBy === "default") {
           var diff = (b.unlock_count || 0) - (a.unlock_count || 0);
-          return diff !== 0 ? diff : compareTr(a.ingredient_name, b.ingredient_name);
+          return diff !== 0 ? diff : compareTr(an, bn);
         }
-        return compareTr(a.ingredient_name, b.ingredient_name);
+        return compareTr(an, bn);
       });
       var groupsHtml = sortedGroups.map(function (g) {
         var visible = (g.recipes || []).filter(matchesFilters);
         if (!visible.length && activeFilter) return "";
         var list = sortRecipes(visible.length ? visible : g.recipes);
+        var dispIng = App.ingName(g.ingredient_name, g.ingredient_key);
         var inList = isInShoppingList(g.ingredient_key, g.ingredient_name);
         return (
           '<div class="missing-group">' +
             '<div class="missing-group-head">' +
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                '<h3 class="missing-group-title">' + esc(g.ingredient_name) + "</h3>" +
-                '<span class="pill pill-sub">+' + g.unlock_count + " yeni kokteyl açar</span>" +
+                '<h3 class="missing-group-title">' + esc(dispIng) + "</h3>" +
+                '<span class="pill pill-sub">' + esc(App.t("guideShopUnlock", { n: g.unlock_count })) + "</span>" +
               "</div>" +
               '<button class="btn btn-sm ' + (inList ? "" : "btn-primary") + '" type="button" data-add-shop-key="' + esc(g.ingredient_key) + '" data-add-shop-name="' + esc(g.ingredient_name) + '" ' + (inList ? "disabled" : "") + ">" +
-                (inList ? "✓ Listede" : "+ Listeye Ekle") +
+                esc(inList ? App.t("barInList") : L("+ Listeye Ekle", "+ Add to List")) +
               "</button>" +
             "</div>" +
             '<div class="mini-grid">' +
               list.map(function (r) {
+                var rName = App.recName(r);
+                var visualRecipe = App.getLang() === "en" ? Object.assign({}, r, { name: rName }) : r;
                 return (
                   '<div class="mini-card" data-recipe-id="' + esc(r.id) + '">' +
-                    '<div class="mini-card-art">' + window.BarOSVisuals.renderCocktailVisual(r) + "</div>" +
+                    '<div class="mini-card-art">' + window.BarOSVisuals.renderCocktailVisual(visualRecipe) + "</div>" +
                     '<div style="min-width:0;">' +
-                      '<div style="font-weight:700;font-size:0.9rem;">' + esc(r.name) + "</div>" +
-                      '<div class="inv-meta">' + esc(r.category) + " · " + esc(r.style || "Klasik") + " · " + esc(formatAbv(r.estimated_abv)) + "</div>" +
+                      '<div style="font-weight:700;font-size:0.9rem;">' + esc(rName) + "</div>" +
+                      '<div class="inv-meta">' + esc(App.trCat(r.category)) + " · " + esc(App.trStyle(r.style || "Klasik")) + " · " + esc(formatAbv(r.estimated_abv)) + "</div>" +
                     "</div>" +
                   "</div>"
                 );
@@ -989,7 +1013,7 @@
           "</div>"
         );
       }).join("");
-      bodyHtml = groupsHtml || '<div class="empty-state">Filtreye uyan 1 eksik tarif bulunamadı.</div>';
+      bodyHtml = groupsHtml || '<div class="empty-state">' + esc(App.t("noFilterMatchTitle")) + "</div>";
     } else {
       var pool = allMissing.filter(function (r) {
         var mc = (r.missing_ingredients || []).length;
@@ -1000,26 +1024,30 @@
       if (state.sortBy === "default") {
         pool.sort(function (a, b) {
           var d = (a.missing_ingredients || []).length - (b.missing_ingredients || []).length;
-          return d !== 0 ? d : compareTr(a.name, b.name);
+          return d !== 0 ? d : compareTr(App.recName(a), App.recName(b));
         });
       } else {
         pool = sortRecipes(pool);
       }
 
       if (!pool.length) {
-        bodyHtml = '<div class="empty-state">Filtreye uyan eksik malzemeli tarif bulunamadı.</div>';
+        bodyHtml = '<div class="empty-state">' + esc(App.t("noFilterMatchTitle")) + "</div>";
       } else {
         bodyHtml = '<div class="missing-recipe-list">' + pool.map(function (r) {
+          var rName = App.recName(r);
+          var visualRecipe = App.getLang() === "en" ? Object.assign({}, r, { name: rName }) : r;
           var missing = r.missing_ingredients || [];
           var pillsHtml = missing.map(function (m) {
             var inList = isInShoppingList(m.key, m.name);
+            var dispM = App.ingName(m.name, m.key);
+            var origDisp = App.ingName(m.original_name || m.name, m.key);
             var tipAttr = m.substitution_label
-              ? ' title="' + esc("Orijinal: " + (m.original_name || m.name) + " (" + m.substitution_label + ")") + '"'
+              ? ' title="' + esc(L("Orijinal: ", "Original: ") + origDisp + " (" + m.substitution_label + ")") + '"'
               : "";
-            var subTag = m.substitution_label ? " (ikame)" : "";
+            var subTag = m.substitution_label ? (" " + App.t("cardSubTag")) : "";
             return (
               '<button type="button" class="missing-ing-btn ' + (inList ? "in-list" : "") + '"' + tipAttr + ' data-add-shop-key="' + esc(m.key) + '" data-add-shop-name="' + esc(m.name) + '" ' + (inList ? "disabled" : "") + ">" +
-                (inList ? "✓ " : "+ ") + esc(m.name + subTag) +
+                (inList ? "✓ " : "+ ") + esc(dispM + subTag) +
               "</button>"
             );
           }).join("");
@@ -1027,13 +1055,13 @@
           return (
             '<div class="missing-recipe-card">' +
               '<div class="missing-recipe-top" data-recipe-id="' + esc(r.id) + '">' +
-                '<div class="mini-card-art">' + window.BarOSVisuals.renderCocktailVisual(r) + "</div>" +
+                '<div class="mini-card-art">' + window.BarOSVisuals.renderCocktailVisual(visualRecipe) + "</div>" +
                 '<div style="min-width:0;flex:1;">' +
                   '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
-                    '<strong style="font-size:0.94rem;">' + esc(r.name) + "</strong>" +
-                    '<span class="pill pill-missing-count">' + missing.length + " eksik</span>" +
+                    '<strong style="font-size:0.94rem;">' + esc(rName) + "</strong>" +
+                    '<span class="pill pill-missing-count">' + esc(App.t("cardMissingCount", { n: missing.length })) + "</span>" +
                   "</div>" +
-                  '<div class="inv-meta">' + esc(r.category) + " · " + esc(r.style || "Klasik") + " · " + esc(formatAbv(r.estimated_abv)) + "</div>" +
+                  '<div class="inv-meta">' + esc(App.trCat(r.category)) + " · " + esc(App.trStyle(r.style || "Klasik")) + " · " + esc(formatAbv(r.estimated_abv)) + "</div>" +
                 "</div>" +
               "</div>" +
               '<div class="missing-ing-pills">' + pillsHtml + "</div>" +
