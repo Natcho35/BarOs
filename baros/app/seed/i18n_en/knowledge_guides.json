@@ -1,0 +1,1758 @@
+{
+  "gin_tonic_pairings": [
+    {
+      "gin": "Tanqueray No. TEN",
+      "style": "Citrus-Forward",
+      "profile": "Elegant fresh citrus (grapefruit, orange, chamomile)",
+      "tonic": "Fever-Tree Premium Indian Tonic",
+      "garnish": "Large slice of pink grapefruit",
+      "note": "Choose a neutral tonic so it does not overpower the delicate citrus oils."
+    },
+    {
+      "gin": "Tanqueray London Dry",
+      "style": "London Dry",
+      "profile": "Classic juniper, coriander, and balanced citrus",
+      "tonic": "Thomas Henry or Schweppes Dry Tonic",
+      "garnish": "Lemon or lime slice",
+      "note": "Its bold 43.1% ABV structure balances a crisp, sharp tonic."
+    },
+    {
+      "gin": "Beefeater London Dry",
+      "style": "London Dry",
+      "profile": "Robust, firm juniper and crisp classic backbone",
+      "tonic": "Thomas Henry Tonic Water",
+      "garnish": "Lemon and orange slice",
+      "note": "Easily stands up to high carbonation and assertive quinine bitterness."
+    },
+    {
+      "gin": "Bombay Sapphire",
+      "style": "Botanical / Soft",
+      "profile": "Vapor-infused, lightly spiced, and smooth",
+      "tonic": "Fever-Tree Premium Indian or Mediterranean",
+      "garnish": "Lemon slice or thin strip of citrus peel",
+      "note": "Balanced, crowd-pleasing, and refreshing profile."
+    },
+    {
+      "gin": "Hendrick's",
+      "style": "Modern / Botanical",
+      "profile": "Fresh cucumber, subtle rose petal, and soft juniper",
+      "tonic": "Fever-Tree Premium Indian or Refreshingly Light",
+      "garnish": "Long cucumber ribbon + black pepper (optional)",
+      "note": "A plain or light tonic is ideal so the floral profile is not muted."
+    },
+    {
+      "gin": "Gin Mare",
+      "style": "Mediterranean / Herbal",
+      "profile": "Rosemary, thyme, basil, and Arbequina olive",
+      "tonic": "Fever-Tree Mediterranean Tonic",
+      "garnish": "Fresh rosemary sprig + green olive",
+      "note": "An iconic Mediterranean, savory-herbal pairing."
+    },
+    {
+      "gin": "Malfy Con Limone",
+      "style": "Citrus / Italian",
+      "profile": "Intense Amalfi lemon with bright lemonade character",
+      "tonic": "Fever-Tree Mediterranean Tonic",
+      "garnish": "Thin lemon wheel",
+      "note": "Mediterranean tonic softens the bright lemon acidity."
+    },
+    {
+      "gin": "Malfy Originale",
+      "style": "London Dry / Italian",
+      "profile": "Classic Italian juniper and fresh lemon base",
+      "tonic": "Fever-Tree Premium Indian Tonic",
+      "garnish": "Lemon slice",
+      "note": "Clean, crisp, and refreshing finish."
+    },
+    {
+      "gin": "Gordon's",
+      "style": "London Dry",
+      "profile": "Prominent juniper, classic and value-friendly profile",
+      "tonic": "Schweppes Indian or Dry Tonic",
+      "garnish": "Lemon slice and plenty of ice",
+      "note": "A reliable starting point for an everyday classic gin and tonic."
+    },
+    {
+      "gin": "Monkey 47",
+      "style": "Complex Craft",
+      "profile": "47 botanicals; spicy, woody, and fruity",
+      "tonic": "Fever-Tree Indian Tonic (sparingly)",
+      "garnish": "Grapefruit peel or blueberries",
+      "note": "Try a 1:2 gin-to-tonic ratio so the aromas are not diluted away."
+    },
+    {
+      "gin": "The Botanist",
+      "style": "Modern Craft",
+      "profile": "22 wild Scottish island botanicals; silky and balanced",
+      "tonic": "Fever-Tree Mediterranean or Indian",
+      "garnish": "Fresh thyme or orange peel",
+      "note": "Best served cold and simple to showcase its layered herbal depth."
+    },
+    {
+      "gin": "Roku Gin",
+      "style": "Japanese Craft",
+      "profile": "Juniper, green tea (Sencha/Gyokuro), sansho pepper, yuzu",
+      "tonic": "Fever-Tree Indian Tonic",
+      "garnish": "Fresh ginger strips",
+      "note": "Ginger highlights the spicy, fresh finish."
+    },
+    {
+      "gin": "Plymouth Gin",
+      "style": "Plymouth",
+      "profile": "Softer, earthier, and fuller-bodied than London Dry",
+      "tonic": "Fever-Tree Premium Indian Tonic",
+      "garnish": "Lemon peel twist",
+      "note": "A low-sugar, smooth cocktail classic."
+    },
+    {
+      "gin": "Bombay Bramble",
+      "style": "Fruity (No Added Sugar)",
+      "profile": "Real raspberry and blackberry infusion",
+      "tonic": "Fever-Tree Indian or Thomas Henry Cherry Blossom",
+      "garnish": "Fresh blackberries/raspberries + mint",
+      "note": "Contains no added sugar and pairs well with fruity tonics."
+    },
+    {
+      "gin": "Beefeater Pink",
+      "style": "Fruity / Sweet",
+      "profile": "Intense strawberry aroma with a sweet profile",
+      "tonic": "Fever-Tree Refreshingly Light Tonic",
+      "garnish": "Halved fresh strawberry",
+      "note": "A low-sugar light tonic is recommended to keep sweetness balanced."
+    },
+    {
+      "gin": "Puerto de Indias Strawberry",
+      "style": "Fruity / Spanish",
+      "profile": "Natural strawberry infusion with a drier finish",
+      "tonic": "Fever-Tree Refreshingly Light / Indian",
+      "garnish": "Fresh strawberry and lemon peel",
+      "note": "A strawberry gin and tonic alternative that is not overly sweet."
+    },
+    {
+      "gin": "Ukiyo Tokyo Dry",
+      "style": "Japanese London Dry",
+      "profile": "Yuzu, mikan mandarin, sakura, and sansho",
+      "tonic": "Thomas Henry or Fever-Tree Indian",
+      "garnish": "Orange slice or fresh ginger",
+      "note": "Clean, crisp, and lightly spiced."
+    },
+    {
+      "gin": "Ukiyo Yuzu Gin",
+      "style": "Citrus / Japanese",
+      "profile": "Rice-based, silky texture with intense yuzu",
+      "tonic": "Fever-Tree Mediterranean Tonic",
+      "garnish": "Plenty of ice or plain sparkling water",
+      "note": "Juniper sits in the background while pure citrus leads."
+    },
+    {
+      "gin": "Malfy Con Arancia",
+      "style": "Blood Orange Italian Gin",
+      "profile": "Sicilian blood orange, bright and fruity citrus",
+      "tonic": "Fever-Tree Mediterranean Tonic or Refreshingly Light Tonic",
+      "garnish": "Blood orange or fresh orange slice + rosemary",
+      "note": "A dry or light tonic lifts the fruit better than a sweet tonic."
+    },
+    {
+      "gin": "Malfy Rosa",
+      "style": "Pink Grapefruit Italian Gin",
+      "profile": "Sicilian pink grapefruit, rhubarb, and fresh floral touch",
+      "tonic": "Fever-Tree Mediterranean Tonic or Premium Indian Tonic",
+      "garnish": "Pink grapefruit slice and fresh thyme",
+      "note": "Bittersweet grapefruit peel pairs seamlessly with tonic quinine."
+    },
+    {
+      "gin": "Bombay Citron Pressé",
+      "style": "Lemon-Infused Gin",
+      "profile": "Freshly pressed Mediterranean lemon, lightly sweet crisp body",
+      "tonic": "Thomas Henry Tonic Water or Refreshingly Light Tonic",
+      "garnish": "Lemon peel twist and fresh mint",
+      "note": "Using expressed peel oil instead of extra lemon juice preserves balance."
+    },
+    {
+      "gin": "Tanqueray Flor de Sevilla",
+      "style": "Seville Orange Gin",
+      "profile": "Bittersweet Spanish orange, orange blossom, and juniper",
+      "tonic": "Fever-Tree Premium Indian Tonic",
+      "garnish": "Orange slice with a touch of green olive or rosemary",
+      "note": "Also shines as a low-sugar Spritz alternative at aperitif hour."
+    }
+  ],
+  "tonic_styles": [
+    {
+      "style": "Indian / Classic Tonic",
+      "brands": "Fever-Tree Premium Indian, Schweppes Indian",
+      "profile": "Neutral, clean, and balanced quinine bitterness",
+      "best_for": "Citrus-forward, Japanese, and complex botanical gins"
+    },
+    {
+      "style": "Dry / High-Carbonation Tonic",
+      "brands": "Thomas Henry Tonic, Schweppes Dry",
+      "profile": "Highly carbonated, crisp, and more bitter quinine structure",
+      "best_for": "London Dry gins (Beefeater, Tanqueray) and Becherovka"
+    },
+    {
+      "style": "Mediterranean",
+      "brands": "Fever-Tree Mediterranean",
+      "profile": "Soft profile with thyme, rosemary, and light citrus",
+      "best_for": "Gin Mare, Malfy Con Limone, The Botanist"
+    },
+    {
+      "style": "Light / Low-Sugar",
+      "brands": "Fever-Tree Refreshingly Light",
+      "profile": "Reduced sugar, clean and dry finish",
+      "best_for": "Fruity/sweet gins or lower-calorie highballs"
+    },
+    {
+      "style": "Floral / Fruity",
+      "brands": "Thomas Henry Cherry Blossom, Fever-Tree Elderflower",
+      "profile": "Lightly scented with red berries or elderflower",
+      "best_for": "No-added-sugar fruity gins (Bombay Bramble) and aperitifs"
+    },
+    {
+      "style": "Citrus / Yuzu",
+      "brands": "Fever-Tree Aromatic / Clementine / Yuzu variants",
+      "profile": "Bright orange-lemon peel and spice accents",
+      "best_for": "Unflavored vodka, white rum, and light citrus gins"
+    }
+  ],
+  "spirits_library": [
+    {
+      "id": "gin",
+      "title": "Gin",
+      "summary": "A botanical distillate led by juniper berry aroma. Style differences directly guide your tonic and cocktail choices.",
+      "styles": [
+        {
+          "name": "London Dry",
+          "profile": "Dry, juniper-forward classic structure with no added sugar",
+          "brands": "Beefeater, Tanqueray, Gordon's, Sipsmith",
+          "best_for": "G&T, Negroni, Dry Martini, Gin Fizz, Basil Smash"
+        },
+        {
+          "name": "Modern / Botanical",
+          "profile": "Soft profile highlighting cucumber, tea, florals, or local herbs",
+          "brands": "Hendrick's, Bombay Sapphire, The Botanist, Roku, Monkey 47",
+          "best_for": "Cucumber Collins, modern G&T, French 75"
+        },
+        {
+          "name": "Mediterranean / Citrus",
+          "profile": "Rosemary, thyme, olive, or intense lemon and grapefruit peel",
+          "brands": "Gin Mare, Malfy Con Limone, Tanqueray No. TEN",
+          "best_for": "Light aperitifs, Mediterranean G&T, Spritz twists"
+        },
+        {
+          "name": "Fruity / Pink",
+          "profile": "Red berry-infused (unsweetened Bramble or sweet Pink styles)",
+          "brands": "Bombay Bramble, Beefeater Pink, Puerto de Indias",
+          "best_for": "Refreshing summer drinks with light tonic"
+        }
+      ],
+      "tips": [
+        "Classic G&T ratios are usually 1:3 (50 ml gin + 150 ml tonic), while complex craft gins work best at 1:2.",
+        "The larger and colder the ice, the longer the tonic stays effervescent."
+      ]
+    },
+    {
+      "id": "vodka",
+      "title": "Vodka",
+      "summary": "A neutral, clean-drinking base spirit. The raw ingredient (wheat, rye, barley, potato, grape) subtly shapes its mouthfeel.",
+      "styles": [
+        {
+          "name": "Wheat & Barley",
+          "profile": "Clean, crisp, with a light citrus or grain impression",
+          "brands": "Absolut, Grey Goose, Ketel One, Finlandia",
+          "best_for": "Cosmopolitan, Sea Breeze, Vodka Soda, Moscow Mule"
+        },
+        {
+          "name": "Rye",
+          "profile": "Fuller-bodied with a light peppery bite and creamy finish",
+          "brands": "Belvedere, Wyborowa",
+          "best_for": "Espresso Martini, Vodka Martini, Bloody Mary"
+        },
+        {
+          "name": "Grape & Specialty Distillates",
+          "profile": "Lightly fruity, silky, and smooth texture",
+          "brands": "Cîroc, Ukiyo Rice Vodka",
+          "best_for": "Tropical cocktails, East 8 Hold-Up, neat pours"
+        },
+        {
+          "name": "Everyday Classic Grain",
+          "profile": "Neutral, great-value bottles that blend smoothly with mixers",
+          "brands": "Smirnoff, Stolichnaya, Koskenkorva",
+          "best_for": "Vodka Cherry, Blue Lagoon, Long Island Iced Tea"
+        }
+      ],
+      "tips": [
+        "In Espresso Martini and Cosmopolitan, a clean, crisp vodka carries the aromatics better.",
+        "Infusing neutral vodka at home with fruit or coffee instead of buying sweetened flavored bottles lets you control sugar."
+      ]
+    },
+    {
+      "id": "rum",
+      "title": "Rum",
+      "summary": "Made from sugarcane or molasses. As aging increases, bright citrus compatibility gives way to vanilla, cocoa, and spice depth.",
+      "styles": [
+        {
+          "name": "White / Light",
+          "profile": "Light, clean, fresh sugarcane and soft fruitiness",
+          "brands": "Bacardi Carta Blanca, Havana Club 3 Años, Planteray 3 Stars",
+          "best_for": "Mojito, Daiquiri, Piña Colada, Long Island"
+        },
+        {
+          "name": "Dark / Aged",
+          "profile": "Caramel, oak, dried fruit, cocoa, and vanilla",
+          "brands": "Havana Club 7 Años, Diplomático, Appleton Estate, El Dorado",
+          "best_for": "Dark Daiquiri, Dark 'n' Stormy, Mai Tai, Rum Old Fashioned"
+        },
+        {
+          "name": "Spiced",
+          "profile": "Accented with cinnamon, clove, vanilla, and coconut",
+          "brands": "Captain Morgan Spiced Gold, Kraken Black Spiced",
+          "best_for": "Rum & Coke, ginger ale highballs, and warm cocktails"
+        },
+        {
+          "name": "Coconut Liqueur",
+          "profile": "Low ABV (21%), sweet and tropical coconut",
+          "brands": "Malibu",
+          "best_for": "Tropical punch, Cherry Breeze, pineapple mixes"
+        }
+      ],
+      "tips": [
+        "When a recipe simply calls for 'Rum', white rum keeps light sour drinks crisp, while dark rum deepens rich or spiced drinks."
+      ]
+    },
+    {
+      "id": "tequila",
+      "title": "Tequila & Mezcal",
+      "summary": "Agave distillates. Always look for '100% Agave' on the label for cleaner quality and gentler drinking.",
+      "styles": [
+        {
+          "name": "Blanco / Silver",
+          "profile": "Unaged, pure agave, bright citrus, and peppery finish",
+          "brands": "Olmeca Altos Blanco, Espolòn Blanco, Don Julio Blanco, Patrón Silver",
+          "best_for": "Margarita, Tommy's Margarita, Paloma, Tequila Sunrise"
+        },
+        {
+          "name": "Reposado",
+          "profile": "Aged 2–12 months in oak; vanilla, light spice, and soft body",
+          "brands": "Olmeca Altos Reposado, Herradura Reposado, Espolòn Reposado",
+          "best_for": "Old Fashioned twists, Paloma, neat sipping"
+        },
+        {
+          "name": "Añejo",
+          "profile": "Aged 1–3 years in oak; caramel, chocolate, and rich wood",
+          "brands": "Don Julio Añejo, Herradura Añejo",
+          "best_for": "After-dinner neat pours or digestif cocktails"
+        },
+        {
+          "name": "Mezcal",
+          "profile": "Agave roasted in underground pits; distinctly smoky and earthy",
+          "brands": "Del Maguey Vida, Montelobos, Banhez",
+          "best_for": "Smoky Margarita, Naked & Famous, smoky Paloma"
+        }
+      ],
+      "tips": [
+        "Choose 100% Blue Agave over mixto tequilas (51% agave + 49% other sugar spirits and caramel coloring).",
+        "Highlands (Altos, Don Julio) lean fruitier; Lowlands (Herradura, Ocho) skew more herbal and earthy."
+      ]
+    },
+    {
+      "id": "whiskey",
+      "title": "Whiskey / Whisky",
+      "summary": "Sweetness and spice shift with grain origin: Bourbon is sweet, Rye is spicy, Irish is soft, and Scotch emphasizes malt or smoke.",
+      "styles": [
+        {
+          "name": "Irish Whiskey",
+          "profile": "Triple-distilled, light, rounded, with apple and honey notes",
+          "brands": "Jameson, Bushmills, Tullamore D.E.W.",
+          "best_for": "Whiskey Ginger, Irish Coffee, Gold Rush, Paradise Hell"
+        },
+        {
+          "name": "Bourbon & Tennessee",
+          "profile": "At least 51% corn; caramel, vanilla, and new oak sweetness",
+          "brands": "Maker's Mark, Bulleit Bourbon, Woodford Reserve, Jack Daniel's",
+          "best_for": "Whiskey Sour, Old Fashioned, Paper Plane, Whiskey Coke"
+        },
+        {
+          "name": "Rye Whiskey",
+          "profile": "At least 51% rye; drier, sharper, and black-pepper spicy",
+          "brands": "Bulleit Rye, Rittenhouse Rye",
+          "best_for": "Manhattan, Sazerac, Boulevardier"
+        },
+        {
+          "name": "Scotch",
+          "profile": "Malt-driven body with honey-dried fruit or peat/smoke aromas",
+          "brands": "Monkey Shoulder, Johnnie Walker Black Label, Laphroaig",
+          "best_for": "Penicillin, Rusty Nail, Highball, neat pours"
+        }
+      ],
+      "tips": [
+        "In sweet cocktails (Whiskey Sour, Old Fashioned), a spicy or higher-ABV (45%) Bourbon or Rye holds the balance."
+      ]
+    },
+    {
+      "id": "liqueurs",
+      "title": "Liqueurs & Aperitifs",
+      "summary": "The bottles that give a cocktail its signature and aromatic depth. Even a small pour can transform a drink's character.",
+      "styles": [
+        {
+          "name": "Orange Liqueurs",
+          "profile": "Dry or cognac-based intense citrus peel",
+          "brands": "Cointreau (Triple Sec), Grand Marnier, Bols Blue Curaçao",
+          "best_for": "Margarita, Cosmopolitan, Sidecar, Blue Lagoon"
+        },
+        {
+          "name": "Bitter & Spritz Aperitifs",
+          "profile": "Bittersweet orange, herbs, and root spices (11–25% ABV)",
+          "brands": "Aperol, Campari, Select",
+          "best_for": "Aperol Spritz, Mexican Spritz, Ninotchka, Negroni"
+        },
+        {
+          "name": "Herbal & Amaro / Digestifs",
+          "profile": "Layers of cinnamon, clove, menthol, and bitter roots",
+          "brands": "Becherovka, Jägermeister (Classic/Cold Brew), Amaro Nonino, Fernet-Branca, Green Chartreuse",
+          "best_for": "Beton, Paper Plane, Espresso Martini variations, after dinner"
+        },
+        {
+          "name": "Coffee & Cream",
+          "profile": "Roasted coffee, cocoa, and silky milk/cream",
+          "brands": "Kahlúa, Baileys, Sheridan's",
+          "best_for": "Espresso Martini, Black/White Russian, Irish Car Bomb"
+        },
+        {
+          "name": "Fruit, Floral & Nut",
+          "profile": "Peach, passion fruit, elderflower, almond, hazelnut, raspberry, melon",
+          "brands": "St-Germain, Disaronno, Frangelico, Chambord, Midori, Passoã, Limoncello, Luxardo Maraschino, Licor 43",
+          "best_for": "Amaretto Sour, Hugo Spritz, East 8 Hold-Up, Limoncello Spritz"
+        }
+      ],
+      "tips": [
+        "Store cream liqueurs and vermouths in the fridge after opening; high-proof/sweet liqueurs keep long at room temperature away from light."
+      ]
+    },
+    {
+      "id": "raki",
+      "title": "Rakı",
+      "summary": "A traditional anise distillate crafted by distilling grape suma and aniseed in copper stills.",
+      "styles": [
+        {
+          "name": "Classic & High-Anise",
+          "profile": "Pronounced anise aroma with a strong, traditional body",
+          "brands": "Yeni Rakı, Kulüp Rakı (50% ABV)",
+          "best_for": "Classic chilled water + ice service, rich mezes, and fish"
+        },
+        {
+          "name": "Fresh Grape & Göbek (Heart)",
+          "profile": "Soft, smooth heart-cut distillate drawn from the center of the run",
+          "brands": "Beylerbeyi Göbek, Yeni Rakı Yeni Seri, Efe Yaş Üzüm",
+          "best_for": "Smooth sipping and long conversational tables"
+        },
+        {
+          "name": "Oak-Aged",
+          "profile": "Hint of amber color, light vanilla, and rounded finish",
+          "brands": "Tekirdağ Altın Seri, Efe Gold, Beylerbeyi Teragold",
+          "best_for": "Grilled meats, warm mezes, and lightly chilled serves"
+        }
+      ],
+      "tips": [
+        "Always add rakı first, then cold water, and ice last so the anise oil does not crystallize and the ideal milky louche stays intact.",
+        "In rakı cocktails, crisp citrus (lemon/grapefruit), fresh mint, or melon balance the anise cleanly."
+      ]
+    },
+    {
+      "id": "beer",
+      "title": "Beer",
+      "summary": "Fermented from grain, water, yeast, and hops. Adds body and foam in beer cocktails (Shandy, Michelada, Irish Car Bomb).",
+      "styles": [
+        {
+          "name": "Pilsner / Lager",
+          "profile": "Clean, crisp, light hop bitterness (4.0–5.3% ABV)",
+          "brands": "Efes Pilsen, Efes Malt, Tuborg Gold, Carlsberg, Heineken, Bomonti Filtresiz, Corona Extra, Norrlands Guld, Mariestads, Falcon",
+          "best_for": "Shandy / Radler (with lemon soda), Michelada (tomato/lime)"
+        },
+        {
+          "name": "Wheat Beer (Weissbier & Witbier)",
+          "profile": "Hazy and soft; banana and clove or orange peel and coriander notes (4.9–5.4% ABV)",
+          "brands": "Weihenstephaner Hefeweissbier, Erdinger Weissbier, 1664 Blanc, Hoegaarden",
+          "best_for": "Refreshing summer serve with an orange or lemon slice"
+        },
+        {
+          "name": "IPA / Pale Ale & Belgian Ale",
+          "profile": "Hop-forward grapefruit, tropical fruit, pine, or spicy yeast (5.2–8.5% ABV)",
+          "brands": "Frederik IPA, Frederik Yakima IPA, Oppigårds Amarillo, Stigbergets Amazing Haze, Leffe Blonde, Grimbergen Blonde, Duvel",
+          "best_for": "Bitter-forward palates, spicy dishes, and cheese pairings"
+        },
+        {
+          "name": "Stout / Porter & Red Ale",
+          "profile": "Roasted malt, coffee, dark chocolate, caramel, and creamy foam (4.2–5.5% ABV)",
+          "brands": "Guinness Draught, Carnegie Porter, Kilkenny",
+          "best_for": "Irish Car Bomb, Black Velvet (with sparkling wine), and grilled/BBQ dishes"
+        },
+        {
+          "name": "Non-Alcoholic Beer (0.0%)",
+          "profile": "De-alcoholized, low-calorie malt with crisp light hop freshness (0.0% ABV)",
+          "brands": "Carlsberg 0.0, Heineken 0.0, Norrlands Guld Alkoholfri, Mariestads Alkoholfri",
+          "best_for": "Zero-proof gatherings and iced Radler/Shandy twists"
+        }
+      ],
+      "tips": [
+        "In beer cocktails (e.g., Irish Car Bomb, Michelada), warmth causes excess foaming; keep both glass and beer thoroughly chilled."
+      ]
+    }
+  ],
+  "taste_balance": {
+    "golden_ratio": "Golden Ratio (Sour / Sweet-Tart Foundation): 2 parts base spirit : 1 part sour (lemon/lime) : 0.75–1 part sweet (syrup/liqueur). For example: 60 ml base spirit + 25–30 ml lemon juice + 15–20 ml 1:1 simple syrup. Start here and fine-tune every new cocktail to taste.",
+    "effects": [
+      {
+        "factor": "More Sugar / Syrup",
+        "effect": "Softens & Adds Body",
+        "detail": "Rounds off sharp alcohol edges, tames acidity, and adds palate weight. Too much mutes aromatics and turns cloying and sticky."
+      },
+      {
+        "factor": "More Lemon / Acid",
+        "effect": "Brightens & Refreshes",
+        "detail": "Cuts through sweetness, lifts fruit notes, and yields a crisp finish. Too much creates tooth-tingling sharpness that hides the base spirit."
+      },
+      {
+        "factor": "1:1 vs 2:1 (Rich) Syrup",
+        "effect": "Dilution & Density Difference",
+        "detail": "1:1 syrup (~50% sugar) is lighter and more fluid; 2:1 syrup (~66% sugar) adds silky body, lasts longer in the fridge, and preserves fizz in sparkling/highball drinks. Use ~14 ml of 2:1 instead of 20 ml of 1:1 (reduce by 25–30%)."
+      },
+      {
+        "factor": "Sweetener Type",
+        "effect": "Aroma & Sweetening Power",
+        "detail": "White sugar is neutral. Brown/Demerara sugar adds caramel notes. 1:1 honey syrup is floral and soft. Agave syrup is ~1.25× sweeter than white sugar and lightly earthy (add less)."
+      },
+      {
+        "factor": "Ice & Dilution",
+        "effect": "Binds the Balance",
+        "detail": "Water is an ingredient, not a flaw! Meltwater from Shake (~25%), Stir (~20%), and Build (~10%) weaves alcohol, acid, and sugar into a seamless whole."
+      },
+      {
+        "factor": "Pinch of Salt & Bitters",
+        "effect": "Depth & Contrast",
+        "detail": "A tiny pinch of salt suppresses bitterness and pops fruitiness, especially with grapefruit, watermelon, or limoncello. A dash or two of bitters adds complexity."
+      }
+    ],
+    "templates": [
+      {
+        "name": "Sour (Daiquiri, Whiskey Sour, Gimlet)",
+        "ratio": "60 ml base · 25–30 ml citrus · 15–20 ml syrup (1:1)",
+        "note": "For foam, add 15–20 ml egg white or vegan foamer; dry shake first, then shake with ice."
+      },
+      {
+        "name": "Daisy / Citrus Liqueur (Margarita, Cosmo)",
+        "ratio": "50 ml base · 25 ml citrus · 20–25 ml orange liqueur",
+        "note": "Because the liqueur is already sweet, extra syrup is rarely needed."
+      },
+      {
+        "name": "Old Fashioned (Spirit-Forward & Aromatic)",
+        "ratio": "60 ml aged base · 5–10 ml rich syrup (2:1) · 2–3 dashes bitters",
+        "note": "Stir over a large cube to chill and express orange peel oil over the top."
+      },
+      {
+        "name": "Highball (Whiskey Soda, Gin & Tonic, Paloma)",
+        "ratio": "45–50 ml base · 120–150 ml fizzy mixer · 10–15 ml citrus (optional)",
+        "note": "Fill with plenty of ice first, then add spirit and chilled mixer; gently stir once."
+      },
+      {
+        "name": "Spritz (Aperol / Limoncello Spritz)",
+        "ratio": "3 parts sparkling · 2 parts aperitif/liqueur · 1 part soda",
+        "note": "Classic 90 ml Prosecco + 60 ml Aperol + 30 ml soda."
+      },
+      {
+        "name": "Equal Parts (Negroni, Paper Plane, Last Word)",
+        "ratio": "1 : 1 : 1 (or 1:1:1:1 for four-ingredient classics)",
+        "note": "E.g., Paper Plane: 22.5 ml each Bourbon, Aperol, Amaro Nonino, lemon juice."
+      }
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Too sour",
+        "fix": "Add 5 ml simple syrup (1:1), agave syrup, or one tiny pinch of salt."
+      },
+      {
+        "problem": "Too sweet / cloying",
+        "fix": "Add 5–10 ml fresh lemon juice, 1–2 dashes of bitters, or a splash of plain soda."
+      },
+      {
+        "problem": "Too stiff / boozy burn",
+        "fix": "Shake/stir for 5–8 more seconds with ice (extra dilution) or add 10–15 ml soda or citrus."
+      },
+      {
+        "problem": "Tastes flat / dull",
+        "fix": "Brighten with 5 ml lemon juice and express fresh orange or lemon peel oil over the glass."
+      },
+      {
+        "problem": "Over-diluted / watery",
+        "fix": "Next time use larger, drier ice and cap the shake at 10–12 seconds."
+      }
+    ],
+    "techniques": [
+      {
+        "name": "Shake vs. Stir",
+        "when": "Citrus / fruit / cream / egg white → Shake · Clear, spirit-only drinks → Stir",
+        "detail": "A vigorous 12–15 sec shake aerates and adds ~25% meltwater for a silky texture. A 25–30 sec stir preserves clarity and velvety weight."
+      },
+      {
+        "name": "Dry Shake & Reverse Dry Shake",
+        "when": "Sours containing egg white, aquafaba, or vegan foamer",
+        "detail": "Shake 10 sec without ice first to unfold foam proteins, then add ice to chill. For a reverse dry shake, chill with ice and strain first, then shake dry for an even thicker cap."
+      },
+      {
+        "name": "Double Strain",
+        "when": "Muddled herb/fruit drinks and foamy Coupe cocktails",
+        "detail": "Holding a fine-mesh tea strainer beneath the Hawthorne strainer catches ice shards, seeds, and herb flecks."
+      },
+      {
+        "name": "Rolling",
+        "when": "Bloody Mary, Adana Mary, tomato and spiced drinks",
+        "detail": "Slowly pour the drink back and forth between two shaker tins with ice 4–5 times. Mixes evenly without bruising texture or fizz."
+      },
+      {
+        "name": "Gentle Muddle",
+        "when": "Mint, basil, purple basil (reyhan), arugula, cucumber",
+        "detail": "Press gently just 2–3 times with a muddler to release essential oils rather than shredding leaves and extracting bitter chlorophyll."
+      },
+      {
+        "name": "Ice & Glassware Chilling Science",
+        "when": "All serves",
+        "detail": "Large, dense cubes melt slowly with minimal dilution. Pre-chilling the glass for 5 min in the freezer or with ice water keeps the cocktail bright to the last sip."
+      },
+      {
+        "name": "Mint Slap",
+        "when": "Mojito, Spritz, and fresh herb garnishes",
+        "detail": "Instead of muddling fresh mint or basil, clap it once gently between your palms. Volatile aromatics bloom without tearing the leaf or turning bitter."
+      },
+      {
+        "name": "Express Peel Oil",
+        "when": "Martini, Abbey, Negroni, Whiskey Sour finishes",
+        "detail": "Bend orange or lemon peel skin-side toward the glass to mist aromatic oils onto the cocktail surface, then rim the glass lightly and drop in."
+      }
+    ],
+    "ice_guide": [
+      {
+        "name": "Large Cube (King Cube)",
+        "dilution": "Very Low · Slow Melt",
+        "best_for": "Negroni, Old Fashioned, whiskey/rum sours, and rocks serves",
+        "tip": "Minimal surface area keeps drinks cold for a long time without watering them down."
+      },
+      {
+        "name": "Standard Cube Ice",
+        "dilution": "Medium · Balanced Chill",
+        "best_for": "Gin & Tonic, Spritz, Highball, Paloma, shaking",
+        "tip": "Use hard ice straight from the freezer rather than wet, half-melted cubes."
+      },
+      {
+        "name": "Crushed Ice",
+        "dilution": "High · Instant Refreshment",
+        "best_for": "Mojito, Caipirinha, Julep, tiki & tropical cocktails",
+        "tip": "Easily make crushed ice at home by wrapping cubes in a clean kitchen towel and tapping with a rolling pin."
+      },
+      {
+        "name": "Up / No Ice (Chilled Glass)",
+        "dilution": "Zero · Pure Texture",
+        "best_for": "Martini, Gibson, Abbey, Daiquiri, Margarita, Cosmopolitan",
+        "tip": "Chilling the glass in the freezer or with ice water 10 minutes before serving makes a noticeable difference."
+      }
+    ],
+    "rim_guide": [
+      {
+        "name": "Salted Rim",
+        "ingredients": "Coarse sea salt or flaky salt",
+        "best_for": "Margarita, Paloma, Bloody Mary",
+        "tip": "Salt softens perceived sourness and pops bright citrus aromatics."
+      },
+      {
+        "name": "Powdered / Fine Sugar Rim",
+        "ingredients": "Powdered sugar or superfine sugar",
+        "best_for": "Gin Fizz, Lemon Drop, sweet-tart coupe cocktails",
+        "tip": "Moisten only the outer lip contact area with a lemon wedge so sugar does not spill into the drink."
+      },
+      {
+        "name": "Sumac & Chili Flake / Isot Rim",
+        "ingredients": "1 tbsp sumac + 1 tsp sea salt + pinch of chili flakes / isot pepper",
+        "best_for": "Anatolian Şalgam Mule, Adana Mary, Sumac Grapefruit Paloma",
+        "tip": "Gives spicy-tart profiles a signature Anatolian spark on the first sip."
+      },
+      {
+        "name": "Half-Rim Rule",
+        "ingredients": "Any rim coating",
+        "best_for": "All salted or sugared rim drinks on a guest menu",
+        "tip": "Coating only half the rim lets guests choose between a seasoned sip and a clean sip."
+      }
+    ]
+  },
+  "diy_guides": {
+    "syrups": [
+      {
+        "title": "1:1 Classic Simple Syrup",
+        "ratio": "1 part sugar : 1 part water (by weight)",
+        "ingredients": [
+          "200 g granulated white sugar",
+          "200 ml hot drinking water"
+        ],
+        "steps": [
+          "Bring water close to a boil and remove from heat (no need to boil).",
+          "Add sugar and stir until completely clear and dissolved.",
+          "Once at room temperature, transfer to a clean glass bottle and refrigerate."
+        ],
+        "shelf_life": "~3–4 weeks refrigerated",
+        "tip": "The easiest-dissolving syrup for fresh, crisp cocktails (Mojito, Gin Fizz, Daiquiri)."
+      },
+      {
+        "title": "2:1 Rich Simple Syrup",
+        "ratio": "2 parts sugar : 1 part water (by weight)",
+        "ingredients": [
+          "400 g granulated white sugar",
+          "200 ml hot drinking water"
+        ],
+        "steps": [
+          "Heat water without boiling for long (evaporation throws off the ratio).",
+          "Add sugar gradually and stir over low heat until completely dissolved.",
+          "Cool, fill a clean glass bottle, and store in the refrigerator."
+        ],
+        "shelf_life": "~2–3 months refrigerated",
+        "tip": "Use 25–30% less than 1:1 syrup; adds less water so Spritz/Highball fizz stays lively with a silkier body."
+      },
+      {
+        "title": "1:1 Honey Syrup",
+        "ratio": "1 part natural honey : 1 part warm water",
+        "ingredients": [
+          "150 g natural wildflower/pine honey",
+          "150 ml hot water (~60–70°C)"
+        ],
+        "steps": [
+          "Stir honey into warm water without boiling (high heat dulls honey aromatics).",
+          "When smooth, cool and transfer to a sealed bottle."
+        ],
+        "shelf_life": "~3–4 weeks refrigerated",
+        "tip": "Blends cleanly over ice in Bee's Knees and Gold Rush without seizing like raw honey."
+      },
+      {
+        "title": "2:1 Demerara / Brown Sugar Syrup",
+        "ratio": "2 parts brown/Demerara sugar : 1 part water",
+        "ingredients": [
+          "300 g Demerara or raw brown sugar",
+          "150 ml hot water"
+        ],
+        "steps": [
+          "Heat water, add brown sugar, and stir until completely dissolved.",
+          "Cool and store in a dark glass bottle."
+        ],
+        "shelf_life": "~2–3 months refrigerated",
+        "tip": "Adds caramel depth to whiskey, dark rum, and coffee drinks like Old Fashioned and Espresso Martini."
+      },
+      {
+        "title": "Flavored Syrups (Cinnamon, Ginger, Fruit)",
+        "ratio": "1:1 or 2:1 syrup base + flavoring",
+        "ingredients": [
+          "200 ml base simple syrup",
+          "Cinnamon (2–3 broken sticks), fresh ginger (40 g sliced), or sour cherry/pomegranate/passion fruit puree"
+        ],
+        "steps": [
+          "Add spices or fruit while the syrup is still hot.",
+          "Cover and steep for 15–30 min (a few hours for fruit).",
+          "Strain cleanly through fine mesh or cheesecloth and refrigerate."
+        ],
+        "shelf_life": "~2–3 weeks refrigerated (~1–2 weeks for fruit versions)",
+        "tip": "For homemade grenadine, warm 1:1 pomegranate juice and sugar until dissolved, then add 1 tsp pomegranate molasses or orange blossom water."
+      },
+      {
+        "title": "Low-Sugar Purple Basil (Reyhan) Sherbet Base",
+        "ratio": "1 bunch fresh purple basil + 500 ml hot water + 60–80 g sugar/honey + 1 lemon",
+        "ingredients": [
+          "1 bunch fresh purple basil (reyhan)",
+          "500 ml boiling water",
+          "60–80 g sugar or honey",
+          "Juice of ½–1 lemon",
+          "2 cloves + ½ cinnamon stick (optional)"
+        ],
+        "steps": [
+          "Rinse purple basil and place in a jar with hot water, cloves, and cinnamon.",
+          "Add lemon juice — the acid immediately transforms the basil into vivid ruby red.",
+          "Cover and let cool completely (1–2 hours), then strain; lightly sweeten and bottle."
+        ],
+        "shelf_life": "~5–7 days refrigerated",
+        "tip": "Pairs with sparkling water for a crisp 0% mocktail, or with 45 ml gin or Prosecco for a 10-second signature cocktail."
+      },
+      {
+        "title": "Homemade Jam Hack & Sumac Salt Rim",
+        "ratio": "1 bar spoon jam · For rim: 1:1 fine sea salt + sumac",
+        "ingredients": [
+          "Natural homemade jam (sour cherry, fig, quince, bergamot)",
+          "Sea salt",
+          "Sumac",
+          "Optional pinch of chili flakes / isot pepper"
+        ],
+        "steps": [
+          "Instead of a specialty syrup, put 1 tsp/bar spoon of natural jam + 5 ml hot water or lemon juice into the shaker and dissolve first.",
+          "For a sumac salt rim, mix equal parts sea salt and sumac (plus a touch of isot if desired) on a plate.",
+          "Moisten only the outer half of the glass rim with lemon and dip into the blend."
+        ],
+        "shelf_life": "Salt blend ~6 months in a sealed jar",
+        "tip": "A half-rim leaves guests the option of an unsalted sip."
+      },
+      {
+        "title": "Low-Sugar Sweet & Sour Mix",
+        "ratio": "2 parts fresh lemon : 1 part simple syrup (1:1) : 1 part water (or lime blend)",
+        "ingredients": [
+          "100 ml fresh lemon juice",
+          "50 ml 1:1 simple or honey syrup",
+          "50 ml cold drinking water (optional 25 ml lime juice)"
+        ],
+        "steps": [
+          "Pass fresh lemon juice through a fine strainer to remove pulp.",
+          "Combine with syrup and cold water in a glass bottle.",
+          "Shake before using; far cleaner and lower in sugar than store-bought mixes."
+        ],
+        "shelf_life": "5–7 days refrigerated",
+        "tip": "Swap in 1:1 honey syrup depending on your sweetness preference."
+      },
+      {
+        "title": "Agave Syrup (Cocktail Consistency 2:1)",
+        "ratio": "2 parts agave nectar : 1 part hot water",
+        "ingredients": [
+          "100 ml natural agave nectar",
+          "50 ml hot drinking water"
+        ],
+        "steps": [
+          "Stir thick agave nectar with hot water until smoothly pourable.",
+          "Cool, bottle in glass, and label."
+        ],
+        "shelf_life": "~2–3 months refrigerated",
+        "tip": "Dissolves seamlessly without seizing in cold tequila cocktails like Tommy's Margarita."
+      }
+    ],
+    "infusions": {
+      "rules": [
+        "Use a clean glass jar and a quality base spirit (37.5–45% ABV).",
+        "Store the jar in a cool spot away from direct sunlight and gently shake once a day.",
+        "Most importantly: taste a tiny spoonful daily! Strain through cheesecloth or a coffee filter as soon as it hits your desired flavor."
+      ],
+      "timing_table": [
+        {
+          "category": "Hot Peppers (Jalapeño, Chili)",
+          "examples": "Jalapeño tequila/vodka",
+          "duration": "2 – 12 hours",
+          "note": "Removing seeds preserves aroma while softening heat. Infuses very quickly!"
+        },
+        {
+          "category": "Tea (Earl Grey, Hibiscus, Green)",
+          "examples": "Earl Grey Gin",
+          "duration": "2 – 4 hours",
+          "note": "Over-steeping extracts bitter tannins (astringent overbrewed tea taste)."
+        },
+        {
+          "category": "Fresh Herbs & Cucumber",
+          "examples": "Basil, rosemary, cucumber",
+          "duration": "12 – 48 hours",
+          "note": "Strain immediately if the leaves begin to darken."
+        },
+        {
+          "category": "Soft Fruits",
+          "examples": "Strawberry, raspberry, peach, pineapple",
+          "duration": "3 – 5 days",
+          "note": "Cut into large chunks without mashing for natural aroma and color without sugar."
+        },
+        {
+          "category": "Citrus Peel",
+          "examples": "Lemon, orange, grapefruit, mandarin",
+          "duration": "3 – 7 days",
+          "note": "Always peel away the white pith (albedo); use only the colored outer zest."
+        },
+        {
+          "category": "Spices & Coffee Beans",
+          "examples": "Cinnamon stick, vanilla, cacao, coffee",
+          "duration": "2 – 7 days",
+          "note": "Using whole, uncrushed coffee beans preserves clarity."
+        }
+      ],
+      "recipes": [
+        {
+          "name": "Unsweetened Strawberry Gin",
+          "ratio": "500 ml London Dry Gin + 7–8 halved fresh strawberries",
+          "duration": "3–5 days (in the dark)",
+          "note": "Yields natural strawberry gin with zero refined sugar; superb with light tonic."
+        },
+        {
+          "name": "Earl Grey Gin",
+          "ratio": "500 ml Gin + 2 tbsp loose-leaf Earl Grey tea",
+          "duration": "2–3 hours",
+          "note": "Bergamot extracts very fast; begin tasting at the 2-hour mark and strain promptly."
+        },
+        {
+          "name": "Jalapeño Tequila",
+          "ratio": "500 ml Blanco 100% Agave Tequila + 4–6 jalapeño slices",
+          "duration": "4–12 hours",
+          "note": "Controlled heat for Spicy Margaritas and Palomas."
+        },
+        {
+          "name": "Coffee-Infused Dark Rum / Vodka",
+          "ratio": "500 ml Rum/Vodka + 30–40 g whole roasted coffee beans",
+          "duration": "2–3 days",
+          "note": "Adds deep roasted coffee aroma to Espresso Martini and Old Fashioned twists."
+        },
+        {
+          "name": "Cinnamon & Orange Peel Whiskey",
+          "ratio": "500 ml Bourbon/Irish Whiskey + 1 cinnamon stick + 2 strips orange peel",
+          "duration": "3–4 days",
+          "note": "Ideal for cold-weather Old Fashioneds and hot toddies."
+        },
+        {
+          "name": "Taurus Sage & Lemon Peel Gin",
+          "ratio": "500 ml London Dry Gin + 5–6 fresh sage leaves + 2 strips pith-free lemon peel",
+          "duration": "12–24 hours (in the dark)",
+          "note": "Taste at 12 hours and strain as soon as the sage feels prominent. Brilliant in hibiscus sours and Mediterranean G&Ts."
+        },
+        {
+          "name": "Butterfly Pea Flower Infusion",
+          "ratio": "500 ml London Dry Gin or Vodka + 8–10 dried butterfly pea flowers",
+          "duration": "2–4 hours (room temperature)",
+          "note": "Strain once it turns deep cobalt; citrus or tonic shifts pH for a dramatic purple-pink color change."
+        }
+      ]
+    },
+    "liqueurs": {
+      "steps_overview": [
+        "1. Maceration (Steeping): Steep flavorings (fruit, peel, coffee, spices) inside a sealed glass jar with duty-paid commercial base spirit.",
+        "2. Straining: Pass through a fine-mesh strainer first, then through cheesecloth or a coffee filter for clarity.",
+        "3. Sweetening & Resting: Gradually add separately prepared 1:1 or 2:1 simple syrup, tasting to balance. Bottle and rest in the dark for 1–2 weeks.",
+        "Safety note: Never distill alcohol at home; always use trusted, commercially bottled base spirits (vodka, white rum, gin). Keep dairy/cream-based homemade liqueurs refrigerated and enjoy within 1–2 weeks."
+      ],
+      "recipes": [
+        {
+          "name": "Homemade Limoncello",
+          "ratio": "Zest of 5–6 organic lemons (no white pith) + 500 ml vodka (~40% ABV)",
+          "steps": [
+            "Steep zest in vodka for 7–10 days in a dark spot, then strain.",
+            "Make syrup with 250 g sugar + 300 ml water, cool, and blend with the lemon vodka.",
+            "Rest 1 week and serve ice-cold straight from the freezer."
+          ]
+        },
+        {
+          "name": "Homemade Coffee Liqueur",
+          "ratio": "250 ml vodka or dark rum + 200 ml chilled strong brewed coffee + 150–200 g brown sugar",
+          "steps": [
+            "Dissolve brown sugar and half a vanilla bean (optional) in hot coffee, then cool.",
+            "Add the base spirit and rest in a glass bottle for 1 week.",
+            "Use in place of Kahlúa in Espresso Martinis and White Russians."
+          ]
+        },
+        {
+          "name": "Homemade Orange / Mandarin Liqueur",
+          "ratio": "Peel of 4 mandarins or 2 oranges (no white pith) + 500 ml vodka",
+          "steps": [
+            "Steep peel in vodka for 5–7 days, then pass through a coffee filter.",
+            "Add 150–200 ml 2:1 rich simple syrup and adjust sweetness to taste.",
+            "Use in citrus-forward Spritzes and Sours."
+          ]
+        },
+        {
+          "name": "Homemade Sour Cherry / Passion Fruit Liqueur",
+          "ratio": "250 g fruit (pitted sour cherries or passion fruit pulp) + 500 ml vodka + 150–200 g sugar",
+          "steps": [
+            "Steep fruit, spirit, and sugar in a clean jar for 10–14 days, shaking occasionally.",
+            "Strain through cheesecloth and rest 1 week so fine sediment settles.",
+            "Serve in Margaritas, Spritzes, or topped with sparkling wine."
+          ]
+        }
+      ]
+    }
+  },
+  "shopping_suggestions": [
+    {
+      "tier": "Starter Essentials",
+      "name": "Beefeater / Tanqueray (London Dry Gin)",
+      "ingredient_key": "cin",
+      "category": "Cin",
+      "reason": "The backbone unlocking the most classics, including G&T, Negroni, Fizz, and Basil Smash."
+    },
+    {
+      "tier": "Starter Essentials",
+      "name": "Absolut / Ketel One (Vodka)",
+      "ingredient_key": "votka",
+      "category": "Votka",
+      "reason": "A clean neutral base for Cosmopolitan, Sea Breeze, Bloody Mary, and highballs."
+    },
+    {
+      "tier": "Starter Essentials",
+      "name": "Olmeca Altos Blanco (100% Agave Tequila)",
+      "ingredient_key": "tekila",
+      "category": "Tekila",
+      "reason": "A crisp agave base for Margarita, Tommy's Margarita, and Paloma."
+    },
+    {
+      "tier": "Starter Essentials",
+      "name": "Cointreau (Triple Sec Orange Liqueur)",
+      "ingredient_key": "cointreau",
+      "category": "Likör & Aperatif",
+      "reason": "The keystone liqueur connecting Margarita, Cosmopolitan, and Long Island."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "Havana Club 3 Años / Bacardi Carta Blanca (White Rum)",
+      "ingredient_key": "beyaz_rom",
+      "category": "Rom",
+      "reason": "For classic Mojito, Daiquiri, and tropical recipes."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "Maker's Mark / Bulleit Bourbon",
+      "ingredient_key": "bourbon",
+      "category": "Viski",
+      "reason": "Sweet, spiced bourbon for Whiskey Sour, Old Fashioned, and Paper Plane."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "Kahlúa (Coffee Liqueur)",
+      "ingredient_key": "kahlua",
+      "category": "Likör & Aperatif",
+      "reason": "Essential for Black Russian, White Russian, and Espresso Martini."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "St-Germain (Elderflower Liqueur)",
+      "ingredient_key": "murver_cicegi_likoru",
+      "category": "Likör & Aperatif",
+      "reason": "For Hugo Spritz and floral gin or sparkling twists."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "Disaronno (Amaretto)",
+      "ingredient_key": "amaretto",
+      "category": "Likör & Aperatif",
+      "reason": "For Amaretto Sour and sweet almond-accented cocktails."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "Amaro Nonino",
+      "ingredient_key": "amaro_nonino",
+      "category": "Likör & Aperatif",
+      "reason": "For Paper Plane and balanced herbal digestifs."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "Guinness Draught",
+      "ingredient_key": "guinness",
+      "category": "Bira",
+      "reason": "For Irish Car Bomb and dark beer serves."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "Baileys Irish Cream",
+      "ingredient_key": "baileys",
+      "category": "Likör & Aperatif",
+      "reason": "For Irish Car Bomb and creamy coffee dessert drinks."
+    },
+    {
+      "tier": "Mixers & Syrups",
+      "name": "Fever-Tree Indian / Mediterranean Tonic",
+      "ingredient_key": "tonik",
+      "category": "Tonik",
+      "reason": "Tonics that lift quality gin botanicals without overpowering them."
+    },
+    {
+      "tier": "Mixers & Syrups",
+      "name": "Ginger Ale",
+      "ingredient_key": "ginger_ale",
+      "category": "Gazoz",
+      "reason": "For Whiskey Ginger, Horse's Neck, and crisp highballs."
+    },
+    {
+      "tier": "Mixers & Syrups",
+      "name": "Pink Grapefruit Soda",
+      "ingredient_key": "greyfurt_sodasi",
+      "category": "Gazoz",
+      "reason": "For an effortless, bright Paloma."
+    },
+    {
+      "tier": "Mixers & Syrups",
+      "name": "Agave Syrup",
+      "ingredient_key": "agave_surubu",
+      "category": "Şurup",
+      "reason": "For Tommy's Margarita and natural, lower-sugar sweetening."
+    },
+    {
+      "tier": "Bitters & Finishing Touches",
+      "name": "Angostura Aromatic Bitters",
+      "ingredient_key": "angostura_bitters",
+      "category": "Bitterler",
+      "reason": "A single bottle adds spice and depth to hundreds of classic cocktails."
+    },
+    {
+      "tier": "Bitters & Finishing Touches",
+      "name": "Orange Bitters",
+      "ingredient_key": "orange_bitters",
+      "category": "Bitterler",
+      "reason": "Extra citrus sparkle in Old Fashioneds, Martinis, and citrus-led builds."
+    },
+    {
+      "tier": "Bitters & Finishing Touches",
+      "name": "Vegan Foamer",
+      "ingredient_key": "vegan_kopuk",
+      "category": "Sos & Süt Ürünleri",
+      "reason": "Creates silky Sour foam without egg white aroma."
+    },
+    {
+      "tier": "High-Versatility Bottles",
+      "name": "Skinos / Roots (Mastiha Liqueur)",
+      "ingredient_key": "damla_sakizi_likoru",
+      "category": "Likör & Aperatif",
+      "reason": "For signature Turkish/Aegean cocktails like Aegean Breeze, Mastiha & Cucumber Tonic, and Rakıpresso."
+    },
+    {
+      "tier": "Bitters & Finishing Touches",
+      "name": "Şalgam Juice (Naturally Fermented, Medium Spice)",
+      "ingredient_key": "salgam_suyu",
+      "category": "Meyve Suyu",
+      "reason": "A low-sugar local base for Adana Mary, Şalgam Spritz, and the non-alcoholic Anatolian Şalgam Mule."
+    }
+  ],
+  "anatolian_mixology": {
+    "philosophy": "Global Technique, Local Ingredients: Instead of heavy artificial syrups, modern Turkish bar culture crafts balanced sweet-tart cocktails using fresh citrus acidity, Aegean herbs, fermented flavors (şalgam), local spices (sumac, isot, cardamom), and low-sugar Ottoman sherbet bases.",
+    "flavor_pillars": [
+      {
+        "title": "Aegean Citrus & Mastiha",
+        "ingredients": "Bodrum mandarin (Satsuma), Mastiha liqueur (mastic gum), bergamot, green apple",
+        "profile": "Bright citrus oils with a cool resinous finish",
+        "examples": "Bodrum Satsuma, Satsuma Passion, Aegean Breeze, Mastiha & Cucumber Tonic"
+      },
+      {
+        "title": "Modern Rakı & Green Herbs",
+        "ingredients": "Pre-chilled rakı, arugula, dill, Çengelköy cucumber, green plum, melon",
+        "profile": "Fresh green acidity that softens anise without muting it",
+        "examples": "Lion's Garden (Aslan Bahçesi), Green Plum Rakı Sour, Melon & Basil Rakı Spritz"
+      },
+      {
+        "title": "Fermented & Tart Anatolia",
+        "ingredients": "Şalgam juice, sumac, sour cherry, unripe grape (koruk) / green plum, chili flakes / isot",
+        "profile": "Natural fermented umami, salty-sour depth, and bitter alternatives",
+        "examples": "Adana Mary, Şalgam Spritz, Sumac Grapefruit Paloma, Anatolian Şalgam Mule"
+      },
+      {
+        "title": "Turkish Coffee, Tea & Spice",
+        "ingredients": "Chilled grounds-free Turkish coffee, Earl Grey/bergamot tea, cardamom, clove, cinnamon",
+        "profile": "Roasted, aromatic warm layers suited to early evening or digestif hour",
+        "examples": "Rakıpresso, Turkish Coffee & Cardamom Martini, Bergamot Tea Fizz"
+      },
+      {
+        "title": "Ottoman Sherbets (Modern 0%)",
+        "ingredients": "Fresh purple basil (reyhan), hibiscus, clove, lemon, sparkling mineral water",
+        "profile": "Low-sugar, naturally colored grown-up mocktail and spritz bases",
+        "examples": "Purple Basil & Lemon Spritz, Hibiscus & Clove Cooler"
+      },
+      {
+        "title": "Home Kitchen Trick (Jam Technique)",
+        "ingredients": "1 bar spoon natural sour cherry, fig, quince, or bergamot jam",
+        "profile": "Natural sweetening and body in the shaker with no specialty syrup needed",
+        "examples": "Home-jam Gin Sour, fig Bourbon Old Fashioned"
+      }
+    ],
+    "meze_pairings": [
+      {
+        "cocktail": "Adana Mary / Anatolian Şalgam Mule",
+        "meze": "Adana kebab, roasted eggplant, spicy tomato ezme, muhammara",
+        "why": "Fermented tang and sumac cut through rich, spiced meat and refresh the palate."
+      },
+      {
+        "cocktail": "Lion's Garden (Aslan Bahçesi)",
+        "meze": "White feta-style cheese, haydari, sea beans (deniz börülcesi), Cretan cheese dip",
+        "why": "Arugula, dill, and cucumber mirror the fresh herb and yogurt balance of the mezes."
+      },
+      {
+        "cocktail": "Şalgam Spritz / Sumac Paloma",
+        "meze": "Moutabal, hummus, sour-cherry stuffed grape leaves, grilled chicken",
+        "why": "Carbonation and bright acidity lighten olive-oil richness and tahini."
+      },
+      {
+        "cocktail": "Bodrum Satsuma / Aegean Breeze",
+        "meze": "Grilled sea bass, crispy calamari, artichoke, fava bean puree",
+        "why": "Mandarin peel oil and mastiha create a natural Aegean pairing with seafood."
+      },
+      {
+        "cocktail": "Sage & Hibiscus Gin Sour",
+        "meze": "Goat cheese, dried figs with walnuts, almonds",
+        "why": "Herbal sage and tart hibiscus lift salty, creamy cheeses."
+      },
+      {
+        "cocktail": "Turkish Coffee Martini / Rakıpresso",
+        "meze": "Dark chocolate, walnut fig dessert, plain Turkish delight (lokum)",
+        "why": "Cardamom and roasted coffee balance sweet finishes."
+      }
+    ],
+    "raki_beer_tips": [
+      "For rakı cocktails, chilling the bottle thoroughly in the freezer beforehand softens anise sharpness and slows ice melt.",
+      "Tart fruits (green plum, lemon, grapefruit) and fresh green herbs (dill, arugula, cucumber, basil) strike a very clean balance with rakı.",
+      "In the classic rakı & water serve, always add rakı first, cold water second, and ice last so the anise does not crystallize.",
+      "In beer cocktails (Michelada, Radler, Irish Car Bomb), chill both glass and beer well; stir gently rather than shaking fast to preserve carbonation."
+    ]
+  },
+  "wine_guide": {
+    "types": [
+      {
+        "id": "red",
+        "name": "1. Red Wines",
+        "accent": "#8E293A",
+        "serve_temp": "14–18 °C",
+        "glass": "Large Red Wine Glass (Bordeaux / Burgundy)",
+        "body": "Medium – Full",
+        "taste_summary": "Fermented on dark grape skins, giving them tannin (drying grip/structure on the palate). Notes of cherry, sour cherry, plum, blackberry, spice, and oak lead the profile.",
+        "key_grapes": "Öküzgözü, Boğazkere, Kalecik Karası, Cabernet Sauvignon, Merlot, Syrah, Pinot Noir, Malbec, Sangiovese, Tempranillo",
+        "food_pairing": "Grilled red meat, lamb, kebab, meatballs (köfte), aged kaşar / tulum cheese, tomato-based pastas",
+        "tip": "Decanting or airing tannic reds for 20–30 minutes before drinking opens up their aromatics."
+      },
+      {
+        "id": "white",
+        "name": "2. White Wines",
+        "accent": "#C5A24A",
+        "serve_temp": "8–12 °C",
+        "glass": "Medium-Bowled White Wine Glass",
+        "body": "Light – Medium (Oaked Chardonnay is fuller)",
+        "taste_summary": "Fermented without skins and therefore tannin-free; acidity and freshness lead. Expect green apple, pear, lemon, peach, white flower, and mineral notes.",
+        "key_grapes": "Narince, Emir, Sultaniye, Bornova Misketi, Sauvignon Blanc, Chardonnay, Pinot Grigio, Riesling, Moscato",
+        "food_pairing": "Grilled fish, shrimp, chicken, olive-oil mezes, goat cheese, white feta-style cheese, and salads",
+        "tip": "Serving ice-cold (2–4 °C) locks aromas away; take the bottle out of the fridge 5–10 minutes beforehand."
+      },
+      {
+        "id": "rose",
+        "name": "3. Rosé Wines",
+        "accent": "#C96D7E",
+        "serve_temp": "7–10 °C",
+        "glass": "Narrow-Bowled White / Rosé Glass",
+        "body": "Light – Medium",
+        "taste_summary": "Gets its pale pink-salmon hue from just a few hours of skin contact with dark grapes. Combines fresh strawberry, pomegranate, raspberry, and peach notes with crisp, dry acidity.",
+        "key_grapes": "Çalkarası, Kalecik Karası Rosé, Grenache, Cinsault, Syrah (Provence Rosé)",
+        "food_pairing": "Aegean mezes, seafood, salmon, pizza, light chicken, strawberry or pomegranate summer salads",
+        "tip": "Dry rosés are very food-friendly; bottles labeled 'Blush' are usually sweeter or off-dry."
+      },
+      {
+        "id": "sparkling",
+        "name": "4. Sparkling Wines",
+        "accent": "#5B8A9E",
+        "serve_temp": "6–8 °C",
+        "glass": "Flute or Tulip Glass",
+        "body": "Light – Elegant",
+        "taste_summary": "Gains natural carbonation through a second fermentation. Traditional method (Champagne/Cava/Crémant) brings bready, nutty (brioche) depth, while tank method (Prosecco) delivers fresh pear and floral charm.",
+        "key_grapes": "Glera (Prosecco), Chardonnay / Pinot Noir / Meunier (Champagne), Emir & Sultaniye (Turkish), Macabeo / Xarel·lo (Cava)",
+        "food_pairing": "Aperitif hour, oysters, fried calamari, fresh cheeses, Aperol/Hugo Spritz cocktails",
+        "tip": "Avoid overfilling the glass; a tulip glass actually preserves chill and gathers aromatics even better than a flute."
+      }
+    ],
+    "countries": [
+      {
+        "country": "Turkey",
+        "intro": "Anatolia is one of the world's oldest winemaking regions, home to millennia of viticultural heritage and roughly 800 to 1,200 indigenous grape varieties. Today around 30–40 of these grapes are actively vinified commercially. What sets Anatolia apart from many warm-climate wine regions is its high-altitude plateaus, where wide day–night temperature swings preserve lively natural acidity.",
+        "regions": [
+          {
+            "id": "dogu",
+            "accent": "#9B3F50",
+            "region": "Eastern & Southeastern Anatolia (Elazığ · Diyarbakır · Mardin · Kilis)",
+            "climate": "Harsh continental, high-altitude vineyards (Elazığ); hot, stony, and arid soils (Diyarbakır, Mardin, Kilis).",
+            "grapes": "Öküzgözü, Boğazkere, Mazrona (Mazruna), Kerküş, Şire, Horozkarası, Karaoğlan",
+            "style_notes": "Öküzgözü is juicy, high-acid, and red-fruited; Boğazkere is deep-colored, firmly tannic, and spicy. Their blend forms one of Turkish wine's most iconic balances. Along the Mardin and Midyat corridor, deep-rooted Syriac winemaking traditions yield aromatic, fruity whites and reds from ancient varieties like Mazrona and Kerküş, while Horozkarası (Gaziantep/Kilis) and Karaoğlan (Malatya/Arapgir) stand out for dark, characterful profiles."
+          },
+          {
+            "id": "ic-anadolu",
+            "accent": "#AD8E34",
+            "region": "Central Anatolia & Cappadocia (Kalecik · Nevşehir · Tokat · Kırıkkale)",
+            "climate": "Volcanic tuff soils, continental climate, and pronounced night coolness; the Tokat transition zone also benefits from Black Sea influence.",
+            "grapes": "Kalecik Karası, Emir, Narince, Hasandede",
+            "style_notes": "Kalecik Karası produces elegant reds with silky tannins and strawberry-cherry aromas. Cappadocia's Emir gives crisp, high-acid, salty-mineral whites as well as bright sparkling wines. Tokat Narince offers white blossom and citrus notes and is one of the local whites best suited to oak aging."
+          },
+          {
+            "id": "ege",
+            "accent": "#4B8B55",
+            "region": "Aegean (Denizli Çal & Güney · Urla · Manisa · İzmir)",
+            "climate": "Sea-breezed Mediterranean climate on the coast (Urla, İzmir); cool inland plateaus at roughly 800–900 m elevation (Denizli Çal and Güney).",
+            "grapes": "Çalkarası, Sultaniye, Bornova Misketi, Urla Karası, Foça Karası, Gaydura",
+            "style_notes": "Çalkarası gives rise to Turkey's most popular crisp, lively dry rosés. Sultaniye shines in light everyday whites and sparklings, while Bornova Misketi stands out in perfumed, floral dry, off-dry, or sweet whites. Urla Karası is coastal Aegean's signature red with spicy, balanced poise."
+          },
+          {
+            "id": "marmara",
+            "accent": "#3B6FA0",
+            "region": "Marmara & Thrace (Tekirdağ · Kırklareli · Gelibolu · Bozcaada · Avşa)",
+            "climate": "Temperate transition climate, windy peninsulas, Istranca foothills, and maritime-influenced island vineyards.",
+            "grapes": "Papazkarası, Karalahna, Karasakız (Kuntra), Vasilaki, Yapıncak, Adakarası",
+            "style_notes": "Thracian Papazkarası and Karalahna yield spicy, high-acid, elegant reds, while revived Yapıncak gives crisp, white-fruited whites. On Bozcaada, Vasilaki offers mineral whites and Karasakız makes smooth, easy-pairing island reds."
+          },
+          {
+            "id": "akdeniz",
+            "accent": "#C47B2B",
+            "region": "Mediterranean (Antalya Elmalı · Isparta · Hatay)",
+            "climate": "Warm Mediterranean coast; high-altitude upland vineyards inland at 1,000–1,100 m with cool nights (Elmalı).",
+            "grapes": "Acıkara, Barburi, Patkara (plus international varieties excelling at high elevation)",
+            "style_notes": "Thanks to its elevation, the Elmalı plateau is a key home for concentrated yet bright-acid reds and the rediscovered Acıkara grape. Hatay's native Barburi yields dark-fruited, soft, characterful reds."
+          }
+        ]
+      },
+      {
+        "country": "France",
+        "intro": "The birthplace of terroir, where wines are typically named after the region they come from rather than the grape variety on the label.",
+        "regions": [
+          {
+            "region": "Bordeaux",
+            "climate": "Maritime climate, gravelly and clay soils",
+            "grapes": "Cabernet Sauvignon, Merlot, Cabernet Franc, Sauvignon Blanc, Sémillon",
+            "style_notes": "Classic blends leaning more structured Cabernet on the Left Bank and plush, velvety Merlot on the Right Bank."
+          },
+          {
+            "region": "Burgundy (Bourgogne) & Champagne",
+            "climate": "Cool continental climate, limestone (chalk) soils",
+            "grapes": "Pinot Noir, Chardonnay, Pinot Meunier",
+            "style_notes": "Burgundy represents pure single-varietal elegance; Champagne produces the world's most celebrated traditional-method sparkling wines."
+          },
+          {
+            "region": "Loire Valley, Rhône & Provence",
+            "climate": "Cool maritime in the north, sunny Mediterranean in the south",
+            "grapes": "Sauvignon Blanc (Sancerre), Chenin Blanc, Syrah, Grenache, Cinsault",
+            "style_notes": "Loire is prized for crisp mineral whites, Rhône for spicy reds, and Provence for iconic pale dry rosés."
+          }
+        ]
+      },
+      {
+        "country": "Italy",
+        "intro": "Home to hundreds of indigenous grapes from north to south, celebrated for food-friendly, high-acid wines.",
+        "regions": [
+          {
+            "region": "Tuscany (Toscana)",
+            "climate": "Hilly Mediterranean climate, calcareous galestro soil",
+            "grapes": "Sangiovese (Chianti, Brunello), Cabernet Sauvignon (Super Tuscan)",
+            "style_notes": "Bright cherry, sun-dried tomato, herbs, and lively acidity; indispensable alongside tomato-based and grilled Italian fare."
+          },
+          {
+            "region": "Piedmont (Piemonte) & Veneto",
+            "climate": "Alpine foothills, misty autumns, cool hillsides",
+            "grapes": "Nebbiolo (Barolo), Barbera, Glera (Prosecco), Corvina (Amarone), Pinot Grigio",
+            "style_notes": "Barolo offers firm tannins with rose and tar notes; Prosecco is breezy, fizzy, and aperitif-friendly."
+          },
+          {
+            "region": "Sicily & Southern Italy",
+            "climate": "Warm sunshine, volcanic Etna soils",
+            "grapes": "Nero d'Avola, Nerello Mascalese, Primitivo, Grillo",
+            "style_notes": "Ripe dark fruit and generous weight, yet surprisingly vibrant and mineral on volcanic slopes."
+          }
+        ]
+      },
+      {
+        "country": "Spain",
+        "intro": "Distinguished by oak-aging traditions (Crianza, Reserva, Gran Reserva) and exceptional value sparkling wines.",
+        "regions": [
+          {
+            "region": "Rioja & Ribera del Duero",
+            "climate": "High plateau, hot days and cool nights",
+            "grapes": "Tempranillo, Garnacha",
+            "style_notes": "Rioja delivers classic vanilla, coconut, and leather-tinged reds; Ribera del Duero tends darker and more powerful."
+          },
+          {
+            "region": "Rías Baixas & Penedès (Catalonia)",
+            "climate": "Atlantic coastal coolness (Galicia) and Mediterranean sun (Penedès)",
+            "grapes": "Albariño, Macabeo, Xarel·lo, Parellada (Cava)",
+            "style_notes": "Albariño is a salty-peach seafood white; Cava is a dry, budget-friendly traditional-method sparkling wine."
+          }
+        ]
+      },
+      {
+        "country": "Germany & Austria",
+        "intro": "A cool-climate white wine haven glowing with razor-sharp acidity and stony minerality.",
+        "regions": [
+          {
+            "region": "Mosel & Rheingau (Germany)",
+            "climate": "Steep slate river slopes, cool climate",
+            "grapes": "Riesling, Spätburgunder (Pinot Noir)",
+            "style_notes": "Trocken (dry) Riesling shows lime, peach, and white blossom with low alcohol and exhilarating freshness."
+          },
+          {
+            "region": "Wachau (Austria)",
+            "climate": "Terraced Danube River valley vineyards",
+            "grapes": "Grüner Veltliner, Riesling",
+            "style_notes": "White pepper, green apple, and herbal snap make it a standout match for vegetables and spiced dishes."
+          }
+        ]
+      },
+      {
+        "country": "New World (Argentina, Chile, New Zealand, USA, Australia)",
+        "intro": "Modern wine regions where fruit ripeness shines forward and labels lead directly with the grape variety.",
+        "regions": [
+          {
+            "region": "Mendoza (Argentina) & Central Valley (Chile)",
+            "climate": "Andean foothills, dry high altitude",
+            "grapes": "Malbec, Carménère, Cabernet Sauvignon, Torrontés",
+            "style_notes": "Mendoza Malbec is velvety and dark-fruited; Chilean Carménère adds subtle green pepper and blackberry."
+          },
+          {
+            "region": "Marlborough (New Zealand) & Barossa (Australia)",
+            "climate": "Bright southern coastal sun (NZ) and warm inland valley (Barossa)",
+            "grapes": "Sauvignon Blanc, Pinot Noir, Shiraz (Syrah)",
+            "style_notes": "Marlborough Sauvignon Blanc bursts with passion fruit and lime; Barossa Shiraz delivers bold black pepper and chocolate."
+          },
+          {
+            "region": "Napa Valley & Oregon (USA)",
+            "climate": "Warm valley (Napa) and cool coastal influence (Oregon)",
+            "grapes": "Cabernet Sauvignon, Chardonnay, Pinot Noir, Zinfandel",
+            "style_notes": "Napa excels at rich, oaky Cabernet and Chardonnay; Oregon crafts graceful, fruit-driven Pinot Noir."
+          }
+        ]
+      }
+    ],
+    "turkish_pairings": [
+      {
+        "wine": "Boğazkere / Öküzgözü–Boğazkere",
+        "dish": "Adana Kebab, Lamb Chops, Aged Kaşar Cheese",
+        "why": "Firm tannins cut cleanly through rich, spiced meats."
+      },
+      {
+        "wine": "Öküzgözü / Kalecik Karası",
+        "dish": "Köfte (Meatballs), Hünkar Beğendi, Mushroom Dishes",
+        "why": "Bright red fruit and soft tannins accompany meat without overpowering it."
+      },
+      {
+        "wine": "Narince / Emir",
+        "dish": "Sea Bass, Shrimp Casserole, Hummus, Ezine Cheese",
+        "why": "Acidity and mineral tension brighten seafood and olive oil."
+      },
+      {
+        "wine": "Sultaniye / Sauvignon Blanc",
+        "dish": "Artichoke, Stuffed Zucchini Blossoms, Goat Cheese",
+        "why": "Herbal and citrus notes lift fresh-herb Aegean mezes."
+      },
+      {
+        "wine": "Çalkarası Rosé / Provence Rosé",
+        "dish": "Octopus Salad, Grilled Salmon, Strawberry & Cheese Board",
+        "why": "Cool red-berry acidity balances light summer dishes."
+      },
+      {
+        "wine": "Turkish Sparkling / Prosecco",
+        "dish": "Fried Calamari, Crispy Börek, Kars Gruyère",
+        "why": "Bubbles and lively acidity cleanse the palate after fried bites."
+      },
+      {
+        "wine": "Bornova Misketi",
+        "dish": "Shrimp, Artichoke Mezes, Fresh Herb Salad, Fruit & Cheese",
+        "why": "Orange blossom, rose, and melon aromatics awaken fragrant and lightly spiced dishes."
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Tannin",
+        "meaning": "Structure from grape skins, seeds, and oak barrels that creates a dry, astringent grip on the palate."
+      },
+      {
+        "term": "Acidity",
+        "meaning": "Natural fruit acid that gives wine freshness, lift, and mouth-watering energy."
+      },
+      {
+        "term": "Body",
+        "meaning": "Perceived weight of wine in the mouth: skim milk (light), whole milk (medium), cream (full)."
+      },
+      {
+        "term": "Dry / Off-Dry (Sek / Dömisek)",
+        "meaning": "Dry wines have virtually no residual sugar after fermentation; off-dry wines carry a gentle hint of sweetness."
+      },
+      {
+        "term": "Brut / Extra Dry",
+        "meaning": "In sparkling wines, Brut is drier and crisper; despite its name, Extra Dry is slightly softer and faintly sweeter."
+      },
+      {
+        "term": "Blend (Kupaj)",
+        "meaning": "Combining two or more grape varieties for balance and complexity (e.g., Öküzgözü–Boğazkere)."
+      },
+      {
+        "term": "Reserve (Rezerv)",
+        "meaning": "Typically wine selected from superior harvests and aged longer in oak and/or bottle."
+      },
+      {
+        "term": "Decanting",
+        "meaning": "Pouring red wine into a carafe to separate sediment and expose it to oxygen so aromatics open up."
+      }
+    ],
+    "sangria": {
+      "intro": "Hailing from Spain and Portugal, sangria is a classic pitcher cocktail made by cold-steeping wine with fresh fruit, citrus, and a splash of liqueur or spice. It shows two distinct personalities depending on red or white wine.",
+      "styles": [
+        {
+          "title": "Red Sangria (Sangria Roja)",
+          "wine_choice": "Medium-bodied, low-to-medium tannin, fruit-forward reds: Öküzgözü, Kalecik Karası, Tempranillo (Rioja).",
+          "fruits_and_notes": "Orange, apple, and lemon slices, Cointreau, cinnamon stick, and optional cognac/brandy.",
+          "serve_tip": "Avoid heavily oaked, fiercely tannic reds; serve in a wide iced glass topped with soda."
+        },
+        {
+          "title": "White Sangria (Sangria Blanca)",
+          "wine_choice": "Aromatic, crisp dry or off-dry whites: Bornova Misketi, Narince, Sauvignon Blanc, Pinot Grigio.",
+          "fruits_and_notes": "Peach, green apple, lemon/orange slices, peach liqueur, and fresh mint leaves.",
+          "serve_tip": "Bornova Misketi's floral character builds a bright, balanced summer sangria with no extra sugar needed."
+        }
+      ],
+      "tips": [
+        "Chill the fruit and liqueur in the wine for 2–4 hours so flavors marry (past 24 hours, citrus pith can turn bitter).",
+        "Never mix in soda or sparkling wine ahead of time; top up right at service to keep bubbles crisp.",
+        "For lower-sugar balance, use ripe fruit and dry wine; add a touch of simple syrup (1:1) or honey syrup only if needed.",
+        "When batching pitchers for guests, use the 4x / 6x serving multiplier in the BarOS recipe detail view."
+      ]
+    },
+    "turkey_guide": {
+      "title": "From Anatolia to the Glass: Turkish Wine Guide",
+      "local_grapes_note": "Profiles below can vary with producer style, vineyard elevation, and oak usage.",
+      "local_grapes_table": [
+        {
+          "grape": "Öküzgözü",
+          "style": "Red",
+          "body": "Medium body, high acid",
+          "aromas": "Sour cherry, pomegranate, raspberry",
+          "pairing": "Grilled köfte, tomato-sauced dishes"
+        },
+        {
+          "grape": "Boğazkere",
+          "style": "Red",
+          "body": "Full body, high tannin",
+          "aromas": "Blackberry, black pepper, clove",
+          "pairing": "Slow-roasted lamb (kuzu tandır), aged steaks"
+        },
+        {
+          "grape": "Kalecik Karası",
+          "style": "Red",
+          "body": "Light–medium, silky tannin",
+          "aromas": "Strawberry, cherry, cotton candy",
+          "pairing": "Salmon, duck, mushroom dishes"
+        },
+        {
+          "grape": "Papazkarası",
+          "style": "Red",
+          "body": "Medium body, lively acid",
+          "aromas": "Red plum, white pepper",
+          "pairing": "Lamb skewers, lightly spiced mezes"
+        },
+        {
+          "grape": "Çalkarası",
+          "style": "Rosé / Red",
+          "body": "Light, crisp acid",
+          "aromas": "Strawberry, grapefruit, pomegranate",
+          "pairing": "Olive-oil dishes, seafood, salads"
+        },
+        {
+          "grape": "Narince",
+          "style": "White",
+          "body": "Medium–full, oak-friendly",
+          "aromas": "White peach, linden blossom, citrus",
+          "pairing": "Buttered fish, chicken, goat cheese"
+        },
+        {
+          "grape": "Emir",
+          "style": "White",
+          "body": "Light–medium, razor-sharp acid",
+          "aromas": "Green apple, lemon, wet stone",
+          "pairing": "Mussels, calamari, fresh-herb mezes"
+        },
+        {
+          "grape": "Bornova Misketi",
+          "style": "White",
+          "body": "Aromatic, medium acid",
+          "aromas": "Rose, orange blossom, lychee",
+          "pairing": "Spiced mezes, syrupy or fruit desserts"
+        }
+      ],
+      "international_intro": "Alongside native varieties, international grapes show distinct stylistic differences across Turkey's microclimates. Coastal Aegean and Thrace generally yield riper, rounder expressions, whereas high-altitude regions like the Denizli plateau, Cappadocia, and Elmalı produce fresher acidity and greater elegance.",
+      "international_grapes": [
+        {
+          "grape": "Syrah (Shiraz)",
+          "notes": "Widely regarded as one of Turkey's most successful international grapes. In Denizli Çal/Güney and Urla it delivers dense black fruit, black pepper, and fullness; in Thrace it leans spicier and cooler-climate."
+        },
+        {
+          "grape": "Cabernet Sauvignon & Merlot",
+          "notes": "Especially in Thrace (Kırklareli, Tekirdağ, Gelibolu) and Urla, producers craft structured, age-worthy Bordeaux-style reds; the Elmalı plateau adds high-altitude freshness to the duo."
+        },
+        {
+          "grape": "Cabernet Franc",
+          "notes": "A rising star in recent years. Urla, Thrace, and Elmalı offer floral, approachable single-vineyard wines that keep green-pepper notes gracefully in check."
+        },
+        {
+          "grape": "Pinot Noir",
+          "notes": "Demanding in warm climates, this delicate grape yields red-fruited, finely etched wines in the cooler microclimates of Kırklareli (Istranca foothills), Cappadocia, and Elmalı."
+        },
+        {
+          "grape": "Chardonnay",
+          "notes": "Volcanic Cappadocia yields unoaked, piercingly mineral styles, while Denizli, Thrace, and Elmalı produce creamier, fuller oak-aged expressions."
+        },
+        {
+          "grape": "Sauvignon Blanc",
+          "notes": "Stands out in Denizli and Thrace for lively acidity with grapefruit, lime, and fresh-herb aromatics."
+        },
+        {
+          "grape": "Viognier",
+          "notes": "In sunny Aegean and Thracian vineyards, produces plush yet balanced whites brimming with apricot, peach, and white blossom."
+        }
+      ],
+      "blends_intro": "In Turkey, blending brings together the bright acidity and spice of Anatolian grapes with the body and structural power of international varieties. While the native duo Öküzgözü + Boğazkere remains the cornerstone of this tradition, blends pairing local and international grapes form the modern showcase of Turkish wine on the world stage.",
+      "blends_table": [
+        {
+          "blend": "Öküzgözü + Boğazkere",
+          "logic": "Öküzgözü's bright acid and fruit soften Boğazkere's firm tannins and spice.",
+          "profile": "Sour cherry, blackberry, spice; a lively yet powerful native classic."
+        },
+        {
+          "blend": "Syrah + Boğazkere",
+          "logic": "Syrah's plush dark fruit and suppleness round out Boğazkere's angular tannins.",
+          "profile": "Deep-colored, peppery, smoky; powerful with a balanced finish."
+        },
+        {
+          "blend": "Cabernet Sauvignon / Merlot + Öküzgözü",
+          "logic": "Adds Öküzgözü's red fruit and vibrant acidity to the structure of Bordeaux grapes.",
+          "profile": "Balanced, fruity, food-friendly modern red."
+        },
+        {
+          "blend": "Cabernet Sauvignon + Boğazkere",
+          "logic": "An intense, age-worthy union of two high-tannin grapes.",
+          "profile": "Blackberry, cedar, tobacco, and spice notes; built for the cellar."
+        },
+        {
+          "blend": "Narince + Chardonnay",
+          "logic": "Pairs Turkey's most oak-friendly native white with the global oak standard.",
+          "profile": "White peach, vanilla, citrus; generous yet lifted by crisp acidity."
+        },
+        {
+          "blend": "Emir + Sauvignon Blanc / Sultaniye",
+          "logic": "Combines Emir's sharp minerality with Sauvignon Blanc's aroma or Sultaniye's ease.",
+          "profile": "Crisp, citrus-driven, salty-mineral, and ultra-refreshing."
+        },
+        {
+          "blend": "Urla Karası + Nero d'Avola / Sangiovese",
+          "logic": "A harmonious blend of Aegean local and Mediterranean Italian varieties.",
+          "profile": "Red plum, wild thyme, gentle spice; lively and energetic."
+        }
+      ],
+      "pairing_intro": "Bringing yogurt, garlic, olive oil, sumac, pomegranate molasses, and chili pepper to the same table makes Turkish cuisine both rewarding and nuanced for wine pairing. Three core principles keep the balance effortless:",
+      "pairing_principles": [
+        {
+          "title": "Match acidity — or stay one step ahead",
+          "detail": "With tomato-sauced, lemony, pomegranate-molasses, and yogurt-based dishes, the wine's acidity should carry the dish (Öküzgözü, Emir, Çalkarası, Papazkarası)."
+        },
+        {
+          "title": "Avoid pairing heat with high alcohol and harsh tannins",
+          "detail": "On spicy plates like Adana kebab, çiğ köfte, or heavy isot dishes, high-ABV heavily oaked reds can amplify burn; fruit-forward medium-bodied reds, crisp rosés, or aromatic whites usually shine brighter."
+        },
+        {
+          "title": "Lean on regional harmony",
+          "detail": "Aegean herbs and olive-oil dishes naturally match Aegean whites, while rich, spiced Southeastern meats align with the tannin and acidity of Eastern and Southeastern reds."
+        }
+      ],
+      "pairing_categories": [
+        {
+          "id": "mezeler",
+          "category": "Mezes & Olive-Oil Dishes",
+          "items": [
+            {
+              "dish": "Artichoke, broad beans (bakla), sea beans (deniz börülcesi), fava puree",
+              "wines": "High-acid, mineral whites that refresh herbal textures and lemony olive oil — Emir, Sauvignon Blanc, Vasilaki."
+            },
+            {
+              "dish": "Cacık, haydari, atom, roasted eggplant",
+              "wines": "Unoaked Narince, Yapıncak, or crisp Çalkarası Rosé to balance yogurt tang and garlic."
+            },
+            {
+              "dish": "Şakşuka, spicy tomato ezme, muhammara",
+              "wines": "Lightly chilled Kalecik Karası or structured Çalkarası Rosé to gently wrap tomato, walnut, and spice."
+            }
+          ]
+        },
+        {
+          "id": "kebaplar",
+          "category": "Kebabs, Stews & Grilled Meats",
+          "items": [
+            {
+              "dish": "Adana / Urfa Kebab",
+              "wines": "Öküzgözü, Öküzgözü–Boğazkere, or a moderate-alcohol spicy Syrah that cuts rich lamb fat without clashing with spice."
+            },
+            {
+              "dish": "Slow-roasted lamb (kuzu tandır), meat stew, dry-aged ribeye",
+              "wines": "Fat and collagen soften bold tannins — Boğazkere, Cabernet Sauvignon–Boğazkere, Syrah–Boğazkere, or oaked Urla Karası."
+            },
+            {
+              "dish": "İskender Kebab",
+              "wines": "High-acid Öküzgözü or Papazkarası capable of handling butter, tomato sauce, and yogurt together."
+            },
+            {
+              "dish": "Grilled köfte & lamb skewers",
+              "wines": "Versatile, medium-bodied reds — Kalecik Karası, Karasakız, Merlot, Papazkarası."
+            }
+          ]
+        },
+        {
+          "id": "hamur",
+          "category": "Flatbreads, Dumplings & Street Food",
+          "items": [
+            {
+              "dish": "Lahmacun & minced-meat pide",
+              "wines": "Çalkarası Rosé, Öküzgözü, or slightly chilled Kalecik Karası to echo crisp dough, lemon, and parsley."
+            },
+            {
+              "dish": "Mantı (Turkish dumplings)",
+              "wines": "Narince, Çalkarası Rosé, or low-tannin Kalecik Karası to bridge the dual acidity of yogurt and garlicky tomato sauce."
+            },
+            {
+              "dish": "Çiğ köfte (with isot & pomegranate molasses)",
+              "wines": "Dry/off-dry Bornova Misketi or chilled Çalkarası Rosé to soften spice and balance tangy molasses."
+            }
+          ]
+        },
+        {
+          "id": "deniz",
+          "category": "Seafood & Fish",
+          "items": [
+            {
+              "dish": "Stuffed mussels, fried calamari, grilled octopus",
+              "wines": "Emir (or Emir sparkling), Sultaniye, or Sauvignon Blanc to cut fried richness and complement lemon."
+            },
+            {
+              "dish": "Sea bass, sea bream, buttered shrimp casserole",
+              "wines": "Graceful, medium-bodied lightly oaked Narince, Chardonnay, or Viognier."
+            },
+            {
+              "dish": "Bluefish, bonito, salmon (rich/oily fish)",
+              "wines": "Oaked Narince–Chardonnay to slice through richness, or lightly chilled Kalecik Karası / Pinot Noir."
+            }
+          ]
+        },
+        {
+          "id": "peynir-tatli",
+          "category": "Cheeses & Desserts",
+          "items": [
+            {
+              "dish": "Ezine white cheese & goat cheese",
+              "wines": "Sauvignon Blanc, Emir, or Narince."
+            },
+            {
+              "dish": "Erzincan/İzmir Tulum & Kars Gruyère",
+              "wines": "Viognier, oaked Narince–Chardonnay, or medium-bodied Öküzgözü–Boğazkere for salty, intensely aromatic hard cheeses."
+            },
+            {
+              "dish": "Baklava, künefe, quince or pumpkin dessert",
+              "wines": "High-acid late-harvest Bornova Misketi or sweet Narince styles that stand up to rich syrup."
+            }
+          ]
+        }
+      ],
+      "serve_temp_intro": "Proper serving temperature markedly improves balance, especially across spiced, meze-laden Turkish tables; the ranges below are practical starting points:",
+      "serve_temps": [
+        {
+          "style": "Sparkling and crisp, high-acid whites (Emir, Sultaniye, Sauvignon Blanc)",
+          "temp": "~7–10 °C"
+        },
+        {
+          "style": "Rosé, aromatic, and lightly oaked whites (Çalkarası Rosé, Narince, Bornova Misketi, Viognier)",
+          "temp": "~9–12 °C"
+        },
+        {
+          "style": "Fuller oaked whites and lightly chilled red pairings (Kalecik Karası / Pinot Noir with fish)",
+          "temp": "~11–13 °C"
+        },
+        {
+          "style": "Lively-acid, medium-bodied native reds (Öküzgözü, Kalecik Karası, Papazkarası, Karasakız)",
+          "temp": "~14–16 °C"
+        },
+        {
+          "style": "Full-bodied, high-tannin reds and blends (Boğazkere, Syrah, Cabernet Sauvignon)",
+          "temp": "~16–18 °C"
+        }
+      ],
+      "closing_note": "Combining bright-acid native grapes from high-altitude vineyards, smart blends with international varieties, and the richness of the Anatolian table makes Turkish wine not merely ancient history, but a vibrant gastronomic discovery today."
+    }
+  }
+}

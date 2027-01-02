@@ -57,7 +57,7 @@ from .qr_svg import generate_qr_svg
 from .security import SlidingWindowRateLimiter, is_admin_allowed, is_safe_upload_filename, require_admin
 from .storage import KEY_TO_CATEGORY, DataStore
 
-APP_VERSION = "1.11.0"
+APP_VERSION = "1.12.0"
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_IMAGE_DIM = 960
 MAX_CUSTOM_PRESETS = 30
@@ -414,7 +414,9 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     # Guest-accessible Menu & Order API
     # ------------------------------------------------------------------
     @app.get("/api/menu")
-    async def get_guest_menu() -> dict[str, Any]:
+    async def get_guest_menu(
+        lang: Literal["tr", "en"] = Query(default="tr"),
+    ) -> dict[str, Any]:
         menu = store.get_menu()
         inventory = store.get_inventory()
         profile = store.get_profile()
@@ -424,29 +426,36 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         menu_recipes = [r for r in recipes if r.id in menu_id_set]
         evaluated = evaluate_all_recipes(menu_recipes, inventory, profile)
         by_id = {r["id"]: r for r in evaluated}
+        en_content = store.get_en_content() if lang == "en" else None
+        en_recipes = en_content.get("recipes", {}) if en_content else {}
+        en_ings = en_content.get("ingredients", {}) if en_content else {}
 
         curated_items: list[dict[str, Any]] = []
         for rid in menu.recipe_ids:
             rec = by_id.get(rid)
             if not rec:
                 continue
+            r_en = en_recipes.get(rid) if (lang == "en" and rec.get("source") == "seed") else None
+            brand_summary = rec["brand_summary"]
+            if lang == "en" and brand_summary:
+                brand_summary = [en_ings.get(b, b) for b in brand_summary]
             curated_items.append(
                 {
                     "id": rec["id"],
-                    "name": rec["name"],
+                    "name": (r_en.get("name") if r_en else None) or rec["name"],
                     "category": rec["category"],
                     "style": rec["style"],
                     "method": rec["method"],
                     "glass": rec["glass"],
-                    "description": rec["description"],
-                    "ice_note": rec.get("ice_note", ""),
-                    "garnish": rec.get("garnish", ""),
-                    "story": rec.get("story", ""),
-                    "pairing": rec.get("pairing", ""),
+                    "description": (r_en.get("description") if r_en else None) or rec["description"],
+                    "ice_note": (r_en.get("ice_note") if r_en else None) or rec.get("ice_note", ""),
+                    "garnish": (r_en.get("garnish") if r_en else None) or rec.get("garnish", ""),
+                    "story": (r_en.get("story") if r_en else None) or rec.get("story", ""),
+                    "pairing": (r_en.get("pairing") if r_en else None) or rec.get("pairing", ""),
                     "tags": rec["tags"],
                     "taste": rec["taste"],
                     "estimated_abv": rec["estimated_abv"],
-                    "brand_summary": rec["brand_summary"],
+                    "brand_summary": brand_summary,
                     "visual": rec["visual"],
                     "image_url": rec["image_url"],
                     "avoid_warnings": rec["avoid_warnings"],
@@ -595,8 +604,11 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         return ([dict(r) for r in eval_cache["evaluated"]], eval_cache["one_missing"])
 
     @app.get("/api/knowledge", dependencies=[Depends(require_admin)])
-    async def get_knowledge(request: Request) -> Response:
-        etag = store.get_knowledge_etag()
+    async def get_knowledge(
+        request: Request,
+        lang: Literal["tr", "en"] = Query(default="tr"),
+    ) -> Response:
+        etag = store.get_knowledge_etag(lang)
         headers = {
             "ETag": etag,
             "Cache-Control": "private, max-age=3600",
@@ -604,7 +616,20 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
         inm = request.headers.get("if-none-match")
         if inm and inm.strip() == etag:
             return Response(status_code=304, headers=headers)
-        return JSONResponse(content=store.get_knowledge(), headers=headers)
+        payload = store.get_en_knowledge() if lang == "en" else store.get_knowledge()
+        return JSONResponse(content=payload, headers=headers)
+
+    @app.get("/api/i18n/en-content", dependencies=[Depends(require_admin)])
+    async def get_en_content(request: Request) -> Response:
+        etag = store.get_en_content_etag()
+        headers = {
+            "ETag": etag,
+            "Cache-Control": "private, max-age=3600",
+        }
+        inm = request.headers.get("if-none-match")
+        if inm and inm.strip() == etag:
+            return Response(status_code=304, headers=headers)
+        return JSONResponse(content=store.get_en_content(), headers=headers)
 
     @app.get("/api/bootstrap", dependencies=[Depends(require_admin)])
     async def bootstrap(
@@ -1532,9 +1557,11 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
 
     # --- Dynamic Gemini Models & AI Bartender ---
     @app.get("/api/models", dependencies=[Depends(require_admin)])
-    async def get_models() -> dict[str, Any]:
+    async def get_models(
+        lang: Literal["tr", "en"] = Query(default="tr"),
+    ) -> dict[str, Any]:
         return await asyncio.to_thread(
-            list_models, settings.gemini_api_key, settings.gemini_model
+            list_models, settings.gemini_api_key, settings.gemini_model, lang
         )
 
     @app.post("/api/ai/chat", dependencies=[Depends(require_admin)])

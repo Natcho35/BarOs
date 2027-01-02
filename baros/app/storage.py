@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
 import logging
 import os
@@ -526,8 +527,11 @@ class DataStore:
         self.uploads_dir = data_dir / "uploads"
         self.backups_dir = data_dir / "backups"
         self.quarantine_dir = data_dir / "quarantine"
+        self.en_seed_dir = seed_dir / "i18n_en"
         self._lock = asyncio.Lock()
         self._knowledge_cache: tuple[tuple[int, int], dict[str, Any]] | None = None
+        self._en_content_cache: tuple[tuple[tuple[int, int] | None, ...], dict[str, Any]] | None = None
+        self._en_knowledge_cache: tuple[tuple[tuple[int, int] | None, ...], dict[str, Any]] | None = None
         self._file_caches: dict[str, tuple[tuple[int, int], Any]] = {}
         self._versions: dict[str, int] = {}
 
@@ -570,8 +574,21 @@ class DataStore:
         ver = self._versions.get(filename, 0)
         return (sig[0], sig[1], ver) if sig is not None else (0, 0, ver)
 
-    def get_knowledge_etag(self) -> str:
+    def _en_files_sig(self, filenames: tuple[str, ...]) -> tuple[tuple[int, int] | None, ...]:
+        return tuple(self._stat_sig(self.en_seed_dir / name) for name in filenames)
+
+    def get_en_content_etag(self) -> str:
+        sig = self._en_files_sig(("recipes.json", "inventory.json", "ingredients.json"))
+        parts = [f"{s[0]}-{s[1]}" if s is not None else "0" for s in sig]
+        return f'"en-{"_".join(parts)}"'
+
+    def get_knowledge_etag(self, lang: str = "tr") -> str:
         sig = self._stat_sig(self.seed_dir / "knowledge.json")
+        if lang == "en":
+            en_sig = self._en_files_sig(("knowledge_guides.json", "tasting_profiles.json"))
+            parts = [f"{sig[0]}-{sig[1]}" if sig is not None else "0"]
+            parts.extend(f"{s[0]}-{s[1]}" if s is not None else "0" for s in en_sig)
+            return f'"en-{"_".join(parts)}"'
         if sig is None:
             return '"empty"'
         return f'"{sig[0]}-{sig[1]}"'
@@ -1178,3 +1195,61 @@ class DataStore:
             self._knowledge_cache = (sig, data)
             return data
         return {}
+
+    def _read_seed_dict(self, path: Path) -> dict[str, Any]:
+        if not path.is_file():
+            return {}
+        raw = self._read_json(path, {})
+        return raw if isinstance(raw, dict) else {}
+
+    def get_en_content(self) -> dict[str, Any]:
+        filenames = ("recipes.json", "inventory.json", "ingredients.json")
+        sig = self._en_files_sig(filenames)
+        if self._en_content_cache is not None and self._en_content_cache[0] == sig:
+            return self._en_content_cache[1]
+        data = {
+            "recipes": self._read_seed_dict(self.en_seed_dir / "recipes.json"),
+            "inventory": self._read_seed_dict(self.en_seed_dir / "inventory.json"),
+            "ingredients": self._read_seed_dict(self.en_seed_dir / "ingredients.json"),
+        }
+        self._en_content_cache = (sig, data)
+        return data
+
+    def get_en_knowledge(self) -> dict[str, Any]:
+        base_sig = self._stat_sig(self.seed_dir / "knowledge.json")
+        en_sig = self._en_files_sig(("knowledge_guides.json", "tasting_profiles.json"))
+        combined_sig = (base_sig, *en_sig)
+        if self._en_knowledge_cache is not None and self._en_knowledge_cache[0] == combined_sig:
+            return self._en_knowledge_cache[1]
+
+        merged = copy.deepcopy(self.get_knowledge())
+        guides_en = self._read_seed_dict(self.en_seed_dir / "knowledge_guides.json")
+        for key in (
+            "gin_tonic_pairings",
+            "tonic_styles",
+            "spirits_library",
+            "taste_balance",
+            "diy_guides",
+            "shopping_suggestions",
+            "anatolian_mixology",
+            "wine_guide",
+        ):
+            if key in guides_en and guides_en[key]:
+                merged[key] = guides_en[key]
+
+        tasting_en = self._read_seed_dict(self.en_seed_dir / "tasting_profiles.json")
+        base_tp = merged.get("tasting_profiles")
+        if isinstance(base_tp, dict) and tasting_en:
+            for bucket in ("by_brand", "by_key"):
+                en_bucket = tasting_en.get(bucket)
+                base_bucket = base_tp.get(bucket)
+                if not isinstance(en_bucket, dict) or not isinstance(base_bucket, dict):
+                    continue
+                for k, en_entry in en_bucket.items():
+                    if k in base_bucket and isinstance(base_bucket[k], dict) and isinstance(en_entry, dict):
+                        for field in ("taste_desc", "aroma_notes", "serve_tip"):
+                            if en_entry.get(field):
+                                base_bucket[k][field] = en_entry[field]
+
+        self._en_knowledge_cache = (combined_sig, merged)
+        return merged

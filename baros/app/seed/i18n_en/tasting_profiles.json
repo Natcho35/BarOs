@@ -1,0 +1,3056 @@
+{
+  "by_brand": {
+    "absolut": {
+      "taste_desc": "Classic Swedish wheat vodka with a clean, soft character and light grain sweetness. Leaves dried fruit and a mild peppery warmth on the finish.",
+      "aroma_notes": [
+        "Winter Wheat",
+        "Clean & Neutral",
+        "Light Pepper",
+        "Dried Fruit"
+      ],
+      "serve_tip": "A flawless neutral base in iced highballs or classics like Cosmopolitan, Espresso Martini, and Vodka Soda."
+    },
+    "absolut elyx": {
+      "taste_desc": "Copper-still distilled for a far silkier, fuller-bodied, and nuttier texture than classic vodka. Smooth enough to sip neat.",
+      "aroma_notes": [
+        "Silky Texture",
+        "Fresh Bread",
+        "Macadamia Nut",
+        "White Chocolate"
+      ],
+      "serve_tip": "Try it in a well-chilled Vodka Martini or neat over a single large ice cube."
+    },
+    "absolut citron": {
+      "taste_desc": "Unsweetened citrus vodka bursting with fresh lemon and lime peel oils; crisp and refreshing with no artificial syrup feel.",
+      "aroma_notes": [
+        "Lemon Peel",
+        "Lime",
+        "Fresh & Dry",
+        "Citrus"
+      ],
+      "serve_tip": "The original staple for a Cosmopolitan; serves up a light zero-sugar drink with soda water and a lemon wedge."
+    },
+    "absolut lime": {
+      "taste_desc": "Carries a sharp, bright fresh lime peel aroma; slightly greener and tangier in citrus character than Citron.",
+      "aroma_notes": [
+        "Lime Peel",
+        "Green Citrus",
+        "Crisp",
+        "Unsweetened"
+      ],
+      "serve_tip": "Superb in a Moscow Mule, Vodka Soda, and refreshing Margarita-style mixes."
+    },
+    "absolut mandrin": {
+      "taste_desc": "A warm balance of sweet mandarin and fresh orange peel; aromatic and zesty rather than syrupy.",
+      "aroma_notes": [
+        "Mandarin",
+        "Orange Peel",
+        "Fresh & Soft",
+        "Sunny Citrus"
+      ],
+      "serve_tip": "Pairs wonderfully with sour cherry or cranberry juice, soda water, or orange Spritz twists."
+    },
+    "absolut vanilia": {
+      "taste_desc": "A rich flavored vodka offering notes of warm vanilla bean, light butterscotch, and dark chocolate.",
+      "aroma_notes": [
+        "Vanilla Bean",
+        "Butterscotch",
+        "Dark Chocolate",
+        "Smooth"
+      ],
+      "serve_tip": "The star of Pornstar Martinis, Espresso Martinis, and sweet-and-sour pineapple cocktails."
+    },
+    "absolut raspberri": {
+      "taste_desc": "Energetic ripe raspberry vodka—not a sugar bomb, yet delivers a distinct burst of red berry aroma.",
+      "aroma_notes": [
+        "Raspberry",
+        "Red Berries",
+        "Fruity",
+        "Fresh"
+      ],
+      "serve_tip": "Makes a quick cocktail with lemon soda, tonic, or sour cherry juice and fresh lemon."
+    },
+    "absolut pears": {
+      "taste_desc": "Ripe, juicy Anjou pear character with a delicate floral note and smooth finish; surprisingly refreshing.",
+      "aroma_notes": [
+        "Anjou Pear",
+        "Floral",
+        "Smooth",
+        "Clean"
+      ],
+      "serve_tip": "Build a light highball with ginger ale, fresh lemon, and a thin slice of pear."
+    },
+    "absolut apeach": {
+      "taste_desc": "Easy-drinking, summery fruity vodka evoking fresh peach skin and juicy peach nectar.",
+      "aroma_notes": [
+        "Ripe Peach",
+        "Nectarine",
+        "Smooth",
+        "Summery"
+      ],
+      "serve_tip": "Brings a light Sex on the Beach vibe with soda water, lemon, and sour cherry juice."
+    },
+    "absolut grapefruit": {
+      "taste_desc": "Captures the lightly bitter, refreshing character of natural pink grapefruit peel; low in sugar and suited to adult palates.",
+      "aroma_notes": [
+        "Pink Grapefruit",
+        "Lightly Bitter",
+        "Refreshing",
+        "Citrus"
+      ],
+      "serve_tip": "Enjoy a cooling Paloma-style sip with plain soda water, a pinch of salt, and fresh rosemary."
+    },
+    "absolut watermelon": {
+      "taste_desc": "Light, fruity vodka with fresh watermelon aroma, best enjoyed in summer with chilled soda or lemon.",
+      "aroma_notes": [
+        "Watermelon",
+        "Fresh Fruit",
+        "Summery",
+        "Lightly Sweet"
+      ],
+      "serve_tip": "Serve over ice with soda water, plenty of lemon, and fresh mint leaves."
+    },
+    "absolut peppar": {
+      "taste_desc": "Distinctive vodka infused with green bell pepper and jalapeño, crafted for sharp, spicy, and savory cocktails.",
+      "aroma_notes": [
+        "Jalapeño",
+        "Green Pepper",
+        "Spicy",
+        "Dry"
+      ],
+      "serve_tip": "Tailor-made for a classic or spicy Bloody Mary."
+    },
+    "belvedere": {
+      "taste_desc": "Polish rye vodka with subtle vanilla, cream, and white pepper nuances; full of character yet remarkably clean.",
+      "aroma_notes": [
+        "Rye",
+        "White Pepper",
+        "Cream",
+        "Vanilla"
+      ],
+      "serve_tip": "Ideal for a dry Martini with a lemon twist or sipping over ice."
+    },
+    "grey goose": {
+      "taste_desc": "Crafted from soft French wheat for a round, smooth body with hints of almond and white blossom.",
+      "aroma_notes": [
+        "Almond",
+        "White Blossom",
+        "Soft Grain",
+        "Smooth"
+      ],
+      "serve_tip": "Enjoy in a chilled Martini garnished with an olive or a twist of lemon peel."
+    },
+    "cîroc": {
+      "taste_desc": "Distilled from French grapes rather than grain, yielding a silkier texture, light fruitiness, and smooth finish.",
+      "aroma_notes": [
+        "Grape",
+        "Silky",
+        "Lightly Fruity",
+        "Clean"
+      ],
+      "serve_tip": "Shines in modern cocktails built with fresh citrus and Prosecco."
+    },
+    "malfy originale": {
+      "taste_desc": "Classic yet Mediterranean-inspired clean gin featuring Italian mountain juniper, Amalfi lemon peel, and subtle coriander spice.",
+      "aroma_notes": [
+        "Italian Juniper",
+        "Amalfi Lemon",
+        "Coriander",
+        "Fresh & Dry"
+      ],
+      "serve_tip": "Serve with Fever-Tree Premium Indian Tonic and a green olive or lemon twist."
+    },
+    "malfy con limone": {
+      "taste_desc": "Bursts with freshly squeezed Amalfi lemon peel on the first sip while juniper anchors the balance. Bright, sunny, and refreshing.",
+      "aroma_notes": [
+        "Amalfi Lemon",
+        "Lemon Peel",
+        "Juniper",
+        "Bright Acidity"
+      ],
+      "serve_tip": "Pair with Mediterranean Tonic, a thin lemon slice, and a sprig of fresh rosemary."
+    },
+    "malfy con arancia": {
+      "taste_desc": "Offers a warm Mediterranean profile of vibrant, bittersweet Sicilian blood orange peel oils balanced by Italian juniper.",
+      "aroma_notes": [
+        "Blood Orange",
+        "Orange Blossom",
+        "Juniper",
+        "Lightly Bitter"
+      ],
+      "serve_tip": "Delivers an ideal Spritz feel with Mediterranean or Light Tonic and an orange slice."
+    },
+    "malfy rosa": {
+      "taste_desc": "Bright, lightly tart-floral pink gin infused with Sicilian pink grapefruit and rhubarb; crisp and appetizing.",
+      "aroma_notes": [
+        "Pink Grapefruit",
+        "Rhubarb",
+        "Light Floral",
+        "Fresh"
+      ],
+      "serve_tip": "Serve with Premium Indian or Mediterranean Tonic and a slice of pink grapefruit."
+    },
+    "beefeater": {
+      "taste_desc": "A classic London Dry backbone with bold, crisp juniper balanced by orange and lemon peel; never gets lost in cocktails.",
+      "aroma_notes": [
+        "Bold Juniper",
+        "Orange Peel",
+        "Angelica",
+        "Dry Finish"
+      ],
+      "serve_tip": "Thomas Henry Tonic, a lemon slice, and plenty of ice — the classic G&T standard."
+    },
+    "bombay sapphire": {
+      "taste_desc": "Vapor-infused for softer juniper with balanced citrus and spice — an endlessly versatile gin.",
+      "aroma_notes": [
+        "Light Juniper",
+        "Coriander",
+        "Almond",
+        "Lemon Peel"
+      ],
+      "serve_tip": "A safe home-bar choice that pairs well with virtually any tonic or cocktail."
+    },
+    "tanqueray": {
+      "taste_desc": "Classic British gin at 43.1% ABV with a crisp, pine-and-juniper-forward profile and dry finish.",
+      "aroma_notes": [
+        "Pine & Juniper",
+        "Dry Spice",
+        "Citrus",
+        "Crisp Finish"
+      ],
+      "serve_tip": "Outstanding in a Gin Fizz, Gimlet, and high-carbonation tonics."
+    },
+    "tanqueray no. ten": {
+      "taste_desc": "Distilled with fresh grapefruit, orange, lime, and chamomile for a silky, luminous, and ultra-balanced citrus gin.",
+      "aroma_notes": [
+        "Fresh Grapefruit",
+        "Chamomile",
+        "Citrus",
+        "Silky Juniper"
+      ],
+      "serve_tip": "Serve with Premium Indian Tonic and a generous twist of grapefruit peel."
+    },
+    "hendrick's": {
+      "taste_desc": "An unconventional gin layering unmistakable fresh cucumber coolness and delicate rose petal aroma over juniper.",
+      "aroma_notes": [
+        "Cucumber",
+        "Rose Petal",
+        "Soft Juniper",
+        "Refreshing"
+      ],
+      "serve_tip": "Serve with Fever-Tree Indian Tonic and a long, thin cucumber ribbon."
+    },
+    "gin mare": {
+      "taste_desc": "A true Mediterranean garden in a glass with Arbequina olive, rosemary, thyme, and basil; savory, herbal, and gastronomic.",
+      "aroma_notes": [
+        "Rosemary",
+        "Thyme",
+        "Basil",
+        "Green Olive"
+      ],
+      "serve_tip": "Pair with Mediterranean Tonic, fresh rosemary, and orange peel."
+    },
+    "roku gin": {
+      "taste_desc": "Crafted with seasonal Japanese botanicals (yuzu, sakura, green tea, sansho pepper) for an elegant, balanced, lightly spiced gin.",
+      "aroma_notes": [
+        "Yuzu",
+        "Green Tea",
+        "Sansho Pepper",
+        "Delicate Floral"
+      ],
+      "serve_tip": "Serve with Premium Indian Tonic and 2 thin strips of fresh ginger."
+    },
+    "monkey 47": {
+      "taste_desc": "German craft gin with 47 botanicals; rich and complex with layers of forest berry, pine, spice, and citrus.",
+      "aroma_notes": [
+        "47 Botanicals",
+        "Blueberry",
+        "Pine",
+        "Warm Spice"
+      ],
+      "serve_tip": "Keep it simple with plain tonic and a single lemon or grapefruit twist; don't overpower the aroma."
+    },
+    "bombay citron pressé": {
+      "taste_desc": "Summery, easy-drinking gin infused with fresh Mediterranean lemons for a lightly sweetened, refreshing palate.",
+      "aroma_notes": [
+        "Fresh Lemon",
+        "Lemon Peel",
+        "Refreshing",
+        "Lightly Sweet"
+      ],
+      "serve_tip": "Balance with a dry tonic (Thomas Henry) and fresh mint."
+    },
+    "beefeater blood orange": {
+      "taste_desc": "Vibrant and lightly sweet, layering fresh blood orange flavor over the classic Beefeater juniper backbone.",
+      "aroma_notes": [
+        "Blood Orange",
+        "Sweet Citrus",
+        "Juniper",
+        "Vibrant"
+      ],
+      "serve_tip": "Enjoy with tonic and a fresh orange slice, or in Spritz mixes."
+    },
+    "tanqueray flor de sevilla": {
+      "taste_desc": "Rich, warm citrus gin infused with bittersweet Spanish Seville oranges, carrying a hint of marmalade.",
+      "aroma_notes": [
+        "Seville Orange",
+        "Orange Blossom",
+        "Juniper",
+        "Bittersweet"
+      ],
+      "serve_tip": "Made for aperitif hour with Indian Tonic and an orange slice."
+    },
+    "tanqueray rangpur": {
+      "taste_desc": "Zesty, refreshing, and tropical-citrus forward with rare Rangpur lime, ginger, and bay leaf.",
+      "aroma_notes": [
+        "Rangpur Lime",
+        "Ginger",
+        "Bay Leaf",
+        "Vibrant"
+      ],
+      "serve_tip": "Serve with plenty of ice, plain tonic, and fresh lime or lemon peel."
+    },
+    "yeni rakı": {
+      "taste_desc": "The classic Turkish table standard: bold, pronounced anise aroma, a balanced fresh-and-dried grape suma base, and traditional punch.",
+      "aroma_notes": [
+        "Strong Anise",
+        "Raisin",
+        "Classic",
+        "Pronounced Finish"
+      ],
+      "serve_tip": "Add cold water first (1:1 or 1:1.5), then optional ice. Classic alongside white cheese and melon."
+    },
+    "yeni rakı âlâ": {
+      "taste_desc": "At 47% ABV and triple-distilled from dried grape suma, delivering a richer, fuller-bodied, and more aromatic profile.",
+      "aroma_notes": [
+        "Intense Anise",
+        "Dried Fruit",
+        "Full-Bodied",
+        "Long Finish"
+      ],
+      "serve_tip": "Dilute slowly with cold water; pairs well with bold mezes or grilled meats."
+    },
+    "yeni rakı uzun demleme": {
+      "taste_desc": "Five-times distilled and rested longer to soften the anise, resulting in an ultra-smooth sip with zero harsh burn.",
+      "aroma_notes": [
+        "Silky Anise",
+        "Soft Grape",
+        "Balanced",
+        "Long Finish"
+      ],
+      "serve_tip": "Goes down smoothly even with less water; great with seafood and cold olive-oil mezes."
+    },
+    "yeni rakı giz": {
+      "taste_desc": "Limited-edition 68% ABV craft rakı; triple-distilled in small stills and oak-aged to develop layers of vanilla, dried nuts, and delicate spice.",
+      "aroma_notes": [
+        "Oak Cask",
+        "Spice",
+        "Vanilla",
+        "Anise"
+      ],
+      "serve_tip": "Due to its high ABV, the label recommends 1 part rakı to 2 parts cold water (1:2); also suited for very chilled tasting in a small glass."
+    },
+    "tekirdağ altın seri": {
+      "taste_desc": "Oak-aged fresh grape suma giving a light amber hue and a round, woody, widely beloved rakı profile.",
+      "aroma_notes": [
+        "Fresh Grape",
+        "Light Oak",
+        "Soft Anise",
+        "Round"
+      ],
+      "serve_tip": "Equally balanced with cold water alongside mezes, grilled fish, or kebab spreads."
+    },
+    "tekirdağ göbek": {
+      "taste_desc": "Drawn solely from the cleanest middle cut (heart/göbek) of distillation for pure, crisp anise and a smooth, easy-drinking profile that's easy on the head.",
+      "aroma_notes": [
+        "Pure Heart Cut",
+        "Fresh Grape",
+        "Clean Anise",
+        "Smooth"
+      ],
+      "serve_tip": "Serve from a chilled bottle with cold water — superb alongside seafood."
+    },
+    "beylerbeyi göbek": {
+      "taste_desc": "A modern Aegean classic, triple-distilled in copper stills from only the heart cut; zero added sugar, ultra-clean, and smooth.",
+      "aroma_notes": [
+        "Pure Unsweetened",
+        "Fresh Anise",
+        "Aegean Grape",
+        "Smooth"
+      ],
+      "serve_tip": "Serve with chilled water; a fantastic base for Aslan Bahçesi (Lion's Garden) and green-plum rakı cocktails."
+    },
+    "beylerbeyi mavi": {
+      "taste_desc": "Slightly livelier with a more classic anise kick than the Göbek series; a crisp, well-balanced fresh grape rakı.",
+      "aroma_notes": [
+        "Lively Anise",
+        "Fresh Grape",
+        "Refreshing",
+        "Balanced"
+      ],
+      "serve_tip": "Best with cold water and olive-oil Aegean mezes."
+    },
+    "beylerbeyi teragold": {
+      "taste_desc": "Special edition showcasing graceful oak cask character with soft vanilla and lightly toasted wood notes.",
+      "aroma_notes": [
+        "Oak Cask",
+        "Light Vanilla",
+        "Soft Anise",
+        "Rich"
+      ],
+      "serve_tip": "Pairs well with aged cheeses, smoked fish, and grilled meats."
+    },
+    "beylerbeyi kalecik karası": {
+      "taste_desc": "A distinctive rakı made from single-varietal Kalecik Karası grapes, revealing hints of red fruit and delicate blossoms.",
+      "aroma_notes": [
+        "Kalecik Karası",
+        "Fruity",
+        "Floral",
+        "Subtle Anise"
+      ],
+      "serve_tip": "Explore it solo with cold water at special tasting tables."
+    },
+    "beylerbeyi razaki": {
+      "taste_desc": "Crafted from aromatic Razaki table grapes for a pleasant floral nose and lightly sweet, natural grape softness.",
+      "aroma_notes": [
+        "Razaki Grape",
+        "Floral",
+        "Smooth",
+        "Refined Anise"
+      ],
+      "serve_tip": "Enjoy alongside melon, white cheese, and light seafood."
+    },
+    "efe yaş üzüm": {
+      "taste_desc": "Turkey's first fresh grape rakı; an easy-drinking classic with a bright, lightly sweet Aegean grape aroma.",
+      "aroma_notes": [
+        "Fresh Grape",
+        "Fresh Anise",
+        "Lightly Sweet",
+        "Easy-Drinking"
+      ],
+      "serve_tip": "Pairs effortlessly with everyday meze spreads and plenty of cold water."
+    },
+    "efe gold": {
+      "taste_desc": "Oak-aged gold series that softens the sharp edge of anise and adds warm wood and raisin notes.",
+      "aroma_notes": [
+        "Oak",
+        "Raisin",
+        "Warm Spice",
+        "Smooth"
+      ],
+      "serve_tip": "Pair with grilled meats, pan-fried liver (ciğer), and spiced mezes."
+    },
+    "sarı zeybek 3 meşe": {
+      "taste_desc": "Aged in three different oak casks for an amber hue and wood-and-vanilla depth reminiscent of whisky.",
+      "aroma_notes": [
+        "3 Oak Casks",
+        "Amber",
+        "Vanilla & Caramel",
+        "Anise"
+      ],
+      "serve_tip": "Sip slowly with a splash of water or over a single large ice cube."
+    },
+    "saki siyah üzüm": {
+      "taste_desc": "Boutique rakı whose black wine-grape suma gives it a fruity, full-bodied palate and lingering smooth finish.",
+      "aroma_notes": [
+        "Black Grape",
+        "Dark Fruit",
+        "Full-Bodied",
+        "Smooth"
+      ],
+      "serve_tip": "Serve with cold water alongside kavurma (braised meat), meatballs (köfte), and rich mezes."
+    },
+    "kulüp rakı": {
+      "taste_desc": "Nostalgic rakı classic at 50% ABV with intense anise aroma and a traditional crisp bite.",
+      "aroma_notes": [
+        "50% ABV",
+        "High Anise",
+        "Classic Bold",
+        "Historic Recipe"
+      ],
+      "serve_tip": "For lovers of classic bold rakı, open it up with a slightly more generous pour of cold water."
+    },
+    "altınbaş": {
+      "taste_desc": "Full-bodied, high-anise 50% ABV pour delivering real punch — the iconic bottle of long meyhane evenings.",
+      "aroma_notes": [
+        "50% ABV",
+        "Strong Anise",
+        "Full Body",
+        "Long Finish"
+      ],
+      "serve_tip": "Serve chilled with cold water, balanced by richer, savory mezes."
+    },
+    "olmeca altos blanco": {
+      "taste_desc": "Pure 100% blue agave tequila offering clean, earthy notes, subtle white pepper, and fresh citrus with no artificial caramel or sweetness.",
+      "aroma_notes": [
+        "Cooked Agave",
+        "White Pepper",
+        "Earthy",
+        "Citrus"
+      ],
+      "serve_tip": "The value-for-money leader for Tommy's Margaritas, Palomas, and classic Margaritas."
+    },
+    "jameson": {
+      "taste_desc": "Smooth triple-distilled Irish whiskey; easy-drinking with notes of green apple, light vanilla, honey, and toasted hazelnut.",
+      "aroma_notes": [
+        "Vanilla",
+        "Light Honey",
+        "Green Apple",
+        "Soft Grain"
+      ],
+      "serve_tip": "Enjoy with ginger ale and a lemon slice, in an Irish Coffee, or neat over ice."
+    },
+    "maker's mark": {
+      "taste_desc": "Wheated bourbon made with winter wheat for a smooth palate of sweet caramel, vanilla, oak, and light cinnamon.",
+      "aroma_notes": [
+        "Caramel",
+        "Vanilla",
+        "Sweet Oak",
+        "Light Cinnamon"
+      ],
+      "serve_tip": "An ideal backbone for Old Fashioneds, Whiskey Sours, and Paper Planes."
+    },
+    "aperol": {
+      "taste_desc": "Vibrant low-ABV (11%) Italian aperitif with bittersweet orange peel, rhubarb, and light herbal freshness.",
+      "aroma_notes": [
+        "Sweet Orange",
+        "Rhubarb",
+        "Lightly Bitter",
+        "Light Body"
+      ],
+      "serve_tip": "3 parts Prosecco, 2 parts Aperol, 1 part soda water, plus an orange slice."
+    },
+    "campari": {
+      "taste_desc": "Intense bitter (25% ABV) defined by blood orange peel, gentian root, and deep herbal bitterness. The cornerstone of bittersweet classics.",
+      "aroma_notes": [
+        "Intense Bitter",
+        "Blood Orange",
+        "Herbal Root",
+        "Dry Finish"
+      ],
+      "serve_tip": "Enjoy with soda and an orange slice (Campari Soda), or in a Negroni / Jungle Bird."
+    },
+    "cointreau": {
+      "taste_desc": "Crystal-clear, high-proof (40% ABV) pure bittersweet orange peel liqueur; bright and crisp rather than syrupy.",
+      "aroma_notes": [
+        "Orange Peel",
+        "Bittersweet",
+        "Bright Citrus",
+        "Clean"
+      ],
+      "serve_tip": "The original triple sec standard for Margaritas, Cosmopolitans, and Sidecars."
+    },
+    "becherovka": {
+      "taste_desc": "Czech herbal liqueur crafted from over 20 herbs and spices, led by cinnamon, clove, ginger, and gentle bitterness.",
+      "aroma_notes": [
+        "Cinnamon & Clove",
+        "Ginger",
+        "Herbal",
+        "Warm Spice"
+      ],
+      "serve_tip": "Try a 'Beton' (Becherovka & Tonic) over plenty of ice with a lemon slice."
+    },
+    "limoncello": {
+      "taste_desc": "Bright yellow, sweet-tart Italian digestif liqueur infused with lemon peel.",
+      "aroma_notes": [
+        "Fresh Lemon",
+        "Candied Peel",
+        "Bright",
+        "Mediterranean"
+      ],
+      "serve_tip": "Sip straight from the freezer, or mix with Prosecco and soda water for a Spritz."
+    },
+    "jägermeister cold brew": {
+      "taste_desc": "Classic 56-botanical Jägermeister accented with cold-brewed Arabica coffee and cocoa; smoother with a sweet coffee note.",
+      "aroma_notes": [
+        "Cold Brew Coffee",
+        "Cocoa",
+        "56 Botanicals",
+        "Spiced"
+      ],
+      "serve_tip": "Use in Espresso Martini riffs or serve over ice as a chilled digestif."
+    },
+    "skinos mastiha": {
+      "taste_desc": "Unique liqueur made from Chios mastic resin, evoking pine resin, subtle mint, and breezy Aegean freshness.",
+      "aroma_notes": [
+        "Mastic Resin",
+        "Pine Resin",
+        "Fresh Herbs",
+        "Smooth"
+      ],
+      "serve_tip": "A star of light Aegean cocktails paired with lemon, cucumber, basil, and soda water."
+    },
+    "öküzgözü": {
+      "taste_desc": "Medium-bodied, lively red from high-altitude Elazığ vineyards offering bright acidity and notes of sour cherry and pomegranate.",
+      "aroma_notes": [
+        "Sour Cherry & Cherry",
+        "Pomegranate",
+        "Bright Acidity",
+        "Soft Tannin"
+      ],
+      "serve_tip": "14–16 °C · Pair with grilled meatballs (köfte), chicken, mushroom pasta, and white or fresh kaşar cheese."
+    },
+    "boğazkere": {
+      "taste_desc": "Bold, dark, high-tannin Diyarbakır red showcasing blackberry, clove, and subtle earthy spice.",
+      "aroma_notes": [
+        "Blackberry",
+        "Firm Tannin",
+        "Clove & Spice",
+        "Earth"
+      ],
+      "serve_tip": "16–18 °C · Decant for 30 min; superb with kebab, lamb, and rich aged cheeses."
+    },
+    "öküzgözü – boğazkere": {
+      "taste_desc": "The most classic Anatolian blend, uniting Öküzgözü's juicy vibrancy with Boğazkere's firm tannic backbone.",
+      "aroma_notes": [
+        "Red Fruit",
+        "Spice",
+        "Balanced Tannin",
+        "Oak"
+      ],
+      "serve_tip": "16–17 °C · Pair with red meat, slow-cooked stews, and aged cheese boards."
+    },
+    "kalecik karası": {
+      "taste_desc": "Turkey's most elegant red grape; strawberry, raspberry, silky tannins, and bright acidity give a nod to Pinot Noir.",
+      "aroma_notes": [
+        "Fresh Strawberry",
+        "Cherry",
+        "Silky Tannin",
+        "Light Floral"
+      ],
+      "serve_tip": "14–15 °C · Serve lightly chilled with salmon, duck, goat cheese, and spring dishes."
+    },
+    "narince": {
+      "taste_desc": "Refined, floral Tokat white presenting peach, yellow apple, white blossom, and balanced, rounded acidity.",
+      "aroma_notes": [
+        "Peach",
+        "White Blossom",
+        "Yellow Apple",
+        "Balanced Acidity"
+      ],
+      "serve_tip": "9–11 °C · Enjoy with grilled fish, chicken, olive-oil stuffed grape leaves (sarma), and white cheese."
+    },
+    "emir": {
+      "taste_desc": "Crisp, mouthwatering high-acid white born in Cappadocia's volcanic soils, bursting with green apple and minerality.",
+      "aroma_notes": [
+        "Green Apple",
+        "Volcanic Mineral",
+        "Lemon",
+        "Crisp"
+      ],
+      "serve_tip": "8–10 °C · Pair with seafood, raw mezes, and lemony salads."
+    },
+    "sultaniye": {
+      "taste_desc": "Breezy, light, easy-drinking dry Aegean white scented with citrus and pear.",
+      "aroma_notes": [
+        "Citrus",
+        "Green Pear",
+        "Refreshing",
+        "Light Body"
+      ],
+      "serve_tip": "8–10 °C · Ideal on warm evenings with mezes and fresh salads."
+    },
+    "çalkarası roze": {
+      "taste_desc": "Dry summery rosé from high-altitude Denizli vineyards with bright acidity and notes of fresh strawberry, red grapefruit, and pomegranate.",
+      "aroma_notes": [
+        "Fresh Strawberry",
+        "Pomegranate",
+        "Pink Grapefruit",
+        "Bright Acidity"
+      ],
+      "serve_tip": "7–9 °C · Pair with Aegean mezes, calamari, salmon, and light pastas."
+    },
+    "cabernet sauvignon": {
+      "taste_desc": "Age-worthy, powerful red marked by dark blackcurrant, cedarwood, a hint of green pepper, and firm tannins.",
+      "aroma_notes": [
+        "Blackcurrant",
+        "Cedar & Oak",
+        "Firm Tannin",
+        "Dark Fruit"
+      ],
+      "serve_tip": "16–18 °C · Enjoy with ribeye, tenderloin, and hard cheeses."
+    },
+    "sauvignon blanc": {
+      "taste_desc": "Explosively crisp dry white bursting with lime, freshly cut grass, green bell pepper, and passion fruit.",
+      "aroma_notes": [
+        "Lime",
+        "Fresh Grass",
+        "Passion Fruit",
+        "High Acidity"
+      ],
+      "serve_tip": "8–10 °C · Pair with goat cheese, shellfish, and herb salads."
+    },
+    "chardonnay": {
+      "taste_desc": "Versatile white: crisp with apple and lemon in stainless steel, or buttery, vanilla-laced, and full-bodied when oak-aged.",
+      "aroma_notes": [
+        "Apple & Pear",
+        "Vanilla / Oak",
+        "Full Texture",
+        "Smooth"
+      ],
+      "serve_tip": "10–12 °C · Pair with creamy pasta, grilled chicken, and buttery fish."
+    },
+    "prosecco": {
+      "taste_desc": "Light aperitif sparkler from Italy's Glera grape featuring cheerful bubbles and notes of green apple, white peach, and pear.",
+      "aroma_notes": [
+        "Green Apple",
+        "White Peach",
+        "Lively Bubbles",
+        "Light & Fresh"
+      ],
+      "serve_tip": "6–8 °C · The cornerstone of Aperol, Limoncello, and Hugo Spritz cocktails."
+    },
+    "şampanya (champagne)": {
+      "taste_desc": "Fine, persistent bubbles with toasted bread/brioche, almond, lemon, and crisp, elegant acidity.",
+      "aroma_notes": [
+        "Brioche",
+        "Citrus",
+        "Toasted Almond",
+        "Fine Bubbles"
+      ],
+      "serve_tip": "6–8 °C · Celebrations, oysters, fried appetizers, and French 75s."
+    },
+    "grand marnier": {
+      "taste_desc": "Rich, warming Cognac-based bitter orange peel liqueur; fuller-bodied, more vanilla-forward, and lightly oaked compared to Cointreau.",
+      "aroma_notes": [
+        "Bitter Orange",
+        "Cognac",
+        "Vanilla",
+        "Caramelized Peel"
+      ],
+      "serve_tip": "Cadillac Margaritas, Sidecars, or over ice as a post-dinner digestif."
+    },
+    "bols blue curaçao": {
+      "taste_desc": "Vivid blue, sweet, bright bitter-orange peel liqueur lending a light citrus bitterness to tropical, eye-catching cocktails.",
+      "aroma_notes": [
+        "Bitter Orange Peel",
+        "Sweet Orange",
+        "Lightly Floral"
+      ],
+      "serve_tip": "Balanced with lemon juice in a Blue Lagoon and tropical long drinks."
+    },
+    "jägermeister": {
+      "taste_desc": "German herbal liqueur matured with 56 herbs, roots, spices, and citrus peels, led by licorice, star anise, and warming ginger.",
+      "aroma_notes": [
+        "Licorice",
+        "Star Anise",
+        "Clove",
+        "Herbal Bitterness"
+      ],
+      "serve_tip": "Chilled (-18 °C) shot, with ginger ale, or in tart citrus cocktails."
+    },
+    "frangelico": {
+      "taste_desc": "Velvety Italian liqueur made with toasted Piedmont hazelnuts, cocoa, and soft vanilla. Sweet yet balanced, finishing like hazelnut cream.",
+      "aroma_notes": [
+        "Toasted Hazelnut",
+        "Vanilla",
+        "Cocoa",
+        "Light Coffee"
+      ],
+      "serve_tip": "Great in Espresso Martinis, dessert cocktails, or neat over ice with a squeeze of lemon."
+    },
+    "chambord": {
+      "taste_desc": "Lush, velvety French liqueur crafted from black raspberries, blackberries, cognac, and vanilla, bringing syrupy berry depth.",
+      "aroma_notes": [
+        "Black Raspberry",
+        "Blackberry",
+        "Honey",
+        "Vanilla"
+      ],
+      "serve_tip": "Add 10–15 ml to a French Martini or Prosecco (Kir Royale style)."
+    },
+    "midori": {
+      "taste_desc": "Vibrant emerald-green sweet liqueur flavored with juicy Japanese Yubari muskmelon; refreshing, fruity, and easy-drinking.",
+      "aroma_notes": [
+        "Ripe Melon",
+        "Tropical Fruit",
+        "Sweet & Fresh"
+      ],
+      "serve_tip": "Balance in a Midori Sour with plenty of fresh lemon juice and pineapple."
+    },
+    "luxardo maraschino": {
+      "taste_desc": "Classic dry, nutty, floral liqueur distilled from Marasca cherry pits and fruit — refined and crisp rather than syrupy.",
+      "aroma_notes": [
+        "Cherry Pit",
+        "Bitter Almond",
+        "Floral",
+        "Dried Cherry"
+      ],
+      "serve_tip": "Use 10–15 ml in a Last Word, Aviation, or Hemingway Daiquiri."
+    },
+    "amaro nonino": {
+      "taste_desc": "Light, bright, balanced Italian herbal liqueur built on a grape distillate (grappa) base, accented with orange peel, saffron, and gentle bitterness.",
+      "aroma_notes": [
+        "Orange Peel",
+        "Saffron",
+        "Light Herbal",
+        "Dried Fruit"
+      ],
+      "serve_tip": "Indispensable in a Paper Plane; enjoy after dinner over a single ice cube."
+    },
+    "fernet-branca": {
+      "taste_desc": "Unforgettable Milanese digestif — intensely bitter, mentholated, and powerfully spiced with saffron, myrrh, chamomile, and crisp mint/eucalyptus.",
+      "aroma_notes": [
+        "Intense Menthol",
+        "Bitter Roots",
+        "Saffron",
+        "Spicy"
+      ],
+      "serve_tip": "A small measure in a Toronto or Hanky Panky, or Argentine-style tall over ice with cola."
+    },
+    "green chartreuse": {
+      "taste_desc": "High-proof (55% ABV), complex French monastic liqueur crafted from 130 herbs, weaving together pine, mint, anise, honey, and peppery warmth.",
+      "aroma_notes": [
+        "Pine & Thyme",
+        "Mint",
+        "Anise",
+        "Spiced Honey"
+      ],
+      "serve_tip": "Works wonders in measured doses of 15–22 ml in a Last Word or Bijou."
+    },
+    "licor 43": {
+      "taste_desc": "Golden Spanish liqueur blending 43 Mediterranean herbs with vanilla and citrus; warm, creamy-vanilla forward, and gently sweet.",
+      "aroma_notes": [
+        "Vanilla",
+        "Citrus",
+        "Caramel",
+        "Sweet Spice"
+      ],
+      "serve_tip": "Superb 1:1 in a Carajillo (iced espresso + Licor 43)."
+    },
+    "roots mastic": {
+      "taste_desc": "Clear, aromatic liqueur made from natural Chios mastic resin; slightly drier, more resinous, and crisper in character than Skinos.",
+      "aroma_notes": [
+        "Mastic Resin",
+        "Pine Resin",
+        "Mint Freshness",
+        "Dry Finish"
+      ],
+      "serve_tip": "Use in Aegean/Mediterranean gin cocktails, with tonic, or over ice with lemon."
+    },
+    "gordon's premium pink": {
+      "taste_desc": "Refreshing pink gin layering natural strawberry, raspberry, and redcurrant notes over a juniper base.",
+      "aroma_notes": [
+        "Strawberry",
+        "Raspberry",
+        "Redcurrant"
+      ],
+      "serve_tip": "Serve chilled with light or pink tonic and a fresh strawberry slice."
+    },
+    "safari": {
+      "taste_desc": "Sunny Dutch tropical liqueur blending mango, papaya, passion fruit, and citrus.",
+      "aroma_notes": [
+        "Mango",
+        "Passion Fruit",
+        "Papaya"
+      ],
+      "serve_tip": "Use in whiskey sour, pineapple, or green tea builds while keeping sweetness in balance."
+    },
+    "tanqueray 0.0 / seedlip": {
+      "taste_desc": "0.0% alcohol-free botanical spirit offering a dry, refreshing gin experience without the alcohol via juniper, citrus peel, and fresh herbs.",
+      "aroma_notes": [
+        "Juniper",
+        "Citrus Peel",
+        "Alcohol-Free (0%)",
+        "Fresh Herbs"
+      ],
+      "serve_tip": "Serve with plenty of ice, quality Indian or Mediterranean tonic, and fresh lemon or grapefruit peel."
+    },
+    "kalecik karası roze": {
+      "taste_desc": "Elegant rosé made with brief skin contact from Kalecik Karası grapes, offering fresh strawberry, raspberry, lively acidity, and a crisp, clean finish.",
+      "aroma_notes": [
+        "Fresh Strawberry",
+        "Raspberry",
+        "Bright Acidity",
+        "Refreshing"
+      ],
+      "serve_tip": "8–10 °C · Serve well chilled with seafood, salads, and light Mediterranean mezes."
+    },
+    "yerli köpüklü (emir / sultaniye)": {
+      "taste_desc": "Local Turkish sparkling wine made from Emir and Sultaniye grapes with taut acidity and fine bubbles, delivering fresh green apple, white peach, and citrus.",
+      "aroma_notes": [
+        "Green Apple",
+        "White Peach",
+        "Citrus",
+        "Lively Bubbles"
+      ],
+      "serve_tip": "6–8 °C · Chill thoroughly and serve in a flute or tulip glass as an aperitif or spritz base."
+    },
+    "yeni rakı yeni seri": {
+      "taste_desc": "A modern expression crafted from a blend of fresh and dried grape sumas, featuring softer anise and easier drinkability than classic Yeni Rakı.",
+      "aroma_notes": [
+        "Soft Anise",
+        "Fresh & Dried Grape",
+        "Balanced",
+        "Easy-Drinking"
+      ],
+      "serve_tip": "Dilute 1:1.5 or 1:2 with chilled water alongside white cheese and light Aegean mezes."
+    },
+    "beefeater pink": {
+      "taste_desc": "Light-bodied, fruity pink gin sweetened with natural strawberry flavor, leaving juniper gently in the background.",
+      "aroma_notes": [
+        "Sweet Strawberry",
+        "Light Juniper",
+        "Smooth",
+        "Fruity"
+      ],
+      "serve_tip": "Balance with unsweetened/dry tonic or strawberry soda, a fresh strawberry slice, and plenty of ice."
+    },
+    "hendrick's neptunia": {
+      "taste_desc": "Limited-release gin shaped by coastal botanicals and fresh citrus touches, offering a lightly briny sea-breeze freshness and dry finish.",
+      "aroma_notes": [
+        "Coastal Botanicals",
+        "Cucumber",
+        "Fresh Citrus",
+        "Dry Finish"
+      ],
+      "serve_tip": "Build a crisp Gin & Tonic with a cucumber ribbon and lightly salted or Mediterranean tonic."
+    },
+    "hendrick's flora adora": {
+      "taste_desc": "Aromatic botanical gin with a pronounced floral, perfumed bouquet of garden flowers recalling rose and citrus.",
+      "aroma_notes": [
+        "Floral Bouquet",
+        "Rose & Lavender",
+        "Citrus",
+        "Aromatic"
+      ],
+      "serve_tip": "Pair strictly with plain/dry tonic, lemon peel, and fresh mint or cucumber to avoid excessive sweetness."
+    },
+    "grey goose l'orange": {
+      "taste_desc": "Clean, smooth, unsweetened orange-flavored vodka crafted by blending French wheat vodka with fresh Valencia orange peel oil.",
+      "aroma_notes": [
+        "Orange Peel",
+        "Unsweetened & Clean",
+        "Soft Wheat",
+        "Citrus"
+      ],
+      "serve_tip": "Adds a bright citrus layer to Cosmopolitan and Sea Breeze riffs."
+    },
+    "grey goose la poire": {
+      "taste_desc": "Refined pear-flavored vodka marrying the subtle floral sweetness of ripe Anjou pear with the smoothness of French wheat.",
+      "aroma_notes": [
+        "Anjou Pear",
+        "Light Floral",
+        "Silky Wheat",
+        "Clean Finish"
+      ],
+      "serve_tip": "Lends delicate fruity depth to Prosecco mixes, ginger ale highballs, or fresh lemon sour recipes."
+    },
+    "cîroc red berry": {
+      "taste_desc": "A vibrant red-berry vodka crafted on a silky French grape spirit base infused with raspberry and wild strawberry flavors.",
+      "aroma_notes": [
+        "Raspberry",
+        "Wild Strawberry",
+        "Grape Base",
+        "Smooth"
+      ],
+      "serve_tip": "Serve refreshingly with no added sugar over soda water, fresh lemon, and a few red berries."
+    },
+    "cîroc pineapple": {
+      "taste_desc": "A tropical flavored vodka pairing the rounded texture of grape vodka with ripe pineapple and subtle vanilla nuances.",
+      "aroma_notes": [
+        "Ripe Pineapple",
+        "Tropical",
+        "Light Vanilla",
+        "Silky"
+      ],
+      "serve_tip": "Ideal for summery cocktails with lemon-lime soda, soda water and fresh lemon juice, or passion fruit liqueur."
+    },
+    "merlot": {
+      "taste_desc": "A rounded, easy-drinking red wine with soft tannins, highlighting ripe plum, cherry, light chocolate, and oak notes.",
+      "aroma_notes": [
+        "Ripe Plum",
+        "Cherry",
+        "Soft Tannins",
+        "Chocolate"
+      ],
+      "serve_tip": "16–18 °C · Pairs well with grilled meatballs, tomato-based pastas, and medium-firm cheeses."
+    },
+    "syrah / shiraz": {
+      "taste_desc": "A full-bodied, dark, and spicy red wine carrying aromas of blackberry, black pepper, light smoke, and clove.",
+      "aroma_notes": [
+        "Blackberry",
+        "Black Pepper",
+        "Spicy",
+        "Full-Bodied"
+      ],
+      "serve_tip": "16–18 °C · Pairs wonderfully with lamb, spiced kebabs, and aged cheeses."
+    },
+    "pinot noir": {
+      "taste_desc": "A light-bodied, elegant red wine with high acidity, offering a silky structure with fresh cherry, raspberry, earth, and delicate floral nuances.",
+      "aroma_notes": [
+        "Fresh Cherry",
+        "Raspberry",
+        "Silky Tannins",
+        "Elegant Earth"
+      ],
+      "serve_tip": "14–15 °C · Serve slightly chilled alongside mushroom dishes, salmon, and poultry."
+    },
+    "malbec": {
+      "taste_desc": "A deep purple, full-bodied, richly fruity red wine delivering black plum, blackberry, cocoa, and a sweet spice finish.",
+      "aroma_notes": [
+        "Black Plum",
+        "Blackberry",
+        "Cocoa",
+        "Rich Fruit"
+      ],
+      "serve_tip": "16–18 °C · Great with dry-aged beef steak, smoked meats, and grilled dishes."
+    },
+    "sangiovese (chianti)": {
+      "taste_desc": "A classic Italian red with high acidity and firm tannins, defined by sour cherry, sun-dried tomato, thyme, and light earthy notes.",
+      "aroma_notes": [
+        "Sour Cherry",
+        "Dried Herbs",
+        "High Acidity",
+        "Firm Tannins"
+      ],
+      "serve_tip": "16 °C · Pairs with wood-fired pizza, tomato-sauce Italian pastas, and olive-oil charcuterie boards."
+    },
+    "tempranillo (rioja)": {
+      "taste_desc": "A medium-to-full-bodied, oak-aged Spanish red carrying notes of red plum, leather, vanilla, and warm spice.",
+      "aroma_notes": [
+        "Red Plum",
+        "Vanilla & Oak",
+        "Light Leather",
+        "Balanced Tannins"
+      ],
+      "serve_tip": "16–18 °C · Well balanced with tapas, lamb chops, and firm sheep's milk cheeses."
+    },
+    "pinot grigio": {
+      "taste_desc": "A light-bodied, bone-dry, and crisp white wine; refreshing with green apple, lemon, pear, and a subtle hint of almond.",
+      "aroma_notes": [
+        "Green Apple",
+        "Lemon",
+        "Light-Bodied",
+        "Crisp & Dry"
+      ],
+      "serve_tip": "7–9 °C · Serve well chilled with seafood, salads, and aperitif starters."
+    },
+    "riesling": {
+      "taste_desc": "A white wine prized for high acidity and piercing aromatics, carrying green apple, lime, white peach, and mineral tones.",
+      "aroma_notes": [
+        "Lime",
+        "White Peach",
+        "Mineral",
+        "High Acidity"
+      ],
+      "serve_tip": "8–10 °C · Pairs with spicy Asian cuisine, seafood, and sweet-and-sour meze."
+    },
+    "moscato": {
+      "taste_desc": "A semi-sweet, low-ABV (7.5%), lightly sparkling white wine fragrant with ripe peach, orange blossom, muscat grape, and honey.",
+      "aroma_notes": [
+        "Semi-Sweet",
+        "Ripe Peach",
+        "Orange Blossom",
+        "Low ABV"
+      ],
+      "serve_tip": "6–8 °C · Serve chilled with fruit platters, light milk-based desserts, and spiced snacks."
+    },
+    "provence sek roze": {
+      "taste_desc": "A very pale salmon-hued, dry and elegant Southern French-style rosé offering wild strawberry, white peach, pink grapefruit, and a mineral finish.",
+      "aroma_notes": [
+        "Wild Strawberry",
+        "Pink Grapefruit",
+        "Dry & Mineral",
+        "Light-Bodied"
+      ],
+      "serve_tip": "8–9 °C · Ideal on summer evenings with seafood, olive-oil braised artichokes, and fresh goat cheese."
+    },
+    "blush / yarı sek roze": {
+      "taste_desc": "A lightly sweet (off-dry), easy-drinking pink wine with soft acidity, evoking fresh strawberry, watermelon, and red berry jam.",
+      "aroma_notes": [
+        "Strawberry & Watermelon",
+        "Off-Dry",
+        "Soft Acidity",
+        "Easy-Drinking"
+      ],
+      "serve_tip": "7–9 °C · Serve well chilled as a solo aperitif or with lightly sweet-and-savory snacks."
+    },
+    "crémant": {
+      "taste_desc": "A fine French sparkling wine made in the traditional method; delivers delicate bubbles, green apple, citrus, and light brioche/almond notes.",
+      "aroma_notes": [
+        "Fine Bubbles",
+        "Green Apple",
+        "Brioche / Almond",
+        "Vibrant Acidity"
+      ],
+      "serve_tip": "6–8 °C · A superb Champagne alternative for French 75s, celebratory aperitifs, and seafood platters."
+    },
+    "don julio blanco": {
+      "taste_desc": "A clear, smooth Blanco tequila distilled from 100% blue agave, offering bright lemon/grapefruit citrus, fresh cooked agave, and light pepper notes.",
+      "aroma_notes": [
+        "Fresh Agave",
+        "Citrus",
+        "Light Pepper",
+        "Smooth"
+      ],
+      "serve_tip": "Ideal for a pure Margarita, Tommy's Margarita, or neat sipping without ice and a pinch of fine salt."
+    },
+    "espolòn blanco": {
+      "taste_desc": "A benchmark, bold, and lively Highland Blanco tequila balancing sweet cooked agave, light tropical fruit, white pepper, and lemon peel.",
+      "aroma_notes": [
+        "Cooked Agave",
+        "White Pepper",
+        "Lemon Peel",
+        "Lively"
+      ],
+      "serve_tip": "Holds its character clearly in Palomas, Margaritas, and refreshing grapefruit soda highballs."
+    },
+    "patrón silver": {
+      "taste_desc": "A clean, light, and refined Blanco tequila with an approachable profile of fresh fruit, citrus, and a very gentle pepper finish.",
+      "aroma_notes": [
+        "Clean Agave",
+        "Fresh Fruit",
+        "Citrus",
+        "Smooth Finish"
+      ],
+      "serve_tip": "Forms a clean, balanced base in lightly botanical and citrus-forward tequila cocktails."
+    },
+    "olmeca altos reposado": {
+      "taste_desc": "An oak-rested 100% agave tequila that layers soft vanilla, caramel, and light woody sweetness over cooked agave and spice.",
+      "aroma_notes": [
+        "Oak & Vanilla",
+        "Caramel",
+        "Cooked Agave",
+        "Light Spice"
+      ],
+      "serve_tip": "Well suited to a Tommy's Margarita with agave syrup or neat over ice with an orange peel twist."
+    },
+    "herradura reposado": {
+      "taste_desc": "A rich Reposado tequila aged 11 months in American oak barrels, layered with cooked agave, cinnamon, vanilla, butterscotch, and light citrus.",
+      "aroma_notes": [
+        "11 Months Oak",
+        "Cinnamon & Spice",
+        "Caramel",
+        "Cooked Agave"
+      ],
+      "serve_tip": "Showcase its barrel spices in a Tequila Old Fashioned or simply over ice."
+    },
+    "don julio añejo": {
+      "taste_desc": "A full-bodied Añejo tequila aged 18 months in American white oak, finishing with honey, butterscotch, dark chocolate, roasted almond, and warm spice.",
+      "aroma_notes": [
+        "18 Months Oak",
+        "Dark Chocolate",
+        "Caramel & Honey",
+        "Silky Finish"
+      ],
+      "serve_tip": "Sip unstirred in a wide tasting glass at room temperature or over a single large ice cube."
+    },
+    "bombay bramble": {
+      "taste_desc": "A gin infused with natural blackberry and raspberry with no added sugar, combining a dry London Dry juniper backbone with fresh, slightly tart berry texture.",
+      "aroma_notes": [
+        "Natural Blackberry",
+        "Raspberry",
+        "No Added Sugar",
+        "Juniper"
+      ],
+      "serve_tip": "Fresh lemon juice, soda water, or dry Indian tonic brings out the berries' natural hue and dry balance."
+    },
+    "whitley neill rhubarb & ginger": {
+      "taste_desc": "A lively, spiced, low-sugar pink aromatic gin uniting tart rhubarb and warming ginger root with classic juniper.",
+      "aroma_notes": [
+        "Rhubarb",
+        "Warm Ginger",
+        "Juniper",
+        "Spiced"
+      ],
+      "serve_tip": "Balances neatly with ginger ale or quality tonic water and a slice of fresh lemon."
+    },
+    "ukiyo japanese yuzu": {
+      "taste_desc": "A highly refined, floral, and smooth citrus gin led by the bright mandarin-grapefruit-lemon peel aroma of Japanese yuzu.",
+      "aroma_notes": [
+        "Japanese Yuzu",
+        "Citrus Peel",
+        "Delicate Juniper",
+        "Silky"
+      ],
+      "serve_tip": "Shines with plain highly carbonated tonic water, expressed yuzu or lemon peel oil, and a large clear ice cube."
+    },
+    "kraken black spiced": {
+      "taste_desc": "A dark, heavily spiced rum dominated by molasses, vanilla, clove, cinnamon, coffee, and warming ginger character.",
+      "aroma_notes": [
+        "Molasses & Caramel",
+        "Cinnamon & Clove",
+        "Vanilla",
+        "Bold Spice"
+      ],
+      "serve_tip": "Powerful in Dark & Stormy-style serves with ginger ale or cola and plenty of fresh lime juice."
+    },
+    "diplomático reserva exclusiva": {
+      "taste_desc": "A velvety dark rum distilled in copper pot stills and aged for many years, featuring notes of orange peel, toffee, vanilla, dark chocolate, and oak.",
+      "aroma_notes": [
+        "Caramel & Toffee",
+        "Dark Chocolate",
+        "Orange Peel",
+        "Velvety"
+      ],
+      "serve_tip": "Enjoy neat over a single large ice cube or as a Rum Old Fashioned with a dash of bitters and orange peel."
+    },
+    "havana club 7 años": {
+      "taste_desc": "A classic Cuban-style aged dark rum offering cocoa, vanilla, cedar, dry tobacco leaf, and tropical fruit with a balanced dry finish.",
+      "aroma_notes": [
+        "Dry Cocoa",
+        "Cedar & Tobacco",
+        "Vanilla",
+        "Balanced Dry"
+      ],
+      "serve_tip": "Provides a classic, non-cloying backbone in an El Presidente, Dark Daiquiri, or Cuba Libre with fresh lime."
+    },
+    "jack daniel's no. 7": {
+      "taste_desc": "A Tennessee whiskey mellowed through sugar maple charcoal, carrying signature banana/caramel sweetness, vanilla, toasted oak, and a soft charcoal touch.",
+      "aroma_notes": [
+        "Caramel & Banana",
+        "Vanilla",
+        "Toasted Oak",
+        "Smooth"
+      ],
+      "serve_tip": "The most familiar base for simple highballs such as Whiskey & Coke or whiskey with ginger ale and fresh lemon."
+    },
+    "monkey shoulder": {
+      "taste_desc": "An unpeated, creamy, and highly balanced blended malt Scotch whisky crafted from three Speyside single malts; yields honey, vanilla, orange peel, and spiced oak.",
+      "aroma_notes": [
+        "Honey & Vanilla",
+        "Orange Peel",
+        "Unpeated Malt",
+        "Creamy"
+      ],
+      "serve_tip": "A cocktail-friendly Scotch whisky that mixes effortlessly into a Whiskey Sour, Penicillin, or with ginger ale."
+    },
+    "johnnie walker black label": {
+      "taste_desc": "An iconic blended Scotch whisky aged at least 12 years, balancing dried fruit, caramel, and vanilla with delicate light smoke/peat on the finish.",
+      "aroma_notes": [
+        "Light Smoke / Peat",
+        "Dried Fruit",
+        "Vanilla & Oak",
+        "12 Years"
+      ],
+      "serve_tip": "Ideal on the rocks, in a Highball with soda and lemon peel, or inside a lightly smoky Rob Roy."
+    },
+    "beluga noble": {
+      "taste_desc": "A full-bodied, soft, and clean vodka crafted from barley malt and extended resting; delivers mild grain sweetness, white pepper, and a creamy finish.",
+      "aroma_notes": [
+        "Barley Malt",
+        "Creamy Texture",
+        "Light Pepper",
+        "Clean Finish"
+      ],
+      "serve_tip": "Well suited for well-chilled neat pours or a minimalist classic Dry Vodka Martini."
+    },
+    "tekirdağ trakya serisi": {
+      "taste_desc": "A lively rakı distilled from fresh grapes grown in Thrace vineyards, with lightly fruity aromatics and medium-firm anise character.",
+      "aroma_notes": [
+        "Fresh Grape",
+        "Vibrant Anise",
+        "Thrace",
+        "Balanced"
+      ],
+      "serve_tip": "Serve with cold water at a 1:1.5 ratio alongside melon, white cheese, and light olive-oil meze."
+    },
+    "efe göbek": {
+      "taste_desc": "A pure, smooth rakı with gentle anise taken strictly from the cleanest middle cut (heart cut / göbek) during triple distillation in copper pot stills.",
+      "aroma_notes": [
+        "Pure Heart Cut",
+        "Soft Anise",
+        "Fresh Grape",
+        "Smooth"
+      ],
+      "serve_tip": "A clean base for both a classic rakı table and modern Aegean cocktails featuring cucumber, dill, or green plum."
+    },
+    "sarı zeybek yaş üzüm": {
+      "taste_desc": "A release crafted from fresh Aegean grapes, standing out with crisp grape aromatics and an easy-drinking, balanced anise profile.",
+      "aroma_notes": [
+        "Aegean Fresh Grape",
+        "Soft Anise",
+        "Refreshing",
+        "Easy-Drinking"
+      ],
+      "serve_tip": "Pairs well with plenty of cold water, seasonal herbs, grilled fish, and calamari."
+    },
+    "saki mor üzüm": {
+      "taste_desc": "A distinctive grape rakı that balances the fruity richness of aromatic purple grape suma with delicate anise and an ultra-smooth finish.",
+      "aroma_notes": [
+        "Purple Grape",
+        "Fruity",
+        "Delicate Anise",
+        "Silky"
+      ],
+      "serve_tip": "Shines alongside mild cheeses, fig or melon pairings, and citrus-accented rakı cocktails."
+    },
+    "mercan göbek": {
+      "taste_desc": "A balanced rakı drawn exclusively from the heart cut, with softened sharpness, clean anise, and lightly floral grape notes.",
+      "aroma_notes": [
+        "Heart Cut",
+        "Clean Anise",
+        "Floral Grape",
+        "Smooth"
+      ],
+      "serve_tip": "Serve refreshingly with cold water and no ice, or with a twist of fresh lemon peel."
+    },
+    "prototip": {
+      "taste_desc": "A boutique, small-batch distilled craft rakı boasting high aromatic intensity, natural aniseed, and a pronounced grape body.",
+      "aroma_notes": [
+        "Craft / Boutique",
+        "Intense Anise",
+        "Grape Body",
+        "Dry Finish"
+      ],
+      "serve_tip": "Start by nosing and sipping with just a few drops of cold water; pairs well with simple, bold meze."
+    },
+    "dry tonic water": {
+      "taste_desc": "A dry tonic with less sugar, sharper quinine bitterness, and higher carbonation than classic Indian tonic water.",
+      "aroma_notes": [
+        "Low Sugar",
+        "Crisp Quinine",
+        "High Carbonation",
+        "Dry & Refreshing"
+      ],
+      "serve_tip": "Ideal for aromatic gins, unsweetened pink gins, and low-sugar Gin & Tonics."
+    },
+    "şeker şurubu (2:1)": {
+      "taste_desc": "A thick rich syrup made with two parts sugar to one part water; sweeter than 1:1 simple syrup and lends silky body to cocktails.",
+      "aroma_notes": [
+        "Rich Sweetness",
+        "Silky Texture",
+        "Less Dilution",
+        "Long Shelf Life"
+      ],
+      "serve_tip": "Use roughly 30% less than 1:1 syrup in Old Fashioneds, Whiskey Sours, and spirit-forward cocktails."
+    },
+    "bornova misketi": {
+      "taste_desc": "İzmir and the Aegean's aromatic white grape, carrying rose, orange blossom, melon, pineapple, and fresh citrus aromas with bright acidity.",
+      "aroma_notes": [
+        "Orange Blossom",
+        "Rose",
+        "Melon",
+        "Citrus"
+      ],
+      "serve_tip": "8–10 °C · Wonderful on its own, with Aegean meze, or as an aromatic base for White Sangria."
+    },
+    "carlsberg 0.0": {
+      "taste_desc": "A 0.0% non-alcoholic beer preserving Danish pilsner character, delivering crisp grain, light citrus, and a clean finish.",
+      "aroma_notes": [
+        "Crisp Malt",
+        "Light Bitterness",
+        "0.0% ABV"
+      ],
+      "serve_tip": "3–5 °C · Serve ice-cold; also ideal for a lemon Radler."
+    },
+    "heineken 0.0": {
+      "taste_desc": "A 0.0% non-alcoholic lager made with double-brewing and natural flavor balance, carrying soft malt and light fruity freshness.",
+      "aroma_notes": [
+        "Soft Malt",
+        "Fruity",
+        "0.0% ABV"
+      ],
+      "serve_tip": "3–5 °C · Great with light snacks and as a refreshing post-meal drink."
+    },
+    "norrlands guld alkoholfri": {
+      "taste_desc": "A non-alcoholic take on Sweden's most beloved lager, offering clean grain, gentle carbonation, and a lightly bitter finish.",
+      "aroma_notes": [
+        "Clean Malt",
+        "Sweden",
+        "0.0% ABV"
+      ],
+      "serve_tip": "3–5 °C · A light companion for everyday meals and summer tables."
+    },
+    "mariestads alkoholfri": {
+      "taste_desc": "A full-bodied non-alcoholic interpretation of Swedish export lager with bready malt, a hint of honey, and balanced hops.",
+      "aroma_notes": [
+        "Bready Malt",
+        "Balanced",
+        "0.0% ABV"
+      ],
+      "serve_tip": "4–6 °C · Pairs with burgers, grilled dishes, or cheese boards."
+    },
+    "efes pilsen": {
+      "taste_desc": "Turkey's classic pale pilsner/lager featuring light grain malt, moderate hop bitterness, and a familiar clean finish.",
+      "aroma_notes": [
+        "Barley Malt",
+        "Classic Pilsner",
+        "Clean Finish"
+      ],
+      "serve_tip": "4–6 °C · Serve plain in a chilled glass, or use for a lemon Radler or Michelada."
+    },
+    "bomonti filtresiz": {
+      "taste_desc": "An unfiltered smooth malt lager presenting a slightly hazy appearance, rounded yeast aroma, and low bitterness.",
+      "aroma_notes": [
+        "Unfiltered",
+        "Yeast Aroma",
+        "Smooth"
+      ],
+      "serve_tip": "4–6 °C · Gently swirl before pouring to evenly suspend the yeast sediment."
+    },
+    "carlsberg": {
+      "taste_desc": "A balanced pilsner of Danish origin carrying crisp malt, a faint apple/citrus hint, and clean hop bitterness.",
+      "aroma_notes": [
+        "Crisp",
+        "Balanced Bitterness",
+        "Pilsner"
+      ],
+      "serve_tip": "4–6 °C · Pairs smoothly in a Shandy or alongside fresh seafood."
+    },
+    "heineken": {
+      "taste_desc": "The Netherlands' iconic pale lager, offering a clean malt base, subtle fruity yeast character, and lively carbonation.",
+      "aroma_notes": [
+        "Clean Malt",
+        "Lightly Fruity",
+        "Lively"
+      ],
+      "serve_tip": "3–5 °C · Suits light meze, pizza, and crisp refreshing pours."
+    },
+    "corona extra": {
+      "taste_desc": "A very light-bodied Mexican lager with gentle corn/grain sweetness and an exceptionally refreshing, low-bitterness palate.",
+      "aroma_notes": [
+        "Light-Bodied",
+        "Corn",
+        "Refreshing"
+      ],
+      "serve_tip": "3–5 °C · Serve in the bottle neck with a wedge of fresh lemon or lime."
+    },
+    "weihenstephaner hefeweissbier": {
+      "taste_desc": "The classic Bavarian wheat beer from the world's oldest brewery, offering ripe banana, clove, and dense creamy foam.",
+      "aroma_notes": [
+        "Banana",
+        "Clove",
+        "Creamy Foam"
+      ],
+      "serve_tip": "6–8 °C · Pour into a tall wheat beer glass, swirling the last bit of sediment into the pour."
+    },
+    "craft ipa": {
+      "taste_desc": "A heavily hopped, characterful IPA with grapefruit peel, pine resin, and pronounced aromatic bitterness.",
+      "aroma_notes": [
+        "Grapefruit",
+        "Pine Resin",
+        "Bitter"
+      ],
+      "serve_tip": "7–9 °C · Serve in a tulip glass alongside spicy dishes or burgers."
+    },
+    "guinness draught": {
+      "taste_desc": "Ireland's classic nitrogenated dry stout with roasted barley, espresso, dark chocolate, and velvety foam (4.2% ABV).",
+      "aroma_notes": [
+        "Roasted Malt",
+        "Espresso",
+        "Velvety Foam"
+      ],
+      "serve_tip": "6–8 °C · Enjoy on its own in a pint glass, or in an Irish Car Bomb or Black Velvet."
+    },
+    "tuborg gold": {
+      "taste_desc": "Türk Tuborg's 100% malt flagship offering rich barley aroma, crisp texture, and a clean hop finish.",
+      "aroma_notes": [
+        "100% Malt",
+        "Golden",
+        "Crisp"
+      ],
+      "serve_tip": "4–6 °C · Serve plain in a chilled glass or with grilled meats and meze."
+    },
+    "tuborg filtresiz": {
+      "taste_desc": "Türk Tuborg's unfiltered lager featuring a lightly hazy look, soft malt sweetness, and a rounded finish.",
+      "aroma_notes": [
+        "Unfiltered",
+        "Soft Malt",
+        "Balanced"
+      ],
+      "serve_tip": "4–6 °C · Ideal for drinkers seeking a softer pour than classic pilsner."
+    },
+    "tuborg special": {
+      "taste_desc": "A red-label high-ABV (7.5%) lager presenting pronounced sweet malt, dense body, and a warming finish.",
+      "aroma_notes": [
+        "High ABV",
+        "Sweet Malt",
+        "Full-Bodied"
+      ],
+      "serve_tip": "5–7 °C · Serve cold and sip slowly."
+    },
+    "tuborg ice": {
+      "taste_desc": "A light (4.5%) cold-filtered lager softened for low bitterness and an extra crisp, cooling drink.",
+      "aroma_notes": [
+        "Cold-Filtered",
+        "Light",
+        "Refreshing"
+      ],
+      "serve_tip": "3–5 °C · Serve ice-cold on hot days."
+    },
+    "tuborg smooth": {
+      "taste_desc": "A soft, easy-flowing light lager with low bitterness, a simple malt body, and balanced carbonation.",
+      "aroma_notes": [
+        "Smooth",
+        "Low Bitterness",
+        "Light"
+      ],
+      "serve_tip": "3–5 °C · Great for light snacks and everyday pours."
+    },
+    "carlsberg luna": {
+      "taste_desc": "An unfiltered, more aromatic take on Carlsberg with floral/fruity accents and a velvety, smooth finish.",
+      "aroma_notes": [
+        "Fruity",
+        "Floral",
+        "Unfiltered"
+      ],
+      "serve_tip": "4–6 °C · Enjoy as an aperitif or with mild cheeses."
+    },
+    "frederik india pale ale": {
+      "taste_desc": "Türk Tuborg's classic craft IPA pairing citrus notes and pronounced hop bitterness over a caramel malt backbone.",
+      "aroma_notes": [
+        "Caramel Malt",
+        "Citrus",
+        "Firm Bitterness"
+      ],
+      "serve_tip": "7–9 °C · Serve in a tulip glass with spicy and fried foods."
+    },
+    "frederik yakima ipa": {
+      "taste_desc": "An aromatic IPA (6.5%) brewed with Yakima hops, balancing tropical fruit, grapefruit, and pine against gentle bitterness.",
+      "aroma_notes": [
+        "Tropical Fruit",
+        "Pine",
+        "Grapefruit"
+      ],
+      "serve_tip": "7–9 °C · Serve cool rather than ice-cold to let the hop aromatics open up."
+    },
+    "frederik märzen lager": {
+      "taste_desc": "A copper-hued German Märzen-style amber lager offering toasted bread crust, light caramel, and balanced malt.",
+      "aroma_notes": [
+        "Roasted Malt",
+        "Caramel",
+        "Amber"
+      ],
+      "serve_tip": "6–8 °C · Pairs with sausages, burgers, and roasted meat dishes."
+    },
+    "frederik wheat ipa": {
+      "taste_desc": "A hybrid craft beer combining the soft texture of wheat malt with the citrusy hop lift of an IPA.",
+      "aroma_notes": [
+        "Wheat",
+        "Citrus",
+        "Balanced Hops"
+      ],
+      "serve_tip": "6–8 °C · A bridge style for fans of both wheat beers and IPAs."
+    },
+    "1664 blanc": {
+      "taste_desc": "A French witbier-style wheat beer with lively citrus, orange peel, coriander, and a lightly sweet floral finish.",
+      "aroma_notes": [
+        "Orange Peel",
+        "Coriander",
+        "Floral"
+      ],
+      "serve_tip": "4–6 °C · Very refreshing; pairs well with seafood and light salads."
+    },
+    "sol": {
+      "taste_desc": "A light, bright Mexican lager featuring clean grain character, very low bitterness, and summery refreshment.",
+      "aroma_notes": [
+        "Light",
+        "Bright Malt",
+        "Refreshing"
+      ],
+      "serve_tip": "3–5 °C · Serve with a wedge of lemon alongside Mexican cuisine."
+    },
+    "desperados": {
+      "taste_desc": "A lightly sweet, tequila-flavored pale lager (5.9%) with pronounced lemon/citrus sweetness and lively carbonation.",
+      "aroma_notes": [
+        "Tequila Flavor",
+        "Lemon",
+        "Sweetish"
+      ],
+      "serve_tip": "3–5 °C · Serve very cold from the bottle or with a wedge of lemon."
+    },
+    "grimbergen blonde": {
+      "taste_desc": "A full-bodied Belgian abbey-style blonde ale (6.7%) with ripe yellow fruit, honey, and subtle clove notes.",
+      "aroma_notes": [
+        "Yellow Fruit",
+        "Honey",
+        "Belgian Yeast"
+      ],
+      "serve_tip": "7–9 °C · Serve in a wide chalice with aged cheeses and chicken dishes."
+    },
+    "kilkenny": {
+      "taste_desc": "An Irish red ale (4.3%) featuring dense creamy nitro foam, caramel malt, and a lightly roasted finish.",
+      "aroma_notes": [
+        "Caramel Malt",
+        "Creamy Foam",
+        "Red Ale"
+      ],
+      "serve_tip": "6–8 °C · For drinkers looking for a lighter, more caramel-forward alternative to Guinness."
+    },
+    "efes malt": {
+      "taste_desc": "Anadolu Efes's 100% malt lager; rounder, breadier, and richer in barley character than the standard pilsner.",
+      "aroma_notes": [
+        "100% Malt",
+        "Rounded Body",
+        "Bready"
+      ],
+      "serve_tip": "4–6 °C · A classic companion served cold in a glass."
+    },
+    "efes özel seri": {
+      "taste_desc": "A softer, easy-drinking (4.5%) specialty-blend malt lager with low bitterness and clean refreshment.",
+      "aroma_notes": [
+        "Smooth",
+        "Low Bitterness",
+        "Refreshing"
+      ],
+      "serve_tip": "4–6 °C · A lighter option for long evening gatherings."
+    },
+    "efes xtra": {
+      "taste_desc": "A strong high-ABV (7.5%) lager with dense sweet malt, noticeable warming alcohol, and a full structure.",
+      "aroma_notes": [
+        "High ABV",
+        "Rich Malt",
+        "Sweetish"
+      ],
+      "serve_tip": "5–7 °C · Sip well chilled."
+    },
+    "efes glutensiz": {
+      "taste_desc": "A light (4.0%) gluten-free lager with clean grain character, very low bitterness, and an easy palate.",
+      "aroma_notes": [
+        "Gluten-Free",
+        "Light",
+        "Clean"
+      ],
+      "serve_tip": "3–5 °C · Suits light meze and summer evenings."
+    },
+    "belfast": {
+      "taste_desc": "Anadolu Efes's Irish-style (5.0%) easy-drinking lager with soft foam, low bitterness, and a clean finish.",
+      "aroma_notes": [
+        "Soft Foam",
+        "Pale Lager",
+        "Easy-Drinking"
+      ],
+      "serve_tip": "4–6 °C · Great as a classic bar pour or alongside burgers."
+    },
+    "bremen": {
+      "taste_desc": "An everyday light-bodied (4.5%) classic lager with straightforward malt aroma and clean refreshment.",
+      "aroma_notes": [
+        "Light-Bodied",
+        "Simple Malt",
+        "Everyday"
+      ],
+      "serve_tip": "3–5 °C · Serve cold on its own or in a Radler."
+    },
+    "beck's": {
+      "taste_desc": "A classic German pilsner hailing from Bremen with a dry, crisp body and distinct herbal hop bitterness.",
+      "aroma_notes": [
+        "Dry Finish",
+        "German Pilsner",
+        "Hops"
+      ],
+      "serve_tip": "4–6 °C · For drinkers who prefer a less sweet, sharper pilsner."
+    },
+    "miller genuine draft": {
+      "taste_desc": "A cold-filtered American lager (4.7%) that is exceptionally smooth, faintly sweet with corn notes, and refreshing.",
+      "aroma_notes": [
+        "Cold-Filtered",
+        "Smooth",
+        "Light"
+      ],
+      "serve_tip": "3–5 °C · Serve ice-cold; pairs nicely with lemon."
+    },
+    "bud": {
+      "taste_desc": "An American pale lager aged over beechwood chips, offering gentle rice/malt softness and very low bitterness.",
+      "aroma_notes": [
+        "Light Lager",
+        "Smooth",
+        "Low Bitterness"
+      ],
+      "serve_tip": "3–5 °C · Pairs with fried snacks, wings, and bar bites."
+    },
+    "stella artois": {
+      "taste_desc": "Belgium's refined pilsner classic featuring Saaz hop aroma, a clean body, and balanced dry bitterness.",
+      "aroma_notes": [
+        "Saaz Hops",
+        "Dry Finish",
+        "Belgium"
+      ],
+      "serve_tip": "4–6 °C · Serve in a stemmed chalice alongside cheese or seafood."
+    },
+    "erdinger weissbier": {
+      "taste_desc": "A bottle-conditioned German wheat beer (5.3%) offering ripe banana, clove, lightly bready yeast, and generous foam.",
+      "aroma_notes": [
+        "Banana",
+        "Clove",
+        "Wheat"
+      ],
+      "serve_tip": "6–8 °C · Pour into a tall wheat beer glass with light salads and cheeses."
+    },
+    "hoegaarden": {
+      "taste_desc": "A 500-year-old Belgian witbier classic (4.9%) with Curaçao orange peel, coriander, and bright citrus acidity.",
+      "aroma_notes": [
+        "Orange Peel",
+        "Coriander",
+        "Hazy Witbier"
+      ],
+      "serve_tip": "4–6 °C · Serve in a thick glass tumbler with an orange slice."
+    },
+    "leffe blonde": {
+      "taste_desc": "A full-bodied Belgian abbey blonde ale (6.6%) with honey, vanilla, clove, and rich malt sweetness.",
+      "aroma_notes": [
+        "Honey",
+        "Vanilla",
+        "Clove"
+      ],
+      "serve_tip": "6–8 °C · Serve in a tulip glass with aged cheese and creamy dishes."
+    },
+    "duvel": {
+      "taste_desc": "A high-ABV (8.5%) Belgian strong golden ale that is spicy with pear/citrus notes and crowned by billowy white foam.",
+      "aroma_notes": [
+        "High ABV",
+        "Spicy",
+        "Abundant Foam"
+      ],
+      "serve_tip": "6–8 °C · Pour slowly into a wide tulip chalice, leaving the yeast sediment behind if desired."
+    },
+    "amsterdam navigator": {
+      "taste_desc": "A high-ABV (8.0%) Dutch strong lager delivering intense caramel-malt sweetness and distinct warming strength.",
+      "aroma_notes": [
+        "High ABV",
+        "Strong Lager",
+        "Rich Malt"
+      ],
+      "serve_tip": "5–7 °C · Best served very cold."
+    },
+    "norrlands guld export": {
+      "taste_desc": "Sweden's most popular pale lager (5.3%) featuring clean barley malt, light bready structure, and gentle bitterness.",
+      "aroma_notes": [
+        "Clean Malt",
+        "Sweden",
+        "Refreshing"
+      ],
+      "serve_tip": "4–6 °C · Serve ice-cold alongside classic Swedish meatballs and barbecue."
+    },
+    "mariestads export": {
+      "taste_desc": "A Swedish export lager classic (5.3%) with a balanced malt body, a hint of honey, and crisp, clean hop bitterness.",
+      "aroma_notes": [
+        "Export Lager",
+        "Balanced Bitterness",
+        "Malt"
+      ],
+      "serve_tip": "5–7 °C · Pairs effortlessly with everything from meat to fish."
+    },
+    "falcon export": {
+      "taste_desc": "A storied Swedish lager (5.2%) with rounded grain flavor, faint citrus, and a classic, easy-drinking profile.",
+      "aroma_notes": [
+        "Rounded Malt",
+        "Light Citrus",
+        "Sweden"
+      ],
+      "serve_tip": "4–6 °C · Ideal for everyday refreshing lager pours."
+    },
+    "pripps blå": {
+      "taste_desc": "Sweden's light summer lager (5.0%) offering high refreshment, low bitterness, and a very clean, simple malt finish.",
+      "aroma_notes": [
+        "Light",
+        "Low Bitterness",
+        "Summery"
+      ],
+      "serve_tip": "3–5 °C · Serve in a cold glass on warm days or as a Radler base."
+    },
+    "eriksberg original": {
+      "taste_desc": "A distinctly malty Swedish lager (5.3%) balancing bread crust, light caramel, and gentle hops.",
+      "aroma_notes": [
+        "Bready Malt",
+        "Light Caramel",
+        "Smooth"
+      ],
+      "serve_tip": "5–7 °C · Pairs nicely with grilled chicken, pizza, and cheeses."
+    },
+    "melleruds utmärkta pilsner": {
+      "taste_desc": "A Swedish organic pilsner (4.2%) in the German style with herbal hops, citrus, and a crisp, dry finish.",
+      "aroma_notes": [
+        "Organic Pilsner",
+        "Herbal",
+        "Crisp"
+      ],
+      "serve_tip": "4–6 °C · A sharp pairing for seafood and salads."
+    },
+    "oppigårds amarillo": {
+      "taste_desc": "An award-winning Swedish craft pale ale / IPA (5.9%) bursting with grapefruit, mango, and pine from Amarillo hops.",
+      "aroma_notes": [
+        "Grapefruit",
+        "Mango",
+        "Amarillo Hops"
+      ],
+      "serve_tip": "7–9 °C · Great with spicy dishes, tacos, and burgers."
+    },
+    "stigbergets amazing haze": {
+      "taste_desc": "Gothenburg's celebrated hazy NEIPA (6.5%), offering juicy tropical fruit (mango, pineapple) and soft, silky bitterness.",
+      "aroma_notes": [
+        "NEIPA",
+        "Tropical Fruit",
+        "Hazy"
+      ],
+      "serve_tip": "6–8 °C · Serve in a tulip glass to open up its aromatics."
+    },
+    "carnegie porter": {
+      "taste_desc": "Sweden's historic dark porter brewed since 1836 (5.5%), featuring roasted coffee, dark chocolate, and dried fruit.",
+      "aroma_notes": [
+        "Roasted Coffee",
+        "Dark Chocolate",
+        "Porter"
+      ],
+      "serve_tip": "8–10 °C · Pairs with hearty stews, chocolate desserts, or mature cheeses."
+    },
+    "papazkarası": {
+      "taste_desc": "Thrace's elegant, lively-acid native red grape; red plum, sour cherry, and subtle white pepper spice make it effortlessly food-friendly.",
+      "aroma_notes": [
+        "Red Plum",
+        "White Pepper",
+        "Vibrant Acidity",
+        "Elegant"
+      ],
+      "serve_tip": "14–16 °C · Pairs with lamb skewers, İskender kebab, and lightly spiced meze."
+    },
+    "urla karası": {
+      "taste_desc": "The signature red of the coastal Aegean / Urla peninsula, carrying ripe red and dark berries, Aegean herbs, and balanced spice notes.",
+      "aroma_notes": [
+        "Red Plum",
+        "Thyme & Spice",
+        "Balanced Tannins",
+        "Aegean Signature"
+      ],
+      "serve_tip": "16–17 °C · Oaked expressions pair splendidly with slow-roasted lamb (kuzu tandır) and aged meats."
+    },
+    "acıkara": {
+      "taste_desc": "A native red grape from the high-altitude (1,000+ m) highland vineyards of Elmalı, Antalya, yielding intense dark fruit with bright acidity.",
+      "aroma_notes": [
+        "Blackberry",
+        "High Altitude",
+        "Spice",
+        "Bright Acidity"
+      ],
+      "serve_tip": "16–18 °C · Aerate for 20–30 minutes before serving with grilled meats and hearty stews."
+    },
+    "vasilaki": {
+      "taste_desc": "Bozcaada's sea-breeze-cooled native white grape, bringing refreshment through citrus, white peach, and a saline-mineral finish.",
+      "aroma_notes": [
+        "Saline Mineral",
+        "Citrus",
+        "White Fruit",
+        "Refreshing"
+      ],
+      "serve_tip": "8–10 °C · Pairs with artichoke, broad beans, samphire, fava, and fresh seafood."
+    }
+  },
+  "by_key": {
+    "votka": {
+      "taste_desc": "Neutral, clean, and smooth spirit character. Delivers a creamy or crisp finish depending on whether it is distilled from grain (wheat, rye, barley) or grapes.",
+      "aroma_notes": [
+        "Clean & Neutral",
+        "Light Grain",
+        "Versatile"
+      ],
+      "serve_tip": "A foundational cocktail backbone with fruit juices, citrus, coffee, and soda."
+    },
+    "cin": {
+      "taste_desc": "Juniper-led botanical distillate. Depending on style and brand, it can show piney/dry, citrus-forward, floral, or Mediterranean herbal notes.",
+      "aroma_notes": [
+        "Juniper",
+        "Citrus Peel",
+        "Botanical"
+      ],
+      "serve_tip": "For the right tonic and garnish pairing, see Guide → Gin & Tonic matrix."
+    },
+    "tekila": {
+      "taste_desc": "Quality tequilas made from 100% blue agave vary by aging: Blanco is fresh, peppery, and vegetal; Reposado balances light oak, vanilla, and caramel; Añejo is smoother with barrel spice and hints of chocolate and honey.",
+      "aroma_notes": [
+        "Agave",
+        "White Pepper",
+        "Earthy",
+        "Oak / Citrus"
+      ],
+      "serve_tip": "Pair with fresh lime/lemon or grapefruit for a Margarita, Tommy's Margarita, or Paloma."
+    },
+    "mezcal": {
+      "taste_desc": "Distinctively smoky, mineral, and spicy deep profile derived from pit-roasted agave hearts.",
+      "aroma_notes": [
+        "Smoky",
+        "Roasted Agave",
+        "Mineral"
+      ],
+      "serve_tip": "Serve with an orange slice and spiced salt, or use in a smoky Margarita variation."
+    },
+    "beyaz_rom": {
+      "taste_desc": "Classic cocktail rum with a light, clean profile, subtle sugarcane sweetness, and a hint of tropical fruit.",
+      "aroma_notes": [
+        "Sugarcane",
+        "Light Tropical",
+        "Clean"
+      ],
+      "serve_tip": "Essential for Mojitos, Daiquiris, and refreshing summer cocktails."
+    },
+    "koyu_rom": {
+      "taste_desc": "Full-bodied aged rum layered with molasses, caramel, vanilla, dried fruit, and warm barrel spice.",
+      "aroma_notes": [
+        "Caramel",
+        "Molasses",
+        "Vanilla",
+        "Oak"
+      ],
+      "serve_tip": "Ideal for Dark 'n' Stormy, Mai Tai, Dr. Funk, and warming winter cocktails."
+    },
+    "altin_rom": {
+      "taste_desc": "A balanced bridge between the lightness of white rum and the caramel-oak touch of dark rum.",
+      "aroma_notes": [
+        "Light Caramel",
+        "Honey",
+        "Soft Oak"
+      ],
+      "serve_tip": "Adds depth to Cuba Libre and tropical cocktails."
+    },
+    "baharatli_rom": {
+      "taste_desc": "Warm, lightly sweet rum enriched with vanilla, cinnamon, clove, and coconut spices.",
+      "aroma_notes": [
+        "Vanilla",
+        "Cinnamon",
+        "Warm Spice"
+      ],
+      "serve_tip": "Quick tropical serves with cola, ginger beer, or pineapple juice."
+    },
+    "malibu": {
+      "taste_desc": "Low-ABV (21%), richly sweet coconut-flavored rum-based liqueur.",
+      "aroma_notes": [
+        "Coconut",
+        "Sweet",
+        "Tropical"
+      ],
+      "serve_tip": "Balance it with pineapple juice, sour cherry juice, and fresh lemon or lime."
+    },
+    "viski": {
+      "taste_desc": "Classic distillate combining grain and oak cask to offer honey, vanilla, malt, and light spice notes.",
+      "aroma_notes": [
+        "Vanilla",
+        "Honey",
+        "Grain",
+        "Oak"
+      ],
+      "serve_tip": "Whiskey Sour, Gold Rush, Whiskey Ginger, or neat over ice."
+    },
+    "bourbon": {
+      "taste_desc": "Corn-forward (51%+) American whiskey with pronounced caramel, vanilla, maple, and charred oak sweetness.",
+      "aroma_notes": [
+        "Caramel",
+        "Vanilla",
+        "Charred Oak",
+        "Spice"
+      ],
+      "serve_tip": "Old Fashioned, Mint Julep, Paper Plane, and Gold Rush."
+    },
+    "rye_viski": {
+      "taste_desc": "Rye-based whiskey that is drier, more peppery, and spicier than bourbon, with nuances of mint and clove.",
+      "aroma_notes": [
+        "Black Pepper",
+        "Dry Spice",
+        "Rye",
+        "Oak"
+      ],
+      "serve_tip": "Built for bold cocktails like the Manhattan, Sazerac, and Boulevardier."
+    },
+    "iskoc_viski": {
+      "taste_desc": "Malted barley-forward, complex whisky ranging from honeyed and fruity to peaty and smoky depending on region.",
+      "aroma_notes": [
+        "Malt",
+        "Dried Fruit",
+        "Light Smoke / Peat"
+      ],
+      "serve_tip": "Penicillin, Rusty Nail, or neat over a single large ice cube."
+    },
+    "raki": {
+      "taste_desc": "Turkey's national spirit, distilled in copper stills from grape suma and aniseed. Turns milky white ('lion's milk') when mixed with water.",
+      "aroma_notes": [
+        "Anise",
+        "Grape Suma",
+        "Traditional"
+      ],
+      "serve_tip": "Pour rakı first, then add cold water; enjoy alongside meze, fish, melon, and white cheese."
+    },
+    "kirmizi_sarap": {
+      "taste_desc": "Wines fermented on dark grape skins with tannin structure, red/dark fruit, and spice profiles.",
+      "aroma_notes": [
+        "Cherry & Blackberry",
+        "Tannin",
+        "Spice"
+      ],
+      "serve_tip": "14–18 °C · See the Guide → Wines tab for detailed country and grape notes."
+    },
+    "beyaz_sarap": {
+      "taste_desc": "Crisp, tannin-free wines with bright acidity and notes of apple, pear, citrus, blossom, and minerality.",
+      "aroma_notes": [
+        "Citrus",
+        "Green Apple",
+        "Mineral Acidity"
+      ],
+      "serve_tip": "8–12 °C · Pairs well with fish, poultry, goat cheese, and olive-oil meze."
+    },
+    "roze_sarap": {
+      "taste_desc": "Refreshing summer wines tinted pink from brief skin contact, with fresh strawberry and pomegranate aromas.",
+      "aroma_notes": [
+        "Fresh Strawberry",
+        "Pomegranate",
+        "Bright Acidity"
+      ],
+      "serve_tip": "7–10 °C · Great with light dishes, seafood, and late-afternoon tables."
+    },
+    "sarap": {
+      "taste_desc": "Table wine showing red, white, or rosé character depending on the grape variety.",
+      "aroma_notes": [
+        "Grape",
+        "Balance",
+        "Food-Friendly"
+      ],
+      "serve_tip": "Serve by the glass at the appropriate temperature for its style."
+    },
+    "prosecco": {
+      "taste_desc": "Light, fruit-forward sparkling wine with lively bubbles and notes of green apple and peach.",
+      "aroma_notes": [
+        "Green Apple",
+        "Sparkling",
+        "Crisp"
+      ],
+      "serve_tip": "6–8 °C · Ideal for Spritzes and a French 75."
+    },
+    "sampanya": {
+      "taste_desc": "Prestigious sparkling wine with fine bubbles, brioche toastiness, roasted hazelnut, and vibrant citrus acidity.",
+      "aroma_notes": [
+        "Brioche",
+        "Citrus",
+        "Fine Bubbles"
+      ],
+      "serve_tip": "6–8 °C · Classic for celebrations and seafood pairings."
+    },
+    "cava": {
+      "taste_desc": "Spanish sparkling wine made by the traditional Champagne method, drier with apple and almond notes.",
+      "aroma_notes": [
+        "Dry Apple",
+        "Almond",
+        "Lively Bubbles"
+      ],
+      "serve_tip": "6–8 °C · High value-for-money pick for aperitifs."
+    },
+    "kopuklu_sarap": {
+      "taste_desc": "Naturally effervescent sparkling wine with crisp acidity and an appetizing finish.",
+      "aroma_notes": [
+        "Lively Bubbles",
+        "Citrus",
+        "Fresh"
+      ],
+      "serve_tip": "6–8 °C · Serve in a chilled tulip or flute glass."
+    },
+    "vermut": {
+      "taste_desc": "Dry, lightly oxidized white wine-based aperitif aromatized with botanical herbs.",
+      "aroma_notes": [
+        "Dry Herbs",
+        "Floral",
+        "Dry & Oxidized"
+      ],
+      "serve_tip": "Keep refrigerated after opening and use within 1 month."
+    },
+    "tatli_vermut": {
+      "taste_desc": "Sweet-bitter red aperitif wine enriched with caramel, cinnamon, wormwood, and dried fruit.",
+      "aroma_notes": [
+        "Wormwood",
+        "Dried Fruit",
+        "Spiced"
+      ],
+      "serve_tip": "Keep refrigerated after opening; classic for Negronis and Manhattans."
+    },
+    "bira": {
+      "taste_desc": "Refreshing malt body, light hop bitterness, and lively carbonated drinkability.",
+      "aroma_notes": [
+        "Barley Malt",
+        "Hops",
+        "Refreshing"
+      ],
+      "serve_tip": "4–6 °C · A clean base for Radler, Shandy, and Michelada."
+    },
+    "bugday_bira": {
+      "taste_desc": "Soft, hazy wheat beer with banana, clove, and subtle citrus notes from wheat malt and specialty yeast.",
+      "aroma_notes": [
+        "Banana & Clove",
+        "Wheat",
+        "Soft Foam"
+      ],
+      "serve_tip": "5–7 °C · Refreshing in summer with a thin lemon slice."
+    },
+    "ipa": {
+      "taste_desc": "Heavily hopped beer with pine resin, grapefruit, and tropical fruit aromatics and a pronounced bitter finish.",
+      "aroma_notes": [
+        "Grapefruit",
+        "Pine Resin",
+        "Bold Bitterness"
+      ],
+      "serve_tip": "7–9 °C · Excellent alongside spicy and rich foods."
+    },
+    "guinness": {
+      "taste_desc": "Irish dark stout with roasted barley coffee, dark chocolate, and a silky nitrogen foam head.",
+      "aroma_notes": [
+        "Roasted Coffee",
+        "Dark Chocolate",
+        "Creamy Foam"
+      ],
+      "serve_tip": "6–7 °C · Enjoy on its own or in an Irish Car Bomb."
+    },
+    "konyak": {
+      "taste_desc": "Grape wine distilled in copper pot stills and aged in oak, yielding dried apricot, vanilla, and warm spice.",
+      "aroma_notes": [
+        "Dried Apricot",
+        "Oak",
+        "Vanilla",
+        "Warming"
+      ],
+      "serve_tip": "Use in a Sidecar or sip neat as a post-dinner digestif."
+    },
+    "cachaca": {
+      "taste_desc": "Vegetal, grassy, and vibrant Brazilian distillate made from fresh sugarcane juice.",
+      "aroma_notes": [
+        "Sugarcane",
+        "Vegetal",
+        "Lively"
+      ],
+      "serve_tip": "Use for a Caipirinha with plenty of fresh lime and brown sugar."
+    },
+    "absinthe": {
+      "taste_desc": "Very high-ABV (55–70%) sharp, herbal classic spirit infused with wormwood, fennel, and anise.",
+      "aroma_notes": [
+        "Wormwood",
+        "Anise",
+        "Fennel",
+        "High ABV"
+      ],
+      "serve_tip": "Used in cocktails only as a few drops or a glass rinse/spray."
+    },
+    "sake": {
+      "taste_desc": "Japanese fermented rice beverage with delicate fruit (melon/pear), low acidity, and soft umami texture.",
+      "aroma_notes": [
+        "Umami",
+        "Melon & Pear",
+        "Soft"
+      ],
+      "serve_tip": "Serve chilled or warmed; shines in cucumber and yuzu cocktails."
+    },
+    "alkolsuz_cin": {
+      "taste_desc": "Zero-proof botanical distillate offering a non-alcoholic G&T experience with juniper, citrus, and herbal aromas.",
+      "aroma_notes": [
+        "Juniper",
+        "Citrus",
+        "0% Alcohol",
+        "Crisp"
+      ],
+      "serve_tip": "A light evening serve with tonic, ice, and an orange or lemon twist."
+    },
+    "angostura_bitters": {
+      "taste_desc": "The salt and pepper of cocktails: a concentrated blend of clove, cinnamon, cardamom, and bitter roots.",
+      "aroma_notes": [
+        "Clove",
+        "Cinnamon",
+        "Intense Bitter"
+      ],
+      "serve_tip": "Use just 2–4 dashes; it binds sweetness and acidity together."
+    },
+    "kahlua": {
+      "taste_desc": "Sweet coffee liqueur made with roasted Arabica beans, vanilla, and light caramel (16% ABV in Europe/TR, 20% ABV in the US).",
+      "aroma_notes": [
+        "Coffee",
+        "Vanilla",
+        "Sweet"
+      ],
+      "serve_tip": "Espresso Martini, Black Russian, or White Russian."
+    },
+    "baileys": {
+      "taste_desc": "A balance of Irish whiskey, rich cream, cocoa, and vanilla — like a liquid dessert after dinner.",
+      "aroma_notes": [
+        "Cream",
+        "Cocoa",
+        "Vanilla"
+      ],
+      "serve_tip": "Use in iced coffee or drink promptly in an Irish Car Bomb."
+    },
+    "amaretto": {
+      "taste_desc": "Sweet, smooth Italian liqueur with marzipan-like notes from roasted almonds and apricot kernels.",
+      "aroma_notes": [
+        "Almond",
+        "Marzipan",
+        "Sweet"
+      ],
+      "serve_tip": "Make an Amaretto Sour with generous fresh lemon juice and silky foam."
+    },
+    "murver_cicegi_likoru": {
+      "taste_desc": "Delicate, fragrant French liqueur with nuances of fresh elderflower, lychee, pear, and grapefruit.",
+      "aroma_notes": [
+        "Elderflower",
+        "Lychee",
+        "Floral",
+        "Elegant"
+      ],
+      "serve_tip": "Indispensable for a Hugo Spritz (Prosecco + soda water + fresh mint)."
+    },
+    "seftali_likoru": {
+      "taste_desc": "Sweet ripe peach flavor widely used in fruity, easy-drinking cocktails.",
+      "aroma_notes": [
+        "Peach",
+        "Fruity",
+        "Sweet"
+      ],
+      "serve_tip": "Bellini, Sex on the Beach, and Kiss."
+    },
+    "carkifelek_likoru": {
+      "taste_desc": "Vibrant aroma liqueur packed with tart-sweet tropical passion fruit intensity.",
+      "aroma_notes": [
+        "Passion Fruit",
+        "Tropical",
+        "Sweet-Tart"
+      ],
+      "serve_tip": "Pornstar Martini, East 8 Hold-Up, and Gin Passion Tonic."
+    },
+    "tonik": {
+      "taste_desc": "Crisp, quinine-driven bitterness and lively carbonation; the closest partner to gin, Becherovka, and vermouth.",
+      "aroma_notes": [
+        "Quinine Bitterness",
+        "High Carbonation",
+        "Crisp"
+      ],
+      "serve_tip": "Store chilled and pour gently down the side of the glass to preserve fizz."
+    },
+    "salgam_suyu": {
+      "taste_desc": "Traditional Anatolian fermented drink made from purple carrot and turnip (şalgam): salty, tart, sharp, and rich in umami.",
+      "aroma_notes": [
+        "Fermented",
+        "Salty-Tart",
+        "Spicy / Mild",
+        "Umami"
+      ],
+      "serve_tip": "Produces extraordinary results in Bloody Mary riffs and the Anatolian Şalgam Mule."
+    },
+    "limon_suyu": {
+      "taste_desc": "Bright citric acidity that forms the backbone of a cocktail, balancing sweetness and high proof in seconds.",
+      "aroma_notes": [
+        "Bright Acid",
+        "Fresh",
+        "Citrus"
+      ],
+      "serve_tip": "Always squeeze fresh right before serving."
+    },
+    "seker_surubu": {
+      "taste_desc": "Neutral sweetener that softens sourness and bitterness while lending a velvety body (1:1 classic, 2:1 rich).",
+      "aroma_notes": [
+        "Neutral Sweetness",
+        "Balancer",
+        "Body"
+      ],
+      "serve_tip": "If you prefer less sugar, reduce the amount by 25–30%."
+    },
+    "bal_surubu": {
+      "taste_desc": "Floral, rounded natural sweetener with deeper aroma than refined sugar (thinned 1:1 with warm water).",
+      "aroma_notes": [
+        "Natural Honey",
+        "Floral",
+        "Smooth"
+      ],
+      "serve_tip": "Wonderful in Bee's Knees, Gold Rush, and rakı sour cocktails."
+    },
+    "_default": {
+      "taste_desc": "This ingredient supports balance, aroma, texture, or freshness in cocktails.",
+      "aroma_notes": [
+        "Balancer",
+        "Home Bar"
+      ],
+      "serve_tip": "Adjust the suggested measure in 5 ml steps to suit your palate."
+    },
+    "blue_curacao": {
+      "taste_desc": "Bright blue, sweet bitter-orange peel liqueur. Brings vivid color and citrus sweetness to cocktails.",
+      "aroma_notes": [
+        "Bitter Orange Peel",
+        "Orange",
+        "Sweet"
+      ],
+      "serve_tip": "Ideal for refreshing tall drinks with lemon juice and plain or lemon-lime soda."
+    },
+    "jagermeister": {
+      "taste_desc": "Herbal, spiced German liqueur with licorice notes. Subtle sweetness is offset by bold botanical bitterness.",
+      "aroma_notes": [
+        "Licorice",
+        "Anise",
+        "Spice",
+        "Herbal"
+      ],
+      "serve_tip": "Serve ice-cold or in citrus- and ginger-based cocktails."
+    },
+    "nane_likoru": {
+      "taste_desc": "Cooling menthol and sweet peppermint profile (Crème de Menthe). Brings freshness to chocolate and cream cocktails.",
+      "aroma_notes": [
+        "Fresh Mint",
+        "Menthol",
+        "Sweet Syrup"
+      ],
+      "serve_tip": "Use sparingly (15–20 ml) in classics like the Grasshopper and Stinger."
+    },
+    "orange_bitters": {
+      "taste_desc": "Extract of dried bitter orange peel, cardamom, and spice. Adds deep citrus brightness without adding sugar.",
+      "aroma_notes": [
+        "Bitter Orange",
+        "Cardamom",
+        "Dry Spice"
+      ],
+      "serve_tip": "Add 1–2 dashes to a Martini, Negroni, or Old Fashioned."
+    },
+    "peychauds_bitters": {
+      "taste_desc": "Red botanical bitters from New Orleans. Lighter than Angostura, with floral, cherry, and anise tones.",
+      "aroma_notes": [
+        "Anise",
+        "Red Cherry",
+        "Floral",
+        "Light Bitter"
+      ],
+      "serve_tip": "An essential 2–3 dash aromatic touch for a Sazerac or Vieux Carré."
+    },
+    "damla_sakizi_likoru": {
+      "taste_desc": "Piney, cooling, lightly sweet aromatic profile from natural Aegean mastic resin (mastiha).",
+      "aroma_notes": [
+        "Mastiha",
+        "Pine Resin",
+        "Fresh"
+      ],
+      "serve_tip": "Great in Mediterranean-style cocktails with lemon, basil, gin, or chilled sparkling mineral water."
+    },
+    "visne_suyu": {
+      "taste_desc": "Delivers rich red-fruit intensity and sharp sweet-tart balance. BarOS's strongest local substitute for cranberry juice.",
+      "aroma_notes": [
+        "Sour Cherry",
+        "Sweet-Tart",
+        "Red Fruit"
+      ],
+      "serve_tip": "When subbing for cranberry juice, add +5 ml lemon juice if sweetness creeps up."
+    },
+    "ananas_suyu": {
+      "taste_desc": "Tropical, juicy, foam-prone juice. Shakes into a silky head that adds body to cocktails.",
+      "aroma_notes": [
+        "Ripe Pineapple",
+        "Tropical",
+        "Natural Foam"
+      ],
+      "serve_tip": "Balance with lemon or lime in hard-shaken tropical and rum/vodka cocktails."
+    },
+    "portakal_suyu": {
+      "taste_desc": "Classic citrus base with round sweetness and soft acidity. Pairs effortlessly with tequila, vodka, and sparkling wine.",
+      "aroma_notes": [
+        "Sweet Orange",
+        "Citrus",
+        "Soft Body"
+      ],
+      "serve_tip": "Whenever possible, use freshly squeezed and strained juice for Mimosa and Tequila Sunrise."
+    },
+    "greyfurt_suyu": {
+      "taste_desc": "Combines crisp citrus tartness with delicate pith bitterness. Quickly brightens sweet liqueurs and aperitifs.",
+      "aroma_notes": [
+        "Pink Grapefruit",
+        "Light Bitterness",
+        "Bright Acidity"
+      ],
+      "serve_tip": "Shines with a pinch of salt in a Paloma, Sea Breeze, and Aperol or gin cocktails."
+    },
+    "elma_suyu": {
+      "taste_desc": "Clean, crisp-sweet juice that pairs seamlessly with warm spices like cinnamon and ginger.",
+      "aroma_notes": [
+        "Green/Red Apple",
+        "Sweet",
+        "Crisp"
+      ],
+      "serve_tip": "Balance with lemon in whiskey, gin, and spiced autumn/winter mocktails."
+    },
+    "kizilcik_suyu": {
+      "taste_desc": "Dry, astringent, distinctly tart red-berry character. The original mixer in vodka-citrus classics like the Cosmopolitan.",
+      "aroma_notes": [
+        "Cranberry",
+        "Tart & Dry",
+        "Astringent"
+      ],
+      "serve_tip": "If unavailable, substitute sour cherry juice plus a few extra drops of lemon juice."
+    },
+    "nar_suyu": {
+      "taste_desc": "Deep ruby Anatolian fruit profile with tart, astringent complexity — far more layered than simple syrup.",
+      "aroma_notes": [
+        "Pomegranate",
+        "Tart-Tannic",
+        "Red Fruit"
+      ],
+      "serve_tip": "Brings low-sugar natural balance to gin, rakı, and soda-based Anatolian spritzes."
+    },
+    "domates_suyu": {
+      "taste_desc": "Savory cocktail base rich in umami with earthy-salty depth. Gains layered complexity with hot sauce and spices.",
+      "aroma_notes": [
+        "Ripe Tomato",
+        "Umami",
+        "Salty & Full-Bodied"
+      ],
+      "serve_tip": "Do not shake in a Bloody Mary or Adana Mary; gently roll over ice instead."
+    },
+    "gazoz": {
+      "taste_desc": "Classic lightly sweet, bright lemony, briskly carbonated mixer (gazoz). Refreshes tall drinks and softens spirit edge.",
+      "aroma_notes": [
+        "Lemon Peel",
+        "Lively Fizz",
+        "Sweet"
+      ],
+      "serve_tip": "Pour last over ice and give a single gentle stir so the fizz stays intact."
+    },
+    "sade_gazoz": {
+      "taste_desc": "Classic Turkish clear soda (gazoz) with subtle vanilla and light citrus notes. Slightly softer and sweeter than lemon-lime soda.",
+      "aroma_notes": [
+        "Clear Sweet",
+        "Light Citrus",
+        "High Carbonation"
+      ],
+      "serve_tip": "Serve chilled as a topper in tall gin, vodka, or Blue Curaçao drinks."
+    },
+    "frambuazli_gazoz": {
+      "taste_desc": "Lively, nostalgic Turkish raspberry-flavored soda (gazoz). Adds color and sparkle to fruity cocktails and mocktails.",
+      "aroma_notes": [
+        "Raspberry",
+        "Red Fruit",
+        "Lively Fizz"
+      ],
+      "serve_tip": "Use plenty of ice and fresh lemon or mint to freshen up the sweetness."
+    },
+    "portakalli_gazoz": {
+      "taste_desc": "Fizzy, vibrant sweet orange soda. Handy for softening slightly bitter aperitifs and spritz-style drinks.",
+      "aroma_notes": [
+        "Orange",
+        "Sweet",
+        "Fizzy"
+      ],
+      "serve_tip": "Pour chilled into bitter/Aperol or white wine summer spritzes."
+    },
+    "mandalinali_gazoz": {
+      "taste_desc": "Aromatic, refreshing soda with bright peel notes reminiscent of Bodrum tangerines.",
+      "aroma_notes": [
+        "Tangerine Peel",
+        "Aegean Citrus",
+        "Crisp Fizz"
+      ],
+      "serve_tip": "A superb topper for gin, tequila, or alcohol-free basil summer drinks."
+    },
+    "ginger_ale": {
+      "taste_desc": "Smooth amber ginger-flavored soda. Much gentler in spice and sweeter than ginger beer.",
+      "aroma_notes": [
+        "Soft Ginger",
+        "Light Caramel",
+        "Fizzy"
+      ],
+      "serve_tip": "Serve over ice with a lemon slice for a Whiskey Ginger or Horse's Neck."
+    },
+    "greyfurt_sodasi": {
+      "taste_desc": "Dry, crisp, sparkling pink grapefruit soda. Leaves a lighter finish than sweet fruit juices.",
+      "aroma_notes": [
+        "Pink Grapefruit",
+        "Dry & Slightly Bitter",
+        "Lively Fizz"
+      ],
+      "serve_tip": "Indispensable for tequila Palomas and tall gin or vodka drinks."
+    },
+    "maden_suyu": {
+      "taste_desc": "Naturally sparkling mineral water with a subtly saline, crisp texture. Rounder and more mineral on the palate than plain club soda.",
+      "aroma_notes": [
+        "Natural Mineral",
+        "Crisp Bubbles",
+        "Sugar-Free"
+      ],
+      "serve_tip": "Great for low-sugar spritzes, Skinny Bitch, and lengthening rakı or fruit juice serves."
+    },
+    "soda": {
+      "taste_desc": "Neutral, clean, highly carbonated club soda. Lengthens and lightens cocktails while opening up aromas without altering flavor.",
+      "aroma_notes": [
+        "Neutral",
+        "High Carbonation",
+        "Zero Sugar"
+      ],
+      "serve_tip": "Always add chilled in Spritz, Gin Fizz, Mojito, and Highball recipes."
+    },
+    "kola": {
+      "taste_desc": "Balanced blend of caramel, cinnamon, citrus, and lightly bitter kola nut. Bonds strongly with dark rum and whiskey.",
+      "aroma_notes": [
+        "Caramel",
+        "Sweet Spice",
+        "Citrus & Fizz"
+      ],
+      "serve_tip": "Balance with fresh lemon or lime juice in a Cuba Libre or Long Island Iced Tea."
+    },
+    "enerji_icecegi": {
+      "taste_desc": "Sweet-tart, intensely fruity, highly carbonated functional drink. Rapidly masks the edge of bitter herbal liqueurs.",
+      "aroma_notes": [
+        "Sweet Tropical",
+        "Lively Fizz",
+        "Tart Finish"
+      ],
+      "serve_tip": "Serve cold in a Jäger Bomb or Whiskey & Energy; low- or zero-sugar versions keep it balanced."
+    },
+    "agave_surubu": {
+      "taste_desc": "Richer than neutral simple syrup, offering light caramel and vegetal sweetness that makes tequila and mezcal shine.",
+      "aroma_notes": [
+        "Agave Plant",
+        "Light Caramel",
+        "Clean Sweetness"
+      ],
+      "serve_tip": "In a Tommy's Margarita, use slightly less than 1:1 simple syrup (10–15 ml)."
+    },
+    "carkifelek_surubu": {
+      "taste_desc": "Non-alcoholic, bright yellow-orange sweetener packed with tangy tropical passion fruit flavor.",
+      "aroma_notes": [
+        "Passion Fruit",
+        "Tropical",
+        "Sweet-Tart"
+      ],
+      "serve_tip": "15 ml is plenty for Pornstar-style cocktails and alcohol-free tropical mocktails."
+    },
+    "nar_surubu": {
+      "taste_desc": "Deep red, sweet, rich grenadine-style syrup. Adds both sweetness and a layered sunrise gradient to cocktails.",
+      "aroma_notes": [
+        "Sweet Pomegranate",
+        "Red Fruit",
+        "Rich Texture"
+      ],
+      "serve_tip": "Drizzle slowly down the side of an iced glass for a layered Tequila Sunrise."
+    },
+    "visne_surubu": {
+      "taste_desc": "Much thicker, syrupy, sweet-tart sour cherry concentrate compared to sour cherry juice.",
+      "aroma_notes": [
+        "Rich Sour Cherry",
+        "Syrupy",
+        "Sweet-Tart"
+      ],
+      "serve_tip": "Creates an instant refreshing mocktail or cocktail layer with soda water and lemon juice."
+    },
+    "vanilya_surubu": {
+      "taste_desc": "Warm, soft, creamy vanilla sweetness. Brings silky roundness to spiced, coffee, and tropical cocktails.",
+      "aroma_notes": [
+        "Vanilla Bean",
+        "Creamy Sweet",
+        "Warm"
+      ],
+      "serve_tip": "Use 10 ml in an Espresso Martini, Pornstar Martini, or spicy chili cocktails."
+    },
+    "espresso": {
+      "taste_desc": "Intensely roasted, bittersweet coffee base rich in crema. Produces a lasting velvety foam when shaken.",
+      "aroma_notes": [
+        "Roasted Coffee",
+        "Dark Cocoa",
+        "Full Body"
+      ],
+      "serve_tip": "Chill espresso before shaking hard with ice to avoid excess dilution."
+    },
+    "turk_kahvesi": {
+      "taste_desc": "Finely ground, full-bodied traditional Anatolian coffee profile with hints of cardamom and chocolate.",
+      "aroma_notes": [
+        "Intense Coffee",
+        "Bitter",
+        "Earthy Aroma"
+      ],
+      "serve_tip": "Use chilled and strained (without grounds) in place of espresso for Anatolian-style Martinis."
+    },
+    "bergamot_cayi": {
+      "taste_desc": "Elegant, floral pairing of brisk black tea tannin and bergamot citrus oil (Earl Grey profile).",
+      "aroma_notes": [
+        "Bergamot Peel",
+        "Black Tea",
+        "Floral Tannin"
+      ],
+      "serve_tip": "Wonderful chilled as a brewed tea with gin or in alcohol-free lemon-honey mixes."
+    },
+    "hibiskus": {
+      "taste_desc": "Ruby-red, floral natural infusion with tart pomegranate/cranberry-like brightness. Vibrant and striking even unsweetened.",
+      "aroma_notes": [
+        "Hibiscus Blossom",
+        "Bright Tart",
+        "Floral"
+      ],
+      "serve_tip": "Adds color and acidity to iced teas, gin sours, and alcohol-free spritzes."
+    },
+    "soguk_yesil_cay": {
+      "taste_desc": "Lightly grassy, clean tea base with minimal astringency. Gently balances sweet fruit juices.",
+      "aroma_notes": [
+        "Green Tea",
+        "Grassy",
+        "Clean Finish"
+      ],
+      "serve_tip": "Use chilled in Palazzo Jungle and low-ABV summer tea cocktails."
+    },
+    "buz": {
+      "taste_desc": "A cocktail's most important 'invisible' ingredient: it does more than chill, opening spirits and setting balance through controlled dilution.",
+      "aroma_notes": [
+        "Chill",
+        "Dilution",
+        "Texture"
+      ],
+      "serve_tip": "The fuller the glass is packed with ice, the slower the drink melts and the colder it stays."
+    },
+    "su": {
+      "taste_desc": "Pure balancer that softens sharp alcohol and unlocks volatile aromatics in rakı, whiskey, and high-proof spirits.",
+      "aroma_notes": [
+        "Clean",
+        "Aroma Opener",
+        "Cold"
+      ],
+      "serve_tip": "In rakı, add cold water before ice to keep the aniseed clouding smooth and uniform."
+    },
+    "portakal": {
+      "taste_desc": "Sweet flesh with intensely aromatic essential oils in the peel. An expressed twist sets a drink's very first aroma.",
+      "aroma_notes": [
+        "Orange Oil",
+        "Sweet Citrus",
+        "Warm Aroma"
+      ],
+      "serve_tip": "Express the peel over the glass and drop it in for Negroni, Old Fashioned, and Spritzes."
+    },
+    "mandalina": {
+      "taste_desc": "Sweeter, softer, and more floral Aegean citrus than orange. Brings warmth to autumn and winter cocktails.",
+      "aroma_notes": [
+        "Sweet Tangerine",
+        "Floral Peel",
+        "Soft Acid"
+      ],
+      "serve_tip": "Use muddled slices or purée in gin, vodka, and whiskey sours."
+    },
+    "ananas": {
+      "taste_desc": "Fresh pineapple wedges or purée deliver much brighter acidity, tropical aroma, and pleasing tartness than boxed juice.",
+      "aroma_notes": [
+        "Fresh Pineapple",
+        "Tropical",
+        "Sweet-Tart"
+      ],
+      "serve_tip": "Muddle or use as garnish in tiki and summer cocktails."
+    },
+    "greyfurt": {
+      "taste_desc": "Crisp, tart flesh paired with peel oil that adds a sophisticated, bitter-perfumed aroma.",
+      "aroma_notes": [
+        "Grapefruit Peel",
+        "Bright Bitterness",
+        "Fresh"
+      ],
+      "serve_tip": "A fresh zest twist makes the aroma pop in a Gin & Tonic or Paloma."
+    },
+    "lime_suyu": {
+      "taste_desc": "Sharper, greener, and slightly more floral citrus acidity than lemon. The classic sour element in Margaritas and Daiquiris.",
+      "aroma_notes": [
+        "Lime",
+        "Sharp Tart",
+        "Herbal Aroma"
+      ],
+      "serve_tip": "In BarOS, fresh lemon juice can substitute for lime via the active substitution rule."
+    },
+    "yesil_erik": {
+      "taste_desc": "Crisp, juicy Anatolian summer fruit high in natural malic acid. Brings a unique tartness that shines alongside salt.",
+      "aroma_notes": [
+        "Green Plum",
+        "Crisp Tart",
+        "Spring Freshness"
+      ],
+      "serve_tip": "Lightly muddle in a shaker for gin/tequila sours, or pair with a pinch of salt in rakı cocktails."
+    },
+    "kavun": {
+      "taste_desc": "Juicy, honeyed, fragrant Aegean summer melon. A classic yet refined match with rakı, gin, and white wine.",
+      "aroma_notes": [
+        "Ripe Melon",
+        "Honeyed Sweet",
+        "Cooling"
+      ],
+      "serve_tip": "Lightly muddle small cubes and double-strain, or drop them in frozen."
+    },
+    "kereviz_sapi": {
+      "taste_desc": "Green, lightly salty-herbaceous, crunchy savory garnish. Brings signature freshness to a Bloody Mary.",
+      "aroma_notes": [
+        "Green Herb",
+        "Salty Freshness",
+        "Crisp Texture"
+      ],
+      "serve_tip": "Serve as both stirrer and aroma accent in tomato-based and savory cocktails."
+    },
+    "salatalik": {
+      "taste_desc": "High-water, cooling ingredient adding delicate melon-like green freshness. Especially opens up botanical gins.",
+      "aroma_notes": [
+        "Fresh Cucumber",
+        "Watery Freshness",
+        "Green Aroma"
+      ],
+      "serve_tip": "Muddle into a Collins or wrap a long ribbon inside a Gin & Tonic glass."
+    },
+    "jalapeno": {
+      "taste_desc": "Fresh green-pepper snap paired with lively, controllable heat. Warms up citrus and fruit-driven drinks.",
+      "aroma_notes": [
+        "Green Chili",
+        "Lively Heat",
+        "Herbal"
+      ],
+      "serve_tip": "Use 2 deseeded slices; double-strain promptly so it does not steep too long."
+    },
+    "taze_zencefil": {
+      "taste_desc": "Bright, lemony, tingling natural spice heat. Adds strong warmth without extra syrup.",
+      "aroma_notes": [
+        "Sharp Ginger",
+        "Citrus",
+        "Spicy Warmth"
+      ],
+      "serve_tip": "Lightly muddle 2 thin slices for Mules, Penicillins, or citrus mocktails."
+    },
+    "taze_nane": {
+      "taste_desc": "Cooling menthol and crisp garden freshness. Gently slapping in the palm releases aroma without turning it bitter.",
+      "aroma_notes": [
+        "Fresh Mint",
+        "Menthol",
+        "Garden Freshness"
+      ],
+      "serve_tip": "Press gently in a Mojito; avoid shredding the leaves so bitter chlorophyll stays out."
+    },
+    "taze_feslegen": {
+      "taste_desc": "Aromatic green herb with light anise, sweet peppery snap, and sunny Mediterranean character.",
+      "aroma_notes": [
+        "Basil",
+        "Light Anise",
+        "Green Mediterranean"
+      ],
+      "serve_tip": "Shake 5–6 leaves and double-strain for Gin Basil Smash and Limoncello cocktails."
+    },
+    "taze_reyhan": {
+      "taste_desc": "Purple-leafed Anatolian aromatic herb; sweeter, spicier, and more clove-like than green basil, with vibrant natural tint.",
+      "aroma_notes": [
+        "Purple Basil",
+        "Light Clove",
+        "Floral Hue"
+      ],
+      "serve_tip": "When it meets lemon juice and syrup acidity, it releases a stunning pink-purple color."
+    },
+    "taze_adacayi": {
+      "taste_desc": "Earthy, camphoraceous Mediterranean herb with subtle pine and mint cues. Turns sophisticated alongside citrus and grapefruit.",
+      "aroma_notes": [
+        "Sage",
+        "Earthy Herb",
+        "Light Pine"
+      ],
+      "serve_tip": "1–2 leaves are plenty; more can overpower the other aromatics."
+    },
+    "dereotu": {
+      "taste_desc": "Fresh, cooling green herb with gentle anise notes. Surprisingly harmonious with cucumber, green apple, gin, and vodka.",
+      "aroma_notes": [
+        "Dill",
+        "Light Anise",
+        "Fresh Green"
+      ],
+      "serve_tip": "Use a delicate sprig in Aegean- or Nordic-style cucumber gin or rakı cocktails."
+    },
+    "roka": {
+      "taste_desc": "Lightly peppery, nutty, lively leafy green note. Adds a culinary touch to savory and bright citrus drinks.",
+      "aroma_notes": [
+        "Peppery Green",
+        "Light Mustard",
+        "Fresh"
+      ],
+      "serve_tip": "Lightly muddle a small amount and double-strain in gin/vodka sours or savory spritzes."
+    },
+    "tuz": {
+      "taste_desc": "Does more than add salinity: softens bitterness, lifts citrus brightness, and balances sweetness.",
+      "aroma_notes": [
+        "Flavor Enhancer",
+        "Bitterness Softener",
+        "Mineral"
+      ],
+      "serve_tip": "Half a pinch of salt instantly rounds out grapefruit and sour cocktails."
+    },
+    "karabiber": {
+      "taste_desc": "Freshly cracked black pepper brings woody, pungent, aromatic warmth. A striking match with tomato juice, strawberry, and gin.",
+      "aroma_notes": [
+        "Fresh Black Pepper",
+        "Woody Heat",
+        "Sharp Aroma"
+      ],
+      "serve_tip": "Finish a Bloody Mary, Adana Mary, or strawberry/purple-basil gin cocktail with a pinch of fresh cracks."
+    },
+    "cubuk_tarcin": {
+      "taste_desc": "Sweet, woody, warming winter spice. Builds deep harmony with apple, whiskey, dark rum, and hibiscus.",
+      "aroma_notes": [
+        "Cinnamon",
+        "Warm Spice",
+        "Sweet Wood"
+      ],
+      "serve_tip": "Use for syrup infusions or as a garnish in hot and winter cocktails."
+    },
+    "sumak": {
+      "taste_desc": "Lemony, fruity, dry-tart traditional Anatolian spice. Iconic when blended with salt on a glass rim.",
+      "aroma_notes": [
+        "Tart Fruity",
+        "Lemony",
+        "Anatolian Spice"
+      ],
+      "serve_tip": "Mix 1:1 with sea salt to rim a Margarita or Adana Mary glass."
+    },
+    "pul_biber": {
+      "taste_desc": "Isot and Turkish chili flakes (pul biber) bring smoky-fruity aroma and warm chili heat, contrasting sweetly with tropical fruit or tomato.",
+      "aroma_notes": [
+        "Smoky Chili",
+        "Fruity Heat",
+        "Warmth"
+      ],
+      "serve_tip": "Blend with salt on the rim and try it with a Spicy Margarita or Adana Mary."
+    },
+    "kakule_karanfil": {
+      "taste_desc": "Aromatic blend of bright, slightly minty-citrus cardamom and sharp, warming clove.",
+      "aroma_notes": [
+        "Cardamom",
+        "Clove",
+        "Warm Exotic Spice"
+      ],
+      "serve_tip": "Use sparingly in winter syrups, steeped teas, or whiskey and rum infusions."
+    },
+    "worcestershire_sos": {
+      "taste_desc": "Salty, lightly tangy sauce with deep umami notes (tamarind, anchovy, spice). Adds backbone to savory cocktails.",
+      "aroma_notes": [
+        "Umami",
+        "Spiced Tang",
+        "Depth"
+      ],
+      "serve_tip": "Add 3–4 dashes to a Bloody Mary or Adana Mary."
+    },
+    "tabasco": {
+      "taste_desc": "Vinegary, crisp, clean red-pepper heat. Leaves a lively, stimulating warmth in the glass.",
+      "aroma_notes": [
+        "Sharp Heat",
+        "Vinegar Tang",
+        "Chili"
+      ],
+      "serve_tip": "Add drop by drop and taste as you go — heat tolerance varies quickly from person to person."
+    },
+    "vegan_kopuk": {
+      "taste_desc": "Completely tasteless and odorless plant-based foamer. Creates a velvety crown without egg-white aroma.",
+      "aroma_notes": [
+        "Odorless",
+        "Silky Foam",
+        "Vegan"
+      ],
+      "serve_tip": "Add 2–4 drops to sours and dry-shake (without ice) for 10 seconds."
+    },
+    "aquafaba": {
+      "taste_desc": "Chickpea cooking liquid that whips up a dense, long-lasting foam very similar to egg white. Imperceptible when measured properly.",
+      "aroma_notes": [
+        "Lasting Foam",
+        "Soft Texture",
+        "Plant-Based"
+      ],
+      "serve_tip": "Replace 1 egg white with 20–30 ml chilled aquafaba; dry-shake first, then shake with ice."
+    },
+    "yumurta_aki": {
+      "taste_desc": "Classic sour ingredient with a nearly neutral flavor that gives drinks a creamy, plush, glossy white foam.",
+      "aroma_notes": [
+        "Velvety Foam",
+        "Plush Texture",
+        "Classic Sour"
+      ],
+      "serve_tip": "Dry-shake with fresh pasteurized egg white, or swap for vegan foamer if preferred."
+    },
+    "sut": {
+      "taste_desc": "Lightly sweet, smooth dairy balancer that tames spirit harshness. Pairs well with coffee and spice liqueurs.",
+      "aroma_notes": [
+        "Soft & Creamy",
+        "Lightly Sweet",
+        "Milk"
+      ],
+      "serve_tip": "Use chilled in White Russians and creamy coffee cocktails; avoid mixing with acidic fruit juices."
+    },
+    "krema": {
+      "taste_desc": "Dense, velvety, rich texture that turns coffee, chocolate, nut, and sweet liqueur cocktails into dessert-like pours.",
+      "aroma_notes": [
+        "Rich Cream",
+        "Velvety",
+        "Smooth"
+      ],
+      "serve_tip": "In a White Russian, float over ice by pouring slowly across the back of a bar spoon."
+    },
+    "hindistan_cevizi_kremasi": {
+      "taste_desc": "Rich, creamy, intensely tropical coconut texture. Forms the classic Piña Colada balance with pineapple and white rum.",
+      "aroma_notes": [
+        "Coconut",
+        "Creamy",
+        "Tropical"
+      ],
+      "serve_tip": "Shake well before using; shake hard with ice in a Piña Colada for a frothy finish."
+    },
+    "pembe_cin": {
+      "taste_desc": "Refreshing gin style layering red-fruit notes like strawberry, raspberry, rhubarb, or pink grapefruit over classic juniper.",
+      "aroma_notes": [
+        "Strawberry",
+        "Red Berries",
+        "Light Juniper"
+      ],
+      "serve_tip": "Serve cold in a copa glass with pink or light tonic and fresh red berries."
+    },
+    "narenciye_cin": {
+      "taste_desc": "Bright, refreshing citrus-forward gin highlighting lemon, blood orange, Seville orange, or yuzu peels.",
+      "aroma_notes": [
+        "Citrus Peel",
+        "Lemon / Orange",
+        "Juniper"
+      ],
+      "serve_tip": "Balances beautifully with Mediterranean tonic and fresh rosemary or a citrus slice."
+    },
+    "armutlu_votka": {
+      "taste_desc": "Smooth-drinking flavored vodka carrying crisp, juicy green pear notes.",
+      "aroma_notes": [
+        "Pear",
+        "Clean Grain",
+        "Light Floral"
+      ],
+      "serve_tip": "Makes a refreshing highball with lemon juice, ginger ale, or ginger sodas."
+    },
+    "ahududulu_votka": {
+      "taste_desc": "Flavored vodka with ripe raspberry and red woodland berry notes, adding fruity depth to cocktails.",
+      "aroma_notes": [
+        "Raspberry",
+        "Red Fruit",
+        "Lively"
+      ],
+      "serve_tip": "Great in easy-drinking summer cocktails with lemonade, club soda, or pineapple juice."
+    },
+    "narenciye_votka": {
+      "taste_desc": "Flavored vodka infused with lemon, lime, tangerine, or grapefruit peel essence for sugar-free brightness.",
+      "aroma_notes": [
+        "Citrus",
+        "Lively",
+        "Clean"
+      ],
+      "serve_tip": "Ideal for tart, refreshing serves like a Cosmopolitan, Vodka Soda, or Lemon Drop."
+    },
+    "vanilyali_votka": {
+      "taste_desc": "Flavored vodka with creamy vanilla and subtle caramel notes, crafted for dessert and coffee cocktails.",
+      "aroma_notes": [
+        "Vanilla",
+        "Sweet Spice",
+        "Smooth"
+      ],
+      "serve_tip": "Builds an aromatic layer in Espresso Martinis and Passion Fruit / Pornstar-style recipes."
+    },
+    "meyveli_votka": {
+      "taste_desc": "Summery, tropical fruit-based vodka with peach, watermelon, or pineapple character.",
+      "aroma_notes": [
+        "Tropical Fruit",
+        "Sweet",
+        "Fresh"
+      ],
+      "serve_tip": "Makes quick summer drinks with iced club soda, iced tea, or citrus juices."
+    },
+    "biberli_votka": {
+      "taste_desc": "Spicy, crisp, appetite-whetting vodka infused with black pepper and chili notes.",
+      "aroma_notes": [
+        "Black Pepper",
+        "Chili Pepper",
+        "Spicy"
+      ],
+      "serve_tip": "Adds a signature kick to Bloody Mary, Adana Mary, and tomato or şalgam-based drinks."
+    },
+    "safari": {
+      "taste_desc": "Sweet, sunny tropical liqueur blending mango, papaya, passion fruit, and lime.",
+      "aroma_notes": [
+        "Mango",
+        "Passion Fruit",
+        "Papaya"
+      ],
+      "serve_tip": "Reduce simple syrup when using it in green tea, pineapple, lemon, or bourbon sour builds."
+    },
+    "pembe_tonik": {
+      "taste_desc": "Lightly fruity tonic adding cherry blossom and red-berry aroma to classic quinine bitterness.",
+      "aroma_notes": [
+        "Cherry Blossom",
+        "Red Fruit",
+        "Light Quinine"
+      ],
+      "serve_tip": "Serve chilled in an iced copa glass so it complements pink and fruity gins without overpowering them."
+    },
+    "cilekli_soda": {
+      "taste_desc": "Strawberry-flavored, sparkling, refreshing mixer useful for summer spritzes and pink gin tall drinks.",
+      "aroma_notes": [
+        "Strawberry",
+        "Fizzy",
+        "Fruity"
+      ],
+      "serve_tip": "Cut with half a measure of plain club soda for a lower-sugar balance."
+    },
+    "limonata": {
+      "taste_desc": "Classic sweet-tart lemon drink offering a still, softly acidic body.",
+      "aroma_notes": [
+        "Lemon",
+        "Sweet-Tart",
+        "Fresh"
+      ],
+      "serve_tip": "Homemade lightly sweetened lemonade completely eliminates artificial notes in drinks like a Blue Lagoon."
+    },
+    "sweet_and_sour": {
+      "taste_desc": "Convenient pre-balanced sour base combining equal parts lemon/lime acidity and simple syrup.",
+      "aroma_notes": [
+        "Lemon",
+        "Balanced Sweet",
+        "Lively"
+      ],
+      "serve_tip": "Using freshly squeezed lemon juice plus 1:1 simple syrup always delivers a cleaner result than bottled mix."
+    },
+    "kelebek_cayi": {
+      "taste_desc": "Neutral, lightly earthy-herbal flower whose infusion shifts from cobalt blue to purple-pink with acidity (lemon).",
+      "aroma_notes": [
+        "Light Herbal",
+        "Color-Changing",
+        "Natural"
+      ],
+      "serve_tip": "Infuse in gin or vodka for 2–4 hours, then squeeze in lemon juice tableside for dramatic effect."
+    },
+    "cilek": {
+      "taste_desc": "Sweet, juicy, aromatic red berry; adds natural color and fragrance to cocktails when muddled.",
+      "aroma_notes": [
+        "Fresh Strawberry",
+        "Sweet",
+        "Fresh"
+      ],
+      "serve_tip": "When pairing with mint, muddle the strawberries first, then add the mint gently."
+    },
+    "kirmizi_meyveler": {
+      "taste_desc": "Lightly sweet-tart red woodland berries such as blackberries, raspberries, and blueberries.",
+      "aroma_notes": [
+        "Blackberry",
+        "Raspberry",
+        "Fresh"
+      ],
+      "serve_tip": "Muddle for vibrant purée color or float whole as a garnish on a Gin Pink."
+    },
+    "yesil_zeytin": {
+      "taste_desc": "Briny, umami, lightly oily character that gives sharp balance to bold, dry gin cocktails.",
+      "aroma_notes": [
+        "Salty",
+        "Brine",
+        "Umami"
+      ],
+      "serve_tip": "Traditionally skewered singly or in threes (never an even number) on a cocktail pick in a Gin Martini."
+    },
+    "sogan_tursusu": {
+      "taste_desc": "Tangy, lightly salty, and aromatic pickled pearl onions that give a Gibson Martini its crisp, savory signature.",
+      "aroma_notes": [
+        "Tangy",
+        "Brine",
+        "Sharp"
+      ],
+      "serve_tip": "Rest 2–3 well-drained cocktail pearl onions inside a chilled coupe or Martini glass."
+    },
+    "pudra_sekeri": {
+      "taste_desc": "Finely milled powdered sugar that dissolves rapidly in cold citrus juices and clings neatly to glass rims.",
+      "aroma_notes": [
+        "Clean Sweetness",
+        "Fast-Dissolving"
+      ],
+      "serve_tip": "Can be dusted in a thin band onto a lemon-moistened glass rim for a Gin Fizz."
+    },
+    "esmer_seker": {
+      "taste_desc": "Unrefined brown sugar with subtle molasses, caramel, and toffee aromatics.",
+      "aroma_notes": [
+        "Caramel",
+        "Molasses",
+        "Warm Sweetness"
+      ],
+      "serve_tip": "Gives deeper body in rum and whiskey cocktails when made into a 2:1 rich syrup."
+    },
+    "alkolsuz_bira": {
+      "taste_desc": "De-alcoholized (0.0% ABV) refreshing malt beverage with a light hop touch and clean finish.",
+      "aroma_notes": [
+        "Barley Malt",
+        "0.0% Alcohol",
+        "Refreshing"
+      ],
+      "serve_tip": "3–5 °C · Serve plain in a chilled glass or with a fresh lemon slice as a non-alcoholic Radler."
+    }
+  }
+}

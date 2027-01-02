@@ -1,0 +1,1152 @@
+{
+  "cosmopolitan": {
+    "name": "Cosmopolitan",
+    "description": "A classic, vibrant, and refined cocktail balancing orange liqueur, fresh citrus, and cranberry/sour cherry.",
+    "instructions": "Shake hard with plenty of ice for 12–15 seconds, then double strain into a chilled coupe glass with no ice.",
+    "adaptation_note": "If using 3 cl sour cherry juice instead of cranberry, bump the fresh lemon juice up to 2 cl to balance the sweetness.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Orange peel twist or thin slice",
+    "story": "An icon of 1980s modern bar culture, celebrated for its bright citrus and red berry balance.",
+    "pairing": "Aperitif · Light seafood & cheese board"
+  },
+  "sex-on-the-beach": {
+    "name": "Sex On The Beach",
+    "description": "A fruity, easy-drinking summer classic made with peach, orange, and sour cherry/cranberry juices.",
+    "instructions": "Shake all ingredients with ice and strain into a highball glass filled with fresh ice.",
+    "adaptation_note": "4 cl sour cherry juice is used directly in place of cranberry, giving a slightly sweeter finish.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Fresh orange slice and cocktail cherry",
+    "story": "A classic beach cocktail known for its upbeat, summery pairing of peach and red berry.",
+    "pairing": "Summer gatherings · Light bites"
+  },
+  "sea-breeze": {
+    "name": "Sea Breeze",
+    "description": "A refreshing, light highball classic pairing grapefruit's crisp bitterness with sour cherry/cranberry fruit.",
+    "instructions": "Add vodka to an ice-filled highball glass, then pour in the juices in order and stir gently with a bar spoon.",
+    "adaptation_note": "9 cl sour cherry juice in place of cranberry softly balances grapefruit's bitterness.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon or grapefruit slice",
+    "story": "A breezy summer highball that softens grapefruit's sharp freshness with sour cherry/cranberry acidity.",
+    "pairing": "Aperitif · Grilled fish and salads"
+  },
+  "east-8-hold-up": {
+    "name": "East 8 Hold-Up",
+    "description": "A modern London classic bringing together Aperol, passion fruit, and pineapple beneath a silky foam.",
+    "instructions": "Shake hard for 12–15 seconds until the pineapple juice foams up, then strain into a rocks glass filled with fresh ice.",
+    "adaptation_note": "Simple syrup is omitted in favor of passion fruit liqueur. For a sharper balance, increase lemon juice to 2.5 cl and lower the liqueur to 2.5 cl.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Fresh pineapple wedge or orange slice",
+    "story": "A modern classic born in London, uniting passion fruit and Aperol with pineapple.",
+    "pairing": "Early evening · Asian/spicy snacks"
+  },
+  "blue-lagoon": {
+    "name": "Blue Lagoon",
+    "description": "A turquoise, citrus-fresh, light and fizzy classic cocktail.",
+    "instructions": "Pour vodka and Blue Curaçao into an ice-filled highball glass, top with lemon soda, and stir gently.",
+    "adaptation_note": "Swap lemon soda for 10 cl homemade lemonade and 1 orange slice for a more balanced variation.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon wheel",
+    "story": "A timeless, refreshing fizzy party classic famous for its vivid turquoise hue.",
+    "pairing": "Party · Salted chips & crispy bites"
+  },
+  "bloody-mary": {
+    "name": "Bloody Mary",
+    "description": "A savory, spicy, full-bodied classic brunch and aperitif cocktail.",
+    "instructions": "Do not shake in a shaker. Roll with ice between two tins 4–5 times to mix; garnish with a celery stalk or pickle.",
+    "adaptation_note": "Season to taste with 3–4 drops of Tabasco, Worcestershire sauce, salt, and freshly cracked black pepper.",
+    "ice_note": "Plenty of ice cubes (in the glass)",
+    "garnish": "Celery stalk, lemon wedge, and black pepper",
+    "story": "Born in 1920s Paris, the quintessential savory-spicy brunch and mezze classic.",
+    "pairing": "Brunch · Olives, cheese & savory mezze"
+  },
+  "cherry-citrus-mule": {
+    "name": "Cherry Citrus Mule",
+    "description": "A light, refreshing, low-ABV blend of sour cherry, fresh lemon, and soda water.",
+    "instructions": "Add vodka, sour cherry juice, and lemon juice to an ice-filled highball glass; top with soda water and stir gently from the bottom up.",
+    "adaptation_note": "For lower sugar, use unsweetened 100% sour cherry juice.",
+    "ice_note": "Crushed ice or plenty of ice cubes",
+    "garnish": "Lemon slice and fresh mint",
+    "story": "A lively house riff on the classic Moscow Mule with sour cherry and bright citrus.",
+    "pairing": "Early evening · Spicy wings & tacos"
+  },
+  "palazzo-jungle": {
+    "name": "Palazzo Jungle",
+    "description": "A balanced, aromatic tall drink combining chilled green tea, pineapple, and tropical liqueurs.",
+    "instructions": "Shake all ingredients hard with plenty of ice and strain into a highball glass filled with fresh ice.",
+    "adaptation_note": "Uses 1:1 natural honey syrup instead of refined sugar.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Fresh mint sprig and pineapple frond",
+    "story": "A refreshing modern signature recipe marrying chilled green tea with tropical fruit.",
+    "pairing": "Aperitif · Grilled chicken & fresh mezze"
+  },
+  "burning-hot": {
+    "name": "Burning Hot",
+    "description": "A sweet-and-spicy signature cocktail with coconut, passion fruit, and fresh jalapeño.",
+    "instructions": "Lightly muddle 2–3 thin jalapeño slices at the bottom of a shaker; add the liquids and ice, shake hard, and double strain into a rocks glass.",
+    "adaptation_note": "A small amount of honey syrup also works smoothly in place of vanilla syrup.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Thin jalapeño slice",
+    "story": "A bold balance of flavor that sparks passion fruit sweetness with fresh jalapeño heat.",
+    "pairing": "Start of the night · Grilled meats & spicy mezze"
+  },
+  "gin-fizz": {
+    "name": "Gin Fizz",
+    "description": "A crisp, classic highball made with fresh lemon juice, balanced sugar syrup, and fizzy soda water.",
+    "instructions": "Shake all ingredients except soda water (gin, lemon juice, and sugar syrup) hard with ice, strain into an ice-filled highball glass, and gently top with soda water.",
+    "adaptation_note": "Omit the sugar syrup for an unsweetened serve (Gin Rickey style); add 1 egg white or vegan foamer for a silkier Silver Fizz foam.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon wheel",
+    "story": "A sparkling citrus classic that has been a staple of classic bartending exams since the 1800s.",
+    "pairing": "Aperitif · Olive oil mezze & mild cheeses"
+  },
+  "cucumber-collins": {
+    "name": "Collins (Cucumber)",
+    "description": "A garden-fresh classic gin cocktail brimming with crisp cucumber and lemon aroma.",
+    "instructions": "Muddle 4–5 cucumber pieces in a shaker, shake everything except soda water, fine strain into an ice-filled highball glass, and top with soda water.",
+    "adaptation_note": "Substitute 1.5–2 cl agave or honey syrup for refined sugar if preferred.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Long cucumber ribbon and lemon slice",
+    "story": "A refreshing garden cocktail that lengthens cucumber's juicy coolness with gin and sparkling soda.",
+    "pairing": "Summer afternoon · White cheese & cacık-inspired plates"
+  },
+  "blue-lake": {
+    "name": "Blue Lake",
+    "description": "A deep blue harmony of juniper, tonic bitterness, and Blue Curaçao citrus.",
+    "instructions": "Add gin, Blue Curaçao, 1 dash lemon juice, and tonic water to an ice-filled highball glass and stir gently.",
+    "adaptation_note": "Using 8 cl tonic water instead of the original 3 cl note yields a much more balanced and refreshing drink.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon wheel",
+    "story": "A crisp highball that balances blue orange liqueur against bitter tonic and juniper-forward gin.",
+    "pairing": "Aperitif · Seafood & calamari"
+  },
+  "around-the-world": {
+    "name": "Around the World",
+    "description": "A vivid green, tropical meeting of gin, crème de menthe, and pineapple juice.",
+    "instructions": "Shake hard with plenty of ice and strain into a chilled coupe glass.",
+    "adaptation_note": "True to its 1930s classic balance, mint liqueur is kept at 2 cl; add 1 cl fresh lemon juice for a drier profile.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Fresh mint leaf",
+    "story": "Inspired by the spirit of the 1939 World's Fair, a classic mint-and-pineapple coupe cocktail.",
+    "pairing": "Aperitif · Light chicken and fruit salads"
+  },
+  "pink-suzy": {
+    "name": "Pink Suzy / Pink Garden",
+    "description": "A fruity, lively pink spritz with pink gin, passion fruit liqueur, lime, and strawberry soda.",
+    "instructions": "Shake all ingredients except the strawberry soda with ice, strain into an ice-filled highball glass, and top with strawberry soda.",
+    "adaptation_note": "House-made unsweetened strawberry-infused gin delivers a more natural balance; fresh lemon juice can stand in for lime.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Fresh strawberry slice",
+    "story": "A house signature bringing fruity, floral notes into a low-ABV, refreshing highball balance.",
+    "pairing": "Brunch · Fruit tarts & soft cheeses"
+  },
+  "ninotchka": {
+    "name": "Ninotchka",
+    "description": "A sophisticated bittersweet aperitif of gin, Aperol, fresh grapefruit, and mint leaves.",
+    "instructions": "Shake all ingredients including fresh mint hard with ice and double strain into a chilled glass.",
+    "adaptation_note": "The crisp juniper profile builds a well-balanced bitter finish with Aperol and grapefruit.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Fresh mint leaf",
+    "story": "An elegant coupe bringing the bittersweet harmony of pink grapefruit and Aperol onto a gin backbone.",
+    "pairing": "Aperitif · Smoked fish & bruschetta"
+  },
+  "gin-passion-tonic": {
+    "name": "Gin Passion Tonic",
+    "description": "A light, tropical, aromatic twist on the classic Gin & Tonic with a touch of passion fruit.",
+    "instructions": "Add gin and passion fruit liqueur to a balloon glass packed with ice, pour chilled tonic down the side, and give it one gentle stir.",
+    "adaptation_note": "Serve with Premium Indian Tonic to highlight the citrus notes.",
+    "ice_note": "Plenty of ice cubes (balloon glass)",
+    "garnish": "Lemon wheel",
+    "story": "A Spanish copa-style take that lends exotic passion fruit aromatics to the classic Gin & Tonic.",
+    "pairing": "Aperitif · Seafood & light tapas"
+  },
+  "kiss": {
+    "name": "Kiss",
+    "description": "A graceful gin sour featuring peach liqueur, grapefruit, and a silky egg white foam.",
+    "instructions": "Dry shake without ice for 10–15 seconds first. Add ice, shake hard for another 10 seconds, and strain into a glass with no ice.",
+    "adaptation_note": "Fresh pasteurized egg white creates a velvety foam texture.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Pink grapefruit slice",
+    "story": "A delicate sour riff pairing peach and grapefruit with a silky dry-shaken foam.",
+    "pairing": "Romantic evening · Light starters"
+  },
+  "margarita": {
+    "name": "Margarita (Agave-Forward)",
+    "description": "The crisp, salted balance of 100% blue agave tequila, Cointreau, and fresh citrus.",
+    "instructions": "Salt half the rim of the glass. Shake ingredients hard with plenty of ice until thoroughly chilled and strain into a glass with no ice.",
+    "adaptation_note": "Be sure to use 100% blue agave Blanco tequila instead of mixto; no syrup needed.",
+    "ice_note": "Chilled glass, no ice (salted rim)",
+    "garnish": "Salt rim and lime/lemon slice",
+    "story": "Born along the Mexican border in the 1930s, the timeless pinnacle of the tequila–orange liqueur–citrus trio.",
+    "pairing": "Aperitif · Tacos, guacamole & grilled dishes"
+  },
+  "peach-margarita": {
+    "name": "Peach Margarita",
+    "description": "An aromatic variation of the classic Margarita softened with ripe peach notes.",
+    "instructions": "Shake hard with plenty of ice and strain into a chilled glass.",
+    "adaptation_note": "Works smoothly with fresh peach purée or a low-sugar peach liqueur.",
+    "ice_note": "Chilled glass, no ice (sugar rim)",
+    "garnish": "Thin lemon slice",
+    "story": "A fruity summer riff adding ripe peach softness to the classic Margarita.",
+    "pairing": "Summer evening · Mild cheese & nachos"
+  },
+  "tequila-sunrise": {
+    "name": "Tequila Sunrise",
+    "description": "A sunset-hued classic layered with orange juice and sinking sour cherry/pomegranate.",
+    "instructions": "Shake tequila and orange juice with ice and strain into an ice-filled highball glass. Slowly pour the sour cherry juice down the side; do not stir.",
+    "adaptation_note": "Natural sour cherry juice replaces grenadine to cut back on artificial sugar.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Orange slice and cocktail cherry",
+    "story": "The iconic 1970s colorful classic prized for its layered sunrise effect in the glass.",
+    "pairing": "Brunch · Fruit bites"
+  },
+  "cherry-breeze": {
+    "name": "Cherry Breeze",
+    "description": "A lively sweet-tart harmony of tequila, coconut, sour cherry, and pineapple.",
+    "instructions": "Shake all ingredients hard with plenty of ice and strain into an ice-filled glass.",
+    "adaptation_note": "Use agave syrup for a cleaner finish.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Cocktail cherry",
+    "story": "A tropical blend rounding tequila's clean agave taste with sour cherry, pineapple, and coconut.",
+    "pairing": "Party · Grilled chicken & spicy plates"
+  },
+  "sex-on-the-beach-tequila": {
+    "name": "Sex On The Beach (Tequila)",
+    "description": "A fruity summer cocktail with a bit more character thanks to a tequila-and-vodka base.",
+    "instructions": "Shake with plenty of ice and strain into a highball glass filled with fresh ice.",
+    "adaptation_note": "Sour cherry juice can be used in place of cranberry.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Orange slice",
+    "story": "A livelier, bolder spin on the classic recipe swapping in 100% agave tequila for vodka.",
+    "pairing": "Summer evening · Seafood & light bites"
+  },
+  "tangerine": {
+    "name": "Tangerine",
+    "description": "A citrus-bright balance of smooth Irish whiskey, Aperol, and fresh tangerine.",
+    "instructions": "Shake hard and strain into a rocks glass over a single large ice cube.",
+    "adaptation_note": "Uses tangerine purée or freshly squeezed tangerine juice.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Orange slice or tangerine peel",
+    "story": "A signature drink blending Irish whiskey's soft body with the bittersweet edge of tangerine and Aperol.",
+    "pairing": "Early evening · Nutty snacks & cheese"
+  },
+  "paradise-hell": {
+    "name": "Paradise Hell",
+    "description": "A deep digestif built on Irish whiskey, herbal coffee liqueur, lemon, and honey syrup.",
+    "instructions": "Shake long and hard until the honey syrup dissolves completely and the drink is icy cold, then strain into a rocks glass with fresh ice.",
+    "adaptation_note": "Pairs wonderfully as an after-dinner digestif and alongside rich grilled dishes.",
+    "ice_note": "Single large ice cube",
+    "garnish": "3 roasted coffee beans",
+    "story": "A dark, spiced meeting of triple-cask whiskey and cold-brewed herbal coffee liqueur.",
+    "pairing": "Digestif · Dark chocolate & tiramisu"
+  },
+  "pina-colada-classic": {
+    "name": "Piña Colada (Classic)",
+    "description": "The classic, velvety tropical union of white rum, pineapple juice, and cream of coconut.",
+    "instructions": "Shake all ingredients hard with plenty of ice for 15 seconds and strain into a hurricane glass packed with crushed ice. Can also be blended with crushed ice if desired.",
+    "adaptation_note": "The original Puerto Rican classic uses white rum, pineapple juice, and cream of coconut. Without cream of coconut, try a handy home swap: 3.5 cl white rum + 3 cl Malibu + 2 cl cream + 9 cl pineapple juice.",
+    "ice_note": "Plenty of crushed ice",
+    "garnish": "Pineapple wedge and frond",
+    "story": "Born in Puerto Rico in 1954, the classic that became the global emblem of tropical cocktails.",
+    "pairing": "Summer evening · Tropical fruit & light grills"
+  },
+  "pine-colada-coffee": {
+    "name": "Whiskey Piña Colada (Coffee)",
+    "description": "A creamy, sweet fusion of whiskey, coconut, milk, and chilled espresso.",
+    "instructions": "Shake all ingredients hard with ice and strain into a chilled glass.",
+    "adaptation_note": "Unlike the classic rum Piña Colada, this version uses Irish whiskey, Malibu, and chilled espresso; freshly chilled espresso boosts both crema and aroma.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Roasted coffee bean",
+    "story": "An experimental signature marrying whiskey, coconut liqueur, and cold espresso in a velvety late-night cocktail.",
+    "pairing": "Digestif · Caramelized desserts"
+  },
+  "mojito-dark": {
+    "name": "Mojito (Dark Variation)",
+    "description": "A rich yet refreshing Mojito riff with caramelized dark rum, plenty of fresh mint, and lemon.",
+    "instructions": "Muddle the lemon slices at the bottom of the glass. Add syrup, rum, and slapped mint. Pack with crushed ice, stir from the bottom up, and top with soda water.",
+    "adaptation_note": "Fresh lemon replaces lime; agave or honey syrup pairs beautifully with dark rum.",
+    "ice_note": "Crushed ice",
+    "garnish": "Generous fresh mint sprig and lemon slice",
+    "story": "A deeper, spicier take on the Havana classic made with aged dark rum.",
+    "pairing": "Summer night · Grilled meats & seafood"
+  },
+  "dr-funk": {
+    "name": "Dr. Funk",
+    "description": "A crisp, tiki-inspired classic combining dark rum, lemon, a hint of sour cherry, and soda water.",
+    "instructions": "Shake everything except soda water, strain into a glass packed with crushed ice, and top with plain soda water.",
+    "adaptation_note": "A streamlined home riff replacing the classic tiki absinthe/pastis and grenadine with natural sour cherry juice; add 2–3 drops of absinthe or anise liqueur if desired.",
+    "ice_note": "Crushed ice",
+    "garnish": "Lemon wheel",
+    "story": "A sparkling, cherry-kissed rum classic adapted from old Polynesian-inspired tiki culture.",
+    "pairing": "Tiki night · Spiced grills"
+  },
+  "blue-hawaii": {
+    "name": "Blue Hawaii",
+    "description": "A tropical, bright turquoise classic with coconut, pineapple, and Blue Curaçao.",
+    "instructions": "Shake with plenty of ice until evenly blended in color, then strain into a highball glass filled with fresh ice.",
+    "adaptation_note": "Malibu stands in for white rum to bring the coconut aroma forward.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Fresh pineapple wedge",
+    "story": "Born in Waikiki in 1957, a vacation cocktail turned classic for its vivid color and tropical spirit.",
+    "pairing": "Party · Tropical fruit & crispy shrimp"
+  },
+  "daiquiri-dark": {
+    "name": "Daiquiri (Dark Variation)",
+    "description": "The pure balance of three essentials: caramelized dark rum, fresh lemon, and a touch of syrup.",
+    "instructions": "Shake hard with plenty of ice until icy cold, then double strain into a chilled coupe glass with no ice.",
+    "adaptation_note": "Uses fresh lemon juice instead of lime; agave syrup highlights the deep caramel notes.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Thin lemon wheel",
+    "story": "A fuller, more caramel-forward take on Cuba's classic sweet-sour balance using dark rum.",
+    "pairing": "Aperitif · Smoked meats & nuts"
+  },
+  "classic-white-mojito": {
+    "name": "Classic Mojito",
+    "description": "One of the most refreshing classics, made with white rum, fresh mint, lemon, and soda water.",
+    "instructions": "Lightly muddle mint and lemon at the bottom of the glass; add syrup, white rum, and crushed ice, stir, and top with soda water.",
+    "adaptation_note": "Fresh lemon juice is used in place of lime.",
+    "ice_note": "Crushed ice",
+    "garnish": "Crisp fresh mint sprig and lemon slice",
+    "story": "A favorite of Ernest Hemingway and the most famous summer classic of white rum and fresh mint.",
+    "pairing": "Summer afternoon · Salads & grilled dishes"
+  },
+  "classic-white-daiquiri": {
+    "name": "Classic Daiquiri",
+    "description": "A pure classic showcasing white rum's clean, crisp, bright citrus balance.",
+    "instructions": "Shake all ingredients hard with plenty of ice and double strain into a chilled coupe glass.",
+    "adaptation_note": "Fresh lemon juice is used in place of lime.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Lemon/lime slice",
+    "story": "The purest test of bartending balance in three ingredients: rum, fresh acid, and a touch of sugar.",
+    "pairing": "Aperitif · Ceviche & light seafood"
+  },
+  "aperol-spritz": {
+    "name": "Aperol Spritz",
+    "description": "The classic Italian aperitivo balance of sparkling Prosecco, lightly bitter Aperol, and soda water.",
+    "instructions": "Add Prosecco, Aperol, and soda water in order to a large wine glass packed with ice, then give it one gentle stir.",
+    "adaptation_note": "Serving with a fresh orange slice lifts its citrus aromatics.",
+    "ice_note": "Plenty of ice cubes (large wine glass)",
+    "garnish": "Fresh orange slice",
+    "story": "The afternoon classic that carried northern Italy's 3-2-1 aperitivo tradition around the world.",
+    "pairing": "Aperitif · Olives, cheese & bruschetta"
+  },
+  "campari-spritz": {
+    "name": "Campari Spritz",
+    "description": "The sharper, drier, more intensely bitter Italian cousin of the Aperol Spritz.",
+    "instructions": "Add Prosecco, Campari, and soda water to a large wine glass packed with ice and give it one stir.",
+    "adaptation_note": "Ideal for guests who appreciate a bolder, distinctly bitter profile.",
+    "ice_note": "Plenty of ice cubes (large wine glass)",
+    "garnish": "Orange slice",
+    "story": "The Aperol Spritz's drier, punchier, deeply herbal Venetian sibling.",
+    "pairing": "Aperitif · Salted nuts & charcuterie"
+  },
+  "sunlight-punch": {
+    "name": "Sunlight Punch",
+    "description": "A sunny, light, tropical opener of Aperol, pineapple juice, and Prosecco.",
+    "instructions": "Combine Aperol and pineapple juice in a large ice-filled glass, top with Prosecco, and stir gently.",
+    "adaptation_note": "Low in ABV, making it well suited as a pre-dinner opener.",
+    "ice_note": "Plenty of ice cubes (large wine glass)",
+    "garnish": "Pineapple slice",
+    "story": "A cheerful brunch punch that lightens sparkling Prosecco with tropical fruit juices.",
+    "pairing": "Brunch · Fruit platter & croissants"
+  },
+  "peach-bellini": {
+    "name": "Peach Bellini",
+    "description": "A light Venetian brunch classic made with peach liqueur and sparkling Prosecco.",
+    "instructions": "Pour peach liqueur into a chilled, ice-free flute first, then slowly top with Prosecco.",
+    "adaptation_note": "The original 1948 Harry's Bar recipe in Venice uses fresh white peach purée; for home bars, peach liqueur offers a bright and quick alternative.",
+    "ice_note": "Chilled flute, no ice",
+    "garnish": "No garnish (neat)",
+    "story": "An elegant classic created at Harry's Bar in Venice in 1948, inspired by the palette of painter Bellini.",
+    "pairing": "Brunch · Light canapés & pastries"
+  },
+  "mimosa": {
+    "name": "Mimosa",
+    "description": "An effortless, gently sparkling classic of fresh orange juice and chilled Prosecco.",
+    "instructions": "Pour orange juice into a chilled, ice-free flute and slowly top with Prosecco.",
+    "adaptation_note": "For best results, freshly squeeze, strain, and thoroughly chill the orange juice.",
+    "ice_note": "Chilled flute, no ice",
+    "garnish": "Thin orange slice",
+    "story": "The luminous, effortless late-morning pairing of fresh orange juice and sparkling wine.",
+    "pairing": "Brunch · Egg dishes & pastries"
+  },
+  "long-island-iced-tea": {
+    "name": "Long Island Iced Tea",
+    "description": "A surprisingly balanced, potent blend of five clear spirits with lemon and cola.",
+    "instructions": "Shake all ingredients except cola hard with ice, strain into an ice-filled highball glass, and float the cola on top.",
+    "adaptation_note": "Using dark rum lends a more caramelized, fuller-bodied profile.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon slice",
+    "story": "A towering five-spirit classic that contains no tea yet surprises with its amber color and easy drinkability.",
+    "pairing": "Late night · Burgers & fries"
+  },
+  "dead-island": {
+    "name": "Dead Island / Red Island",
+    "description": "A ruby-red powerhouse swapping the Long Island's cola top for sour cherry/cranberry juice.",
+    "instructions": "Shake all ingredients except the juice with ice, pour into a highball glass, and top with cranberry/sour cherry juice.",
+    "adaptation_note": "Can be topped directly with sour cherry juice instead of cranberry.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Cocktail cherry",
+    "story": "The Long Island backbone sharpened with sour cherry/cranberry acidity in place of cola.",
+    "pairing": "Party · Grilled meats & spicy snacks"
+  },
+  "love-island": {
+    "name": "Love Island",
+    "description": "A potent tropical twist on the Long Island base with passion fruit, Blue Curaçao, and soda.",
+    "instructions": "Shake everything except soda with ice, pour into an ice-filled highball glass, and top with lemon soda or pineapple juice.",
+    "adaptation_note": "For less sugar, swap the soda for half soda water and half pineapple juice.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Pineapple slice",
+    "story": "A tropical blend where passion fruit and blue orange liqueur soften the punch of a Long Island.",
+    "pairing": "Party · Seafood & fruit"
+  },
+  "citrus-shine": {
+    "name": "Citrus Shine",
+    "description": "A bright, tart, refreshing Mediterranean tall drink of Limoncello, fresh lemon, and gin.",
+    "instructions": "Shake all ingredients except soda water hard with ice, strain into an ice-filled glass, and top with soda water.",
+    "adaptation_note": "The Citrus Shine recipe from the flavor profile section; Limoncello's sweetness replaces simple syrup.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon wheel",
+    "story": "A bright, approachable house recipe that shines lemon and tangerine aromatics with gin.",
+    "pairing": "Aperitif · Olive oil mezze & white cheese"
+  },
+  "sunset-crush": {
+    "name": "Sunset Crush / Aperol Passion",
+    "description": "A light, sunset-bright spritz pairing Aperol, passion fruit liqueur, orange, and Prosecco.",
+    "instructions": "Combine Aperol, passion fruit liqueur, and orange juice in a balloon glass packed with ice, then top with Prosecco.",
+    "adaptation_note": "A low-ABV, aromatic alternative for aperitivo hour.",
+    "ice_note": "Plenty of ice cubes (large wine glass)",
+    "garnish": "Orange slice",
+    "story": "A spritz tuned for sunset, pairing Aperol's bittersweet edge with passion fruit's exotic tang.",
+    "pairing": "Early evening · Cheese & fruit board"
+  },
+  "spicy-peach-fizz": {
+    "name": "Spicy Peach Fizz",
+    "description": "An aromatic, warmly spiced yet crisp drink of Becherovka, peach liqueur, lemon, and soda water.",
+    "instructions": "Shake everything except soda water with ice, strain into an ice-filled highball glass, and top with plain soda water.",
+    "adaptation_note": "Highlights Becherovka's cinnamon and clove notes; a light after-dinner option.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon wheel",
+    "story": "A surprising highball bringing Becherovka's herbal spice together with peach and fizzy lemon.",
+    "pairing": "Early evening · Grilled chicken & tacos"
+  },
+  "becherovka-tonic": {
+    "name": "Becherovka Tonic (Beton)",
+    "description": "A Czech classic combining spiced herbal Becherovka, crisp tonic water, and plenty of lemon.",
+    "instructions": "Add Becherovka and lemon to an ice-filled highball glass, top with chilled tonic water, and stir gently.",
+    "adaptation_note": "A low-sugar classic that aids digestion alongside hearty grilled meals.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon slice",
+    "story": "Czechia's famed 'Beton' classic: Becherovka infused with over 20 herbs and spices, paired with crisp tonic.",
+    "pairing": "Digestif · Aged cheese & warm snacks"
+  },
+  "gin-tonic-classic": {
+    "name": "Gin & Tonic (Classic)",
+    "description": "The timeless, clean harmony of botanical gin, quality tonic water, and fresh citrus.",
+    "instructions": "Pour gin into a large glass filled with big ice cubes, gently add chilled tonic water, and give it a single stir.",
+    "adaptation_note": "Pair citrus-forward gins with Indian Tonic, and bold juniper London Dry gins with Dry or Thomas Henry tonic.",
+    "ice_note": "Plenty of ice cubes (balloon glass)",
+    "garnish": "Rosemary sprig or lemon slice",
+    "story": "The simplest, most enduring pairing of juniper and quinine, carried forward from the 19th century.",
+    "pairing": "Aperitif · Olives, almonds & Mediterranean mezze"
+  },
+  "limoncello-spritz": {
+    "name": "Limoncello Spritz",
+    "description": "A light summer spritz of Amalfi-style Limoncello, sparkling Prosecco, and soda water.",
+    "instructions": "Pour Prosecco, Limoncello, and soda water in order into an ice-filled wine glass and stir gently.",
+    "adaptation_note": "Serve with fresh mint and a thin lemon wheel.",
+    "ice_note": "Plenty of ice cubes (large wine glass)",
+    "garnish": "Lemon slice and fresh mint",
+    "story": "A summer classic that lightens the Amalfi coast's sun-ripened lemon liqueur with sparkling wine.",
+    "pairing": "Aperitif · Pizza, burrata & salad"
+  },
+  "irish-whiskey-sour": {
+    "name": "Irish Whiskey Sour",
+    "description": "A balanced sweet-sour classic made with smooth Irish whiskey, fresh lemon, and natural honey syrup.",
+    "instructions": "Shake hard with plenty of ice for 15 seconds and strain into a rocks glass with fresh ice.",
+    "adaptation_note": "Uses honey syrup or agave in place of refined sugar.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Cocktail cherry and lemon peel",
+    "story": "A timeless sour crowning Irish whiskey's rounded character with fresh lemon and a frothy finish.",
+    "pairing": "Early evening · Nuts & smoked cheese"
+  },
+  "vodka-martini-dry": {
+    "name": "Dry Vodka Martini",
+    "description": "A cold, dry, crystal-clear classic Martini experience.",
+    "instructions": "Stir with plenty of ice in a mixing glass for 25–30 seconds and strain into a chilled glass.",
+    "adaptation_note": "For those who skip vermouth, simply serve chilled quality vodka expressed with lemon peel oil.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Lemon peel twist or olive",
+    "story": "Cold, crystal-clear, and uncompromising; a pure classic kept pristine by stirring.",
+    "pairing": "Aperitif · Olives & light canapés"
+  },
+  "greyhound-salted": {
+    "name": "Greyhound",
+    "description": "A crisp, slightly bitter, no-sugar-added pairing of clean vodka and fresh grapefruit juice.",
+    "instructions": "Add vodka and fresh grapefruit juice to an ice-filled rocks glass and stir gently.",
+    "adaptation_note": "Salt the rim of the glass to turn it into a classic Salty Dog.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Pink grapefruit slice",
+    "story": "A two-ingredient minimalist classic that transforms into a 'Salty Dog' with a pinch of salt.",
+    "pairing": "Brunch · Fish & crisp salads"
+  },
+  "coastal-highball": {
+    "name": "Coastal Highball",
+    "description": "A crisp, balanced coastal highball of vodka, Limoncello, soda water, and a pinch of sea salt.",
+    "instructions": "Add vodka, Limoncello, and sea salt to a highball glass packed with ice, top with plain soda water, and stir gently.",
+    "adaptation_note": "Sea salt tempers Limoncello's sweetness and lifts the bright citrus aromatics.",
+    "ice_note": "Plenty of ice cubes (salted rim)",
+    "garnish": "Lemon slice and a touch of salt",
+    "story": "A signature highball that takes Limoncello's sweetness seaside with sea salt and crisp soda water.",
+    "pairing": "Early evening · Seafood & mussels"
+  },
+  "jager-cold-brew-espresso-martini": {
+    "name": "Jäger Cold Brew Espresso Martini",
+    "description": "A rich, silky, bold nightcap blending cold brew herbal coffee liqueur with vodka.",
+    "instructions": "Shake all ingredients hard with plenty of ice for 15 seconds and double strain into a chilled coupe glass.",
+    "adaptation_note": "Add 2 cl freshly chilled espresso for stronger coffee character and a richer crema.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "3 roasted coffee beans",
+    "story": "A velvety, spiced twist on the Espresso Martini brought by cold-brewed coffee herbal liqueur.",
+    "pairing": "Digestif · Chocolate dessert & tiramisu"
+  },
+  "black-white-russian": {
+    "name": "Black Russian / White Russian",
+    "description": "The timeless, dark, velvety pairing of vodka and coffee liqueur; add cream for a White Russian.",
+    "instructions": "Add vodka and coffee liqueur to an ice-filled rocks glass and stir. For a White Russian, slowly float chilled cream on top.",
+    "adaptation_note": "Made with Kahlúa or a similar coffee liqueur; add +3 cl cream for the creamy version.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Coffee bean (optional)",
+    "story": "A minimalist duo of coffee liqueur and vodka that turns into a lush nightcap with a pour of cream.",
+    "pairing": "Digestif · Cake, cookies & coffee"
+  },
+  "bees-knees": {
+    "name": "Bee's Knees",
+    "description": "An elegant Prohibition-era gin classic sweetened with honey syrup and fresh lemon instead of refined sugar.",
+    "instructions": "Shake all ingredients hard with plenty of ice for 12–15 seconds and double strain into a chilled coupe glass with no ice.",
+    "adaptation_note": "Use 1:1 natural honey syrup (equal parts honey and hot water) for the cleanest texture.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Thin lemon wheel",
+    "story": "A refined 1920s Prohibition-era gin classic crafted with natural honey instead of refined sugar.",
+    "pairing": "Aperitif · Goat cheese & figs"
+  },
+  "limoncello-french-75": {
+    "name": "Limoncello French 75",
+    "description": "A sunnier, no-added-syrup Mediterranean take on the classic French 75 with Limoncello and sparkling Prosecco.",
+    "instructions": "Shake all ingredients except Prosecco with ice, strain into a chilled flute, and slowly top with Prosecco.",
+    "adaptation_note": "Limoncello sweetness and sparkling Prosecco take the place of simple syrup.",
+    "ice_note": "Chilled flute, no ice",
+    "garnish": "Lemon peel spiral",
+    "story": "A sparkling celebratory drink adding Italian Amalfi lemon elegance to Paris's Champagne classic.",
+    "pairing": "Celebration · Oysters, cheese & light mezze"
+  },
+  "limoncello-basil-smash": {
+    "name": "Limoncello Basil Smash",
+    "description": "A vivid green, herbaceous, citrus-packed twist blending fresh basil, gin, and Limoncello.",
+    "instructions": "Gently muddle 5–6 fresh basil leaves at the bottom of a shaker; shake hard with gin, Limoncello, lemon juice, and plenty of ice, then double strain into a rocks glass.",
+    "adaptation_note": "Muddle just enough to release the aroma without shredding the basil, so it doesn't turn bitter.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Fresh basil leaf",
+    "story": "A more aromatic, Mediterranean take on Hamburg's Gin Basil Smash with Limoncello.",
+    "pairing": "Aperitif · Pesto, burrata & tomato"
+  },
+  "tommys-margarita": {
+    "name": "Tommy's Margarita",
+    "description": "The modern Margarita standard made with no orange liqueur—just pure agave syrup and fresh citrus.",
+    "instructions": "Shake all ingredients hard with plenty of ice and strain into a rocks glass filled with fresh ice.",
+    "adaptation_note": "Contains no triple sec; 100% blue agave tequila and natural agave syrup give the purest character. If out of agave syrup, 1:1 sugar or honey syrup can stand in.",
+    "ice_note": "Single large ice cube (salted rim)",
+    "garnish": "Lime/lemon slice",
+    "story": "The modern classic created by San Francisco's Julio Bermejo, swapping orange liqueur for pure agave.",
+    "pairing": "Aperitif · Grilled dishes & Mexican cuisine"
+  },
+  "paloma": {
+    "name": "Paloma",
+    "description": "The crisp, salty-tart Mexican classic of Blanco tequila, fresh grapefruit, lemon, and soda water.",
+    "instructions": "Add tequila, lemon juice, and grapefruit juice to an ice-filled highball glass with a salted rim; top with soda water and stir gently.",
+    "adaptation_note": "You can also substitute 10 cl pink grapefruit soda directly for the fresh grapefruit and soda water.",
+    "ice_note": "Plenty of ice cubes (salted rim)",
+    "garnish": "Pink grapefruit slice",
+    "story": "Mexico's favorite street drink: tequila, bright grapefruit freshness, and a pinch of salt contrast.",
+    "pairing": "Summer evening · Grilled meats & tacos"
+  },
+  "mexican-spritz": {
+    "name": "Mexican Spritz",
+    "description": "A lively, lightly bittersweet aperitif of agave tequila, Aperol, a splash of fresh grapefruit, and Prosecco.",
+    "instructions": "Add tequila, Aperol, and grapefruit juice to a balloon wine glass packed with ice, top with Prosecco, and give it one stir.",
+    "adaptation_note": "Adds tequila depth and fresh grapefruit brightness to the classic Aperol Spritz.",
+    "ice_note": "Plenty of ice cubes (large wine glass)",
+    "garnish": "Pink grapefruit slice",
+    "story": "A hybrid aperitif pairing the lightness of an Italian spritz with the crisp zip of tequila and grapefruit.",
+    "pairing": "Aperitif · Olives, tortilla chips & salsa"
+  },
+  "the-212": {
+    "name": "The 212",
+    "description": "Three clean ingredients: 100% agave tequila, Aperol, and fresh grapefruit in a dry, sharp, modern cocktail.",
+    "instructions": "Shake all ingredients hard with plenty of ice for 12 seconds and strain over a single large ice cube.",
+    "adaptation_note": "Contains no added sugar; Aperol and fresh grapefruit provide the bittersweet balance.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Pink grapefruit twist",
+    "story": "A bold, three-ingredient modern New York aperitif with a sharp bittersweet edge.",
+    "pairing": "Early evening · Salted almonds & cheese"
+  },
+  "gold-rush": {
+    "name": "Gold Rush",
+    "description": "A golden, rich, and balanced modern classic of whiskey, fresh lemon, and natural honey syrup.",
+    "instructions": "Shake all ingredients hard with plenty of ice until thoroughly chilled, then strain into a rocks glass over a large ice cube.",
+    "adaptation_note": "Soft and rounded with Irish whiskey, or richer and more caramelized with bourbon.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Thin lemon wheel",
+    "story": "Born at Milk & Honey in the early 2000s, this is the modern golden classic of whiskey and honey syrup.",
+    "pairing": "Late afternoon · Grilled dishes & aged kaşar cheese"
+  },
+  "paper-plane": {
+    "name": "Paper Plane",
+    "description": "Equal parts bourbon, Aperol, Amaro Nonino, and lemon for a seamless sweet-bitter-sour balance.",
+    "instructions": "Shake all ingredients hard in equal parts with plenty of ice and double-strain into a chilled coupe.",
+    "adaptation_note": "If you're missing bourbon or Amaro Nonino, check the shopping list guide.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "No garnish (minimal)",
+    "story": "Sam Ross's modern-classic masterpiece, famed for its equal-parts (1:1:1:1) sweet-bitter-sour harmony.",
+    "pairing": "Aperitif · Charcuterie & dark chocolate"
+  },
+  "el-bohemio": {
+    "name": "El Bohemio",
+    "description": "An effortless, aromatic, and refreshing pairing of spiced Becherovka and fresh pink grapefruit juice.",
+    "instructions": "Add Becherovka to a highball glass filled with ice, top with fresh grapefruit juice, and stir gently.",
+    "adaptation_note": "A low-sugar, refreshing option after a heavy meal or during aperitif hour.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Pink grapefruit slice",
+    "story": "An easy-drinking, spiced Central European duo that opens up herbal Becherovka with fresh pink grapefruit.",
+    "pairing": "Digestif · Cured meats & spiced cheese"
+  },
+  "viski-kola": {
+    "name": "Whiskey & Cola",
+    "description": "A practical, timeless duo: smooth whiskey, cold cola, and a touch of fresh lemon.",
+    "instructions": "Pour whiskey into a highball glass filled with ice, add cold cola down the side, give it one gentle stir, and garnish with lemon.",
+    "adaptation_note": "Use sugar-free cola for a lower-sugar serve.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon slice",
+    "story": "Practical and effortless; a house classic where a touch of lemon cuts right through the cola's sweetness.",
+    "pairing": "Casual evening · Burgers & chips"
+  },
+  "viski-enerji": {
+    "name": "Whiskey & Energy",
+    "description": "A quick, high-tempo highball made with cold energy drink.",
+    "instructions": "Pour whiskey into a highball glass filled with ice and top with chilled energy drink.",
+    "adaptation_note": "Preferably made with a sugar-free energy drink.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon slice",
+    "story": "A fast, grab-and-go mix for lively, high-energy nights.",
+    "pairing": "Party · Late-night snacks"
+  },
+  "votka-visne": {
+    "name": "Vodka & Sour Cherry",
+    "description": "A classic, easy-drinking tall cocktail brightened with unsweetened sour cherry juice and fresh lemon.",
+    "instructions": "Add vodka, sour cherry juice, and lemon juice in order to a highball glass filled with ice and stir.",
+    "adaptation_note": "Keep fresh lemon juice at 1–1.5 cl to rein in the sweetness.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Cocktail cherry or lemon slice",
+    "story": "One of Turkey's favorite effortless pours — a sweet-tart classic lifted by fresh lemon.",
+    "pairing": "Party · Mixed nuts & bar snacks"
+  },
+  "votka-soda-skinny-bitch": {
+    "name": "Vodka Soda (Skinny Bitch)",
+    "description": "Sugar-free, low-calorie, and crystal clear: vodka, plain club soda, and fresh lemon.",
+    "instructions": "Add vodka and fresh lemon to a highball glass filled with ice and top with chilled club soda.",
+    "adaptation_note": "Contains no added sugar; express a lemon peel over the top for extra brightness.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon slice",
+    "story": "A crisp, minimalist classic — sugar-free, low-calorie, and cleanly lifted by fresh lemon.",
+    "pairing": "Light evening · Grilled dishes & salads"
+  },
+  "whiskey-ginger": {
+    "name": "Whiskey Ginger",
+    "description": "A crisp, lightly spiced harmony of smooth Irish whiskey, ginger ale, and fresh lemon.",
+    "instructions": "Pour whiskey into a highball glass filled with ice, top with cold ginger ale, and stir gently with a lemon slice.",
+    "adaptation_note": "Can also be made with ginger beer for a sharper ginger bite.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon slice",
+    "story": "A classic highball that pairs the gentle character of Irish whiskey with the spice of ginger ale.",
+    "pairing": "Late afternoon · Grilled dishes & mixed nuts"
+  },
+  "jager-bomb": {
+    "name": "Jäger Bomb",
+    "description": "An energetic drop-shot where a shot of herbal or coffee liqueur is dropped into chilled energy drink.",
+    "instructions": "Pour cold energy drink into a glass; drop in a chilled shot glass of Jägermeister (or Cold Brew) and serve.",
+    "adaptation_note": "Try it with a sugar-free energy drink for lower sugar.",
+    "ice_note": "No ice (served chilled)",
+    "garnish": "No garnish",
+    "story": "The famous drop-shot served by plunging herbal liqueur straight into chilled energy drink.",
+    "pairing": "Party · Late-night fun"
+  },
+  "irish-car-bomb": {
+    "name": "Irish Car Bomb",
+    "description": "The classic drop-shot ritual of Guinness stout, Irish whiskey, and Baileys Irish Cream.",
+    "instructions": "Pour cold Guinness into a pint glass. Combine the whiskey and Baileys in a separate shot glass, drop it into the glass, and drink immediately before the cream curdles.",
+    "adaptation_note": "Guinness and Baileys are on the shopping list; acidity curdles the cream, so drink it right away without waiting.",
+    "ice_note": "No ice (chilled beer)",
+    "garnish": "No garnish",
+    "story": "A traditional drop-shot pairing Guinness's roasted malt with Irish whiskey and cream liqueur.",
+    "pairing": "Pub night · Drink immediately"
+  },
+  "bodrum-satsuma": {
+    "name": "Bodrum Satsuma",
+    "description": "A vibrant Aegean classic made with freshly squeezed Bodrum mandarin, orange liqueur, and lemon.",
+    "instructions": "Shake all ingredients hard with plenty of ice for 12–15 seconds and double-strain into a chilled glass.",
+    "adaptation_note": "If the mandarins are very sweet, bump the lemon juice up to 2.5 cl; it also turns out wonderful with gin.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Mandarin peel twist or slice",
+    "story": "A beloved Aegean signature that brings the fragrant peel oils of Bodrum mandarins to modern Istanbul bars.",
+    "pairing": "Aperitif · Aegean meze & grilled sea bass"
+  },
+  "satsuma-passion": {
+    "name": "Satsuma Passion",
+    "description": "An intensely aromatic, tropical Aegean pairing of satsuma mandarin and passion fruit.",
+    "instructions": "Shake all ingredients with plenty of ice for 15 seconds and strain into a rocks glass over a large ice cube.",
+    "adaptation_note": "If using passion fruit syrup instead of liqueur, keep Cointreau at 2.5 cl.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Fresh mandarin slice",
+    "story": "The go-to modern satsuma riff for summer evenings in Istanbul and Bodrum bars.",
+    "pairing": "Summer evening · Crispy calamari & cheese"
+  },
+  "ege-esintisi": {
+    "name": "Aegean Breeze (Satsuma & Mastika)",
+    "description": "A refreshing recipe uniting London Dry gin, mastic liqueur, satsuma mandarin, and green apple.",
+    "instructions": "Add all ingredients to a shaker, shake well with plenty of ice, and double-strain into an ice-filled glass.",
+    "adaptation_note": "Inspired by Moda Lelabbo's Curly Wave recipe; vodka can also be used in place of gin.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Thin green apple slice",
+    "story": "A recipe bringing two Aegean icons — mastic and satsuma mandarin — together in the glass with crisp green apple.",
+    "pairing": "Aperitif · Basil cheese & olive-oil vegetable dishes"
+  },
+  "mastika-salatalik-tonik": {
+    "name": "Mastika & Cucumber Tonic",
+    "description": "An Aegean G&T riff lengthening the resinous coolness of mastic with cucumber, gin, and dry tonic.",
+    "instructions": "Fill a large balloon glass with plenty of ice, add gin and mastic liqueur, and top with cold tonic.",
+    "adaptation_note": "Choose Fever-Tree Refreshingly Light tonic for a lower-sugar profile.",
+    "ice_note": "Plenty of ice cubes (large glass)",
+    "garnish": "Long cucumber ribbon and lemon peel",
+    "story": "A cool afternoon serve uniting breezes of Chios and Çeşme with the simplicity of a classic Gin & Tonic.",
+    "pairing": "Aperitif · White cheese, melon & seafood"
+  },
+  "aslan-bahcesi": {
+    "name": "Aslan Bahçesi (Lion's Garden)",
+    "description": "A modern recipe bringing rakı-table greens — arugula, dill, and cucumber — into the glass with lemon and ginger honey.",
+    "instructions": "Lightly muddle arugula, dill, and cucumber; shake pre-chilled rakı, lemon, and honey syrup with ice and double-strain.",
+    "adaptation_note": "Chill the rakı in the freezer before serving to soften the anise intensity.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Dill sprig and thin cucumber slice",
+    "story": "Inspired by the Lion's Garden recipe that pioneered modernizing rakı on the global bartending stage.",
+    "pairing": "Aperitif · White cheese, haydari & samphire"
+  },
+  "rakipresso": {
+    "name": "Rakıpresso",
+    "description": "A bold Turkish digestif combining aniseed rakı, fresh cold espresso, and a touch of mastic.",
+    "instructions": "Shake chilled rakı, espresso, mastic liqueur, and syrup hard with plenty of ice and strain into a chilled coupe; top with 2 cl soda if desired.",
+    "adaptation_note": "Top with 2 cl cold soda for a lighter drink. Turkish coffee or espresso can be used.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "3 coffee beans",
+    "story": "Two ancient conversation drinks — rakı and coffee — meet in a single frothy glass.",
+    "pairing": "Digestif · Walnut fig dessert & dark chocolate"
+  },
+  "yesil-erik-raki-sour": {
+    "name": "Green Plum Rakı Sour",
+    "description": "A modern rakı sour balancing crisp green plum acidity with lemon and natural honey syrup.",
+    "instructions": "Muddle pitted green plums with honey syrup; shake with chilled rakı and lemon over ice, then double-strain.",
+    "adaptation_note": "For a silky foam, add 2 drops of vegan foamer or aquafaba and dry shake first.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Thin green plum slice",
+    "story": "The sharp tartness of green plum, an icon of the Anatolian spring, finds a surprisingly graceful balance with anise.",
+    "pairing": "Summer evening · Tulum cheese & green almonds"
+  },
+  "kavun-feslegen-raki-spritz": {
+    "name": "Melon & Basil Rakı Spritz",
+    "description": "A refreshing summer-evening riff of ripe melon, fresh basil, rakı, and club soda.",
+    "instructions": "Lightly muddle melon and basil and strain into a wine glass; add plenty of ice, chilled rakı, lemon, and soda, and stir gently.",
+    "adaptation_note": "Skip the extra syrup if the melon is sweet; swap soda for sparkling wine for a more festive style.",
+    "ice_note": "Plenty of ice cubes (large glass)",
+    "garnish": "Fresh basil sprig and melon ball",
+    "story": "A signature recipe turning the classic melon-and-cheese rakı-table pairing into a sparkling summer spritz.",
+    "pairing": "Aperitif · White cheese & watermelon-melon platter"
+  },
+  "adana-mary": {
+    "name": "Adana Mary",
+    "description": "An Anatolian Bloody Mary built with fermented şalgam and tomato juice, finished with a sumac salt rim.",
+    "instructions": "Coat the rim with sumac salt; roll all ingredients between shaker tins over ice, then strain into the glass.",
+    "adaptation_note": "Adjust the heat to taste with medium-spicy şalgam and red pepper flakes/isot.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Sumac salt rim and celery stalk",
+    "story": "An umami-rich signature bringing Çukurova's fermented şalgam heritage into the classic brunch cocktail.",
+    "pairing": "Aperitif & Grill · Adana kebab & spicy meze"
+  },
+  "salgam-spritz": {
+    "name": "Şalgam Spritz",
+    "description": "A local aperitif lightening tangy, savory fermented şalgam with Prosecco and orange juice.",
+    "instructions": "Pour şalgam and orange juice into an ice-filled large wine glass; top with chilled Prosecco and give it one gentle stir.",
+    "adaptation_note": "A natural, sugar-free aperitif alternative for bitter-lovers who prefer to skip Campari.",
+    "ice_note": "Plenty of ice cubes (large glass)",
+    "garnish": "Fresh orange slice",
+    "story": "A modern riff reimagining classic Italian spritz culture through Southeastern Anatolia's fermented şalgam.",
+    "pairing": "Aperitif · Mutabbal, muhammara & grilled meat"
+  },
+  "sumakli-paloma": {
+    "name": "Sumac Grapefruit Paloma",
+    "description": "Blanco tequila, pink grapefruit, and agave given an Anatolian touch with a sumac-and-isot salt rim.",
+    "instructions": "Rim the glass with sumac and salt; add tequila, lemon, agave, and grapefruit juice to the ice-filled glass and top with soda.",
+    "adaptation_note": "Swap tequila for mezcal for a smokier profile.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Sumac salt rim and grapefruit slice",
+    "story": "A tart, crimson lift from the Anatolian spice rack on Mexico's national highball.",
+    "pairing": "Aperitif · Tacos, grilled chicken & roasted peppers"
+  },
+  "adacayi-hibiskus-sour": {
+    "name": "Sage & Hibiscus Gin Sour",
+    "description": "A velvety gin sour uniting Taurus sage aroma, ruby hibiscus infusion, and honey syrup.",
+    "instructions": "Lightly muddle the sage leaves in a shaker; add the remaining ingredients, dry shake without ice, then shake with ice and double-strain.",
+    "adaptation_note": "Steep hibiscus tea in hot water at a 1:5 ratio for 10 minutes and keep it chilled and ready.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Fresh sage leaf",
+    "story": "A graceful signature pairing Mediterranean coastal sage and hibiscus in a silky sour texture.",
+    "pairing": "Late afternoon · Goat cheese & walnut meze"
+  },
+  "bergamot-cay-fizz": {
+    "name": "Bergamot Tea Fizz",
+    "description": "A teatime-elegant fizz with brewed bergamot/Earl Grey tea, gin, lemon, and honey syrup.",
+    "instructions": "Shake gin, chilled bergamot tea, lemon, and honey syrup with ice, strain into an ice-filled highball glass, and top with soda.",
+    "adaptation_note": "If using Earl Grey-infused gin, you can reduce the tea to 2 cl.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon wheel or orange peel",
+    "story": "A crisp highball linking Turkey's bergamot tea ritual to London's classic cocktail culture.",
+    "pairing": "Brunch & Late afternoon · Savory biscuits & cheese"
+  },
+  "turk-kahveli-martini": {
+    "name": "Turkish Coffee & Cardamom Martini",
+    "description": "A dark evening classic with strained, chilled Turkish coffee, coffee liqueur, and a hint of cardamom.",
+    "instructions": "Shake vodka, grounds-free chilled Turkish coffee, coffee liqueur, and a pinch of cardamom hard with ice, straining with a rich foam.",
+    "adaptation_note": "You can substitute Jägermeister Cold Brew for coffee liqueur and cut back the sugar to taste.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "3 coffee beans and a light dusting of cardamom",
+    "story": "A sophisticated nightcap giving the classic Espresso Martini the traditional character of cardamom-spiced Turkish coffee.",
+    "pairing": "Digestif · Turkish delight, baklava & dark chocolate"
+  },
+  "reyhan-limon-spritz": {
+    "name": "Purple Basil & Lemon Spritz",
+    "description": "An Ottoman-inspired low-sugar mocktail with the natural ruby hue of fresh purple basil, lemon acidity, and sparkling mineral water.",
+    "instructions": "Gently muddle basil leaves with lemon juice and honey syrup; strain into an ice-filled wine glass and top with cold mineral water.",
+    "adaptation_note": "Add 45 ml gin or Prosecco to turn it into a spirited signature cocktail in 10 seconds.",
+    "ice_note": "Plenty of ice cubes (large glass)",
+    "garnish": "Fresh purple basil sprig and thin lemon slice",
+    "story": "A sparkling, lower-sugar, grown-up take on traditional Anatolian purple basil (reyhan) sherbet.",
+    "pairing": "Aperitif · Olive-oil vegetable dishes & light meze"
+  },
+  "anadolu-salgam-mule": {
+    "name": "Anatolian Şalgam Mule",
+    "description": "A bold zero-proof mule combining the fermented tang of şalgam, freshly grated ginger, and ginger ale.",
+    "instructions": "Add muddled ginger, şalgam juice, and lemon to an ice-filled glass; top with chilled ginger ale and stir gently.",
+    "adaptation_note": "A fantastic non-alcoholic pairing at dinner alongside meats and spiced meze.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Lemon slice and thin ginger strip",
+    "story": "A sharp mocktail reimagining the Moscow Mule with Anatolia's fermented şalgam and fresh ginger.",
+    "pairing": "Grill & Meat dishes · Kebab & spicy meze"
+  },
+  "hibiskus-karanfil-cooler": {
+    "name": "Hibiscus & Clove Cooler",
+    "description": "A spiced ruby-red cooler made with cold-brewed hibiscus tea, clove, cinnamon, and orange juice.",
+    "instructions": "Pour brewed and chilled hibiscus tea into an ice-filled glass; add orange juice, lemon, and honey syrup, and top with soda.",
+    "adaptation_note": "In winter, it can also be served hot with hot water and orange peel as a spiced sherbet.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Cinnamon stick and orange slice",
+    "story": "A mocktail transforming the natural spice depth of Ottoman palace sherbets into a crisp, low-sugar spritz.",
+    "pairing": "Aperitif & Evening · Mixed nuts & light plates"
+  },
+  "salatalik-dereotu-nojito": {
+    "name": "Cucumber, Dill & Apple Nojito",
+    "description": "A zero-proof refresher echoing an Aegean garden with fresh cucumber, dill, green apple juice, and lemon.",
+    "instructions": "Gently muddle cucumber and dill in the bottom of the glass; add apple juice, lemon, and crushed ice, and top with sparkling mineral water.",
+    "adaptation_note": "A no-added-sugar green option for adult palates tired of sweet classic mocktails.",
+    "ice_note": "Crushed ice or plenty of ice cubes",
+    "garnish": "Cucumber ribbon and dill sprig",
+    "story": "Unites cool Aegean garden herbs in a modern zero-proof nojito build.",
+    "pairing": "Brunch & Summer lunch · Mediterranean salads"
+  },
+  "virgin-paloma": {
+    "name": "Virgin Paloma",
+    "description": "A zero-proof yet grown-up aperitif with pink grapefruit, fresh lemon, a touch of agave, and a salted rim.",
+    "instructions": "Lightly salt the rim of the glass; add grapefruit juice, lemon, and agave over ice and top with soda.",
+    "adaptation_note": "For a sharper spice edge, add half a teaspoon of sumac to the rim salt.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Salt rim and pink grapefruit slice",
+    "story": "Mexico's beloved citrus highball, keeping all its bittersweet character without the alcohol.",
+    "pairing": "Aperitif · Tacos, guacamole & grilled dishes"
+  },
+  "virgin-mojito": {
+    "name": "Virgin Mojito",
+    "description": "A timeless, refreshing zero-proof classic of fresh mint, lemon juice, and sparkling mineral water.",
+    "instructions": "Gently muddle mint leaves with sugar syrup and lemon in the glass; add crushed ice and mineral water, then stir from bottom to top.",
+    "adaptation_note": "Using plain mineral water and light syrup instead of lemon-lime soda gives a much fresher result.",
+    "ice_note": "Crushed ice",
+    "garnish": "Full sprig of fresh mint and lemon slice",
+    "story": "A crisp interpretation of Cuba's world-famous mint-and-citrus ritual suited for guests of all ages.",
+    "pairing": "Summer evening · Light salads & grilled dishes"
+  },
+  "espresso-tonic-zero": {
+    "name": "Espresso Tonic",
+    "description": "A surprisingly layered, citrus-bitter zero-proof pairing of fresh cold espresso and tonic water.",
+    "instructions": "Pour chilled tonic into an ice-filled glass; slowly float freshly pulled, cooled espresso over the ice.",
+    "adaptation_note": "Let the espresso cool for a few seconds and pour slowly over the back of a spoon to prevent foaming.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Orange peel twist",
+    "story": "Born in Scandinavian specialty coffee culture and adopted worldwide — a stellar zero-proof afternoon classic.",
+    "pairing": "Afternoon · Cheesecake & almond biscuits"
+  },
+  "alkolsuz-cin-tonik": {
+    "name": "Non-Alcoholic Botanical Gin & Tonic",
+    "description": "A genuine G&T experience built with a zero-proof botanical gin alternative and quality tonic.",
+    "instructions": "Fill a large balloon glass with plenty of ice, pour in the non-alcoholic gin, top with cold tonic, and garnish for aroma.",
+    "adaptation_note": "With Mediterranean tonic and a rosemary sprig, it comes remarkably close to the alcoholic version.",
+    "ice_note": "Plenty of ice cubes (large glass)",
+    "garnish": "Fresh rosemary sprig and lemon slice",
+    "story": "A modern way for designated drivers or non-drinking guests to stay part of the G&T ritual.",
+    "pairing": "Aperitif · Olives, almonds & Mediterranean meze"
+  },
+  "zencefilli-ananas-mule": {
+    "name": "Ginger Pineapple Mule",
+    "description": "A zero-proof mule balancing the tropical body of pineapple juice with fresh ginger and lemon.",
+    "instructions": "Lightly muddle fresh ginger and add to an ice-filled glass; pour in pineapple juice and lemon, and top with ginger ale.",
+    "adaptation_note": "Garnished with fresh mint and a pineapple slice, it looks sharp on any guest menu.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Pineapple slice and fresh mint",
+    "story": "A layered, spiced tropical alternative that is zero-proof without feeling like plain fruit juice.",
+    "pairing": "Party · Grilled chicken & spiced snacks"
+  },
+  "visneli-shirley-cooler": {
+    "name": "Sour Cherry & Ginger Cooler",
+    "description": "A more grown-up take on the classic Shirley Temple, balanced with sour cherry juice and lemon instead of artificial syrup.",
+    "instructions": "Pour sour cherry juice and lemon juice into an ice-filled highball glass; top with cold ginger ale.",
+    "adaptation_note": "Add 1 cl grenadine for a sweeter profile.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Cocktail cherry and lemon slice",
+    "story": "A modern home adaptation of the 1930s Hollywood classic, cleaned up with tart sour cherry.",
+    "pairing": "Family table · Pizza & light snacks"
+  },
+  "carkifelek-narenciye-spritz": {
+    "name": "Passion Fruit & Citrus Spritz",
+    "description": "A vibrant sunset mocktail fizzing passion fruit syrup, orange, and lemon with sparkling mineral water.",
+    "instructions": "Shake passion fruit syrup, orange juice, and lemon juice with ice, strain into a glass, and top with cold mineral water.",
+    "adaptation_note": "Gives non-drinking guests at the table a serve just as visually striking as an Aperol Spritz.",
+    "ice_note": "Plenty of ice cubes (large glass)",
+    "garnish": "Orange slice",
+    "story": "A standout option for anyone seeking a zero-proof spritz, with bright color and crisp acidity.",
+    "pairing": "Late afternoon · Cheese, fruit & light canapés"
+  },
+  "salatalik-feslegen-smash-zero": {
+    "name": "Cucumber & Basil Smash (Zero-Proof)",
+    "description": "An emerald-green non-alcoholic smash with lively basil, cool cucumber, lemon, and light honey syrup.",
+    "instructions": "Lightly muddle basil and cucumber in a shaker; shake with lemon and honey syrup over ice, then double-strain into an ice-filled glass.",
+    "adaptation_note": "Optionally top with 3–4 cl soda to serve it longer.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Fresh basil leaf",
+    "story": "Brings the herbal spirit and vivid color of a Gin Basil Smash to the table with zero alcohol.",
+    "pairing": "Aperitif · Burrata, tomato & pesto"
+  },
+  "michelada": {
+    "name": "Michelada",
+    "description": "The Mexican classic pairing cold lager, tomato juice, lemon, Worcestershire sauce, and a spicy salted rim.",
+    "instructions": "Rim the glass with salt and chili flakes; add tomato juice, lemon, and sauces over ice, then slowly top with cold beer.",
+    "adaptation_note": "Chill both the beer and glass thoroughly beforehand; swirl gently instead of stirring to avoid excess foam.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Salt-and-chili rim and lemon slice",
+    "story": "An iconic drink blending beer and the savory spirit of a Bloody Mary for hot Mexican days.",
+    "pairing": "Brunch & Summer evening · Tacos, nachos & grilled dishes"
+  },
+  "radler-shandy": {
+    "name": "Lemon Radler / Shandy",
+    "description": "The light, thirst-quenching European classic of equal parts cold pilsner beer and lemon soda.",
+    "instructions": "Pour lemon soda into a chilled glass first, then slowly pour cold beer down the side.",
+    "adaptation_note": "For a drier profile, swap the lemon soda for 2 cl fresh lemon juice plus club soda.",
+    "ice_note": "No ice (well chilled)",
+    "garnish": "Thin lemon slice",
+    "story": "A refreshing, low-ABV summer beer mix created for cyclists in 1920s Bavaria.",
+    "pairing": "Afternoon · Fried snacks & light sandwiches"
+  },
+  "caipirinha": {
+    "name": "Caipirinha",
+    "description": "Brazil's national spirit in a glass: sugarcane distillate cachaça, muddled lime/lemon, and syrup in balance.",
+    "instructions": "Place 4 wedges of lime or lemon and the sugar syrup into a glass and muddle gently; add crushed ice and cachaça, then stir.",
+    "adaptation_note": "Be careful not to over-muddle the white pith, or the drink will turn bitter.",
+    "ice_note": "Crushed ice",
+    "garnish": "Lime or lemon slice",
+    "story": "The refreshing classic that spread from Brazilian street stalls around the world, built on pure sugarcane spirit.",
+    "pairing": "Summer evening · Grilled meat & seafood"
+  },
+  "sidecar": {
+    "name": "Sidecar",
+    "description": "A noble 1920s classic offering the golden balance of cognac, Cointreau, and fresh lemon juice.",
+    "instructions": "Shake all ingredients hard with plenty of ice for 12–15 seconds and strain into a chilled coupe with a half-sugar rim.",
+    "adaptation_note": "Add 0.5 cl sugar syrup for a softer, rounder finish.",
+    "ice_note": "Chilled glass, no ice",
+    "garnish": "Orange peel twist (optional sugar rim)",
+    "story": "Reputedly born in post-WWI Paris bars, this is the most celebrated of all cognac cocktails.",
+    "pairing": "Before dinner · Caramelized nuts & brie"
+  },
+  "amaretto-sour": {
+    "name": "Amaretto Sour",
+    "description": "A modern sour balancing almond-liqueur Amaretto's sweetness with fresh lemon and a silky foamy texture.",
+    "instructions": "Shake all ingredients first without ice (dry shake), then with ice, and strain into a rocks glass over a large ice cube.",
+    "adaptation_note": "For a better-balanced Jeffrey Morgenthaler-style build, add 1.5 cl high-proof bourbon.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Cocktail cherry and lemon slice",
+    "story": "A crowd-pleasing sweet-tart classic balancing almond and apricot-kernel aromas with bright lemon acidity.",
+    "pairing": "Digestif & Conversation · Almond desserts & cheese"
+  },
+  "hugo-spritz": {
+    "name": "Hugo Spritz",
+    "description": "A floral, ultra-light summer aperitif of elderflower liqueur, Prosecco, fresh mint, and club soda.",
+    "instructions": "Add elderflower liqueur and mint to an ice-filled wine glass; pour in chilled Prosecco and soda, then stir gently.",
+    "adaptation_note": "A graceful, low-ABV, non-bitter alternative for guests who skip Aperol.",
+    "ice_note": "Plenty of ice cubes (large glass)",
+    "garnish": "Fresh mint sprig and lemon slice",
+    "story": "Created in South Tyrol in 2005, this light spritz quickly conquered terraces all across Europe.",
+    "pairing": "Aperitif & Brunch · Light salads & white cheese"
+  },
+  "mezcal-paloma": {
+    "name": "Smoky Mezcal Paloma",
+    "description": "A smoky Paloma pairing mezcal — distilled from pit-roasted agave — with grapefruit and salt.",
+    "instructions": "Salt the rim of the glass; add mezcal, lemon, and grapefruit juice over ice, then top with soda.",
+    "adaptation_note": "If trying mezcal for the first time, start with a split base of 2.5 cl tequila + 2.5 cl mezcal.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Salt rim and pink grapefruit slice",
+    "story": "A contemporary bar favorite adding Oaxaca's fiery, earthy smoke to the classic Paloma.",
+    "pairing": "Evening · Grilled meats & charred vegetables"
+  },
+  "negroni": {
+    "name": "Negroni",
+    "description": "Equal parts gin, Campari, and sweet vermouth — the world's most iconic bittersweet aperitif.",
+    "instructions": "Stir with plenty of ice in a mixing glass for 25–30 seconds and strain into a rocks glass over a single large ice cube.",
+    "adaptation_note": "Because it contains Campari and vermouth, it may trigger an avoidance alert on the host profile; keep it on the menu for guests.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Large orange peel twist",
+    "story": "The legend born in Florence in 1919 when Count Camillo Negroni asked for gin instead of soda in his Americano.",
+    "pairing": "Aperitif · Olives, Parmesan & charcuterie"
+  },
+  "abbey": {
+    "name": "Abbey",
+    "description": "A dry, citrus-forward classic shining with fresh orange juice and orange bitters, made without vermouth.",
+    "instructions": "Shake all ingredients hard with plenty of ice for 12–15 seconds and double-strain into a chilled coupe.",
+    "adaptation_note": "The original 1930 Savoy Cocktail Book Abbey also includes Lillet Blanc; this clean three-ingredient, vermouth-free riff sits close to the classic Orange Blossom profile.",
+    "ice_note": "No ice (pre-chilled coupe)",
+    "garnish": "Orange slice or peel",
+    "story": "A simple three-ingredient, timeless gin classic documented in early 20th-century cocktail books.",
+    "pairing": "Light aperitifs · Green olives & white cheese"
+  },
+  "gin-martini": {
+    "name": "Gin Martini",
+    "description": "Ice-cold stirred gin and dry vermouth — the most iconic classic in the cocktail world.",
+    "instructions": "Stir gently with plenty of ice in a mixing glass for 25–30 seconds, strain into a chilled glass, and serve with lemon peel or a green olive.",
+    "adaptation_note": "Adjust with a classic 3:1 (or drier 6:1) ratio. Add 2–3 pickled cocktail onions to make it a Gibson Martini.",
+    "ice_note": "No ice (frozen coupe)",
+    "garnish": "Green olive or lemon peel",
+    "story": "Widely regarded as the essential test of bartending precision through clarity and ratio — an icon from the late 19th century to today.",
+    "pairing": "Green olives · Smoked almonds & oysters"
+  },
+  "fifty-fifty-martini": {
+    "name": "50:50 Martini",
+    "description": "A softer, more botanical, lower-proof Martini built with equal parts gin and dry vermouth.",
+    "instructions": "Stir equal measures of gin and dry vermouth with plenty of ice for 25 seconds and strain into a chilled glass.",
+    "adaptation_note": "The 1:1 (50:50) ratio is far more aromatic and aperitif-friendly than a standard Martini; you can add 1 dash orange bitters.",
+    "ice_note": "No ice (chilled coupe)",
+    "garnish": "Green olive or lemon peel",
+    "story": "A classic prized for opening the palate before dinner, now enjoying a revival in modern bars for its equal-parts balance.",
+    "pairing": "Marinated olives · Goat cheese & crackers"
+  },
+  "gibson-martini": {
+    "name": "Gibson Martini",
+    "description": "The distinctive sibling of the classic Martini, sharpened by the briny tang of pickled cocktail onions.",
+    "instructions": "Stir gin and dry vermouth with plenty of ice for 25–30 seconds, strain into a chilled glass, and serve with 2–3 pickled cocktail onions on a pick.",
+    "adaptation_note": "Add half a teaspoon of onion brine for a more pronounced pickled note.",
+    "ice_note": "No ice (frozen coupe)",
+    "garnish": "2–3 pickled cocktail onions",
+    "story": "Named after illustrator Charles Dana Gibson, a timeless classic distinguished by cocktail onions in place of olives.",
+    "pairing": "Aged cheeses · Smoked fish & pickle board"
+  },
+  "artillery": {
+    "name": "Artillery",
+    "description": "A spiced, full-bodied classic uniting sweet (Rosso) vermouth, gin, and 2 dashes of Angostura bitters in a 2:1 ratio.",
+    "instructions": "Stir in a mixing glass with plenty of ice for 25 seconds, strain into a chilled glass, and finish with a cherry or orange peel.",
+    "adaptation_note": "Like Negroni's softer, Campari-free older brother; the classic 1930 Savoy recipe includes 2 dashes of Angostura bitters.",
+    "ice_note": "No ice (chilled coupe)",
+    "garnish": "Cocktail cherry or orange peel",
+    "story": "A richly botanical two-ingredient classic handed down from the 1930 Savoy Cocktail Book.",
+    "pairing": "Aged cheeses · Dark chocolate & nuts"
+  },
+  "pink-daiquiri": {
+    "name": "Pink Gin Daiquiri",
+    "description": "A fresh, red-berry modern riff on the classic rum Daiquiri made with pink gin, muddled fresh strawberries, and fresh mint.",
+    "instructions": "First muddle the fresh strawberry alone in the shaker. Then add the mint leaves and press gently; shake with pink gin, lime juice, sugar syrup, and plenty of ice for 12–15 seconds, then double-strain into a chilled glass.",
+    "adaptation_note": "Muddling the strawberry before the mint prevents the mint from turning bitter; fresh lemon juice can substitute for lime.",
+    "ice_note": "No ice (chilled coupe)",
+    "garnish": "Fresh strawberry or mint leaf",
+    "story": "A summery riff carrying fruity gin character, fresh strawberry, and cool mint into a balanced, tart coupe.",
+    "pairing": "Light salads · Brie & strawberry tart"
+  },
+  "gin-pink": {
+    "name": "Gin Pink",
+    "description": "An effortless, refreshing copa-glass serve pairing pink gin and pink tonic with red berries.",
+    "instructions": "Fill a large wine (copa) glass with plenty of ice, add pink gin, top with cold pink tonic, and stir gently.",
+    "adaptation_note": "For a lower-sugar option, plain light tonic plus 2–3 unmuddled strawberries or blackberries makes a balanced serve too.",
+    "ice_note": "Plenty of ice cubes",
+    "garnish": "Red berries or fresh strawberry",
+    "story": "Born from Spain's copa de balón serving culture — the easiest favorite for sunset gatherings.",
+    "pairing": "Light meze · Grilled shrimp & fruit platter"
+  },
+  "ege-pembe-mastika": {
+    "name": "Aegean Pink (Mastika & Sour Cherry)",
+    "description": "An aromatic Mediterranean pairing of pink gin, Aegean mastic liqueur, and tart sour cherry juice.",
+    "instructions": "Shake all ingredients in a shaker with plenty of ice for 12–15 seconds and strain into a rocks glass over a large ice cube.",
+    "adaptation_note": "If you don't have Sweet & Sour Mix, use 15 ml lemon juice + 15 ml 1:1 sugar syrup.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Sour cherry or fresh mint sprig",
+    "story": "An Aegean signature marrying mastic resin's pine-and-vanilla freshness with red-berry and sour cherry acidity.",
+    "pairing": "Aegean herb meze · Lor cheese & walnuts"
+  },
+  "bogurtlen-ananas-rom": {
+    "name": "Blackberry & Pineapple Rum",
+    "description": "A smooth tropical escape with white rum, black raspberry/blackberry liqueur, and generous pineapple juice.",
+    "instructions": "Shake all ingredients with ice for 12 seconds until frothy, then strain into a hurricane glass filled with crushed ice.",
+    "adaptation_note": "Adding 1 cl fresh lemon juice elevates the balance by cutting the pineapple sweetness.",
+    "ice_note": "Crushed ice",
+    "garnish": "Pineapple wedge or blackberry",
+    "story": "A modern tropical signature bringing frothy pineapple and deep berry color together with three simple ingredients.",
+    "pairing": "Spiced chicken · Grilled pineapple & tapas"
+  },
+  "tarcinli-safari-sour": {
+    "name": "Cinnamon Safari Sour",
+    "description": "An autumn-winter sour pairing bourbon whiskey, tropical Safari liqueur, peach, and a warm hint of cinnamon.",
+    "instructions": "Shake all ingredients (except the cinnamon stick) hard with plenty of ice, strain into a rocks glass over a large ice cube, and garnish with a cinnamon stick.",
+    "adaptation_note": "If you don't have Sweet & Sour Mix, use 15 ml lemon juice + 15 ml honey or sugar syrup.",
+    "ice_note": "Single large ice cube",
+    "garnish": "Orange slice and cinnamon stick",
+    "story": "A signature sour balancing vanilla-rich bourbon with tropical fruit and warm cinnamon spice.",
+    "pairing": "Grilled meats · Roasted almonds & apple dessert"
+  },
+  "sangria-red": {
+    "name": "Red Sangria (Sangria Roja)",
+    "description": "A refreshing Spanish classic of red wine, fresh orange, Cointreau, lemon, and club soda steeped with fruit.",
+    "instructions": "Add orange slices and (optionally) a cinnamon stick to a large wine glass or pitcher. Pour in red wine, orange juice, Cointreau, and lemon juice, and chill thoroughly (ideally rest 2–4 hours in the fridge). Finish with plenty of ice cubes and cold club soda right before serving.",
+    "adaptation_note": "Use ripe fruit for lower sugar; a splash of 1:1 sugar syrup can be added for classic sweetness. Optional cognac or brandy enriches the body.",
+    "ice_note": "Plenty of ice cubes (large wine glass or pitcher)",
+    "garnish": "Fresh orange slice and optional cinnamon stick",
+    "story": "Spain and Portugal's centuries-old shareable summer tradition; named for its deep color ('sangre'), it shines with low-tannin, fruit-forward reds.",
+    "pairing": "Tapas, cheese board, olives & grilled favorites"
+  },
+  "sangria-white": {
+    "name": "White Sangria (Sangria Blanca)",
+    "description": "A floral, light summer sangria of aromatic white wine, peach liqueur, apple juice, fresh lemon, and club soda.",
+    "instructions": "Add orange and lemon slices to a large wine glass or pitcher. Pour in chilled white wine, peach liqueur, apple juice, and lemon juice, and stir gently (if time allows, chill 1–3 hours). Finish with plenty of ice cubes, club soda, and fresh mint right before serving.",
+    "adaptation_note": "Using Bornova Misketi lifts the floral aroma; for a drier balance, bump lemon juice up by 0.5 cl or reduce the apple juice.",
+    "ice_note": "Plenty of ice cubes (large wine glass or pitcher)",
+    "garnish": "Lemon and orange slices, fresh mint sprig",
+    "story": "A bright, floral, lighter white-wine take on classic red sangria that feels right at home on Aegean and Mediterranean tables.",
+    "pairing": "Seafood, Aegean meze, goat cheese & summer salads"
+  }
+}

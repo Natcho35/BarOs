@@ -1,0 +1,1186 @@
+{
+  "inv-vodka-absolut": {
+    "name": "Wheat Vodka",
+    "notes": "Clean Swedish wheat vodka"
+  },
+  "inv-vodka-smirnoff": {
+    "name": "Grain Vodka",
+    "notes": "Everyday mixer-friendly classic"
+  },
+  "inv-vodka-finlandia": {
+    "name": "Barley Vodka",
+    "notes": "Glacial spring water, crisp and clean"
+  },
+  "inv-vodka-ketel-one": {
+    "name": "Wheat Vodka",
+    "notes": "Copper pot still, cocktail-friendly"
+  },
+  "inv-vodka-belvedere": {
+    "name": "Rye Vodka",
+    "notes": "Lightly creamy with a spicy finish"
+  },
+  "inv-vodka-grey-goose": {
+    "name": "French Wheat Vodka",
+    "notes": "Smooth and rounded palate"
+  },
+  "inv-vodka-ciroc": {
+    "name": "Grape Vodka",
+    "notes": "Lightly fruity with a silky texture"
+  },
+  "inv-vodka-stolichnaya": {
+    "name": "Classic Grain Vodka",
+    "notes": "Bright and neutral character"
+  },
+  "inv-gin-beefeater": {
+    "name": "London Dry Gin",
+    "notes": "Bold juniper, strong classic backbone"
+  },
+  "inv-gin-tanqueray": {
+    "name": "London Dry Gin",
+    "notes": "Classic juniper and citrus balance"
+  },
+  "inv-gin-tanqueray-ten": {
+    "name": "Citrus-Forward Gin",
+    "notes": "Grapefruit, orange, and chamomile"
+  },
+  "inv-gin-gordons": {
+    "name": "Classic London Dry Gin",
+    "notes": "Value-friendly everyday G&T classic"
+  },
+  "inv-gin-bombay": {
+    "name": "Botanical Gin",
+    "notes": "Vapor-infused, balanced and refreshing"
+  },
+  "inv-gin-hendricks": {
+    "name": "Cucumber & Rose Botanical Gin",
+    "notes": "Fresh cucumber and delicate rose notes"
+  },
+  "inv-gin-gin-mare": {
+    "name": "Mediterranean Gin",
+    "notes": "Rosemary, thyme, basil, and olive"
+  },
+  "inv-gin-malfy-limone": {
+    "name": "Italian Lemon Gin",
+    "notes": "Vibrant Amalfi lemon character"
+  },
+  "inv-gin-roku": {
+    "name": "Japanese Craft Gin",
+    "notes": "Yuzu, green tea, and sansho pepper"
+  },
+  "inv-gin-monkey-47": {
+    "name": "Black Forest Dry Gin",
+    "notes": "Complex 47-botanical profile"
+  },
+  "inv-gin-bramble": {
+    "name": "Sugar-Free Berry Gin",
+    "notes": "Raspberry and blackberry with no added sugar"
+  },
+  "inv-tequila-altos-blanco": {
+    "name": "Blanco 100% Agave Tequila",
+    "notes": "Highlands, clean and fruity"
+  },
+  "inv-tequila-don-julio-blanco": {
+    "name": "Blanco 100% Agave Tequila",
+    "notes": "Smooth citrus and agave"
+  },
+  "inv-tequila-espolon-blanco": {
+    "name": "Blanco 100% Agave Tequila",
+    "notes": "Great-value cocktail tequila"
+  },
+  "inv-tequila-patron-silver": {
+    "name": "Blanco 100% Agave Tequila",
+    "notes": "Lightly sweet with a clean finish"
+  },
+  "inv-tequila-altos-reposado": {
+    "name": "Reposado 100% Agave Tequila",
+    "notes": "Light oak, spice, and caramel"
+  },
+  "inv-tequila-herradura-rep": {
+    "name": "Reposado 100% Agave Tequila",
+    "notes": "Lowlands, earthy and oaky"
+  },
+  "inv-tequila-don-julio-anejo": {
+    "name": "Añejo 100% Agave Tequila",
+    "notes": "Aged, with vanilla and chocolate"
+  },
+  "inv-mezcal-vida": {
+    "name": "Mezcal Joven (Smoky Agave)",
+    "notes": "Roasted agave, smoky cocktail base"
+  },
+  "inv-rum-bacardi-white": {
+    "name": "White Rum",
+    "notes": "Light and clean classic cocktail rum"
+  },
+  "inv-rum-havana-3": {
+    "name": "Cuban White Rum",
+    "notes": "Balanced for Mojitos and Daiquiris"
+  },
+  "inv-rum-planteray-3": {
+    "name": "Caribbean White Rum",
+    "notes": "Aromatic, full-flavored cocktail blend"
+  },
+  "inv-rum-havana-7": {
+    "name": "Aged Dark Rum",
+    "notes": "Cocoa, vanilla, and spice notes"
+  },
+  "inv-rum-diplomatico": {
+    "name": "Aged Dark Rum",
+    "notes": "Sweet, caramel-rich, and smooth"
+  },
+  "inv-rum-dark": {
+    "name": "Black Spiced Rum",
+    "notes": "Dark spiced rum for tiki drinks and highballs"
+  },
+  "inv-rum-captain-spiced": {
+    "name": "Spiced Rum",
+    "notes": "Vanilla and warm spice notes"
+  },
+  "inv-malibu": {
+    "name": "Coconut Rum Liqueur",
+    "notes": "Tropical cocktail liqueur"
+  },
+  "inv-whiskey-irish": {
+    "name": "Irish Whiskey",
+    "notes": "Smooth, triple-distilled"
+  },
+  "inv-bourbon": {
+    "name": "Bourbon Whiskey",
+    "notes": "Sweet corn, caramel, and vanilla"
+  },
+  "inv-bourbon-bulleit": {
+    "name": "Bourbon Whiskey",
+    "notes": "High-rye, spicy bourbon"
+  },
+  "inv-whiskey-jd": {
+    "name": "Tennessee Whiskey",
+    "notes": "Charcoal-mellowed, ideal with cola"
+  },
+  "inv-whiskey-rye": {
+    "name": "Rye Whiskey",
+    "notes": "Dry, peppery classic Manhattan/Sour base"
+  },
+  "inv-whiskey-scotch-monkey": {
+    "name": "Blended Malt Scotch Whisky",
+    "notes": "Balanced malt blend crafted for cocktails"
+  },
+  "inv-whiskey-jw-black": {
+    "name": "Blended Scotch Whisky",
+    "notes": "Lightly smoky and deep profile"
+  },
+  "inv-cointreau": {
+    "name": "Triple Sec Orange Liqueur",
+    "notes": "Margarita and Cosmopolitan classic"
+  },
+  "inv-grand-marnier": {
+    "name": "Cognac-Based Orange Liqueur",
+    "notes": "Rich orange and oak texture"
+  },
+  "inv-blue-curacao": {
+    "name": "Blue Orange Liqueur",
+    "notes": "For Blue Lagoon and vibrant tropical cocktails"
+  },
+  "inv-aperol": {
+    "name": "Light Italian Aperitivo",
+    "notes": "Spritzes and bittersweet aperitivos"
+  },
+  "inv-campari": {
+    "name": "Bitter Italian Aperitivo",
+    "notes": "Intense bitter aperitivo"
+  },
+  "inv-becherovka": {
+    "name": "Spiced Herbal Liqueur",
+    "notes": "Czech liqueur with cinnamon and clove notes"
+  },
+  "inv-jagermeister": {
+    "name": "Herbal Liqueur",
+    "notes": "Digestif infused with 56 botanicals"
+  },
+  "inv-jager-cold-brew": {
+    "name": "Coffee Herbal Liqueur",
+    "notes": "Herbal liqueur with coffee and cacao notes"
+  },
+  "inv-passion-fruit": {
+    "name": "Passion Fruit Liqueur",
+    "notes": "Tropical passion fruit liqueur"
+  },
+  "inv-limoncello": {
+    "name": "Italian Lemon Liqueur",
+    "notes": "Sweet lemon peel liqueur"
+  },
+  "inv-peach-liqueur": {
+    "name": "Peach Liqueur",
+    "notes": "Fruity cocktail liqueur"
+  },
+  "inv-kahlua": {
+    "name": "Coffee Liqueur",
+    "notes": "Espresso Martini and White Russian · European/Turkish bottles 16% ABV"
+  },
+  "inv-baileys": {
+    "name": "Irish Cream Liqueur",
+    "notes": "Sweet and coffee cream drinks"
+  },
+  "inv-amaretto": {
+    "name": "Almond Liqueur (Amaretto)",
+    "notes": "Amaretto Sour classic"
+  },
+  "inv-frangelico": {
+    "name": "Hazelnut Liqueur",
+    "notes": "Dessert and coffee cocktails"
+  },
+  "inv-st-germain": {
+    "name": "Elderflower Liqueur",
+    "notes": "Hugo Spritz and floral accents"
+  },
+  "inv-chambord": {
+    "name": "Black Raspberry Liqueur",
+    "notes": "French Martini and sparkling cocktails"
+  },
+  "inv-midori": {
+    "name": "Melon Liqueur",
+    "notes": "Vibrant green melon flavor"
+  },
+  "inv-luxardo-maraschino": {
+    "name": "Maraschino Cherry Liqueur",
+    "notes": "Aviation, Last Word, Hemingway Daiquiri"
+  },
+  "inv-amaro-nonino": {
+    "name": "Italian Herbal Amaro",
+    "notes": "Balanced amaro for the Paper Plane"
+  },
+  "inv-fernet-branca": {
+    "name": "Intense Bitter Amaro",
+    "notes": "Mentholated, bold Italian digestif"
+  },
+  "inv-chartreuse": {
+    "name": "Monastery Herbal Liqueur",
+    "notes": "Intensely herbaceous liqueur for the Last Word"
+  },
+  "inv-licor-43": {
+    "name": "Vanilla & Spice Liqueur",
+    "notes": "Carajillo and dessert cocktails"
+  },
+  "inv-creme-menthe": {
+    "name": "Crème de Menthe (Mint Liqueur)",
+    "notes": "Grasshopper and refreshing dessert drinks"
+  },
+  "inv-prosecco": {
+    "name": "Sparkling Wine",
+    "notes": "For Spritzes and French 75"
+  },
+  "inv-dry-vermouth": {
+    "name": "Dry Vermouth",
+    "notes": "For Dry Martini and Gibson"
+  },
+  "inv-sweet-vermouth": {
+    "name": "Sweet (Rosso) Vermouth",
+    "notes": "For Negroni and Manhattan"
+  },
+  "inv-angostura": {
+    "name": "Aromatic Bitters",
+    "notes": "Old Fashioned and Whiskey Sour essential"
+  },
+  "inv-orange-bitters": {
+    "name": "Orange Bitters",
+    "notes": "Aromatic bitters with a bright citrus touch"
+  },
+  "inv-peychauds": {
+    "name": "Aromatic Red Bitters",
+    "notes": "Sazerac staple with anise and cherry layers"
+  },
+  "inv-raki-yeni": {
+    "name": "Classic Rakı",
+    "notes": "Traditional high-anise balance"
+  },
+  "inv-raki-tekirdag-altin": {
+    "name": "Fresh Grape & Oak-Barrel Rakı",
+    "notes": "Smooth, gently oaky finish"
+  },
+  "inv-raki-beylerbeyi-gobek": {
+    "name": "Göbek Rakı",
+    "notes": "Triple-distilled, smooth profile"
+  },
+  "inv-raki-efe-gold": {
+    "name": "Oak-Aged Rakı",
+    "notes": "Smooth oak-barrel-aged series"
+  },
+  "inv-raki-kulup": {
+    "name": "Classic High-Anise Rakı",
+    "notes": "Rich, traditional full body"
+  },
+  "inv-beer-efes": {
+    "name": "Pilsner / Lager Beer",
+    "notes": "Classic local pilsner"
+  },
+  "inv-beer-bomonti": {
+    "name": "Unfiltered Lager Beer",
+    "notes": "Smooth, lightly hazy lager"
+  },
+  "inv-beer-carlsberg": {
+    "name": "Danish Pilsner / Lager Beer",
+    "notes": "Türk Tuborg · crisp, balanced hop profile"
+  },
+  "inv-beer-corona": {
+    "name": "Mexican Lager Beer",
+    "notes": "Served crisp with lemon or lime"
+  },
+  "inv-beer-wheat": {
+    "name": "German Wheat Beer (Weissbier)",
+    "notes": "Türk Tuborg import · ripe banana, clove, and creamy head"
+  },
+  "inv-beer-ipa": {
+    "name": "India Pale Ale (IPA)",
+    "notes": "Distinct citrus and hop bitterness"
+  },
+  "inv-guinness": {
+    "name": "Irish Dry Stout",
+    "notes": "Roasted malt and creamy head"
+  },
+  "inv-beer-heineken": {
+    "name": "Dutch Lager Beer",
+    "notes": "Clean malt, light fruity yeast, and balanced bitterness"
+  },
+  "inv-beer-carlsberg-00": {
+    "name": "Non-Alcoholic Pilsner Beer",
+    "notes": "0.0% ABV · crisp, refreshing Danish pilsner character"
+  },
+  "inv-beer-heineken-00": {
+    "name": "Non-Alcoholic Lager Beer",
+    "notes": "0.0% ABV · lightly fruity with a soft malt body"
+  },
+  "inv-beer-norrlands-00": {
+    "name": "Non-Alcoholic Swedish Lager Beer",
+    "notes": "Sweden · non-alcoholic lager with light malt and a clean finish"
+  },
+  "inv-beer-mariestads-00": {
+    "name": "Non-Alcoholic Swedish Export Beer",
+    "notes": "Sweden · non-alcoholic lager with full malt and balanced bitterness"
+  },
+  "inv-beer-tuborg-gold": {
+    "name": "Pilsner / 100% Malt Lager",
+    "notes": "Türk Tuborg · yellow label, pure malt and clean hop finish"
+  },
+  "inv-beer-tuborg-filtresiz": {
+    "name": "Unfiltered Lager Beer",
+    "notes": "Türk Tuborg · lightly hazy, smooth, and aromatic malt profile"
+  },
+  "inv-beer-tuborg-special": {
+    "name": "Strong Lager (Red)",
+    "notes": "Türk Tuborg · red label, full-bodied with sweet malt notes"
+  },
+  "inv-beer-tuborg-ice": {
+    "name": "Cold-Filtered Light Lager",
+    "notes": "Türk Tuborg · extra refreshing, easy-drinking light lager"
+  },
+  "inv-beer-tuborg-smooth": {
+    "name": "Smooth Lager",
+    "notes": "Türk Tuborg · low bitterness, crisp and easy-drinking lager"
+  },
+  "inv-beer-carlsberg-luna": {
+    "name": "Aromatic Unfiltered Lager",
+    "notes": "Türk Tuborg · smooth lager with fruity and floral hints"
+  },
+  "inv-beer-frederik-ipa": {
+    "name": "Craft IPA Beer",
+    "notes": "Türk Tuborg · caramel malt base with citrus and hop bitterness"
+  },
+  "inv-beer-frederik-yakima": {
+    "name": "Aromatic Craft IPA",
+    "notes": "Türk Tuborg · tropical fruit, pine, and bold hop aroma"
+  },
+  "inv-beer-frederik-marzen": {
+    "name": "Märzen Amber Lager",
+    "notes": "Türk Tuborg · copper-hued with toasted malt and caramel notes"
+  },
+  "inv-beer-frederik-wheat": {
+    "name": "Wheat IPA",
+    "notes": "Türk Tuborg · wheat softness balanced with citrusy hops"
+  },
+  "inv-beer-1664-blanc": {
+    "name": "French Wheat Beer (Witbier)",
+    "notes": "Türk Tuborg · crisp wheat beer with citrus, orange peel, and coriander"
+  },
+  "inv-beer-sol": {
+    "name": "Mexican Lager Beer",
+    "notes": "Türk Tuborg import · light, refreshing lager paired well with lime"
+  },
+  "inv-beer-desperados": {
+    "name": "Tequila-Flavored Lager",
+    "notes": "Türk Tuborg import · lightly sweet lager flavored with tequila and lemon"
+  },
+  "inv-beer-grimbergen": {
+    "name": "Belgian Abbey Blonde Ale",
+    "notes": "Türk Tuborg import · Belgian ale with ripe stone fruit, honey, and spice"
+  },
+  "inv-beer-kilkenny": {
+    "name": "Irish Red Ale",
+    "notes": "Türk Tuborg import · velvety foam, caramel malt red ale"
+  },
+  "inv-beer-efes-malt": {
+    "name": "100% Malt Lager Beer",
+    "notes": "Anadolu Efes · full barley malt and rounded lager"
+  },
+  "inv-beer-efes-ozel-seri": {
+    "name": "Special Blend Malt Beer",
+    "notes": "Anadolu Efes · smooth, low bitterness, and refreshing"
+  },
+  "inv-beer-efes-xtra": {
+    "name": "Strong Lager",
+    "notes": "Anadolu Efes · rich malt body, high-ABV series"
+  },
+  "inv-beer-efes-glutensiz": {
+    "name": "Gluten-Free Light Lager",
+    "notes": "Anadolu Efes · light, clean, and gluten-free lager"
+  },
+  "inv-beer-belfast": {
+    "name": "Irish-Style Lager",
+    "notes": "Anadolu Efes · soft foam, easy-drinking pale lager"
+  },
+  "inv-beer-bremen": {
+    "name": "Classic Lager Beer",
+    "notes": "Anadolu Efes · light-bodied everyday lager"
+  },
+  "inv-beer-becks": {
+    "name": "German Pilsner Beer",
+    "notes": "Anadolu Efes portfolio · crisp, dry, with pronounced hop bitterness"
+  },
+  "inv-beer-miller": {
+    "name": "Cold-Filtered American Lager",
+    "notes": "Anadolu Efes portfolio · light, smooth, and easy-drinking"
+  },
+  "inv-beer-bud": {
+    "name": "American Pale Lager",
+    "notes": "Anadolu Efes portfolio · beechwood-aged light lager"
+  },
+  "inv-beer-stella": {
+    "name": "Belgian Pilsner Beer",
+    "notes": "Anadolu Efes portfolio · Saaz hops, refined pilsner with a dry finish"
+  },
+  "inv-beer-erdinger": {
+    "name": "German Wheat Beer (Weissbier)",
+    "notes": "Anadolu Efes portfolio · bottle-conditioned, banana and clove notes"
+  },
+  "inv-beer-hoegaarden": {
+    "name": "Belgian Witbier (Wheat)",
+    "notes": "Anadolu Efes portfolio · crisp wheat with Curaçao orange peel and coriander"
+  },
+  "inv-beer-leffe-blonde": {
+    "name": "Belgian Abbey Blonde Ale",
+    "notes": "Anadolu Efes portfolio · honey, vanilla, clove, and rich malt body"
+  },
+  "inv-beer-duvel": {
+    "name": "Belgian Strong Golden Ale",
+    "notes": "Anadolu Efes portfolio · high-ABV, spicy, citrusy, and richly effervescent"
+  },
+  "inv-beer-amsterdam": {
+    "name": "Dutch Strong Lager",
+    "notes": "Anadolu Efes portfolio · bold sweet malt and high-ABV body"
+  },
+  "inv-beer-norrlands-guld": {
+    "name": "Swedish Classic Lager",
+    "notes": "Sweden · most popular Swedish lager, clean malt and light citrus"
+  },
+  "inv-beer-mariestads": {
+    "name": "Swedish Export Lager",
+    "notes": "Sweden · classic lager with balanced malt body and distinct hop bitterness"
+  },
+  "inv-beer-falcon": {
+    "name": "Swedish Classic Lager",
+    "notes": "Sweden · rounded malt, light bready texture, and balanced bitterness"
+  },
+  "inv-beer-pripps-bla": {
+    "name": "Swedish Pale Lager",
+    "notes": "Sweden · light, crisp, low-bitterness summer lager"
+  },
+  "inv-beer-eriksberg": {
+    "name": "Swedish Malty Lager",
+    "notes": "Sweden · distinct bready malt character and gentle bitterness"
+  },
+  "inv-beer-melleruds": {
+    "name": "Swedish Organic Pilsner",
+    "notes": "Sweden · crisp, herbal, and citrusy German-style pilsner"
+  },
+  "inv-beer-oppigards": {
+    "name": "Swedish Craft Pale Ale / IPA",
+    "notes": "Swedish craft · intense grapefruit, tropical fruit, and pine from Amarillo hops"
+  },
+  "inv-beer-stigbergets": {
+    "name": "Swedish New England IPA (NEIPA)",
+    "notes": "Swedish craft · hazy, juicy mango/pineapple NEIPA with soft bitterness"
+  },
+  "inv-beer-carnegie-porter": {
+    "name": "Swedish Classic Porter (Dark Beer)",
+    "notes": "Sweden · dark porter since 1836 with roasted coffee, dark chocolate, and dried fruit notes"
+  },
+  "inv-cognac": {
+    "name": "Cognac / Brandy",
+    "notes": "Sidecar and Vieux Carré base"
+  },
+  "inv-cachaca": {
+    "name": "Sugarcane Spirit (Cachaça)",
+    "notes": "Fresh sugarcane spirit for Caipirinha"
+  },
+  "inv-absinthe": {
+    "name": "Wormwood Spirit (Absinthe)",
+    "notes": "For glass rinses in cocktails like the Sazerac"
+  },
+  "inv-sake": {
+    "name": "Japanese Rice Wine (Sake)",
+    "notes": "Light, delicate Asian-inspired cocktails"
+  },
+  "inv-zero-gin": {
+    "name": "0.0% Non-Alcoholic Botanical Spirit",
+    "notes": "Zero-proof mocktail base"
+  },
+  "mix-sour-cherry": {
+    "name": "Sour Cherry Juice",
+    "notes": "Can also substitute for cranberry or pomegranate juice"
+  },
+  "mix-pineapple-juice": {
+    "name": "Pineapple Juice",
+    "notes": ""
+  },
+  "mix-orange-juice": {
+    "name": "Orange Juice",
+    "notes": ""
+  },
+  "mix-grapefruit-juice": {
+    "name": "Grapefruit Juice",
+    "notes": ""
+  },
+  "mix-apple-juice": {
+    "name": "Apple Juice",
+    "notes": ""
+  },
+  "mix-cranberry-juice": {
+    "name": "Cranberry Juice",
+    "notes": "Tart cranberry juice"
+  },
+  "mix-pomegranate-juice": {
+    "name": "Pomegranate Juice",
+    "notes": ""
+  },
+  "mix-tomato-juice": {
+    "name": "Tomato Juice",
+    "notes": "For Bloody Mary"
+  },
+  "mix-lemon-soda": {
+    "name": "Lemon-Lime Soda",
+    "notes": "Sprite, 7Up, Fruko, etc."
+  },
+  "mix-plain-gazoz": {
+    "name": "Plain Gazoz (Clear Soda)",
+    "notes": "Uludağ, Çamlıca, Zafer, Ankara, Bağlar, Elvan, etc."
+  },
+  "mix-raspberry-gazoz": {
+    "name": "Raspberry Soda (Gazoz)",
+    "notes": "Niğde Gazozu, Beyoğlu Gazozu, etc."
+  },
+  "mix-orange-gazoz": {
+    "name": "Orange Soda",
+    "notes": "Uludağ Portakal, Fanta, Yedigün, etc."
+  },
+  "mix-tangerine-gazoz": {
+    "name": "Tangerine Soda",
+    "notes": "Bodrum tangerine soda — Zafer, Beyoğlu, etc."
+  },
+  "mix-ginger-ale": {
+    "name": "Ginger Ale",
+    "notes": "Beyoğlu Zencefilli, Schweppes Ginger Ale, etc."
+  },
+  "mix-grapefruit-soda": {
+    "name": "Pink Grapefruit Soda",
+    "notes": "For Palomas and citrus highballs"
+  },
+  "mix-tonic-indian": {
+    "name": "Indian Tonic Water",
+    "notes": "Balanced, citrus-friendly tonic"
+  },
+  "mix-tonic-dry": {
+    "name": "Dry Tonic Water",
+    "notes": "Crisp, sharply bitter, highly carbonated tonic"
+  },
+  "mix-mineral-water": {
+    "name": "Natural Mineral Water",
+    "notes": "Kızılay, Beypazarı, Sarıkız, Uludağ, Sırma, etc."
+  },
+  "mix-soda": {
+    "name": "Club Soda",
+    "notes": "Club soda / neutral carbonated water"
+  },
+  "mix-cola": {
+    "name": "Cola",
+    "notes": ""
+  },
+  "mix-energy-drink": {
+    "name": "Energy Drink",
+    "notes": ""
+  },
+  "mix-sugar-syrup": {
+    "name": "Simple Syrup (1:1)",
+    "notes": "Equal parts sugar and water (classic)"
+  },
+  "mix-sugar-syrup-rich": {
+    "name": "Simple Syrup (2:1)",
+    "notes": "2 parts sugar : 1 part water (rich simple syrup)"
+  },
+  "mix-honey-syrup": {
+    "name": "Honey Syrup (1:1)",
+    "notes": "Equal parts natural honey and hot water"
+  },
+  "mix-agave-syrup": {
+    "name": "Agave Syrup",
+    "notes": "Natural blue agave sweetener"
+  },
+  "mix-passion-syrup": {
+    "name": "Passion Fruit Syrup",
+    "notes": ""
+  },
+  "mix-pomegranate-syrup": {
+    "name": "Pomegranate Syrup (Grenadine)",
+    "notes": ""
+  },
+  "mix-cherry-syrup": {
+    "name": "Sour Cherry Syrup",
+    "notes": ""
+  },
+  "mix-vanilla-syrup": {
+    "name": "Vanilla Syrup",
+    "notes": ""
+  },
+  "mix-espresso": {
+    "name": "Chilled Espresso",
+    "notes": ""
+  },
+  "mix-green-tea": {
+    "name": "Chilled Green Tea",
+    "notes": ""
+  },
+  "mix-ice": {
+    "name": "Ice",
+    "notes": ""
+  },
+  "mix-water": {
+    "name": "Water",
+    "notes": ""
+  },
+  "mix-lemon": {
+    "name": "Lemon",
+    "notes": "Lemon juice and lime substitute"
+  },
+  "mix-orange": {
+    "name": "Orange",
+    "notes": ""
+  },
+  "mix-tangerine": {
+    "name": "Tangerine",
+    "notes": ""
+  },
+  "mix-pineapple": {
+    "name": "Pineapple",
+    "notes": ""
+  },
+  "mix-grapefruit": {
+    "name": "Grapefruit",
+    "notes": ""
+  },
+  "mix-lime": {
+    "name": "Lime",
+    "notes": "Fresh lime"
+  },
+  "mix-celery": {
+    "name": "Celery Stalk",
+    "notes": ""
+  },
+  "mix-cucumber": {
+    "name": "Cucumber",
+    "notes": ""
+  },
+  "mix-jalapeno": {
+    "name": "Jalapeño Pepper",
+    "notes": ""
+  },
+  "mix-mint": {
+    "name": "Fresh Mint",
+    "notes": ""
+  },
+  "mix-basil": {
+    "name": "Fresh Basil",
+    "notes": ""
+  },
+  "mix-salt": {
+    "name": "Salt",
+    "notes": ""
+  },
+  "mix-black-pepper": {
+    "name": "Black Pepper",
+    "notes": ""
+  },
+  "mix-cinnamon-stick": {
+    "name": "Cinnamon Stick",
+    "notes": ""
+  },
+  "mix-worcestershire": {
+    "name": "Worcestershire Sauce",
+    "notes": ""
+  },
+  "mix-tabasco": {
+    "name": "Tabasco (Hot Sauce)",
+    "notes": ""
+  },
+  "mix-vegan-foamer": {
+    "name": "Vegan Foamer",
+    "notes": "Fee Foam, Miraculous Foamer, etc. — vegan foam alternative to egg white"
+  },
+  "mix-aquafaba": {
+    "name": "Aquafaba (Chickpea Brine)",
+    "notes": "Natural vegan foam alternative"
+  },
+  "mix-egg-white": {
+    "name": "Egg White",
+    "notes": ""
+  },
+  "mix-milk": {
+    "name": "Milk",
+    "notes": ""
+  },
+  "mix-cream": {
+    "name": "Heavy Cream",
+    "notes": ""
+  },
+  "mix-coconut-cream": {
+    "name": "Coconut Cream",
+    "notes": "For Piña Colada and tropical tiki cocktails (Cream of Coconut / rich coconut cream)"
+  },
+  "inv-liq-mastiha-skinos": {
+    "name": "Mastic Liqueur",
+    "notes": "Aegean mastic liqueur; pairs beautifully with gin, satsuma, and rakı cocktails"
+  },
+  "inv-liq-mastiha-roots": {
+    "name": "Mastic Liqueur",
+    "notes": "Artisanal Chios resin mastiha with a dry finish"
+  },
+  "mix-salgam": {
+    "name": "Şalgam Juice",
+    "notes": "Medium-spicy or mild fermented turnip juice; for Şalgam Spritz and Adana Mary"
+  },
+  "mix-turkish-coffee": {
+    "name": "Turkish Coffee",
+    "notes": "Brewed, chilled, and strained for use in coffee cocktails"
+  },
+  "mix-earl-grey": {
+    "name": "Bergamot Tea / Earl Grey",
+    "notes": "For cold brewing or a 2–3 hour gin infusion"
+  },
+  "mix-hibiscus": {
+    "name": "Hibiscus (Roselle)",
+    "notes": "Natural ruby-red, tart sherbet and spritz base"
+  },
+  "mix-green-plum": {
+    "name": "Green Plum",
+    "notes": "For Rakı Sour and tart summer cocktails"
+  },
+  "mix-melon": {
+    "name": "Melon",
+    "notes": "Pairs with basil in rakı and gin cocktails"
+  },
+  "mix-fresh-ginger": {
+    "name": "Fresh Ginger",
+    "notes": "For Mules, honey-ginger syrup, and şalgam cocktails"
+  },
+  "mix-purple-basil": {
+    "name": "Fresh Purple Basil",
+    "notes": "For reyhan sherbet, mocktails, and gin spritzes"
+  },
+  "mix-sage": {
+    "name": "Fresh Sage",
+    "notes": "Taurus mountain sage; pairs well with gin and grapefruit"
+  },
+  "mix-dill": {
+    "name": "Dill",
+    "notes": "Fresh meze aroma alongside cucumber and arugula in rakı cocktails"
+  },
+  "mix-arugula": {
+    "name": "Arugula",
+    "notes": "For Aslan Bahçesi and green rakı cocktails"
+  },
+  "mix-sumac": {
+    "name": "Sumac",
+    "notes": "For sumac salt rims and Anatolian citrus-like acidity"
+  },
+  "mix-red-pepper-flakes": {
+    "name": "Red Pepper Flakes / Isot",
+    "notes": "Subtle smoky heat (Margarita, Paloma, Adana Mary)"
+  },
+  "mix-cardamom-clove": {
+    "name": "Cardamom & Clove",
+    "notes": "For Turkish coffee, hibiscus, and warmly spiced cocktails"
+  },
+  "inv-wine-red-okuzgozu": {
+    "name": "Red Wine (Öküzgözü)",
+    "notes": "Elazığ · vibrant red fruit, medium body"
+  },
+  "inv-wine-red-bogazkere": {
+    "name": "Red Wine (Boğazkere)",
+    "notes": "Diyarbakır · firm tannins, spicy"
+  },
+  "inv-wine-red-okuz-bogaz": {
+    "name": "Red Blend (Öküzgözü–Boğazkere)",
+    "notes": "Anatolia's classic balanced red blend"
+  },
+  "inv-wine-red-kalecik": {
+    "name": "Red Wine (Kalecik Karası)",
+    "notes": "Ankara · silky tannins, strawberry and cherry"
+  },
+  "inv-wine-red-papazkarasi": {
+    "name": "Red Wine (Papazkarası)",
+    "notes": "Thrace · vibrant acidity, elegant red with red plum and white pepper notes"
+  },
+  "inv-wine-red-urla-karasi": {
+    "name": "Red Wine (Urla Karası)",
+    "notes": "Coastal Aegean / Urla · signature spicy, balanced dark-fruit red"
+  },
+  "inv-wine-red-acikara": {
+    "name": "Red Wine (Acıkara)",
+    "notes": "Elmalı, Antalya · 1,000+ m high altitude, rich local red with lively acidity"
+  },
+  "inv-wine-red-cab-sauv": {
+    "name": "Red Wine",
+    "notes": "Full-bodied, blackcurrant and oak"
+  },
+  "inv-wine-red-merlot": {
+    "name": "Red Wine",
+    "notes": "Soft tannins, plum and chocolate"
+  },
+  "inv-wine-red-syrah": {
+    "name": "Red Wine",
+    "notes": "Black pepper, blackberry, and smoky finish"
+  },
+  "inv-wine-red-pinot-noir": {
+    "name": "Red Wine",
+    "notes": "Light-bodied, sour cherry and earthy elegance"
+  },
+  "inv-wine-red-malbec": {
+    "name": "Red Wine",
+    "notes": "Argentine classic, dark fruit and velvety texture"
+  },
+  "inv-wine-red-sangiovese": {
+    "name": "Red Wine",
+    "notes": "High acidity, cherry and dried herbs"
+  },
+  "inv-wine-red-tempranillo": {
+    "name": "Red Wine",
+    "notes": "Spanish classic, leather, vanilla, and red fruit"
+  },
+  "inv-wine-white-narince": {
+    "name": "White Wine (Narince)",
+    "notes": "Tokat · delicate florals and balanced acidity"
+  },
+  "inv-wine-white-emir": {
+    "name": "White Wine (Emir)",
+    "notes": "Cappadocia · volcanic minerality and green apple"
+  },
+  "inv-wine-white-sultaniye": {
+    "name": "White Wine (Sultaniye)",
+    "notes": "Aegean · crisp, light, and citrus-driven"
+  },
+  "inv-wine-white-bornova-misketi": {
+    "name": "White Wine (Bornova Misketi)",
+    "notes": "İzmir / Aegean · dry/off-dry white aromatic with rose, orange blossom, melon, and citrus"
+  },
+  "inv-wine-white-vasilaki": {
+    "name": "White Wine (Vasilaki)",
+    "notes": "Bozcaada · mineral, citrusy island white with sea-spray salinity"
+  },
+  "inv-wine-white-sauv-blanc": {
+    "name": "White Wine",
+    "notes": "Crisp acidity, fresh grass, lime, and passion fruit"
+  },
+  "inv-wine-white-chardonnay": {
+    "name": "White Wine",
+    "notes": "Full-bodied white; apple, pear, or oaked vanilla"
+  },
+  "inv-wine-white-pinot-grigio": {
+    "name": "White Wine",
+    "notes": "Italian lightness, pear and a clean finish"
+  },
+  "inv-wine-white-riesling": {
+    "name": "White Wine",
+    "notes": "High acidity, peach, lemon, and minerality"
+  },
+  "inv-wine-white-moscato": {
+    "name": "White Wine (Semi-Sweet)",
+    "notes": "Low-ABV, sweet floral and apricot notes"
+  },
+  "inv-wine-rose-calkarasi": {
+    "name": "Rosé Wine (Çalkarası)",
+    "notes": "Çal, Denizli · fresh strawberry, pomegranate, and vibrant crispness"
+  },
+  "inv-wine-rose-kalecik": {
+    "name": "Rosé Wine (Kalecik Karası)",
+    "notes": "Elegant dry rosé with red forest berries"
+  },
+  "inv-wine-rose-provence": {
+    "name": "Rosé Wine",
+    "notes": "Pale salmon hue, dry mineral finish and delicate peach"
+  },
+  "inv-wine-rose-blush": {
+    "name": "Rosé Wine (Off-Dry)",
+    "notes": "Fruity, easy-drinking with a lightly sweet finish"
+  },
+  "inv-sparkling-tr": {
+    "name": "Turkish Sparkling Wine",
+    "notes": "Cappadocia/Aegean blend with lively bubbles"
+  },
+  "inv-sparkling-champagne": {
+    "name": "French Champagne",
+    "notes": "Traditional method, brioche, citrus, and fine bubbles"
+  },
+  "inv-sparkling-cava": {
+    "name": "Spanish Sparkling Wine",
+    "notes": "Dry, crisp apple profile and great value"
+  },
+  "inv-sparkling-cremant": {
+    "name": "French Sparkling Wine",
+    "notes": "Balanced traditional-method alternative to Champagne"
+  },
+  "inv-raki-yeni-seri": {
+    "name": "Fresh & Dried Grape Rakı",
+    "notes": "First-harvest anise, balanced classic series"
+  },
+  "inv-raki-yeni-ala": {
+    "name": "Triple-Distilled Rakı",
+    "notes": "Raisin suma, full body and intense aroma"
+  },
+  "inv-raki-yeni-uzun": {
+    "name": "Long-Infused Rakı",
+    "notes": "Five-times distilled, ultra-smooth finish"
+  },
+  "inv-raki-yeni-giz": {
+    "name": "Special Oak-Barrel Rakı",
+    "notes": "Limited-edition 68% ABV craft rakı · oak-barrel aged (1:2 water dilution recommended)"
+  },
+  "inv-raki-altinbas": {
+    "name": "Classic High-Anise Rakı",
+    "notes": "Iconic 50% ABV, bold and full of character"
+  },
+  "inv-raki-tekirdag-gobek": {
+    "name": "Göbek Rakı",
+    "notes": "Heart cut of fresh grape suma, smooth finish"
+  },
+  "inv-raki-tekirdag-trakya": {
+    "name": "Fresh Grape Rakı",
+    "notes": "Lively anise profile from fresh Thracian grapes"
+  },
+  "inv-raki-beylerbeyi-mavi": {
+    "name": "Fresh Grape Rakı",
+    "notes": "Triple-distilled, crisp and clean Aegean style"
+  },
+  "inv-raki-beylerbeyi-teragold": {
+    "name": "Oak-Rested Rakı",
+    "notes": "Oak-barrel texture, rounded with light vanilla notes"
+  },
+  "inv-raki-beylerbeyi-kalecik": {
+    "name": "Single-Varietal Grape Rakı",
+    "notes": "Fruity body from single-varietal Kalecik Karası grapes"
+  },
+  "inv-raki-beylerbeyi-razaki": {
+    "name": "Single-Varietal Grape Rakı",
+    "notes": "Floral and refined anise from Razaki grapes"
+  },
+  "inv-raki-efe-yas-uzum": {
+    "name": "Fresh Grape Rakı",
+    "notes": "Turkey's first fresh-grape rakı, smooth and refreshing"
+  },
+  "inv-raki-efe-gobek": {
+    "name": "Göbek Rakı",
+    "notes": "Heart cut only, pure unsweetened grape character"
+  },
+  "inv-raki-sari-zeybek-3mese": {
+    "name": "Triple-Oak Barrel Rakı",
+    "notes": "Aged in 3 different oak barrels, amber-hued"
+  },
+  "inv-raki-sari-zeybek-yas": {
+    "name": "Fresh Grape Rakı",
+    "notes": "Aromatic fresh grape with a refined spice balance"
+  },
+  "inv-raki-saki-siyah": {
+    "name": "Black Grape Rakı",
+    "notes": "Full-bodied and lightly fruity from dark grapes"
+  },
+  "inv-raki-saki-mor": {
+    "name": "Purple Grape Rakı",
+    "notes": "Vibrant grape character and balanced smoothness"
+  },
+  "inv-raki-mercan-gobek": {
+    "name": "Göbek Rakı",
+    "notes": "Heart cut only, Aegean grape texture"
+  },
+  "inv-raki-prototip": {
+    "name": "Craft / Boutique Rakı",
+    "notes": "Small-batch, gastronomic and complex anise"
+  },
+  "inv-gin-malfy-originale": {
+    "name": "Italian Botanical Gin",
+    "notes": "Italian juniper, Amalfi lemon, and coriander"
+  },
+  "inv-gin-malfy-arancia": {
+    "name": "Blood Orange Gin",
+    "notes": "Sicilian blood orange and bright citrus"
+  },
+  "inv-gin-malfy-rosa": {
+    "name": "Pink Grapefruit Gin",
+    "notes": "Sicilian pink grapefruit with rhubarb notes"
+  },
+  "inv-gin-bombay-citron": {
+    "name": "Lemon-Infused Gin",
+    "notes": "Mediterranean lemon infusion, great for summer cocktails"
+  },
+  "inv-gin-beefeater-orange": {
+    "name": "Blood Orange Gin",
+    "notes": "Zesty blood orange on a London Dry base"
+  },
+  "inv-gin-beefeater-pink": {
+    "name": "Strawberry-Flavored Gin",
+    "notes": "Sweet strawberry-flavored pink gin"
+  },
+  "inv-gin-tanqueray-sevilla": {
+    "name": "Seville Orange Gin",
+    "notes": "Bittersweet Spanish orange and orange blossom"
+  },
+  "inv-gin-tanqueray-rangpur": {
+    "name": "Rangpur Lime Gin",
+    "notes": "Exotic lime, ginger, and bay leaf"
+  },
+  "inv-gin-hendricks-neptunia": {
+    "name": "Coastal Botanical Gin",
+    "notes": "Cucumber, rose, and crisp seaweed/saline breeze"
+  },
+  "inv-gin-hendricks-flora": {
+    "name": "Floral Botanical Gin",
+    "notes": "Lush wildflower and sweet botanical profile"
+  },
+  "inv-gin-whitley-rhubarb": {
+    "name": "Rhubarb & Ginger Gin",
+    "notes": "Sweet-tart rhubarb with a warm ginger finish"
+  },
+  "inv-gin-ukiyo-yuzu": {
+    "name": "Japanese Yuzu Gin",
+    "notes": "Bright Japanese yuzu, mandarin, and rice-spirit base"
+  },
+  "inv-vodka-absolut-elyx": {
+    "name": "Single Estate Copper-Still Vodka",
+    "notes": "1921 copper still, silky and rich texture"
+  },
+  "inv-vodka-absolut-citron": {
+    "name": "Lemon-Flavored Vodka",
+    "notes": "Unsweetened natural lemon peel · Cosmopolitan classic"
+  },
+  "inv-vodka-absolut-lime": {
+    "name": "Lime-Flavored Vodka",
+    "notes": "Zesty fresh lime peel"
+  },
+  "inv-vodka-absolut-mandrin": {
+    "name": "Mandarin & Orange Vodka",
+    "notes": "Natural mandarin and orange flavors"
+  },
+  "inv-vodka-absolut-vanilia": {
+    "name": "Vanilla-Flavored Vodka",
+    "notes": "Ideal for Espresso Martini and Pornstar Martini"
+  },
+  "inv-vodka-absolut-raspberri": {
+    "name": "Raspberry-Flavored Vodka",
+    "notes": "Natural ripe raspberry character"
+  },
+  "inv-vodka-absolut-pears": {
+    "name": "Pear-Flavored Vodka",
+    "notes": "Smooth Anjou pear flavor"
+  },
+  "inv-vodka-absolut-apeach": {
+    "name": "Peach-Flavored Vodka",
+    "notes": "Natural peach notes for summery highballs"
+  },
+  "inv-vodka-absolut-grapefruit": {
+    "name": "Grapefruit-Flavored Vodka",
+    "notes": "Pink grapefruit peel, crisp bitter-bright balance"
+  },
+  "inv-vodka-absolut-watermelon": {
+    "name": "Watermelon-Flavored Vodka",
+    "notes": "Lightly sweet, refreshing summer watermelon"
+  },
+  "inv-vodka-absolut-peppar": {
+    "name": "Pepper Vodka (Spicy)",
+    "notes": "Jalapeño and green bell pepper · Bloody Mary classic"
+  },
+  "inv-vodka-beluga": {
+    "name": "Malt Vodka",
+    "notes": "Rested for a velvety, clean finish"
+  },
+  "inv-vodka-grey-goose-orange": {
+    "name": "Orange-Flavored Vodka",
+    "notes": "Bright fresh orange peel infusion"
+  },
+  "inv-vodka-grey-goose-poire": {
+    "name": "Pear-Flavored Vodka",
+    "notes": "Delicate Anjou pear aroma and silky finish"
+  },
+  "inv-vodka-ciroc-redberry": {
+    "name": "Red Berry Grape Vodka",
+    "notes": "Grape vodka infused with raspberry and strawberry"
+  },
+  "inv-vodka-ciroc-pineapple": {
+    "name": "Pineapple Grape Vodka",
+    "notes": "Grape-based vodka with tropical pineapple notes"
+  },
+  "inv-gin-gordons-pink": {
+    "name": "Strawberry & Raspberry Gin",
+    "notes": "Red berry notes for pink gin cocktails."
+  },
+  "inv-liq-safari": {
+    "name": "Tropical Fruit Liqueur",
+    "notes": "Tropical liqueur with mango, passion fruit, lemon, and papaya notes."
+  },
+  "mix-pink-tonic": {
+    "name": "Pink Tonic (Berry / Cherry Blossom)",
+    "notes": "Lightly fruity pairing for pink gins."
+  },
+  "mix-strawberry-soda": {
+    "name": "Strawberry Soda",
+    "notes": "For Pink Suzy and summer highballs."
+  },
+  "mix-lemonade": {
+    "name": "Lemonade",
+    "notes": "For Blue Lagoon and refreshing spritz variations."
+  },
+  "mix-sweet-and-sour": {
+    "name": "Sweet & Sour Mix",
+    "notes": "If unavailable, use 1:1 lemon juice + simple/honey syrup."
+  },
+  "mix-butterfly-pea": {
+    "name": "Butterfly Pea Flower Tea",
+    "notes": "Shifts from blue to purple-pink with acid (lemon)."
+  },
+  "mix-strawberry": {
+    "name": "Fresh Strawberry",
+    "notes": "For Pink Daiquiri and homemade strawberry gin infusion."
+  },
+  "mix-red-berries": {
+    "name": "Red Berries / Blackberry",
+    "notes": "Garnish for Gin Pink and summer cocktails."
+  },
+  "mix-green-olive": {
+    "name": "Green Olive",
+    "notes": "Classic Gin Martini garnish."
+  },
+  "mix-cocktail-onion": {
+    "name": "Pickled Cocktail Onions",
+    "notes": "Classic Gibson Martini garnish."
+  },
+  "mix-powdered-sugar": {
+    "name": "Powdered Sugar",
+    "notes": "For Gin Fizz glass rims and quick dissolving."
+  },
+  "mix-brown-sugar": {
+    "name": "Brown Sugar",
+    "notes": "For Demerara/brown sugar syrup and Mojitos."
+  }
+}

@@ -13,6 +13,7 @@ RecipeStyle = Literal["Klasik", "İmza", "Deneysel"]
 RecipeCreateSource = Literal["custom", "ai"]
 OrderRetentionDays = Literal[0, 1, 7, 14, 30]
 ImportMode = Literal["merge", "replace"]
+UiLang = Literal["tr", "en"]
 
 
 def _validate_http_url(v: str) -> str:
@@ -364,6 +365,7 @@ class BartenderChatRequest(BaseModel):
     history: list[ChatHistoryItem] = Field(default_factory=list, max_length=30)
     image_base64: Optional[str] = Field(default=None, max_length=11_000_000)
     image_mime_type: Optional[str] = Field(default=None, max_length=40)
+    lang: UiLang = "tr"
 
 
 class BartenderStructuredRecipe(BaseModel):

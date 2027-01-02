@@ -2,6 +2,13 @@
 
 Tüm önemli değişiklikler bu dosyada sürüme göre (en yeni en üstte) listelenir.
 
+## [1.12.0] - 2027-01-02
+
+### Tam TR / EN Çoklu Dil Desteği (Yönetim Arayüzü, Katalog, Rehber & AI Barmen)
+- **Tam Arayüz Çevirisi (`js/i18n.js`):** Kokteyller, Barım, Rehber, Alışveriş, Siparişler, Profil, Misafir Menüsü yönetimi, 3 adımlı kurulum sihirbazı, tat radarı, 81 il Türkiye şarap haritası etiketleri, teknikler, birimler ve API hata mesajları anlık **TR / EN** geçişiyle tamamen çevrilebilir hâle getirildi (`baros_lang` + `baros_menu_lang` senkronizasyonu ve `?lang=en|tr` desteği).
+- **Tam İngilizce İçerik Paketi (`seed/i18n_en/`):** 115 temel kokteyl tarifi, 296 ürünlük envanter adı ve notları, 145+ malzeme adı, 8 sekmeli rehberin tamamı (Cin–Tonik, *"From Anatolia to the Glass"* Türkiye şarap rehberi, Anadolu Miksolojisi, İçki Kütüphanesi, Tat & Oranlar, DIY, Alışveriş Önerileri) ve 323 tadım profili (`by_brand` + `by_key`) kanonik veri yapısını bozmadan İngilizce overlay olarak eklendi.
+- **İngilizce AI Barmen & Misafir Menüsü:** `POST /api/ai/chat`, `GET /api/models`, `GET /api/knowledge` ve `GET /api/menu` uçları `lang=en|tr` desteği kazandı; AI Barmen İngilizce modda akıcı İngilizce yanıtlar verir ve düzenlenmemiş temel tariflerde EN metinleri döndürür.
+
 ## [1.11.0] - 2026-12-31
 
 ### Güvenlik Yedekleri & Karantina Yönetimi
